@@ -615,5 +615,70 @@
   "productNotFound": "Sản phẩm không tồn tại",
   "inventoryFilterAll": "Tất cả",
   "inventoryFilterAttention": "Cần chú ý",
-  "inventoryFilterOut": "Hết hàng"
+  "inventoryFilterOut": "Hết hàng",
+  "moreTitle": "Thêm",
+  "moreTools": "Công cụ",
+  "moreForecastSubtitle": "Dự kiến bán 7 ngày tới theo SKU",
+  "moreReturnsList": "Danh sách hoàn/trả",
+  "moreStoreAdmin": "Quản trị cửa hàng",
+  "moreStaff": "Quản lý nhân viên",
+  "tiersTitle": "Mốc hạng theo sàn",
+  "moreTiersSubtitle": "Điểm và % voucher cho từng sàn",
+  "moreSubscription": "Gói dịch vụ",
+  "moreSupport": "Yêu cầu hỗ trợ",
+  "moreInbox": "Hộp thư CSKH",
+  "moreInboxSubtitle": "Tin nhắn Shopee và TikTok Shop",
+  "moreUnread": "{unread} chưa đọc",
+  "@moreUnread": {
+    "placeholders": {
+      "unread": {}
+    }
+  },
+  "moreStatusLoadFailed": "Không tải được trạng thái",
+  "accountUserFallback": "Người dùng #{value}",
+  "@accountUserFallback": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "accountStoreFallback": "Cửa hàng #{tenantId}",
+  "@accountStoreFallback": {
+    "placeholders": {
+      "tenantId": {}
+    }
+  },
+  "passwordChangedRelogin": "Đã đổi mật khẩu, vui lòng đăng nhập lại.",
+  "passwordMustDiffer": "Mật khẩu mới phải khác mật khẩu hiện tại",
+  "changePassword": "Đổi mật khẩu",
+  "passwordCurrent": "Mật khẩu hiện tại",
+  "passwordNew": "Mật khẩu mới",
+  "passwordReloginTitle": "Bạn sẽ cần đăng nhập lại",
+  "passwordReloginMessage": "Đổi xong, app đăng xuất để bạn đăng nhập bằng mật khẩu mới.",
+  "passwordChangeFailed": "Chưa đổi được mật khẩu",
+  "accountTitle": "Tài khoản",
+  "accountEditProfile": "Sửa thông tin cá nhân",
+  "accountTerms": "Điều khoản & quyền riêng tư",
+  "accountShopsLoadFailed": "Không tải được danh sách cửa hàng",
+  "accountNoShops": "Bạn chưa tham gia cửa hàng nào.",
+  "accountJoinedShops": "Cửa hàng đã tham gia",
+  "accountAddShop": "Thêm",
+  "pointsCount": "{points} điểm",
+  "@pointsCount": {
+    "placeholders": {
+      "points": {}
+    }
+  },
+  "passwordCurrentWrong": "Mật khẩu hiện tại không chính xác",
+  "accountBuild": "Bản {name}",
+  "accountBuildMock": "Bản {name} · dữ liệu mẫu",
+  "@accountBuild": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "@accountBuildMock": {
+    "placeholders": {
+      "name": {}
+    }
+  }
 }

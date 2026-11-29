@@ -9,6 +9,7 @@ import '../../auth/data/auth_mock_repository.dart';
 import '../../auth/data/mock_account_store.dart';
 import '../../customer_shop/data/customer_shop_mock_repository.dart';
 import '../domain/account_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// `users/me` trả `UserProfileResponse` (snake_case: `full_name`, `tenant_id`);
 /// `tenants/me` trả `TenantProfileResponse` (camelCase: `companyName`,
@@ -128,9 +129,9 @@ class AccountMockRepository implements AccountRepository {
     final email = session?.email ?? '';
     if (currentPassword !=
         store.passwordFor(email, fallback: MockAccounts.password)) {
-      throw const ApiException(
+      throw ApiException(
         type: ApiErrorType.validation,
-        message: 'Mật khẩu hiện tại không chính xác',
+        message: appL10n.passwordCurrentWrong,
         statusCode: 400,
       );
     }

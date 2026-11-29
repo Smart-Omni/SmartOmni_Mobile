@@ -23,7 +23,7 @@ class ProfileCard extends ConsumerWidget {
     final email =
         profile?.email ??
         session?.email ??
-        'Người dùng #${session?.userId ?? ''}';
+        context.l10n.accountUserFallback(session?.userId ?? '');
     final name = profile?.fullName ?? session?.fullName;
     final title = name ?? email;
     final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
@@ -75,7 +75,7 @@ class ProfileCard extends ConsumerWidget {
                     if (storeName != null)
                       storeName
                     else if (tenantId != null)
-                      'Cửa hàng #$tenantId',
+                      context.l10n.accountStoreFallback(tenantId),
                   ].join(' · '),
                   style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
                 ),
@@ -87,8 +87,9 @@ class ProfileCard extends ConsumerWidget {
                   children: [
                     if (tenantId != null) SoCodeTag('TENANT-$tenantId'),
                     Text(
-                      'Bản ${config.flavor.name}'
-                      '${config.useMock ? ' · dữ liệu mẫu' : ''}',
+                      config.useMock
+                          ? context.l10n.accountBuildMock(config.flavor.name)
+                          : context.l10n.accountBuild(config.flavor.name),
                       style: context.textTheme.bodySmall,
                     ),
                   ],

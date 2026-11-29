@@ -12,6 +12,7 @@ import '../../customer_shop/presentation/customer_shops_screen.dart';
 import 'account_providers.dart';
 import 'account_widgets.dart';
 import 'change_password_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 /// C-40 Tài khoản của khách (DESIGN.md mục 8b): thẻ hồ sơ, nhóm "Cửa hàng
 /// đã tham gia" (+ Thêm), nhóm "Cài đặt", Đăng xuất.
@@ -21,33 +22,33 @@ class CustomerAccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SoScaffold(
-      appBar: const SoAppBar.root(title: 'Tài khoản'),
+      appBar: SoAppBar.root(title: context.l10n.accountTitle),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
           sliver: SliverList.list(
-            children: const [
-              _CustomerProfileCard(),
-              _JoinedShops(),
-              GroupTitle('Cài đặt'),
+            children: [
+              const _CustomerProfileCard(),
+              const _JoinedShops(),
+              GroupTitle(context.l10n.settingsGroup),
               SoListGroup(
                 children: [
                   SoListRow(
                     icon: LucideIcons.pencil,
-                    title: 'Sửa thông tin cá nhân',
+                    title: context.l10n.accountEditProfile,
                     comingSoon: true,
                   ),
-                  _ChangePasswordRow(),
-                  LanguageRow(),
+                  const _ChangePasswordRow(),
+                  const LanguageRow(),
                   SoListRow(
                     icon: LucideIcons.fileText,
-                    title: 'Điều khoản & quyền riêng tư',
+                    title: context.l10n.accountTerms,
                     comingSoon: true,
                   ),
                 ],
               ),
-              SizedBox(height: SoSpace.group),
-              SoListGroup(children: [LogoutRow()]),
+              const SizedBox(height: SoSpace.group),
+              const SoListGroup(children: [LogoutRow()]),
             ],
           ),
         ),
@@ -63,7 +64,7 @@ class _ChangePasswordRow extends StatelessWidget {
   Widget build(BuildContext context) => SoListRow(
     key: const Key('account_change_password'),
     icon: LucideIcons.lock,
-    title: 'Đổi mật khẩu',
+    title: context.l10n.changePassword,
     onTap: () => showChangePasswordSheet(context),
   );
 }
@@ -143,7 +144,7 @@ class _JoinedShops extends ConsumerWidget {
     final Widget body;
     if (shops == null && async.hasError) {
       body = SoEmptyState.error(
-        title: 'Không tải được danh sách cửa hàng',
+        title: context.l10n.accountShopsLoadFailed,
         onAction: () => ref.invalidate(myShopsProvider),
       );
     } else if (shops == null) {
@@ -153,7 +154,7 @@ class _JoinedShops extends ConsumerWidget {
         padding: SoSpace.card,
         decoration: SoShape.card(c),
         child: Text(
-          'Bạn chưa tham gia cửa hàng nào.',
+          context.l10n.accountNoShops,
           style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
         ),
       );
@@ -184,13 +185,13 @@ class _JoinedShops extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Cửa hàng đã tham gia',
+                  context.l10n.accountJoinedShops,
                   style: context.soText.title3,
                 ),
               ),
               SoButton.ghost(
                 key: const Key('account_add_shop'),
-                label: 'Thêm',
+                label: context.l10n.accountAddShop,
                 icon: LucideIcons.plus,
                 size: SoButtonSize.small,
                 onPressed: () => showAddShopSheet(context),
@@ -234,7 +235,7 @@ class _ShopRow extends StatelessWidget {
                       style: context.textTheme.titleMedium,
                     ),
                     Text(
-                      '${shop.points} điểm',
+                      context.l10n.pointsCount(shop.points),
                       style: context.textTheme.bodySmall?.copyWith(
                         color: c.ink2,
                       ),
