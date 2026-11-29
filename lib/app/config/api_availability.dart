@@ -20,6 +20,9 @@ enum ApiFeature {
   /// C-20 cho khách: điểm, mốc theo sàn, nhận voucher, lịch sử; C-30 claim.
   loyalty,
 
+  /// C-10 / C-11 catalog công khai của cửa hàng (BE `ae83b09`).
+  storefront,
+
   /// T-30 mốc hạng theo sàn của chủ cửa hàng (`/loyalty/tiers`, BE `ae83b09`).
   loyaltyTiers,
 
@@ -42,6 +45,7 @@ const connectedFeatures = {
   ApiFeature.marketplace,
   ApiFeature.loyalty,
   ApiFeature.loyaltyTiers,
+  ApiFeature.storefront,
   ApiFeature.subscription,
 };
 

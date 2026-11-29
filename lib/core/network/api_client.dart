@@ -159,8 +159,7 @@ class AuthInterceptor extends Interceptor {
   /// Mã BE gửi kèm 401 khi phiên bị thu hồi (khóa tài khoản / đổi quyền).
   static const revokedCode = 'TOKEN_REVOKED';
 
-  static bool _isPublic(RequestOptions o) =>
-      ApiPaths.public.any(o.path.endsWith);
+  static bool _isPublic(RequestOptions o) => ApiPaths.isPublic(o.path);
 
   @override
   Future<void> onRequest(

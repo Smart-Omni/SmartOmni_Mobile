@@ -20,6 +20,7 @@ Session sessionFromAuthResponse(JsonMap json) {
     userId: Json.asInt(info['id']) ?? 0,
     role: UserRole.fromBackend(info['role'] as String?),
     tenantId: Json.asInt(info['tenant_id']),
+    subdomain: Session.subdomainOf(info['subdomain'], token),
     email: info['email'] as String?,
     fullName: info['full_name'] as String?,
     expiresAt: JwtDecoder.expiry(token),

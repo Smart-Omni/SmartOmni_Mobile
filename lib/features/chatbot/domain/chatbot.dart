@@ -1,5 +1,5 @@
 import '../../../core/utils/text_fold.dart';
-import '../../products/domain/product.dart';
+import '../../storefront/domain/storefront_repository.dart';
 
 /// Câu trả lời của trợ lý C-12. Trợ lý chỉ tư vấn, không đặt hàng
 /// (docs/REQUIREMENTS.md: khách mua trên sàn).
@@ -13,7 +13,7 @@ class ChatReply {
   final String text;
 
   /// Sản phẩm gợi ý (thẻ bấm được → C-11), tối đa [maxSuggestions].
-  final List<Product> products;
+  final List<StorefrontProduct> products;
 
   /// Câu trả lời dự phòng: trợ lý không trả lời được (nền warningTint).
   final bool fallback;
@@ -22,7 +22,8 @@ class ChatReply {
 /// ⚠️ Backend chưa có API chatbot (`POST /api/storefront/chat`, docs/
 /// API_CONTRACT.md) -> mock.
 abstract interface class ChatbotRepository {
-  Future<ChatReply> ask(int tenantId, String question);
+  /// [subdomain]: cửa hàng đang xem (cùng nguồn sản phẩm với C-10).
+  Future<ChatReply> ask(String subdomain, String question);
 }
 
 const maxSuggestions = 3;
