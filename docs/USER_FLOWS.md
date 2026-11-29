@@ -36,7 +36,7 @@ flowchart TD
 | C-20 | Điểm & hạng + lịch sử + voucher | Customer | ✅ (mock) |
 | C-30 | Claim đơn | Customer | ✅ |
 | C-40 | Tài khoản | Customer | ✅ (khung) |
-| M-10 | Tổng quan (Staff: việc hôm nay / Admin: tổng quan cửa hàng) | Staff, Admin | ✅ (mock) |
+| M-10 | Tổng quan (Staff: việc hôm nay / Admin: tổng quan cửa hàng) | Staff, Admin | ✅ (cảnh báo AI: Sắp có) |
 | M-20 | Danh sách đơn | Staff, Admin | ✅ |
 | M-21 | Chi tiết đơn | Staff, Admin | ✅ |
 | M-22 | In vận đơn | Staff, Admin | 🟡 |
@@ -159,7 +159,7 @@ Thanh điều hướng dưới: **Tổng quan · Đơn hàng · Sản phẩm · 
 - Thẻ số liệu: Đơn hôm nay, **Chờ xử lý**, SKU sắp hết. (Staff **không** thấy doanh thu.)
 - **Cảnh báo AI**: sắp hết hàng, giá chênh lệch bất thường giữa sàn, nhu cầu tăng. Bấm cảnh báo → màn liên quan (SKU / sản phẩm) - *cần thiết kế điều hướng*.
 - (Sau) Banner cảnh báo **kết nối sàn lỗi / hết quyền**.
-- API: 🟡 dashboard, 🟡 `GET /api/ai/alerts`.
+- API: ✅ `GET /api/v1/orders`, `GET /api/v1/inventory` (đếm ô), 🟡 `GET /api/v1/ai/alerts` (chưa có: "Sắp có").
 
 ### F-S2. Xử lý đơn hàng
 ```mermaid
@@ -230,10 +230,10 @@ Hồ sơ (email, role, cửa hàng, môi trường), AI dự báo, Hộp thư �
 Có **toàn bộ flow của Staff**, thêm:
 
 ### F-T1. Tổng quan cửa hàng (M-10 bản Admin)
-- Thẻ số liệu như Staff + **Doanh thu hôm nay**.
-- **Doanh thu theo kênh** (Shopee vs TikTok Shop).
-- (Ưu tiên tiếp theo của dự án) biểu đồ doanh thu 7/30 ngày, top sản phẩm, tỷ lệ hủy/hoàn, **AI tư vấn chiến lược kinh doanh**.
-- API 🟡 (chưa có BI).
+- Thẻ việc: Chờ xử lý, SKU sắp hết.
+- Doanh thu theo kỳ **7 / 30 / 90 ngày**: doanh thu, số đơn, giá trị TB đơn, hoàn tiền; biểu đồ 2 đường Shopee / TikTok Shop; theo sàn (tỷ lệ hủy, so với kỳ trước, dự kiến nhận); top 5 sản phẩm.
+- (Sau) **AI tư vấn chiến lược kinh doanh**.
+- API ✅ `GET /api/v1/ai/insights/sales?periodDays=` (BE `ae83b09`).
 
 ### F-T2. Kết nối sàn (T-10)
 | Bước | Nội dung | API |
