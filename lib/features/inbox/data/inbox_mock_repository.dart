@@ -3,6 +3,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../../orders/domain/order.dart';
 import '../domain/inbox.dart';
+import '../../../l10n/l10n.dart';
 
 /// Hộp thư mẫu: backend chưa có API tin nhắn sàn (docs/API_CONTRACT.md).
 /// Hội thoại có đơn liên quan dùng id và tên khách của đơn mẫu
@@ -190,9 +191,9 @@ class InboxMockRepository implements InboxRepository {
 
   Conversation _find(int id) =>
       _conversations[id] ??
-      (throw const ApiException(
+      (throw ApiException(
         type: ApiErrorType.notFound,
-        message: 'Không tìm thấy hội thoại.',
+        message: appL10n.inboxConversationNotFound,
       ));
 
   @override
@@ -254,7 +255,7 @@ class InboxMockRepository implements InboxRepository {
     if (!canAttachOrder(c, order)) {
       throw ApiException(
         type: ApiErrorType.validation,
-        message: 'Chỉ gắn được đơn ${c.platform.label}.',
+        message: appL10n.inboxOnlyPlatformOrder(c.platform.label),
       );
     }
     _conversations[c.id] = c.copyWith(orderId: order.id);

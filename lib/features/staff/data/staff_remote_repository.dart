@@ -4,6 +4,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../domain/staff.dart';
+import '../../../l10n/l10n.dart';
 
 /// T-20 qua `UserController` của BE (chỉ `TENANT_ADMIN` gọi được). BE tự lọc
 /// theo tenant của người gọi.
@@ -86,7 +87,7 @@ class StaffRemoteRepository implements StaffRepository {
   @override
   Future<StaffMember> setActive(int id, {required bool active}) async {
     if (_ownerIds.contains(id)) {
-      throw StateError('Không khóa được chủ cửa hàng');
+      throw StateError(appL10n.staffCantLockOwner);
     }
     try {
       final res = await _dio.patch<Object?>(

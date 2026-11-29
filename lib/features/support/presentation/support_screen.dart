@@ -7,6 +7,7 @@ import '../../../core/design/design.dart';
 import '../../../core/utils/formatters.dart';
 import '../domain/support.dart';
 import 'support_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// T-50 Yêu cầu hỗ trợ (chỉ Tenant Admin, chặn ở `resolveRedirect`).
 ///
@@ -38,7 +39,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     if (created == null || !mounted) return;
     setState(() => _showDone = false);
     if (_scroll.hasClients) _scroll.jumpTo(0);
-    showSoToast(context, 'Đã gửi yêu cầu ${created.code}');
+    showSoToast(context, context.l10n.supportSent(created.code));
   }
 
   @override
@@ -50,11 +51,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     return SoScaffold(
       controller: _scroll,
       scrollable: tickets != null || async.hasError,
-      appBar: const SoAppBar(title: 'Yêu cầu hỗ trợ'),
+      appBar: SoAppBar(title: context.l10n.moreSupport),
       bottomBar: SoActionBar(
         primary: SoButton(
           key: const Key('ticket_create'),
-          label: 'Tạo yêu cầu',
+          label: context.l10n.supportCreate,
           icon: LucideIcons.plus,
           onPressed: _create,
         ),
@@ -64,9 +65,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           padding: SoSpace.page,
           sliver: SliverList.list(
             children: [
-              const SoMockBanner(
-                message: 'Yêu cầu là dữ liệu mẫu, chưa gửi tới đội hỗ trợ.',
-              ),
+              SoMockBanner(message: context.l10n.supportMockNote),
               const SizedBox(height: SoSpace.s16),
               SoSegmented<bool>(
                 key: const Key('ticket_tabs'),
@@ -76,14 +75,14 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                   SoSegment(
                     value: false,
                     label: tickets == null
-                        ? 'Chưa xong'
-                        : 'Chưa xong · ${open.length}',
+                        ? context.l10n.supportOpen
+                        : context.l10n.supportOpenCount(open.length),
                   ),
                   SoSegment(
                     value: true,
                     label: tickets == null
-                        ? 'Đã giải quyết'
-                        : 'Đã giải quyết · ${done.length}',
+                        ? context.l10n.inboxResolved
+                        : context.l10n.supportResolvedCount(done.length),
                   ),
                 ],
               ),
@@ -93,8 +92,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               else if (async.hasError && !async.isLoading)
                 SoEmptyState.error(
                   key: const Key('ticket_error'),
-                  title: 'Không tải được yêu cầu hỗ trợ',
-                  message: 'Kiểm tra kết nối mạng rồi thử lại.',
+                  title: context.l10n.supportLoadFailed,
+                  message: context.l10n.errCheckConnection,
                   onAction: () => ref.invalidate(supportTicketsProvider),
                 )
               else
@@ -120,9 +119,9 @@ class _List extends StatelessWidget {
         key: const Key('ticket_empty'),
         icon: LucideIcons.lifeBuoy,
         title: done
-            ? 'Chưa có yêu cầu nào được giải quyết'
-            : 'Không có yêu cầu nào đang chờ',
-        message: done ? null : 'Gặp vấn đề thì bấm Tạo yêu cầu.',
+            ? context.l10n.supportNoResolved
+            : context.l10n.supportNoOpen,
+        message: done ? null : context.l10n.supportEmptyHint,
       );
     }
     return SoListGroup(
@@ -181,13 +180,13 @@ class _TicketRow extends StatelessWidget {
           const SizedBox(height: SoSpace.s4),
           Text.rich(
             reply == null
-                ? const TextSpan(text: 'Chưa có trả lời')
+                ? TextSpan(text: context.l10n.supportNoReply)
                 : TextSpan(
                     children: [
                       TextSpan(
                         text: reply.author == ReplyAuthor.support
-                            ? 'Hỗ trợ: '
-                            : 'Bạn: ',
+                            ? context.l10n.supportReplyPrefix
+                            : context.l10n.youPrefix,
                         style: TextStyle(
                           color: c.ink,
                           fontWeight: FontWeight.w600,
@@ -256,15 +255,15 @@ class _CreateTicketSheetState extends ConsumerState<_CreateTicketSheet> {
     return Form(
       key: _formKey,
       child: SoBottomSheet(
-        title: 'Tạo yêu cầu hỗ trợ',
+        title: context.l10n.supportCreateTitle,
         secondary: SoButton.secondary(
           key: const Key('ticket_cancel'),
-          label: 'Hủy',
+          label: context.l10n.cancel,
           onPressed: _busy ? null : () => Navigator.pop(context),
         ),
         primary: SoButton(
           key: const Key('ticket_submit'),
-          label: 'Gửi yêu cầu',
+          label: context.l10n.supportSend,
           loading: _busy,
           onPressed: _submit,
         ),
@@ -272,18 +271,18 @@ class _CreateTicketSheetState extends ConsumerState<_CreateTicketSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_failed) ...[
-              const SoBanner(
-                key: Key('ticket_submit_error'),
+              SoBanner(
+                key: const Key('ticket_submit_error'),
                 tone: SoBannerTone.danger,
-                title: 'Chưa gửi được yêu cầu',
-                message: 'Kiểm tra kết nối mạng rồi thử lại.',
+                title: context.l10n.supportSendFailed,
+                message: context.l10n.errCheckConnection,
               ),
               const SizedBox(height: SoSpace.s16),
             ],
             SoTextField(
               key: const Key('ticket_title'),
-              label: 'Tiêu đề',
-              hint: 'Vd: Đơn TikTok Shop không về app',
+              label: context.l10n.supportTitleField,
+              hint: context.l10n.supportTitleHint,
               controller: _title,
               textInputAction: TextInputAction.next,
               inputFormatters: [
@@ -294,8 +293,8 @@ class _CreateTicketSheetState extends ConsumerState<_CreateTicketSheet> {
             const SizedBox(height: SoSpace.s16),
             SoTextField(
               key: const Key('ticket_description'),
-              label: 'Mô tả',
-              hint: 'Chuyện gì xảy ra, từ khi nào, mã đơn hoặc SKU liên quan',
+              label: context.l10n.productDescription,
+              hint: context.l10n.supportDescriptionHint,
               controller: _description,
               maxLines: 4,
               keyboardType: TextInputType.multiline,

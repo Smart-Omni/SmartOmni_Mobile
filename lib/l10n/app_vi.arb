@@ -1175,5 +1175,206 @@
     "placeholders": {
       "length": {}
     }
-  }
+  },
+  "inboxAttachTitle": "Gắn đơn vào hội thoại",
+  "inboxAttach": "Gắn đơn",
+  "inboxAttachFailed": "Chưa gắn được đơn",
+  "inboxAttachHint": "Nhập mã đơn {label}",
+  "@inboxAttachHint": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "inboxAttachNoOrders": "Chưa có đơn {label} nào.",
+  "@inboxAttachNoOrders": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "inboxAttachNoMatch": "Không có đơn khớp mã này.",
+  "inboxAttachLoadFailed": "Không tải được danh sách đơn",
+  "inboxMarkedResolved": "Đã đánh dấu đã giải quyết",
+  "inboxOrderLinked": "Đã gắn đơn {platformOrderId}",
+  "@inboxOrderLinked": {
+    "placeholders": {
+      "platformOrderId": {}
+    }
+  },
+  "inboxConversation": "Hội thoại",
+  "inboxResolved": "Đã giải quyết",
+  "inboxPhotoSoon": "Gửi ảnh sắp có",
+  "inboxMockNote": "Tin nhắn là dữ liệu mẫu, backend chưa có API.",
+  "inboxComplaintLocked": "Nhãn khiếu nại đã khóa, chỉ bỏ khi đánh dấu Đã giải quyết.",
+  "inboxMessagesLoadFailed": "Không tải được tin nhắn",
+  "inboxConversationLoadFailed": "Không tải được hội thoại",
+  "inboxRelatedOrder": "Đơn liên quan",
+  "inboxChange": "Đổi",
+  "inboxNoOrder": "Chưa gắn đơn",
+  "inboxNoOrderHint": "Gắn đơn để xem trạng thái khi trả lời khách.",
+  "you": "Bạn",
+  "inboxSending": "Đang gửi…",
+  "inboxSent": "Đã gửi",
+  "inboxUnknownSent": "Chưa rõ đã gửi chưa · đối soát trước khi gửi lại",
+  "inboxUnsupported": "Không xem được nội dung này",
+  "inboxLoadFailed": "Không tải được hộp thư",
+  "inboxComplaint": "Khiếu nại",
+  "inboxAwaitingReply": "Chưa trả lời",
+  "inboxNeedsReview": "Cần kiểm tra",
+  "inboxNoMatch": "Không có hội thoại phù hợp",
+  "inboxNoMatchHint": "Thử chọn bộ lọc khác.",
+  "inboxEmpty": "Chưa có tin nhắn nào",
+  "inboxEmptyHint": "Tin nhắn của khách trên Shopee và TikTok Shop sẽ hiện ở đây.",
+  "inboxOverdue": "Khiếu nại · đã quá hạn phản hồi ({when})",
+  "@inboxOverdue": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "inboxReplyBy": "Khiếu nại · phản hồi trước {when}",
+  "@inboxReplyBy": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "staffLockTitle": "Khóa tài khoản {displayName}?",
+  "@staffLockTitle": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffUnlockTitle": "Mở khóa {displayName}?",
+  "@staffUnlockTitle": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffLock": "Khóa tài khoản",
+  "staffUnlock": "Mở khóa",
+  "staffLockMessage": "{email} sẽ không đăng nhập được vào SmartOmni. Đơn và tin nhắn đã xử lý vẫn giữ nguyên.",
+  "@staffLockMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "staffUnlockMessage": "{email} đăng nhập lại được bằng mật khẩu cũ.",
+  "@staffUnlockMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "staffLocked": "Đã khóa {displayName}",
+  "@staffLocked": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffUnlocked": "Đã mở khóa {displayName}",
+  "@staffUnlocked": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffLockFailed": "Chưa khóa được. {reason}",
+  "@staffLockFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "staffUnlockFailed": "Chưa mở khóa được. {reason}",
+  "@staffUnlockFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "staffAdded": "Đã thêm {email}",
+  "@staffAdded": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "staffAdd": "Thêm nhân viên",
+  "staffMockNote": "Danh sách mẫu, backend chưa có API nhân viên.",
+  "staffLoadFailed": "Không tải được danh sách nhân viên",
+  "staffCount": "Nhân viên · {length}",
+  "@staffCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "staffEmpty": "Chưa có nhân viên. Bấm Thêm nhân viên để mời người cùng xử lý đơn.",
+  "staffActive": "Đang hoạt động",
+  "staffLockedStatus": "Đã khóa",
+  "staffEmailTaken": "Email này đã có trong cửa hàng",
+  "staffAddFailed": "Chưa thêm được nhân viên",
+  "staffTempPassword": "Mật khẩu tạm",
+  "staffTempPasswordHelp": "Từ 6 đến 100 ký tự",
+  "passwordShow": "Hiện mật khẩu",
+  "passwordHide": "Ẩn mật khẩu",
+  "staffSendCredentials": "Gửi thông tin đăng nhập",
+  "staffSendCredentialsHelp": "Gửi email và mật khẩu tạm cho nhân viên để họ đăng nhập.",
+  "supportSent": "Đã gửi yêu cầu {code}",
+  "@supportSent": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "supportCreate": "Tạo yêu cầu",
+  "supportMockNote": "Yêu cầu là dữ liệu mẫu, chưa gửi tới đội hỗ trợ.",
+  "supportOpen": "Chưa xong",
+  "supportOpenCount": "Chưa xong · {length}",
+  "@supportOpenCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "supportResolvedCount": "Đã giải quyết · {length}",
+  "@supportResolvedCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "supportLoadFailed": "Không tải được yêu cầu hỗ trợ",
+  "supportNoResolved": "Chưa có yêu cầu nào được giải quyết",
+  "supportNoOpen": "Không có yêu cầu nào đang chờ",
+  "supportEmptyHint": "Gặp vấn đề thì bấm Tạo yêu cầu.",
+  "supportNoReply": "Chưa có trả lời",
+  "supportReplyPrefix": "Hỗ trợ: ",
+  "youPrefix": "Bạn: ",
+  "supportCreateTitle": "Tạo yêu cầu hỗ trợ",
+  "supportSend": "Gửi yêu cầu",
+  "supportSendFailed": "Chưa gửi được yêu cầu",
+  "supportTitleField": "Tiêu đề",
+  "supportTitleHint": "Vd: Đơn TikTok Shop không về app",
+  "supportDescriptionHint": "Chuyện gì xảy ra, từ khi nào, mã đơn hoặc SKU liên quan",
+  "supportTitleRequired": "Tiêu đề không được để trống",
+  "supportTitleMax": "Tiêu đề tối đa {ticketTitleMax} ký tự",
+  "@supportTitleMax": {
+    "placeholders": {
+      "ticketTitleMax": {}
+    }
+  },
+  "supportDescriptionRequired": "Mô tả không được để trống",
+  "supportDescriptionMax": "Mô tả tối đa {ticketDescriptionMax} ký tự",
+  "@supportDescriptionMax": {
+    "placeholders": {
+      "ticketDescriptionMax": {}
+    }
+  },
+  "staffLockIdFailed": "Không khóa được tài khoản {id}",
+  "@staffLockIdFailed": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "staffCantLockOwner": "Không khóa được chủ cửa hàng",
+  "inboxConversationNotFound": "Không tìm thấy hội thoại.",
+  "inboxOnlyPlatformOrder": "Chỉ gắn được đơn {label}.",
+  "@inboxOnlyPlatformOrder": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "ticketStatusOpen": "Mở",
+  "ticketStatusInProgress": "Đang xử lý",
+  "ticketStatusResolved": "Đã giải quyết"
 }

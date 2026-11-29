@@ -1,5 +1,6 @@
 import '../../../core/utils/mock_delay.dart';
 import '../domain/staff.dart';
+import '../../../l10n/l10n.dart';
 
 /// Danh sách mẫu khớp tài khoản demo (admin@, staff@, disabled@demo.vn).
 /// Khóa / thêm chỉ đổi danh sách trong phiên chạy app, không ảnh hưởng đăng
@@ -50,7 +51,7 @@ class StaffMockRepository implements StaffRepository {
     await MockDelay.short();
     final i = _members.indexWhere((m) => m.id == id);
     if (i < 0 || !canToggleStaff(_members[i])) {
-      throw StateError('Không khóa được tài khoản $id');
+      throw StateError(appL10n.staffLockIdFailed(id));
     }
     return _members[i] = _members[i].copyWith(active: active);
   }
