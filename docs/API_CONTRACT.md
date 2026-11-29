@@ -173,9 +173,9 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 - BE chỉ trả sản phẩm `active` có ít nhất một offer (link có giá, shop `connected`, listing đang bán). Sản phẩm hết hàng **vẫn trả**: app ghi "Hết hàng" ở C-10, C-11 tắt nút mua.
 - C-11: nút "Mua trên Shopee / TikTok Shop" theo biến thể đang chọn, mở `offer.url` bằng `url_launcher` (`LaunchMode.externalApplication`); tắt khi `available = false` hoặc `url = null`.
 - **Không gắn token** (`ApiPaths.isPublic`, tiền tố `/api/v1/products/public/`): `JwtAuthenticationFilter` vẫn từ chối token hết hạn kể cả ở path `permitAll`. 401 ở path này không làm app refresh / đăng xuất.
-- `subdomain`: khi dùng BE thật lấy từ phiên của khách (`user_info.subdomain`, thiếu thì claim `subdomain` của JWT). Đổi cửa hàng ở C-00 (còn mock) không đổi C-10 (như L6). Chế độ mock lấy mã cửa hàng đang chọn ở C-00.
+- `subdomain`: khi dùng BE thật lấy từ phiên của khách (`user_info.subdomain`, thiếu thì claim `subdomain` của JWT). Chế độ mock lấy mã cửa hàng đang chọn ở C-00. **Cùng gốc với lỗi L6:** BE gắn khách với một tenant trong JWT (loyalty đọc `TenantContext` từ JWT, storefront app lấy `subdomain` từ JWT), nên khách chỉ xem được C-10 / C-20 của cửa hàng trong JWT; đổi cửa hàng ở C-00 (còn mock) không đổi C-10. Sửa L6 (BE có API cửa hàng của khách / cấp JWT theo cửa hàng) thì C-10 dùng subdomain của cửa hàng đang chọn.
 - 404 (subdomain sai / không có, cửa hàng không `active`, sản phẩm ẩn / của cửa hàng khác / hết offer) → câu tiếng Việt (arb `storefrontErrStoreNotFound`, `storefrontErrProductNotFound`).
-- C-12 Trợ lý (vẫn mock) gợi ý từ cùng nguồn sản phẩm của C-10, nên khi dùng BE thật bấm gợi ý mở đúng sản phẩm thật.
+- C-12 Trợ lý (vẫn mock, chưa có API chatbot) lấy gợi ý từ trang đầu của cùng `StorefrontRepository` với C-10: khi dùng BE thật gợi ý là sản phẩm thật, bấm mở đúng C-11. Catalog lỗi thì không gợi ý (không thay bằng sản phẩm mẫu).
 
 ### Mốc hạng theo sàn (BE `ae83b09`)
 
@@ -211,7 +211,7 @@ DTO app đọc:
 | L3 | C-20 Lịch sử điểm | `GET /api/v1/loyalty/me/claims` | Không có mã đơn trên sàn và sàn | App tạm hiện "Đơn #<orderId>" (id nội bộ), ẩn nhãn sàn. Đề xuất thêm `platformOrderCode`, `platform` |
 | L4 | C-20 Voucher đã nhận | `GET /api/v1/loyalty/me/vouchers` | Không có sàn dùng voucher và hạn dùng | App ẩn nhãn sàn và hạn dùng. Đề xuất thêm `platform`, `expiresAt` |
 | L5 ✅ Đã rõ | C-20 Thẻ hạng | `GET /api/v1/loyalty/me` | Không phải lỗi. Câu hỏi: hạng thấp nhất BE trả `null` hay tên khác "Standard"? | `LoyaltyTierCalculator` luôn trả `"Standard"` (kể cả khách chưa có tài khoản điểm: 0 điểm), không trả `null`. App map về `LoyaltyTier.standard`; phòng hờ `tier` thiếu / lạ thì tự tính theo `totalPoints` |
-| L6 | C-00 đổi cửa hàng → C-20 | mọi `/api/v1/loyalty/me*` | Tenant lấy từ JWT nên chỉ xem được cửa hàng đã đăng ký; khách không có cách xem điểm ở cửa hàng khác | C-00 còn mock: đổi cửa hàng ở C-00 không đổi dữ liệu C-20 khi dùng BE thật. Cần quyết định: một tài khoản mỗi cửa hàng (bỏ C-00) hay tách khách khỏi tenant (mục 4.5 ý 7) |
+| L6 | C-00 đổi cửa hàng → C-20, C-10 / C-11 | mọi `/api/v1/loyalty/me*`; storefront dùng `subdomain` trong JWT | Tenant lấy từ JWT nên chỉ xem được cửa hàng đã đăng ký; khách không có cách xem điểm ở cửa hàng khác | C-00 còn mock: đổi cửa hàng ở C-00 không đổi dữ liệu C-20 khi dùng BE thật. Cần quyết định: một tài khoản mỗi cửa hàng (bỏ C-00) hay tách khách khỏi tenant (mục 4.5 ý 7) |
 
 ### Gói dịch vụ (BE `f9495df`): P1–P7
 

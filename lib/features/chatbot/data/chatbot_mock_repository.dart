@@ -14,10 +14,14 @@ class ChatbotMockRepository implements ChatbotRepository {
   @override
   Future<ChatReply> ask(String subdomain, String question) async {
     await MockDelay.short();
-    final products = (await _storefront.listProducts(
-      subdomain,
-      size: 50,
-    )).items;
+    // Gợi ý lấy từ trang đầu của catalog C-10 (BE thật thì là sản phẩm thật).
+    // Catalog lỗi: không gợi ý gì, tuyệt đối không thay bằng sản phẩm mẫu.
+    List<StorefrontProduct> products;
+    try {
+      products = (await _storefront.listProducts(subdomain, page: 0)).items;
+    } on Object {
+      products = const [];
+    }
     final found = _match(products, question);
     if (isOrderIntent(question)) {
       return ChatReply(
