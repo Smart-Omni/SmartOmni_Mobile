@@ -250,5 +250,54 @@
     }
   },
   "mockDataFeatureNote": "Dữ liệu mẫu - backend chưa có API cho chức năng này.",
-  "valFieldDefault": "Trường này"
+  "valFieldDefault": "Trường này",
+  "authSuperAdminWebOnly": "Tài khoản này không dùng được trên app mobile. Vui lòng đăng nhập Super Admin Console trên web.",
+  "authSessionExpiredRelogin": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "authSessionRevoked": "Phiên đăng nhập đã bị thu hồi (tài khoản bị khóa hoặc đổi quyền). Vui lòng đăng nhập lại.",
+  "errCheckConnection": "Kiểm tra kết nối mạng rồi thử lại.",
+  "otpResent": "Đã gửi mã mới tới {email}.",
+  "@otpResent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpWrongAttempts": "Mã không đúng. Bạn còn {value} lần thử.",
+  "@otpWrongAttempts": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "otpTooManyAttempts": "Bạn đã nhập sai quá nhiều lần. Hãy gửi lại mã.",
+  "otpTitle": "Xác minh email",
+  "otpNoRegistration": "Chưa có thông tin đăng ký",
+  "otpBackToRegister": "Về Đăng ký",
+  "otpVerify": "Xác minh",
+  "otpMockHint": "Mã OTP mẫu: {otp}.",
+  "@otpMockHint": {
+    "placeholders": {
+      "otp": {}
+    }
+  },
+  "otpSentToPrefix": "Nhập mã 6 số đã gửi tới ",
+  "otpResendIn": "Gửi lại sau {value}",
+  "@otpResendIn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "otpResend": "Gửi lại mã",
+  "otpYouWillJoin": "Bạn sẽ tham gia",
+  "otpFieldLabel": "Mã OTP 6 số",
+  "registerTitle": "Tạo tài khoản khách",
+  "registerSubmit": "Tạo tài khoản",
+  "registerHaveAccount": "Đã có tài khoản? Đăng nhập",
+  "registerMockHint": "Thử mã SHOPDEMO, HOAMOC hoặc BEPXINH. Email demo (vd. customer@demo.vn) đã có tài khoản.",
+  "registerShopCodeHelp": "Nhập mã của cửa hàng bạn mua. Cửa hàng khác thêm sau khi đã có tài khoản.",
+  "registerFullName": "Họ tên",
+  "registerFullNameHint": "Vd: Nguyễn Văn An",
+  "registerAgreeTerms": "Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.",
+  "registerAgreeRequired": "Hãy đồng ý điều khoản để tạo tài khoản.",
+  "registerErrEmailTaken": "Email này đã có tài khoản.",
+  "registerErrShopNotFound": "Không tìm thấy cửa hàng với mã này.",
+  "registerErrSessionGone": "Phiên đăng ký đã hết. Hãy đăng ký lại."
 }

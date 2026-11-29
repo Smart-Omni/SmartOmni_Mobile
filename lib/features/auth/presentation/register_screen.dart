@@ -94,7 +94,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           showSoToast(context, f.message);
       }
     } catch (_) {
-      if (mounted) showSoToast(context, 'Kiểm tra kết nối mạng rồi thử lại.');
+      if (mounted) showSoToast(context, context.l10n.errCheckConnection);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -120,18 +120,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Form(
       key: _formKey,
       child: SoScaffold(
-        appBar: const SoAppBar(title: 'Tạo tài khoản khách'),
+        appBar: SoAppBar(title: context.l10n.registerTitle),
         bottomBar: SoActionBar(
           stacked: true,
           primary: SoButton(
             key: const Key('register_submit'),
-            label: 'Tạo tài khoản',
+            label: context.l10n.registerSubmit,
             loading: _busy,
             onPressed: _submit,
           ),
           secondary: SoButton.ghost(
             key: const Key('register_login'),
-            label: 'Đã có tài khoản? Đăng nhập',
+            label: context.l10n.registerHaveAccount,
             onPressed: _busy ? null : _backToLogin,
           ),
         ),
@@ -145,16 +145,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (!remote) ...[
-                      const SoMockBanner(
-                        message:
-                            'Thử mã SHOPDEMO, HOAMOC hoặc BEPXINH. Email demo '
-                            '(vd. customer@demo.vn) đã có tài khoản.',
-                      ),
+                      SoMockBanner(message: context.l10n.registerMockHint),
                       const SizedBox(height: SoSpace.s16),
                     ],
                     Text(
-                      'Nhập mã của cửa hàng bạn mua. Cửa hàng khác thêm sau '
-                      'khi đã có tài khoản.',
+                      context.l10n.registerShopCodeHelp,
                       style: context.textTheme.bodyMedium?.copyWith(
                         color: c.ink2,
                       ),
@@ -166,7 +161,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: remote
                           ? SoTextField(
                               key: const Key('register_shop_code'),
-                              label: 'Mã cửa hàng',
+                              label: context.l10n.valShopCodeField,
                               controller: _shopCtrl,
                               hint: 'Vd: shopdemo',
                               mono: true,
@@ -193,13 +188,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         children: [
                           SoTextField(
                             key: const Key('register_name'),
-                            label: 'Họ tên',
+                            label: context.l10n.registerFullName,
                             controller: _nameCtrl,
-                            hint: 'Vd: Nguyễn Văn An',
+                            hint: context.l10n.registerFullNameHint,
                             autofillHints: const [AutofillHints.name],
                             textInputAction: TextInputAction.next,
-                            validator: (v) =>
-                                Validators.required(v, field: 'Họ tên'),
+                            validator: (v) => Validators.required(
+                              v,
+                              field: context.l10n.registerFullName,
+                            ),
                           ),
                           const SizedBox(height: SoSpace.s16),
                           SoTextField(
@@ -222,7 +219,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(height: SoSpace.s16),
                           SoTextField(
                             key: const Key('register_phone'),
-                            label: 'Số điện thoại',
+                            label: context.l10n.valPhoneField,
                             controller: _phoneCtrl,
                             hint: 'Vd: 0901234567',
                             keyboardType: TextInputType.phone,
@@ -312,8 +309,7 @@ class _TermsRow extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    'Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền '
-                    'riêng tư.',
+                    context.l10n.registerAgreeTerms,
                     style: context.textTheme.bodyMedium,
                   ),
                 ),
@@ -325,7 +321,7 @@ class _TermsRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: SoSize.touch),
             child: Text(
-              'Hãy đồng ý điều khoản để tạo tài khoản.',
+              context.l10n.registerAgreeRequired,
               key: const Key('register_terms_error'),
               style: context.textTheme.bodySmall?.copyWith(color: c.danger),
             ),

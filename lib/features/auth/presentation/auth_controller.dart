@@ -17,6 +17,7 @@ import '../data/registration_remote_repository.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import '../domain/registration.dart';
+import '../../../l10n/l10n.dart';
 
 /// Tài khoản khách đăng ký mới ở chế độ mock, dùng chung cho đăng nhập,
 /// đăng ký, cửa hàng và điểm mock.
@@ -142,10 +143,9 @@ class AuthController extends Notifier<AuthState> {
     }
 
     if (!session.role.isSupportedOnMobile) {
-      throw const LoginFailure(
+      throw LoginFailure(
         LoginFailureKind.superAdmin,
-        'Tài khoản này không dùng được trên app mobile. '
-        'Vui lòng đăng nhập Super Admin Console trên web.',
+        appL10n.authSuperAdminWebOnly,
       );
     }
 
@@ -188,11 +188,8 @@ class AuthController extends Notifier<AuthState> {
     await _storage.clear();
     state = Unauthenticated(
       reason: switch (reason) {
-        SessionEndReason.expired =>
-          'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-        SessionEndReason.revoked =>
-          'Phiên đăng nhập đã bị thu hồi (tài khoản bị khóa hoặc đổi quyền). '
-              'Vui lòng đăng nhập lại.',
+        SessionEndReason.expired => appL10n.authSessionExpiredRelogin,
+        SessionEndReason.revoked => appL10n.authSessionRevoked,
       },
     );
   }
