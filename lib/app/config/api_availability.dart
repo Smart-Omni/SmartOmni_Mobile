@@ -11,6 +11,10 @@ enum ApiFeature {
   products,
   inventory,
   aiForecast,
+
+  /// M-10 Admin: doanh thu, đơn, hoàn tiền, theo sàn, top sản phẩm
+  /// (`GET /api/v1/ai/insights/sales`, BE `ae83b09`).
+  salesInsights,
   marketplace,
 
   /// C-20 cho khách: thẻ hạng, lịch sử điểm, voucher. C-30 claim vẫn mock.
@@ -31,6 +35,7 @@ const connectedFeatures = {
   ApiFeature.inventory,
   ApiFeature.orders,
   ApiFeature.aiForecast,
+  ApiFeature.salesInsights,
   ApiFeature.marketplace,
   ApiFeature.loyalty,
   ApiFeature.subscription,

@@ -1,11 +1,16 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
 import '../../../core/utils/formatters.dart';
-import '../data/dashboard_data.dart';
+import '../domain/sales_insights.dart';
 
-/// Thẻ đặc (SoShape.card), dùng cho các thẻ biểu đồ.
+/// Thẻ đặc (SoShape.card), dùng cho các thẻ số liệu của M-10.
 class DashboardCard extends StatelessWidget {
   const DashboardCard({super.key, required this.child});
 
@@ -22,239 +27,459 @@ class DashboardCard extends StatelessWidget {
   }
 }
 
-/// Doanh thu theo kênh: mỗi sàn một thanh capsule brand trên rãnh fill
-/// + % + số tiền.
-/// Màu không phân biệt sàn (cùng brand); sàn được nhận ra qua nhãn.
-class RevenueByChannelCard extends StatelessWidget {
-  const RevenueByChannelCard({super.key, required this.summary});
+/// Doanh thu theo ngày, 2 đường: Shopee (brand, liền) và TikTok Shop (ink2,
+/// nét đứt). Màu sàn chỉ ở chấm 8px của [SoChannelTag] trong chú thích
+/// (DESIGN.md mục 2); hai đường phân biệt bằng màu brand/ink2 và kiểu nét.
+///
+/// Điểm có doanh thu `null` thì đường bị ngắt tại đó (không vẽ như 0).
+class SalesLineChart extends StatelessWidget {
+  const SalesLineChart({super.key, required this.points});
 
-  final DashboardSummary summary;
+  final List<SalesPoint> points;
+
+  static const _height = 132.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
+    final values = [
+      for (final p in points) ...[?p.shopeeSales, ?p.tiktokSales],
+    ];
+    final max = values.fold<double>(0, math.max);
+    final labelStyle = context.textTheme.bodySmall?.copyWith(color: c.ink2);
+    // Nhãn dài ("01/11–05/11") thì chỉ ghi điểm đầu và cuối.
+    final showAll =
+        points.length <= 7 && points.every((p) => p.label.length <= 3);
+    final description = [
+      for (final p in points)
+        '${p.label}: Shopee ${Formatters.vnd(p.shopeeSales)}, '
+            'TikTok Shop ${Formatters.vnd(p.tiktokSales)}',
+    ].join('; ');
+
     return DashboardCard(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (i, platform) in Platform.values.indexed) ...[
-            if (i > 0) const SizedBox(height: SoSpace.s16),
-            Row(
-              children: [
-                Expanded(child: SoChannelTag(platform: platform)),
-                Text(
-                  Formatters.vnd(summary.revenueByChannel[platform] ?? 0),
-                  style: context.soText.money,
+          Wrap(
+            spacing: SoSpace.s16,
+            runSpacing: SoSpace.s4,
+            children: [
+              for (final p in Platform.values)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomPaint(
+                      size: const Size(20, 8),
+                      painter: _LegendPainter(
+                        color: _lineColor(c, p),
+                        dashed: p == Platform.tiktokShop,
+                      ),
+                    ),
+                    const SizedBox(width: SoSpace.s4),
+                    SoChannelTag(platform: p),
+                  ],
                 ),
-              ],
+            ],
+          ),
+          const SizedBox(height: SoSpace.s12),
+          if (points.isEmpty || max <= 0)
+            SizedBox(
+              height: _height,
+              child: Center(
+                child: Text(
+                  'Chưa có doanh thu trong kỳ này.',
+                  key: const Key('sales_chart_empty'),
+                  style: labelStyle,
+                ),
+              ),
+            )
+          else ...[
+            Text(Formatters.compactVnd(max), style: labelStyle),
+            const SizedBox(height: SoSpace.s4),
+            Semantics(
+              label: 'Doanh thu theo ngày. $description',
+              excludeSemantics: true,
+              child: CustomPaint(
+                key: const Key('sales_chart'),
+                size: const Size(double.infinity, _height),
+                painter: _LinePainter(
+                  points: points,
+                  max: max,
+                  grid: c.fillStrong,
+                  colors: {
+                    for (final p in Platform.values) p: _lineColor(c, p),
+                  },
+                ),
+              ),
             ),
             const SizedBox(height: SoSpace.s8),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 8,
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: c.fill,
-                        shape: SoShape.squircle(SoRadius.capsuleAll),
-                      ),
-                      // Phần tô cũng là capsule nên đầu phải tròn.
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: summary.channelShare(platform),
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: c.brand,
-                            shape: SoShape.squircle(SoRadius.capsuleAll),
-                          ),
-                        ),
+            if (showAll)
+              Row(
+                children: [
+                  for (final p in points)
+                    Expanded(
+                      child: Text(
+                        p.label,
+                        textAlign: TextAlign.center,
+                        style: labelStyle,
                       ),
                     ),
-                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Text(points.first.label, style: labelStyle),
+                  const Spacer(),
+                  Text(points.last.label, style: labelStyle),
+                ],
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static Color _lineColor(SoColors c, Platform p) => switch (p) {
+    Platform.shopee => c.brand,
+    Platform.tiktokShop => c.ink2,
+  };
+}
+
+Path _dashed(Path source, {double dash = 5, double gap = 4}) {
+  final out = Path();
+  for (final PathMetric m in source.computeMetrics()) {
+    var d = 0.0;
+    while (d < m.length) {
+      out.addPath(m.extractPath(d, math.min(d + dash, m.length)), Offset.zero);
+      d += dash + gap;
+    }
+  }
+  return out;
+}
+
+class _LegendPainter extends CustomPainter {
+  _LegendPainter({required this.color, required this.dashed});
+
+  final Color color;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    final path = Path()
+      ..moveTo(0, y)
+      ..lineTo(size.width, y);
+    canvas.drawPath(
+      dashed ? _dashed(path, dash: 4, gap: 3) : path,
+      Paint()
+        ..color = color
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LegendPainter old) =>
+      old.color != color || old.dashed != dashed;
+}
+
+class _LinePainter extends CustomPainter {
+  _LinePainter({
+    required this.points,
+    required this.max,
+    required this.grid,
+    required this.colors,
+  });
+
+  final List<SalesPoint> points;
+  final double max;
+  final Color grid;
+  final Map<Platform, Color> colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = grid
+      ..strokeWidth = 1;
+    for (final f in [0.0, 0.5, 1.0]) {
+      final y = size.height * f;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    // Mỗi điểm nằm giữa cột của nó, khớp với hàng nhãn bên dưới.
+    final step = size.width / points.length;
+    Offset at(int i, double v) => Offset(
+      step * (i + 0.5),
+      size.height - (v / max) * (size.height - 4) - 2,
+    );
+
+    for (final p in Platform.values) {
+      final color = colors[p]!;
+      final path = Path();
+      var drawing = false;
+      for (var i = 0; i < points.length; i++) {
+        final v = points[i].sales(p);
+        if (v == null) {
+          drawing = false;
+          continue;
+        }
+        final o = at(i, v);
+        drawing ? path.lineTo(o.dx, o.dy) : path.moveTo(o.dx, o.dy);
+        drawing = true;
+        canvas.drawCircle(o, 2.5, Paint()..color = color);
+      }
+      canvas.drawPath(
+        p == Platform.tiktokShop ? _dashed(path) : path,
+        Paint()
+          ..color = color
+          ..strokeWidth = p == Platform.shopee ? 2.5 : 2
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter old) =>
+      old.points != points || old.max != max || old.colors != colors;
+}
+
+/// Thẻ một sàn: doanh thu, số đơn, tỷ lệ hủy, so với kỳ trước, dự kiến
+/// nhận ("ước tính" khi BE báo `estimated`). Sàn chưa kết nối: nhãn "Chưa
+/// kết nối" (và số liệu nếu kỳ này vẫn còn đơn từ lần kết nối trước).
+class ChannelInsightsCard extends StatelessWidget {
+  const ChannelInsightsCard({
+    super.key,
+    required this.platform,
+    required this.channel,
+    this.canConnect = false,
+  });
+
+  final Platform platform;
+  final ChannelInsights channel;
+
+  /// Hiện nút "Kết nối sàn" (chỉ Tenant Admin được kết nối).
+  final bool canConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    final ch = channel;
+    final name = platform.name;
+    final trend = ch.trendPct;
+    final received = ch.deductions?.receivedEstimate;
+    final estimated = ch.deductions?.estimated ?? false;
+
+    return DashboardCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: SoChannelTag(platform: platform)),
+              if (!ch.connected)
+                SoStatusTag(
+                  key: Key('channel_disconnected_$name'),
+                  label: 'Chưa kết nối',
+                  status: SoStatus.neutral,
                 ),
-                SizedBox(
-                  width: 48,
-                  child: Text(
-                    Formatters.percent(summary.channelShare(platform)),
-                    textAlign: TextAlign.right,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: c.ink2,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
+            ],
+          ),
+          if (ch.connected && ch.shopName != null) ...[
+            const SizedBox(height: SoSpace.s4),
+            Text(
+              ch.shopName!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.titleMedium,
+            ),
+          ],
+          if (!ch.connected && !ch.hasData) ...[
+            const SizedBox(height: SoSpace.s8),
+            Text(
+              'Kết nối sàn để xem doanh thu và đơn của ${platform.label}.',
+              style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
+            ),
+            if (canConnect)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: Key('channel_connect_$name'),
+                  onPressed: () => context.push(Routes.merchantMarketplace),
+                  child: const Text('Kết nối sàn'),
                 ),
-              ],
+              ),
+          ] else ...[
+            const SizedBox(height: SoSpace.s12),
+            _Metric(
+              label: 'Doanh thu',
+              value: Text(
+                Formatters.vnd(ch.sales),
+                key: Key('channel_sales_$name'),
+                style: context.soText.money,
+              ),
+            ),
+            _Metric(
+              label: 'Số đơn',
+              value: _value(
+                context,
+                Formatters.number(ch.orders),
+                Key('channel_orders_$name'),
+              ),
+            ),
+            _Metric(
+              label: 'Tỷ lệ hủy',
+              value: _value(
+                context,
+                Formatters.percentValue(ch.cancelRate),
+                Key('channel_cancel_$name'),
+              ),
+            ),
+            _Metric(
+              label: 'So với kỳ trước',
+              value: _value(
+                context,
+                Formatters.percentValue(trend, signed: true),
+                Key('channel_trend_$name'),
+                color: trend == null || trend == 0
+                    ? null
+                    : trend > 0
+                    ? c.success
+                    : c.danger,
+              ),
+            ),
+            _Metric(
+              // BE báo phí còn ước tính (hoặc chưa có phí từ sàn).
+              label: estimated && received != null
+                  ? 'Dự kiến nhận (ước tính)'
+                  : 'Dự kiến nhận',
+              value: _value(
+                context,
+                Formatters.vnd(received),
+                Key('channel_received_$name'),
+              ),
             ),
           ],
         ],
       ),
     );
   }
+
+  Widget _value(BuildContext context, String text, Key key, {Color? color}) =>
+      Text(
+        text,
+        key: key,
+        style: context.textTheme.bodyLarge?.copyWith(
+          color: color,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      );
 }
 
-/// Doanh thu 7 ngày: 7 cột, hôm nay màu brand, các ngày trước brandTint.
-///
-/// brandTint gần như trùng nền trắng (tương phản 1,16:1) nên luôn có nhãn
-/// ngày dưới cột, nhãn số trên cột đang chọn (mặc định hôm nay; chạm cột để
-/// xem ngày khác) và mô tả đủ số liệu cho trình đọc màn hình.
-class Revenue7DaysCard extends StatefulWidget {
-  const Revenue7DaysCard({
-    super.key,
-    required this.values,
-    required this.today,
-  });
+/// Nhãn footnote ink2 bên trái, số căn phải.
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value});
 
-  /// 7 giá trị, phần tử cuối là hôm nay.
-  final List<double> values;
-  final DateTime today;
-
-  @override
-  State<Revenue7DaysCard> createState() => _Revenue7DaysCardState();
-}
-
-class _Revenue7DaysCardState extends State<Revenue7DaysCard> {
-  late int _selected = widget.values.length - 1;
-
-  static const _chartHeight = 112.0;
-  static const _labelHeight = 18.0;
-
-  String _weekday(int index) {
-    final day = widget.today.subtract(
-      Duration(days: widget.values.length - 1 - index),
-    );
-    return day.weekday == DateTime.sunday ? 'CN' : 'T${day.weekday + 1}';
-  }
+  final String label;
+  final Widget value;
 
   @override
   Widget build(BuildContext context) {
-    final values = widget.values;
-    final max = values.fold<double>(0, (a, b) => b > a ? b : a);
-    final total = values.fold<double>(0, (a, b) => a + b);
-    final todayIndex = values.length - 1;
-    final description = [
-      for (var i = 0; i < values.length; i++)
-        '${i == todayIndex ? 'Hôm nay' : _weekday(i)} '
-            '${Formatters.vnd(values[i])}',
-    ].join(', ');
-
-    return DashboardCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: SoSpace.s4),
+      child: Row(
         children: [
-          Text('Tổng 7 ngày', style: context.textTheme.bodySmall),
-          Text(Formatters.vnd(total), style: context.soText.money),
-          const SizedBox(height: SoSpace.s16),
-          Semantics(
-            label: 'Doanh thu 7 ngày: $description',
-            excludeSemantics: true,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < values.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      key: Key('revenue_bar_$i'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _selected = i),
-                      child: _Column(
-                        value: values[i],
-                        ratio: max <= 0 ? 0 : values[i] / max,
-                        label: _weekday(i),
-                        isToday: i == todayIndex,
-                        isSelected: i == _selected,
-                        chartHeight: _chartHeight,
-                        labelHeight: _labelHeight,
-                      ),
-                    ),
-                  ),
-              ],
+          Expanded(
+            child: Text(
+              label,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.soColors.ink2,
+              ),
             ),
           ),
+          const SizedBox(width: SoSpace.s12),
+          value,
         ],
       ),
     );
   }
 }
 
-class _Column extends StatelessWidget {
-  const _Column({
-    required this.value,
-    required this.ratio,
-    required this.label,
-    required this.isToday,
-    required this.isSelected,
-    required this.chartHeight,
-    required this.labelHeight,
-  });
+/// Top sản phẩm bán chạy (đã gộp hai sàn): tên, mã SKU hoặc "chưa liên kết
+/// SKU", số đã bán, doanh thu.
+class TopProductsList extends StatelessWidget {
+  const TopProductsList({super.key, required this.products});
 
-  final double value;
-  final double ratio;
-  final String label;
-  final bool isToday;
-  final bool isSelected;
-  final double chartHeight;
-  final double labelHeight;
+  final List<TopProduct> products;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
-    final labelStyle = context.textTheme.bodySmall;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: labelHeight,
-          child: isSelected
-              ? FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    Formatters.compactVnd(value),
-                    style: context.textTheme.labelSmall?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                )
-              : null,
-        ),
-        const SizedBox(height: 4),
-        SizedBox(
-          height: chartHeight,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: FractionallySizedBox(
-              widthFactor: 0.56,
-              heightFactor: ratio.clamp(0.02, 1.0),
-              // Cột bo tròn hết (capsule).
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: isToday ? c.brand : c.brandTint,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: SoRadius.capsuleAll,
-                    side: isSelected && !isToday
-                        ? BorderSide(color: c.brand)
-                        : BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Divider(height: 1, color: c.fillStrong),
-        SizedBox(
-          height: labelHeight + 4,
-          child: Align(
-            alignment: Alignment.bottomCenter,
+    if (products.isEmpty) {
+      return const SoListGroup(
+        children: [
+          Padding(
+            padding: SoSpace.card,
             child: Text(
-              label,
-              style: isToday
-                  ? labelStyle?.copyWith(
-                      color: c.ink,
-                      fontWeight: FontWeight.w600,
-                    )
-                  : labelStyle,
+              'Chưa có sản phẩm bán ra trong kỳ này.',
+              key: Key('top_products_empty'),
             ),
           ),
-        ),
+        ],
+      );
+    }
+    return SoListGroup(
+      children: [
+        for (final (i, p) in products.indexed)
+          Padding(
+            key: Key('top_product_$i'),
+            padding: SoSpace.card,
+            // Dòng 1: tên · doanh thu. Dòng 2 (cả bề ngang): mã SKU hoặc
+            // "chưa liên kết SKU" · số đã bán.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p.name ?? p.sku ?? 'Sản phẩm',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(width: SoSpace.s12),
+                    Text(Formatters.vnd(p.sales), style: context.soText.money),
+                  ],
+                ),
+                const SizedBox(height: SoSpace.s4),
+                Wrap(
+                  spacing: SoSpace.s8,
+                  runSpacing: SoSpace.s4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (p.mapped && p.sku != null)
+                      SoCodeTag(p.sku!)
+                    else if (!p.mapped)
+                      SoStatusTag(
+                        key: Key('top_unmapped_$i'),
+                        label: 'chưa liên kết SKU',
+                        status: SoStatus.warning,
+                      ),
+                    Text(
+                      '${Formatters.number(p.units)} đã bán',
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: c.ink2,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

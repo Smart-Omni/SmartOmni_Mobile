@@ -6,18 +6,32 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/router/routes.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/design/design.dart';
+import '../../../core/models/platform.dart';
+import '../../../core/utils/clock.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../account/presentation/account_providers.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../inventory/domain/inventory_item.dart';
+import '../../inventory/presentation/inventory_providers.dart';
 import '../../orders/domain/order.dart';
 import '../../orders/presentation/order_ui.dart';
-import '../../orders/presentation/orders_providers.dart';
 import '../data/dashboard_data.dart';
+import '../domain/sales_insights.dart';
+import '../domain/today_counts.dart';
 import 'dashboard_charts.dart';
+import 'dashboard_providers.dart';
 
 /// M-10 Tổng quan của Merchant.
-/// - Staff ("Việc hôm nay"): việc cần làm, **không** thấy doanh thu.
-/// - Tenant Admin ("Tổng quan cửa hàng"): thêm doanh thu hôm nay, theo kênh, 7 ngày.
+/// - Staff ("Việc hôm nay"): việc cần làm, **không** thấy doanh thu. BE cho
+///   MANAGER gọi `/ai/insights/sales`, nhưng bản Staff không hiện doanh thu
+///   nên không gọi.
+/// - Tenant Admin ("Tổng quan cửa hàng"): việc cần làm + doanh thu theo kỳ
+///   7/30/90 ngày từ `GET /api/v1/ai/insights/sales`.
+///
+/// Ô đếm đơn lấy từ `GET /api/v1/orders`, "SKU sắp hết" từ
+/// `GET /api/v1/inventory`. Cảnh báo AI chưa có API: "Sắp có" (chỉ chế độ
+/// mock mới hiện danh sách mẫu và `SoMockBanner`).
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -25,14 +39,26 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentRoleProvider);
     final isAdmin = role == UserRole.tenantAdmin;
-    final summaryAsync = ref.watch(dashboardSummaryProvider);
-    final shopName = summaryAsync.value?.shopName;
+    final shopName = ref.watch(accountProfileProvider).value?.storeName;
+    final allMock = ref.watch(dashboardAllMockProvider);
 
     Future<void> refresh() async {
       ref
-        ..invalidate(ordersPageProvider)
-        ..invalidate(dashboardSummaryProvider);
-      await ref.read(dashboardSummaryProvider.future);
+        ..invalidate(dashboardOrdersProvider)
+        ..invalidate(inventoryListProvider);
+      if (isAdmin) {
+        ref
+          ..invalidate(salesInsightsProvider)
+          ..invalidate(todayRevenueProvider);
+      }
+      try {
+        await Future.wait([
+          ref.read(dashboardOrdersProvider.future),
+          if (isAdmin) ref.read(salesInsightsProvider.future),
+        ]);
+      } catch (_) {
+        // Lỗi hiện ở từng phần của màn.
+      }
     }
 
     return SoScaffold(
@@ -40,103 +66,288 @@ class DashboardScreen extends ConsumerWidget {
         title: isAdmin ? 'Tổng quan cửa hàng' : 'Việc hôm nay',
         subtitle: [?shopName, ?role?.label].join(' · '),
       ),
-      onRefresh: summaryAsync.hasValue ? refresh : null,
-      scrollable: !summaryAsync.isLoading || summaryAsync.hasValue,
+      onRefresh: refresh,
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
-          sliver: switch (summaryAsync) {
-            AsyncData(:final value) => _DashboardBody(
-              summary: value,
-              isAdmin: isAdmin,
-            ),
-            AsyncError(:final error) => SliverToBoxAdapter(
-              child: SoEmptyState.error(
-                title: 'Không tải được tổng quan',
-                message: AsyncValueView.errorMessage(error),
-                onAction: () => ref.invalidate(dashboardSummaryProvider),
-              ),
-            ),
-            _ => const _DashboardSkeleton(),
-          },
+          sliver: SliverList.list(
+            children: [
+              if (allMock) ...[
+                const SoMockBanner(
+                  message: 'Số liệu tổng quan và cảnh báo AI là dữ liệu mẫu.',
+                ),
+                const SizedBox(height: SoSpace.s16),
+              ],
+              _TodayTiles(isAdmin: isAdmin),
+              if (isAdmin)
+                const _SalesSection()
+              else ...[
+                _GroupHeader(
+                  title: 'Đơn cần xử lý',
+                  actionLabel: 'Xem tất cả',
+                  actionKey: const Key('pending_see_all'),
+                  onAction: () => context.go(Routes.merchantOrders),
+                ),
+                const _PendingOrders(),
+              ],
+              const _GroupHeader(title: 'Cảnh báo AI'),
+              if (allMock)
+                const _AiAlerts(alerts: mockAiAlerts)
+              else
+                const SoListGroup(
+                  key: Key('ai_alerts_soon'),
+                  children: [
+                    SoListRow(
+                      title: 'Cảnh báo AI',
+                      subtitle:
+                          'Sắp hết hàng, giá chênh giữa sàn, nhu cầu tăng',
+                      icon: LucideIcons.sparkles,
+                      comingSoon: true,
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-class _DashboardBody extends StatelessWidget {
-  const _DashboardBody({required this.summary, required this.isAdmin});
+/// Ô việc hôm nay: Đơn hôm nay, Chờ xử lý, Chờ giao, SKU sắp hết. Admin:
+/// ô "Doanh thu hôm nay" (thẻ kính) thay ô Chờ giao (DESIGN.md M-10 Admin).
+class _TodayTiles extends ConsumerWidget {
+  const _TodayTiles({required this.isAdmin});
 
-  final DashboardSummary summary;
   final bool isAdmin;
 
   @override
-  Widget build(BuildContext context) {
-    final s = summary;
-    return SliverList.list(
-      children: [
-        const SoMockBanner(
-          message: 'Số liệu tổng quan và cảnh báo AI là dữ liệu mẫu.',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orders = ref.watch(dashboardOrdersProvider);
+    final stock = ref.watch(inventoryListProvider);
+    final page = orders.value;
+    final counts = page == null
+        ? null
+        : countOrders(page, ref.watch(clockProvider)());
+    final lowStock = stock.value?.where((i) => i.level != StockLevel.ok).length;
+    final ordersFailed = orders.hasError && !orders.isLoading;
+    final stockFailed = stock.hasError && !stock.isLoading;
+    String count(OrderCount? c) => c == null ? '—' : formatCount(c);
+    void toOrders() => context.go(Routes.merchantOrders);
+    const failedNote = 'Không tải được';
+
+    final pending = counts?.pending.value ?? 0;
+    return _TileGrid(
+      tiles: [
+        SoStatTile(
+          key: const Key('tile_orders_today'),
+          label: 'Đơn hôm nay',
+          value: count(counts?.today),
+          note: ordersFailed ? failedNote : null,
+          onTap: toOrders,
         ),
-        const SizedBox(height: SoSpace.s16),
+        SoStatTile(
+          key: const Key('tile_pending'),
+          label: 'Chờ xử lý',
+          value: count(counts?.pending),
+          note: ordersFailed
+              ? failedNote
+              : counts == null
+              ? null
+              : pending > 0
+              ? 'Cần chuẩn bị hàng'
+              : 'Đã xử lý hết',
+          attention: pending > 0,
+          onTap: toOrders,
+        ),
+        if (isAdmin)
+          const _TodayRevenueTile()
+        else
+          SoStatTile(
+            key: const Key('tile_to_ship'),
+            label: 'Chờ giao',
+            value: count(counts?.toShip),
+            note: ordersFailed ? failedNote : null,
+            onTap: toOrders,
+          ),
+        SoStatTile(
+          key: const Key('tile_low_stock'),
+          label: 'SKU sắp hết',
+          value: lowStock == null ? '—' : '$lowStock',
+          note: stockFailed
+              ? failedNote
+              : (lowStock ?? 0) > 0
+              ? 'Xem ở Tồn kho'
+              : null,
+          attention: (lowStock ?? 0) > 0,
+          onTap: () => context.go(Routes.merchantInventory),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Doanh thu hôm nay": thẻ kính nổi bật duy nhất của M-10 Admin. Lỗi chỉ
+/// hiện ở ô này.
+class _TodayRevenueTile extends ConsumerWidget {
+  const _TodayRevenueTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(todayRevenueProvider);
+    final failed = async.hasError && !async.isLoading;
+    return SoStatTile(
+      key: const Key('tile_revenue_today'),
+      label: 'Doanh thu hôm nay',
+      highlighted: true,
+      value: failed || !async.hasValue
+          ? '—'
+          : Formatters.compactVnd(async.value),
+      note: failed ? 'Không tải được' : null,
+      onTap: failed ? () => ref.invalidate(todayRevenueProvider) : null,
+    );
+  }
+}
+
+/// M-10 Admin: bộ chọn kỳ, 4 ô doanh thu / đơn / giá trị TB / hoàn tiền,
+/// biểu đồ theo ngày, theo sàn, top 5 sản phẩm.
+class _SalesSection extends ConsumerWidget {
+  const _SalesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final period = ref.watch(insightsPeriodProvider);
+    final async = ref.watch(salesInsightsProvider);
+    // Đổi kỳ: giữ số cũ (mờ đi) tới khi có số mới.
+    final data = async.value;
+    final failed = async.hasError && !async.isLoading;
+    final label = data?.periodLabel;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _GroupHeader(title: 'Doanh thu'),
+        SoSegmented<InsightsPeriod>(
+          key: const Key('insights_period'),
+          segments: [
+            for (final p in InsightsPeriod.values)
+              SoSegment(value: p, label: p.label),
+          ],
+          selected: period,
+          onChanged: (p) => ref.read(insightsPeriodProvider.notifier).select(p),
+        ),
+        if (label != null && !failed) ...[
+          const SizedBox(height: SoSpace.s8),
+          Text(
+            label,
+            key: const Key('insights_period_label'),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.soColors.ink2,
+            ),
+          ),
+        ],
+        const SizedBox(height: SoSpace.s12),
+        if (failed)
+          SoListGroup(
+            children: [
+              SoEmptyState.error(
+                key: const Key('insights_error'),
+                title: 'Không tải được doanh thu',
+                message: AsyncValueView.errorMessage(async.error!),
+                onAction: () => ref.invalidate(salesInsightsProvider),
+              ),
+            ],
+          )
+        else if (data == null)
+          const _SalesSkeleton()
+        else
+          AnimatedOpacity(
+            opacity: async.isLoading ? 0.5 : 1,
+            duration: const Duration(milliseconds: 150),
+            child: _SalesBody(data: data),
+          ),
+      ],
+    );
+  }
+}
+
+class _SalesBody extends StatelessWidget {
+  const _SalesBody({required this.data});
+
+  final SalesInsights data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         _TileGrid(
           tiles: [
             SoStatTile(
-              key: const Key('tile_orders_today'),
-              label: 'Đơn hôm nay',
-              value: '${s.ordersToday}',
-              onTap: () => context.go(Routes.merchantOrders),
+              key: const Key('tile_revenue'),
+              label: 'Doanh thu',
+              value: Formatters.compactVnd(data.totalSales),
             ),
             SoStatTile(
-              key: const Key('tile_pending'),
-              label: 'Chờ xử lý',
-              value: '${s.pendingOrders}',
-              note: s.pendingOrders > 0 ? 'Cần chuẩn bị hàng' : 'Đã xử lý hết',
-              attention: s.pendingOrders > 0,
-              onTap: () => context.go(Routes.merchantOrders),
+              key: const Key('tile_orders'),
+              label: 'Số đơn',
+              value: Formatters.number(data.totalOrders),
             ),
-            if (isAdmin)
-              SoStatTile(
-                key: const Key('tile_revenue_today'),
-                label: 'Doanh thu hôm nay',
-                // Thẻ kính nổi bật duy nhất của M-10 Admin (DESIGN.md mục 8).
-                highlighted: true,
-                value: Formatters.compactVnd(s.revenueToday),
-              )
-            else
-              SoStatTile(
-                key: const Key('tile_to_ship'),
-                label: 'Chờ giao',
-                value: '${s.toShipOrders}',
-                onTap: () => context.go(Routes.merchantOrders),
-              ),
             SoStatTile(
-              key: const Key('tile_low_stock'),
-              label: 'SKU sắp hết',
-              value: '${s.lowStockSkus}',
-              note: s.lowStockSkus > 0 ? 'Xem ở Tồn kho' : null,
-              attention: s.lowStockSkus > 0,
-              onTap: () => context.go(Routes.merchantInventory),
+              key: const Key('tile_aov'),
+              label: 'Giá trị TB đơn',
+              value: Formatters.compactVnd(data.averageOrderValue),
+            ),
+            SoStatTile(
+              key: const Key('tile_refunds'),
+              label: 'Hoàn tiền',
+              value: Formatters.compactVnd(data.totalRefunds),
             ),
           ],
         ),
-        if (isAdmin) ...[
-          const _GroupHeader(title: 'Doanh thu theo kênh'),
-          RevenueByChannelCard(summary: s),
-          const _GroupHeader(title: 'Doanh thu 7 ngày'),
-          Revenue7DaysCard(values: s.revenue7Days, today: DateTime.now()),
-        ] else ...[
-          _GroupHeader(
-            title: 'Đơn cần xử lý',
-            actionLabel: 'Xem tất cả',
-            actionKey: const Key('pending_see_all'),
-            onAction: () => context.go(Routes.merchantOrders),
+        const _GroupHeader(title: 'Doanh thu theo ngày'),
+        SalesLineChart(points: data.chart),
+        const _GroupHeader(title: 'Theo sàn'),
+        for (final (i, p) in Platform.values.indexed) ...[
+          if (i > 0) const SizedBox(height: SoSpace.cardGap),
+          ChannelInsightsCard(
+            key: Key('channel_${p.name}'),
+            platform: p,
+            channel: data.channel(p),
+            canConnect: true,
           ),
-          const _PendingOrders(),
         ],
-        const _GroupHeader(title: 'Cảnh báo AI'),
-        _AiAlerts(alerts: s.aiAlerts),
+        const _GroupHeader(title: 'Sản phẩm bán chạy'),
+        TopProductsList(products: topProducts(data)),
+      ],
+    );
+  }
+}
+
+class _SalesSkeleton extends StatelessWidget {
+  const _SalesSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile() => Container(
+      height: 96,
+      padding: SoSpace.card,
+      decoration: SoShape.card(context.soColors),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SoSkeleton(width: 80, height: 12),
+          SizedBox(height: SoSpace.s12),
+          SoSkeleton(width: 48, height: 28),
+        ],
+      ),
+    );
+    return Column(
+      key: const Key('insights_loading'),
+      children: [
+        _TileGrid(tiles: [tile(), tile(), tile(), tile()]),
+        const SizedBox(height: SoSpace.group),
+        const SoSkeleton(height: 180, radius: SoRadius.lg),
       ],
     );
   }
@@ -213,13 +424,13 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
-/// 3 đơn Chờ xử lý mới nhất. Lấy từ API đơn hàng (đã có), không phải mock.
+/// 3 đơn Chờ xử lý mới nhất, từ [dashboardOrdersProvider] (API đơn hàng).
 class _PendingOrders extends ConsumerWidget {
   const _PendingOrders();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return switch (ref.watch(ordersPageProvider)) {
+    return switch (ref.watch(dashboardOrdersProvider)) {
       AsyncData(:final value) => () {
         final pending =
             value.items.where((o) => o.status == OrderStatus.pending).toList()
@@ -255,7 +466,7 @@ class _PendingOrders extends ConsumerWidget {
           SoEmptyState.error(
             title: 'Không tải được đơn hàng',
             message: AsyncValueView.errorMessage(error),
-            onAction: () => ref.invalidate(ordersPageProvider),
+            onAction: () => ref.invalidate(dashboardOrdersProvider),
           ),
         ],
       ),
@@ -329,35 +540,6 @@ class _AiAlerts extends StatelessWidget {
               ),
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// Khung chờ cùng hình nội dung: 4 ô chỉ số + một nhóm danh sách.
-class _DashboardSkeleton extends StatelessWidget {
-  const _DashboardSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile() => Container(
-      height: 96,
-      padding: SoSpace.card,
-      decoration: SoShape.card(context.soColors),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SoSkeleton(width: 80, height: 12),
-          SizedBox(height: SoSpace.s12),
-          SoSkeleton(width: 48, height: 28),
-        ],
-      ),
-    );
-    return SliverList.list(
-      children: [
-        _TileGrid(tiles: [tile(), tile(), tile(), tile()]),
-        const SizedBox(height: SoSpace.group + SoSize.controlSmall + 8),
-        const SoListGroup(children: [SoSkeletonList(count: 3)]),
       ],
     );
   }

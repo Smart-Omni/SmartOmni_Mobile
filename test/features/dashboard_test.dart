@@ -4,7 +4,6 @@ import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/utils/formatters.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
-import 'package:smartomni_mobile/features/dashboard/data/dashboard_data.dart';
 import 'package:smartomni_mobile/features/orders/domain/order.dart';
 import 'package:smartomni_mobile/features/orders/presentation/order_ui.dart';
 import 'package:smartomni_mobile/features/orders/presentation/orders_screen.dart';
@@ -36,6 +35,14 @@ Future<void> _scrollToBottom(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Chữ số liệu (metricSm) của ô [key].
+String? _tileValue(WidgetTester tester, String key) => tester
+    .widgetList<Text>(
+      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
+    )
+    .elementAt(1)
+    .data;
+
 void main() {
   group('Formatters', () {
     test('compactVnd rút gọn số lớn', () {
@@ -49,35 +56,6 @@ void main() {
       expect(Formatters.percent(0.634), '63%');
       expect(Formatters.percent(0), '0%');
     });
-  });
-
-  test('channelShare: tỉ trọng theo kênh, tổng 0 thì 0', () {
-    const s = DashboardSummary(
-      shopName: 'S',
-      ordersToday: 0,
-      pendingOrders: 0,
-      toShipOrders: 0,
-      revenueToday: 0,
-      revenue7Days: [],
-      lowStockSkus: 0,
-      revenueByChannel: {Platform.shopee: 300, Platform.tiktokShop: 100},
-      aiAlerts: [],
-    );
-    expect(s.channelShare(Platform.shopee), 0.75);
-    expect(s.channelShare(Platform.tiktokShop), 0.25);
-
-    const empty = DashboardSummary(
-      shopName: 'S',
-      ordersToday: 0,
-      pendingOrders: 0,
-      toShipOrders: 0,
-      revenueToday: 0,
-      revenue7Days: [],
-      lowStockSkus: 0,
-      revenueByChannel: {},
-      aiAlerts: [],
-    );
-    expect(empty.channelShare(Platform.shopee), 0);
   });
 
   test('trạng thái đơn -> tông nhãn theo DESIGN.md', () {
@@ -111,9 +89,15 @@ void main() {
     await _loginAs(tester, 'staff@demo.vn');
 
     expect(find.text('Shop Demo · Nhân viên'), findsOneWidget);
+    // Chế độ mock: cả màn là mẫu nên có banner.
+    expect(find.byType(SoMockBanner), findsOneWidget);
     expect(find.byKey(const Key('tile_to_ship')), findsOneWidget);
-    expect(find.byKey(const Key('tile_revenue_today')), findsNothing);
+    expect(find.byKey(const Key('tile_revenue')), findsNothing);
+    expect(find.byKey(const Key('insights_period')), findsNothing);
     expect(find.textContaining('Doanh thu'), findsNothing);
+    // Ô đếm tính từ danh sách đơn (mock: 3 chờ xử lý, 1 chờ giao).
+    expect(_tileValue(tester, 'tile_pending'), '3');
+    expect(_tileValue(tester, 'tile_to_ship'), '1');
     expect(find.byType(SoOrderRow), findsNWidgets(3));
 
     await revealCentered(tester, find.byKey(const Key('pending_see_all')));
@@ -122,15 +106,25 @@ void main() {
     expect(find.byType(OrdersScreen), findsOneWidget);
   });
 
-  testWidgets('Admin: ô doanh thu thay ô Chờ giao, có 2 thẻ doanh thu', (
-    tester,
-  ) async {
+  testWidgets('Admin (mock): ô Doanh thu hôm nay thay ô Chờ giao, doanh '
+      'thu theo kỳ, 1 thẻ kính, đổi kỳ thì số đổi', (tester) async {
     await _loginAs(tester, 'admin@demo.vn');
 
     expect(find.text('Shop Demo · Chủ cửa hàng'), findsOneWidget);
-    expect(find.byKey(const Key('tile_revenue_today')), findsOneWidget);
+    expect(find.byKey(const Key('tile_pending')), findsOneWidget);
+    expect(find.byKey(const Key('tile_low_stock')), findsOneWidget);
     expect(find.byKey(const Key('tile_to_ship')), findsNothing);
-    // Ô doanh thu là thẻ kính nổi bật duy nhất; các ô khác là thẻ đặc.
+    expect(find.byKey(const Key('tile_orders_today')), findsOneWidget);
+    expect(_tileValue(tester, 'tile_revenue_today'), '3,87 tr');
+    for (final key in [
+      'tile_revenue',
+      'tile_orders',
+      'tile_aov',
+      'tile_refunds',
+    ]) {
+      expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+    }
+    // Ô Doanh thu hôm nay là thẻ kính nổi bật duy nhất; các ô khác đặc.
     expect(
       find.descendant(
         of: find.byKey(const Key('tile_revenue_today')),
@@ -138,28 +132,33 @@ void main() {
       ),
       findsOneWidget,
     );
+    for (final key in ['tile_pending', 'tile_revenue']) {
+      expect(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(SoGlass),
+        ),
+        findsNothing,
+        reason: key,
+      );
+    }
+    expect(find.byType(SoOrderRow), findsNothing);
+    final week = _tileValue(tester, 'tile_orders');
+
+    await tester.tap(find.text('30 ngày'));
+    await tester.pumpAndSettle();
+    expect(_tileValue(tester, 'tile_orders'), isNot(week));
+
+    await revealCentered(tester, find.byKey(const Key('top_product_0')));
+    // Áo thun có ở cả 2 sàn: gộp lại nên đứng đầu.
     expect(
       find.descendant(
-        of: find.byKey(const Key('tile_pending')),
-        matching: find.byType(SoGlass),
+        of: find.byKey(const Key('top_product_0')),
+        matching: find.text('Áo thun basic · Trắng/L'),
       ),
-      findsNothing,
+      findsOneWidget,
     );
-    expect(find.text('3,87 tr'), findsWidgets);
-    expect(find.text('Doanh thu theo kênh'), findsOneWidget);
-    expect(find.text('63%'), findsOneWidget); // 2,45 tr / 3,87 tr
-    expect(find.byType(SoOrderRow), findsNothing);
-
-    // Chạm cột ngày đầu -> nhãn số chuyển sang cột đó.
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('revenue_bar_0')),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('revenue_bar_0')));
-    await tester.pumpAndSettle();
-    expect(find.text('2,1 tr'), findsOneWidget);
+    expect(find.text('chưa liên kết SKU'), findsOneWidget);
   });
 
   testWidgets('M-10 vừa bề rộng 360dp cho cả Staff và Admin', (tester) async {
