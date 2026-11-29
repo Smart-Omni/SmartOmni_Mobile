@@ -38,6 +38,7 @@ class CustomerAccountScreen extends StatelessWidget {
                     comingSoon: true,
                   ),
                   _ChangePasswordRow(),
+                  LanguageRow(),
                   SoListRow(
                     icon: LucideIcons.fileText,
                     title: 'Điều khoản & quyền riêng tư',

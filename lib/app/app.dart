@@ -6,6 +6,7 @@ import '../core/design/so_theme.dart';
 import '../features/marketplace/presentation/marketplace_oauth.dart';
 import '../l10n/l10n.dart';
 import 'config/app_config.dart';
+import 'locale/locale_controller.dart';
 import 'router/app_router.dart';
 
 class SmartOmniApp extends ConsumerWidget {
@@ -14,6 +15,7 @@ class SmartOmniApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(appConfigProvider);
+    final locale = ref.watch(localeControllerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: !config.isProd,
@@ -21,14 +23,19 @@ class SmartOmniApp extends ConsumerWidget {
       theme: SoTheme.light(),
       themeMode: ThemeMode.light,
       routerConfig: ref.watch(routerProvider),
-      locale: const Locale('vi'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => SoGlassScope(
         enabled: ref.watch(glassEnabledProvider),
         // Deep link OAuth của T-10 đến ở bất kỳ màn nào.
         child: MarketplaceOAuthListener(
-          child: child ?? const SizedBox.shrink(),
+          // Đổi ngôn ngữ: dựng lại cả cây màn hình để chữ, số, ngày (kể cả
+          // chỗ định dạng không qua context) đổi ngay.
+          child: KeyedSubtree(
+            key: ValueKey(locale),
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../../../app/router/routes.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
+import '../../../l10n/l10n.dart';
 import '../../account/presentation/account_widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../inbox/presentation/inbox_providers.dart';
@@ -82,6 +83,8 @@ class MerchantMoreScreen extends ConsumerWidget {
                   ],
                 ),
               ],
+              GroupTitle(context.l10n.settingsGroup),
+              const SoListGroup(children: [LanguageRow()]),
               const SizedBox(height: SoSpace.group),
               const SoListGroup(children: [LogoutRow()]),
             ],

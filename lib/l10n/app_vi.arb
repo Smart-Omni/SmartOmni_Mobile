@@ -187,5 +187,8 @@
   "tierSaveErrBatch": "Lô mã TikTok không khớp: kiểm tra tiêu đề, % giảm và số mã còn lại trên Seller Center.",
   "tierSaveErrNotConnected": "Sàn này không còn kết nối. Kết nối lại rồi lưu.",
   "storefrontErrStoreNotFound": "Không tìm thấy cửa hàng hoặc cửa hàng đang tạm ngưng.",
-  "storefrontErrProductNotFound": "Sản phẩm này không còn bán ở cửa hàng."
+  "storefrontErrProductNotFound": "Sản phẩm này không còn bán ở cửa hàng.",
+  "settingsGroup": "Cài đặt",
+  "settingsLanguage": "Ngôn ngữ",
+  "settingsLanguageSheet": "Chọn ngôn ngữ"
 }
