@@ -1,50 +1,322 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartomni_mobile/features/chatbot/presentation/chatbot_screen.dart';
+import 'package:smartomni_mobile/core/auth/jwt_decoder.dart';
+import 'package:smartomni_mobile/core/auth/session.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
+import 'package:smartomni_mobile/core/network/api_paths.dart';
+import 'package:smartomni_mobile/core/network/api_response.dart';
+import 'package:smartomni_mobile/core/utils/mock_delay.dart';
+import 'package:smartomni_mobile/features/auth/data/auth_remote_repository.dart';
+import 'package:smartomni_mobile/features/chatbot/presentation/chatbot_screen.dart';
 import 'package:smartomni_mobile/features/customer_shop/presentation/customer_shop_providers.dart';
-import 'package:smartomni_mobile/features/products/domain/product.dart';
+import 'package:smartomni_mobile/features/storefront/data/storefront_repositories.dart';
+import 'package:smartomni_mobile/features/storefront/domain/storefront_repository.dart';
 import 'package:smartomni_mobile/features/storefront/presentation/storefront_screens.dart';
 
+import '../helpers/fake_backend.dart';
 import '../helpers/test_app.dart';
 
-const _sku = Sku(id: 1, skuCode: 'A', basePrice: 159000);
+StorefrontOffer _offer(
+  Platform p, {
+  double? price = 159000,
+  bool available = true,
+  String? url = 'https://shop.example/a',
+}) =>
+    StorefrontOffer(platform: p, price: price, available: available, url: url);
 
-const _products = [
-  Product(
-    id: 1,
-    name: 'Áo thun cổ tròn',
-    skus: [_sku],
-    marketplaceUrls: {
-      Platform.shopee: 'https://shopee.vn/a',
-      Platform.tiktokShop: 'https://shop.tiktok.com/a',
-    },
-  ),
-  Product(id: 2, name: 'Kem chống nắng', skus: [_sku]),
-  Product(
-    id: 3,
-    name: 'Túi tote canvas',
-    skus: [_sku],
-    marketplaceUrls: {Platform.shopee: 'https://shopee.vn/c'},
-  ),
+StorefrontProduct _product(
+  int id,
+  String name,
+  List<StorefrontOffer> offers, {
+  String variant = 'Standard',
+}) => StorefrontProduct(
+  id: id,
+  name: name,
+  variants: [StorefrontVariant(id: id * 10, name: variant, offers: offers)],
+);
+
+final _products = [
+  _product(1, 'Áo thun cổ tròn', [
+    _offer(Platform.shopee),
+    _offer(Platform.tiktokShop, price: 149000),
+  ]),
+  _product(2, 'Kem chống nắng', [_offer(Platform.shopee, available: false)]),
+  _product(3, 'Túi tote canvas', [_offer(Platform.tiktokShop)]),
 ];
+
+PageResult<StorefrontProduct> _page(
+  List<StorefrontProduct> items, {
+  int page = 0,
+  int totalPages = 1,
+}) => PageResult(
+  items: items,
+  page: page,
+  size: storefrontPageSize,
+  totalElements: items.length,
+  totalPages: totalPages,
+);
 
 Finder _inCard(int id, Finder finder) => find.descendant(
   of: find.byKey(Key('storefront_product_$id')),
   matching: finder,
 );
 
+/// `PublicStorefrontProductDto` như BE `ae83b09` trả.
+Map<String, Object?> _dto({
+  int id = 1,
+  Object? imageUrl = 'https://cdn.example/a.jpg',
+  List<Object?>? variants,
+}) => {
+  'id': id,
+  'name': 'Áo thun',
+  'description': 'Cotton 100%.',
+  'imageUrl': imageUrl,
+  'variants':
+      variants ??
+      [
+        {
+          'id': 10,
+          'variantName': 'Đen / Cỡ S',
+          'offers': [
+            {
+              'platform': 'tiktok_shop',
+              'price': 159000,
+              'currency': 'VND',
+              'available': true,
+              'url': 'https://shop.tiktok.com/view/product/1',
+            },
+            {
+              'platform': 'shopee',
+              'price': '169000.00',
+              'currency': null,
+              'available': false,
+              'url': null,
+            },
+            {'platform': 'lazada', 'price': 1, 'available': true},
+          ],
+        },
+      ],
+};
+
 void main() {
-  testWidgets('C-10: viên cửa hàng, Hỏi AI, tiêu đề lớn, lưới thẻ có giá và '
-      'kênh', (tester) async {
+  setUp(() => MockDelay.enabled = false);
+
+  group('parse PublicStorefrontProductDto', () {
+    test('đủ trường; sàn lạ bị bỏ; giá chuỗi; currency mặc định VND', () {
+      final p = StorefrontProduct.fromJson(_dto());
+      expect(p.id, 1);
+      expect(p.name, 'Áo thun');
+      expect(p.description, 'Cotton 100%.');
+      expect(p.imageUrl, 'https://cdn.example/a.jpg');
+      final v = p.variants.single;
+      expect(v.name, 'Đen / Cỡ S');
+      expect(v.offers, hasLength(2));
+      final tiktok = v.offerOn(Platform.tiktokShop)!;
+      expect(tiktok.price, 159000);
+      expect(tiktok.canBuy, isTrue);
+      final shopee = v.offerOn(Platform.shopee)!;
+      expect(shopee.price, 169000);
+      expect(shopee.currency, 'VND');
+      expect(shopee.available, isFalse);
+      expect(shopee.url, isNull);
+      expect(shopee.canBuy, isFalse);
+      expect(p.minPrice, 159000);
+      expect(p.maxPrice, 169000);
+      expect(p.platforms, [Platform.shopee, Platform.tiktokShop]);
+      expect(p.inStock, isTrue);
+    });
+
+    test('hết hàng / không có URL / URL không phải http(s) / ảnh null', () {
+      final p = StorefrontProduct.fromJson(
+        _dto(
+          imageUrl: null,
+          variants: [
+            {
+              'id': 10,
+              'variantName': null,
+              'offers': [
+                {
+                  'platform': 'shopee',
+                  'price': 1000,
+                  'available': false,
+                  'url': 'https://shopee.vn/x',
+                },
+                {
+                  'platform': 'tiktok_shop',
+                  'price': null,
+                  'available': true,
+                  'url': 'javascript:alert(1)',
+                },
+              ],
+            },
+          ],
+        ),
+      );
+      expect(p.imageUrl, isNull);
+      final v = p.variants.single;
+      expect(v.name, 'Standard');
+      final shopee = v.offerOn(Platform.shopee)!;
+      expect(shopee.canBuy, isFalse); // hết hàng
+      final tiktok = v.offerOn(Platform.tiktokShop)!;
+      expect(tiktok.url, isNull);
+      expect(tiktok.canBuy, isFalse); // không có URL hợp lệ
+      expect(tiktok.price, isNull);
+      expect(p.minPrice, 1000);
+      // Chỉ cần một offer còn hàng là sản phẩm còn hàng.
+      expect(p.inStock, isTrue);
+      expect(
+        StorefrontProduct.fromJson(
+          _dto(
+            variants: [
+              {
+                'id': 1,
+                'offers': [
+                  {'platform': 'shopee', 'available': false},
+                ],
+              },
+            ],
+          ),
+        ).inStock,
+        isFalse,
+      );
+    });
+
+    test('biến thể mặc định: biến thể đầu còn hàng', () {
+      const p = StorefrontProduct(
+        id: 1,
+        name: 'Son',
+        variants: [
+          StorefrontVariant(
+            id: 1,
+            name: 'Đỏ',
+            offers: [
+              StorefrontOffer(platform: Platform.shopee, available: false),
+            ],
+          ),
+          StorefrontVariant(
+            id: 2,
+            name: 'Hồng',
+            offers: [
+              StorefrontOffer(platform: Platform.shopee, available: true),
+            ],
+          ),
+        ],
+      );
+      expect(p.defaultVariant!.id, 2);
+    });
+  });
+
+  group('StorefrontRemoteRepository', () {
+    test('danh sách: GET …/by-subdomain/{subdomain}?page&size, đọc Page '
+        '(cả dạng `page` lồng)', () async {
+      final backend = FakeBackend(
+        (o) async => (
+          200,
+          ok({
+            'content': [_dto(id: 1), _dto(id: 2)],
+            'page': {
+              'size': 20,
+              'number': 0,
+              'totalElements': 23,
+              'totalPages': 2,
+            },
+          }),
+        ),
+      );
+      final page = await StorefrontRemoteRepository(
+        fakeDio(backend),
+      ).listProducts('shop-demo');
+      final req = backend.requests.single;
+      expect(req.path, '/api/v1/products/public/by-subdomain/shop-demo');
+      expect(req.queryParameters, {'page': 0, 'size': 20});
+      expect(page.items.map((p) => p.id), [1, 2]);
+      expect(page.totalElements, 23);
+      expect(page.hasMore, isTrue);
+    });
+
+    test('chi tiết: GET …/{subdomain}/{productId}', () async {
+      final backend = FakeBackend((o) async => (200, ok(_dto(id: 9))));
+      final p = await StorefrontRemoteRepository(
+        fakeDio(backend),
+      ).getProduct('shop-demo', 9);
+      expect(
+        backend.requests.single.path,
+        ApiPaths.storefrontProduct('shop-demo', 9),
+      );
+      expect(p.id, 9);
+    });
+
+    test('404 -> câu tiếng Việt', () async {
+      final repo = StorefrontRemoteRepository(
+        fakeDio(FakeBackend((o) async => (404, apiError('Store not found')))),
+      );
+      await expectLater(
+        repo.listProducts('khong-co'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.type, 'type', ApiErrorType.notFound)
+              .having((e) => e.message, 'message', contains('cửa hàng')),
+        ),
+      );
+      await expectLater(
+        repo.getProduct('shop-demo', 1),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            'Sản phẩm này không còn bán ở cửa hàng.',
+          ),
+        ),
+      );
+    });
+
+    test('đường dẫn storefront là API công khai (không gắn token)', () {
+      expect(ApiPaths.isPublic(ApiPaths.storefrontProducts('a-b-c')), isTrue);
+      expect(ApiPaths.isPublic(ApiPaths.storefrontProduct('abc', 1)), isTrue);
+      expect(ApiPaths.isPublic(ApiPaths.login), isTrue);
+      expect(ApiPaths.isPublic(ApiPaths.products), isFalse);
+      expect(ApiPaths.isPublic(ApiPaths.loyaltyMe), isFalse);
+    });
+  });
+
+  group('Session.subdomain (cửa hàng của khách)', () {
+    final token = JwtDecoder.buildUnsigned({
+      'sub': '7',
+      'role': 'CUSTOMER',
+      'tenantId': 3,
+      'subdomain': 'Shop-Demo',
+      'exp':
+          DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
+          1000,
+    });
+
+    test('đọc từ user_info, thiếu thì lấy claim JWT', () {
+      final withInfo = sessionFromAuthResponse({
+        'access_token': token,
+        'user_info': {'id': 7, 'role': 'CUSTOMER', 'subdomain': 'hoa-moc'},
+      });
+      expect(withInfo.subdomain, 'hoa-moc');
+      final fromJwt = sessionFromAuthResponse({
+        'access_token': token,
+        'user_info': {'id': 7, 'role': 'CUSTOMER'},
+      });
+      expect(fromJwt.subdomain, 'shop-demo');
+      expect(Session.fromToken(token)!.subdomain, 'shop-demo');
+    });
+  });
+
+  testWidgets('C-10 (mock): viên cửa hàng, Hỏi AI, tiêu đề lớn, lưới thẻ có '
+      'giá, kênh, hết hàng', (tester) async {
     await loginAs(
       tester,
       'customer@demo.vn',
       tallView: true,
       overrides: [
-        storefrontProductsProvider.overrideWith((ref) async => _products),
+        storefrontPageProvider.overrideWith(
+          (ref, page) async => _page(_products),
+        ),
       ],
     );
 
@@ -72,9 +344,14 @@ void main() {
     expect(a.height, b.height);
     expect(find.byKey(const Key('storefront_product_3')), findsOneWidget);
 
-    expect(_inCard(1, find.text('Từ 159.000 ₫')), findsOneWidget);
+    expect(_inCard(1, find.text('Từ 149.000 ₫')), findsOneWidget);
     expect(_inCard(1, find.byType(SoChannelTag)), findsNWidgets(2));
-    expect(_inCard(2, find.text('Chưa mở bán trên sàn')), findsOneWidget);
+    expect(find.byKey(const Key('storefront_out_2')), findsOneWidget);
+    expect(find.byKey(const Key('storefront_out_1')), findsNothing);
+    // Không có ảnh: ô placeholder.
+    expect(_inCard(1, find.byType(Image)), findsNothing);
+    // Một trang: không có "Xem thêm".
+    expect(find.byKey(const Key('storefront_more')), findsNothing);
 
     // "Hỏi AI" mở C-12 (test chi tiết ở chatbot_test.dart).
     await tester.tap(find.byKey(const Key('ask_ai')));
@@ -88,11 +365,74 @@ void main() {
     expect(find.byType(StorefrontProductScreen), findsOneWidget);
   });
 
+  testWidgets('C-10: BE còn trang thì "Xem thêm" tải trang sau', (
+    tester,
+  ) async {
+    final asked = <int>[];
+    await loginAs(
+      tester,
+      'customer@demo.vn',
+      tallView: true,
+      overrides: [
+        storefrontPageProvider.overrideWith((ref, page) async {
+          asked.add(page);
+          return page == 0
+              ? _page(_products.take(2).toList(), totalPages: 2)
+              : _page([_products[2]], page: 1, totalPages: 2);
+        }),
+      ],
+    );
+    expect(find.byKey(const Key('storefront_product_3')), findsNothing);
+    await tapVisible(tester, find.byKey(const Key('storefront_more')));
+    expect(find.byKey(const Key('storefront_product_3')), findsOneWidget);
+    expect(find.byKey(const Key('storefront_more')), findsNothing);
+    expect(asked, [0, 1]);
+  });
+
+  testWidgets('C-10 BE thật: không banner, dùng subdomain của khách', (
+    tester,
+  ) async {
+    final backend = FakeBackend(
+      (o) async => (
+        200,
+        ok({
+          'content': [_dto()],
+          'totalElements': 1,
+          'totalPages': 1,
+          'number': 0,
+          'size': 20,
+        }),
+      ),
+    );
+    await loginAs(
+      tester,
+      'customer@demo.vn',
+      tallView: true,
+      overrides: [
+        storefrontUseRemoteProvider.overrideWithValue(true),
+        storefrontSubdomainProvider.overrideWith((ref) async => 'shop-that'),
+        storefrontRepositoryProvider.overrideWithValue(
+          StorefrontRemoteRepository(fakeDio(backend)),
+        ),
+      ],
+    );
+    expect(find.byType(SoMockBanner), findsNothing);
+    expect(
+      backend.requests.single.path,
+      ApiPaths.storefrontProducts('shop-that'),
+    );
+    expect(find.text('Áo thun'), findsOneWidget);
+    // Có ảnh: dùng Image.network (lỗi tải thì về placeholder).
+    expect(_inCard(1, find.byType(Image)), findsOneWidget);
+  });
+
   testWidgets('C-10: cửa hàng chưa có sản phẩm', (tester) async {
     await loginAs(
       tester,
       'customer@demo.vn',
-      overrides: [storefrontProductsProvider.overrideWith((ref) async => [])],
+      overrides: [
+        storefrontPageProvider.overrideWith((ref, page) async => _page([])),
+      ],
     );
     expect(find.byKey(const Key('storefront_empty')), findsOneWidget);
     expect(find.text('Cửa hàng chưa có sản phẩm'), findsOneWidget);
@@ -116,8 +456,8 @@ void main() {
       tester,
       'customer@demo.vn',
       overrides: [
-        storefrontProductsProvider.overrideWith(
-          (ref) async => throw const ApiException(
+        storefrontPageProvider.overrideWith(
+          (ref, page) async => throw const ApiException(
             type: ApiErrorType.server,
             message: 'Máy chủ đang bận.',
           ),
@@ -137,7 +477,9 @@ void main() {
       tester,
       'customer@demo.vn',
       overrides: [
-        storefrontProductsProvider.overrideWith((ref) async => _products),
+        storefrontPageProvider.overrideWith(
+          (ref, page) async => _page(_products),
+        ),
       ],
     );
     expect(tester.takeException(), isNull);
@@ -147,24 +489,52 @@ void main() {
   });
 
   group('C-11', () {
-    const both = Product(
+    const both = StorefrontProduct(
       id: 1,
       name: 'Áo thun cổ tròn',
       description: 'Cotton 100%.',
-      skus: [
-        Sku(id: 11, skuCode: 'AT-M', variantName: 'Size M', basePrice: 159000),
-        Sku(id: 12, skuCode: 'AT-L', variantName: 'Size L', basePrice: 189000),
-        Sku(id: 13, skuCode: 'AT-NOI-BO', basePrice: 169000),
+      variants: [
+        StorefrontVariant(
+          id: 11,
+          name: 'Size M',
+          offers: [
+            StorefrontOffer(
+              platform: Platform.shopee,
+              price: 159000,
+              available: true,
+              url: 'https://shopee.vn/a',
+            ),
+            StorefrontOffer(
+              platform: Platform.tiktokShop,
+              price: 165000,
+              available: true,
+              url: 'https://shop.tiktok.com/a',
+            ),
+          ],
+        ),
+        StorefrontVariant(
+          id: 12,
+          name: 'Size L',
+          offers: [
+            StorefrontOffer(
+              platform: Platform.shopee,
+              price: 189000,
+              available: false,
+              url: 'https://shopee.vn/a',
+            ),
+            StorefrontOffer(
+              platform: Platform.tiktokShop,
+              price: 189000,
+              available: true,
+            ),
+          ],
+        ),
       ],
-      marketplaceUrls: {
-        Platform.shopee: 'https://shopee.vn/a',
-        Platform.tiktokShop: 'https://shop.tiktok.com/a',
-      },
     );
 
     Future<void> openProduct(
       WidgetTester tester,
-      Future<Product> Function() load, {
+      Future<StorefrontProduct> Function() load, {
       bool narrow = false,
     }) async {
       if (narrow) {
@@ -177,7 +547,9 @@ void main() {
         'customer@demo.vn',
         tallView: !narrow,
         overrides: [
-          storefrontProductsProvider.overrideWith((ref) async => [both]),
+          storefrontPageProvider.overrideWith(
+            (ref, page) async => _page([both]),
+          ),
           storefrontProductProvider.overrideWith((ref, id) => load()),
         ],
       );
@@ -186,60 +558,80 @@ void main() {
       expect(find.byType(StorefrontProductScreen), findsOneWidget);
     }
 
-    SoButtonVariant variant(WidgetTester tester, String key) =>
-        tester.widget<SoButton>(find.byKey(Key(key))).variant;
+    SoButton button(WidgetTester tester, String key) =>
+        tester.widget<SoButton>(find.byKey(Key(key)));
 
-    testWidgets('khoảng giá, ghi chú giá, phân loại, điểm, 2 nút mua', (
+    testWidgets('khoảng giá, biến thể, giá từng sàn, điểm, 2 nút mua', (
       tester,
     ) async {
       await openProduct(tester, () async => both);
 
       expect(find.text('Áo thun cổ tròn'), findsOneWidget);
       expect(find.text('159.000 – 189.000 ₫'), findsOneWidget);
-      expect(
-        find.text('Giá tham khảo, giá trên sàn có thể khác.'),
-        findsOneWidget,
-      );
       expect(find.text('Size M'), findsOneWidget);
       expect(find.text('Size L'), findsOneWidget);
-      // SKU không có tên phân loại: không hiện mã nội bộ.
-      expect(find.text('AT-NOI-BO'), findsNothing);
       expect(find.text('Cotton 100%.'), findsOneWidget);
       expect(find.text('Tích khoảng 159 điểm tại Shop Demo'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('offer_tiktokShop')),
+          matching: find.text('165.000 ₫'),
+        ),
+        findsOneWidget,
+      );
 
-      expect(variant(tester, 'buy_shopee'), SoButtonVariant.primary);
-      expect(variant(tester, 'buy_tiktokShop'), SoButtonVariant.secondary);
-      expect(find.text('Mua trên TikTok Shop'), findsOneWidget);
+      expect(button(tester, 'buy_shopee').variant, SoButtonVariant.primary);
+      expect(button(tester, 'buy_shopee').onPressed, isNotNull);
+      expect(
+        button(tester, 'buy_tiktokShop').variant,
+        SoButtonVariant.secondary,
+      );
+      expect(button(tester, 'buy_tiktokShop').onPressed, isNotNull);
 
       await tester.tap(find.byKey(const Key('product_back')));
       await tester.pumpAndSettle();
       expect(find.byType(StorefrontProductScreen), findsNothing);
     });
 
-    testWidgets('chỉ một sàn có URL thì chỉ một nút chính', (tester) async {
-      await openProduct(
-        tester,
-        () async => const Product(
-          id: 1,
-          name: 'Túi tote',
-          skus: [_sku],
-          marketplaceUrls: {Platform.tiktokShop: 'https://shop.tiktok.com/t'},
+    testWidgets('biến thể hết hàng trên Shopee, TikTok không có link: tắt cả '
+        'hai nút', (tester) async {
+      await openProduct(tester, () async => both);
+      await tester.tap(find.byKey(const Key('variant_12')));
+      await tester.pumpAndSettle();
+
+      expect(button(tester, 'buy_shopee').onPressed, isNull);
+      expect(button(tester, 'buy_tiktokShop').onPressed, isNull);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('offer_shopee')),
+          matching: find.text('Hết hàng'),
         ),
+        findsOneWidget,
       );
-      expect(find.text('159.000 ₫'), findsOneWidget);
-      expect(variant(tester, 'buy_tiktokShop'), SoButtonVariant.primary);
-      expect(find.byKey(const Key('buy_shopee')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('offer_tiktokShop')),
+          matching: find.text('Chưa có link'),
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('chưa mở bán trên sàn nào thì không có thanh mua', (
-      tester,
-    ) async {
+    testWidgets('chỉ một sàn thì chỉ một nút chính; hết hàng cả sản phẩm '
+        'thì có nhãn và nút tắt', (tester) async {
       await openProduct(
         tester,
-        () async => const Product(id: 1, name: 'Kem', skus: [_sku]),
+        () async => _product(1, 'Túi tote', [
+          _offer(Platform.tiktokShop, available: false),
+        ]),
       );
-      expect(find.byKey(const Key('product_not_on_sale')), findsOneWidget);
-      expect(find.byType(SoActionBar), findsNothing);
+      expect(find.text('159.000 ₫'), findsWidgets);
+      expect(button(tester, 'buy_tiktokShop').variant, SoButtonVariant.primary);
+      expect(button(tester, 'buy_tiktokShop').onPressed, isNull);
+      expect(find.byKey(const Key('buy_shopee')), findsNothing);
+      expect(find.byKey(const Key('product_out_of_stock')), findsOneWidget);
+      // Biến thể "Standard" (SKU không có tên) không cần chọn.
+      expect(find.text('Phân loại'), findsNothing);
     });
 
     testWidgets('lỗi thì có Thử lại và vẫn có nút back', (tester) async {
@@ -247,10 +639,14 @@ void main() {
         tester,
         () async => throw const ApiException(
           type: ApiErrorType.notFound,
-          message: 'Sản phẩm không tồn tại',
+          message: 'Sản phẩm này không còn bán ở cửa hàng.',
         ),
       );
       expect(find.text('Không tải được sản phẩm'), findsOneWidget);
+      expect(
+        find.text('Sản phẩm này không còn bán ở cửa hàng.'),
+        findsOneWidget,
+      );
       expect(find.text('Thử lại'), findsOneWidget);
       expect(find.byKey(const Key('product_back')), findsOneWidget);
     });

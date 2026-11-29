@@ -5,13 +5,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
-import '../../../core/models/platform.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../customer_shop/domain/customer_shop.dart';
 import '../../customer_shop/presentation/customer_shop_providers.dart';
 import '../../customer_shop/presentation/no_shop_state.dart';
-import '../../products/domain/product.dart';
+import '../../storefront/domain/storefront_repository.dart';
 import '../../storefront/presentation/storefront_screens.dart';
 import '../data/chatbot_mock_repository.dart';
 import '../domain/chatbot.dart';
@@ -72,9 +71,10 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
     _scrollToEnd();
     ChatReply reply;
     try {
-      reply = await ref
-          .read(chatbotRepositoryProvider)
-          .ask(shop.tenantId, text);
+      final subdomain =
+          await ref.read(storefrontSubdomainProvider.future) ??
+          shop.code.toLowerCase();
+      reply = await ref.read(chatbotRepositoryProvider).ask(subdomain, text);
     } catch (_) {
       reply = const ChatReply(
         text: 'Trợ lý đang bận, bạn thử lại sau nhé.',
@@ -193,17 +193,14 @@ class _ReplyBubble extends StatelessWidget {
 class _ProductSuggestion extends StatelessWidget {
   const _ProductSuggestion({required this.product});
 
-  final Product product;
+  final StorefrontProduct product;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
     final p = product;
     final price = 'Từ ${Formatters.vnd(p.minPrice)}';
-    final channels = [
-      for (final platform in Platform.values)
-        if (p.marketplaceUrls.containsKey(platform)) platform,
-    ];
+    final channels = p.platforms;
     return DecoratedBox(
       decoration: SoShape.card(c),
       child: Material(

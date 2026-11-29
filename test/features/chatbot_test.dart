@@ -10,7 +10,7 @@ import '../helpers/test_app.dart';
 /// Trợ lý luôn lỗi, để thử câu trả lời dự phòng khi gọi lỗi.
 class _FailingChatbot implements ChatbotRepository {
   @override
-  Future<ChatReply> ask(int tenantId, String question) async =>
+  Future<ChatReply> ask(String subdomain, String question) async =>
       throw Exception('mất mạng');
 }
 

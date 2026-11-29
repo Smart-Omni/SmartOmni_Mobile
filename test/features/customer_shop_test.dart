@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/app/config/app_config.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/core/utils/mock_delay.dart';
 import 'package:smartomni_mobile/features/auth/presentation/auth_controller.dart';
@@ -8,13 +9,19 @@ import 'package:smartomni_mobile/features/customer_shop/data/customer_shop_mock_
 import 'package:smartomni_mobile/features/customer_shop/domain/customer_shop.dart';
 import 'package:smartomni_mobile/features/customer_shop/presentation/customer_shop_providers.dart';
 import 'package:smartomni_mobile/features/loyalty/domain/loyalty_rules.dart';
-import 'package:smartomni_mobile/features/storefront/data/storefront_mock_repository.dart';
+import 'package:smartomni_mobile/features/storefront/data/storefront_repositories.dart';
 import 'package:smartomni_mobile/features/storefront/presentation/storefront_screens.dart';
+
+import '../helpers/test_app.dart';
 
 /// Provider cửa hàng đọc theo phiên đăng nhập; test thuần không dựng auth.
 ProviderContainer _container([List<Override> overrides = const []]) =>
     ProviderContainer(
-      overrides: [currentSessionProvider.overrideWithValue(null), ...overrides],
+      overrides: [
+        appConfigProvider.overrideWithValue(testConfig),
+        currentSessionProvider.overrideWithValue(null),
+        ...overrides,
+      ],
     );
 
 Matcher _apiError(ApiErrorType type) =>
@@ -105,20 +112,27 @@ void main() {
       ]);
       addTearDown(empty.dispose);
       expect(await empty.read(currentShopProvider.future), isNull);
-      expect(await empty.read(storefrontProductsProvider.future), isEmpty);
+      expect(await empty.read(storefrontSubdomainProvider.future), isNull);
+      expect(
+        (await empty.read(storefrontPageProvider(0).future)).items,
+        isEmpty,
+      );
     });
 
-    test('sản phẩm C-10 và C-11 đọc theo cửa hàng đang xem', () async {
-      final sub = container.listen(storefrontProductsProvider, (_, _) {});
+    test('sản phẩm C-10 và C-11 đọc theo cửa hàng đang xem (mock)', () async {
+      final sub = container.listen(storefrontPageProvider(0), (_, _) {});
       addTearDown(sub.close);
 
-      final shop1 = await container.read(storefrontProductsProvider.future);
+      final shop1 = (await container.read(
+        storefrontPageProvider(0).future,
+      )).items;
       expect(shop1, isNotEmpty);
-      expect(shop1.every((p) => p.active), isTrue);
       expect(shop1.any((p) => p.id == 2001), isFalse);
 
       container.read(selectedShopIdProvider.notifier).select(2);
-      final shop2 = await container.read(storefrontProductsProvider.future);
+      final shop2 = (await container.read(
+        storefrontPageProvider(0).future,
+      )).items;
       expect(shop2.map((p) => p.id), [2001, 2002, 2003]);
 
       final detail = await container.read(
@@ -130,7 +144,7 @@ void main() {
 
   test('StorefrontMockRepository: sản phẩm của cửa hàng khác thì notFound', () {
     expect(
-      () => StorefrontMockRepository().getProduct(1, 2001),
+      () => StorefrontMockRepository().getProduct('shopdemo', 2001),
       _apiError(ApiErrorType.notFound),
     );
   });

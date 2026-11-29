@@ -1,10 +1,10 @@
 import '../../../core/utils/mock_delay.dart';
 import '../../../core/utils/text_fold.dart';
-import '../../products/domain/product.dart';
 import '../../storefront/domain/storefront_repository.dart';
 import '../domain/chatbot.dart';
 
-/// Trợ lý mẫu: gợi ý sản phẩm của cửa hàng đang xem có tên chứa từ trong câu
+/// Trợ lý mẫu (BE chưa có API chatbot): gợi ý sản phẩm của cửa hàng đang xem
+/// (cùng nguồn với C-10, kể cả khi C-10 dùng BE thật) có tên chứa từ trong câu
 /// hỏi; không khớp thì trả lời dự phòng.
 class ChatbotMockRepository implements ChatbotRepository {
   ChatbotMockRepository(this._storefront);
@@ -12,9 +12,12 @@ class ChatbotMockRepository implements ChatbotRepository {
   final StorefrontRepository _storefront;
 
   @override
-  Future<ChatReply> ask(int tenantId, String question) async {
+  Future<ChatReply> ask(String subdomain, String question) async {
     await MockDelay.short();
-    final products = await _storefront.listProducts(tenantId);
+    final products = (await _storefront.listProducts(
+      subdomain,
+      size: 50,
+    )).items;
     final found = _match(products, question);
     if (isOrderIntent(question)) {
       return ChatReply(
@@ -39,7 +42,10 @@ class ChatbotMockRepository implements ChatbotRepository {
   }
 
   /// Từ có từ 3 chữ cái trở lên trong câu hỏi xuất hiện trong tên sản phẩm.
-  static List<Product> _match(List<Product> products, String question) {
+  static List<StorefrontProduct> _match(
+    List<StorefrontProduct> products,
+    String question,
+  ) {
     final words = foldVietnamese(
       question,
     ).split(RegExp(r'[^a-z0-9]+')).where((w) => w.length >= 3).toSet();

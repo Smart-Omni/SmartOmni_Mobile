@@ -113,5 +113,7 @@
   "tierErrBatchEmpty": "This code batch has no codes left.",
   "tierSaveErrGeneric": "Couldn't save the milestones. Check them and save again.",
   "tierSaveErrBatch": "The TikTok code batch doesn't match: check its title, discount and codes left in Seller Center.",
-  "tierSaveErrNotConnected": "This marketplace is no longer connected. Reconnect, then save."
+  "tierSaveErrNotConnected": "This marketplace is no longer connected. Reconnect, then save.",
+  "storefrontErrStoreNotFound": "Store not found or temporarily closed.",
+  "storefrontErrProductNotFound": "This product is no longer sold in this store."
 }

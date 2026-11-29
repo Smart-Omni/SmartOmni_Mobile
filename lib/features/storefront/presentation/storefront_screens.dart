@@ -4,67 +4,129 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/config/api_availability.dart';
+import '../../../app/config/app_config.dart';
 import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/api_response.dart';
 import '../../../core/utils/formatters.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../customer_shop/presentation/customer_shop_providers.dart';
 import '../../customer_shop/presentation/no_shop_state.dart';
 import '../../loyalty/domain/loyalty_rules.dart';
-import '../../products/domain/product.dart';
-import '../data/storefront_mock_repository.dart';
+import '../data/storefront_repositories.dart';
 import '../domain/storefront_repository.dart';
 
-/// Backend chưa có API storefront cho khách -> luôn dùng mock (không dùng API
-/// merchant `/api/products`).
-final storefrontRepositoryProvider = Provider<StorefrontRepository>(
-  (ref) => StorefrontMockRepository(),
+/// `true`: C-10 / C-11 gọi catalog công khai của BE; `false`: dữ liệu mẫu,
+/// hiện `SoMockBanner`.
+final storefrontUseRemoteProvider = Provider<bool>(
+  (ref) => ref.watch(appConfigProvider).usesRemote(ApiFeature.storefront),
 );
 
-/// Sản phẩm của cửa hàng đang xem; chưa tham gia cửa hàng nào thì rỗng.
-final storefrontProductsProvider = FutureProvider.autoDispose<List<Product>>((
+final storefrontRepositoryProvider = Provider<StorefrontRepository>(
+  (ref) => ref.watch(storefrontUseRemoteProvider)
+      ? StorefrontRemoteRepository(ref.watch(dioProvider))
+      : StorefrontMockRepository(),
+);
+
+/// Subdomain cửa hàng khách đang xem; `null` = chưa có cửa hàng.
+///
+/// BE thật: cửa hàng trong JWT của khách (`subdomain`), giống loyalty (L6:
+/// đổi cửa hàng ở C-00, còn mock, không đổi dữ liệu). Mock: mã cửa hàng đang
+/// chọn ở C-00.
+final storefrontSubdomainProvider = FutureProvider.autoDispose<String?>((
   ref,
 ) async {
+  if (ref.watch(storefrontUseRemoteProvider)) {
+    return ref.watch(currentSessionProvider)?.subdomain;
+  }
   final shop = await ref.watch(currentShopProvider.future);
-  if (shop == null) return const [];
-  return ref.watch(storefrontRepositoryProvider).listProducts(shop.tenantId);
+  return shop?.code.toLowerCase();
 });
 
+/// Trang [page] (từ 0) của C-10.
+final storefrontPageProvider = FutureProvider.autoDispose
+    .family<PageResult<StorefrontProduct>, int>((ref, page) async {
+      final subdomain = await ref.watch(storefrontSubdomainProvider.future);
+      if (subdomain == null) {
+        return const PageResult(
+          items: [],
+          page: 0,
+          size: storefrontPageSize,
+          totalElements: 0,
+          totalPages: 0,
+        );
+      }
+      return ref
+          .watch(storefrontRepositoryProvider)
+          .listProducts(subdomain, page: page);
+    });
+
+/// Số trang C-10 đang hiện; "Xem thêm" thì tăng. Đổi cửa hàng thì về 1.
+class StorefrontPageCount extends Notifier<int> {
+  @override
+  int build() {
+    ref.watch(storefrontSubdomainProvider);
+    return 1;
+  }
+
+  void more() => state++;
+}
+
+final storefrontPageCountProvider =
+    NotifierProvider.autoDispose<StorefrontPageCount, int>(
+      StorefrontPageCount.new,
+    );
+
 final storefrontProductProvider = FutureProvider.autoDispose
-    .family<Product, int>((ref, id) async {
-      final shop = await ref.watch(currentShopProvider.future);
-      if (shop == null) {
+    .family<StorefrontProduct, int>((ref, id) async {
+      final subdomain = await ref.watch(storefrontSubdomainProvider.future);
+      if (subdomain == null) {
         throw const ApiException(
           type: ApiErrorType.notFound,
           message: 'Bạn chưa tham gia cửa hàng nào.',
         );
       }
-      return ref
-          .watch(storefrontRepositoryProvider)
-          .getProduct(shop.tenantId, id);
+      return ref.watch(storefrontRepositoryProvider).getProduct(subdomain, id);
     });
 
 /// C-10 Sản phẩm (DESIGN.md mục 8b): SoShopSwitcher + "Hỏi AI" trên thanh,
-/// tiêu đề lớn "Sản phẩm", lưới 2 cột, kéo để làm mới. Khách KHÔNG mua trên
-/// SmartOmni mà được chuyển sang Shopee / TikTok Shop (C-11).
+/// tiêu đề lớn "Sản phẩm", lưới 2 cột (ảnh, tên, giá, còn / hết hàng, sàn),
+/// "Xem thêm" khi BE còn trang. Khách KHÔNG mua trên SmartOmni mà được chuyển
+/// sang Shopee / TikTok Shop (C-11).
 class StorefrontScreen extends ConsumerWidget {
   const StorefrontScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
     ref
       ..invalidate(myShopsProvider)
-      ..invalidate(storefrontProductsProvider);
-    await ref.read(storefrontProductsProvider.future);
+      ..invalidate(storefrontPageProvider)
+      ..invalidate(storefrontPageCountProvider);
+    await ref.read(storefrontPageProvider(0).future);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shopAsync = ref.watch(currentShopProvider);
     final shop = shopAsync.value;
-    final productsAsync = ref.watch(storefrontProductsProvider);
-    final products = productsAsync.value;
-    final noShop = shopAsync.hasValue && shop == null;
+    final subdomainAsync = ref.watch(storefrontSubdomainProvider);
+    final remote = ref.watch(storefrontUseRemoteProvider);
+    final count = ref.watch(storefrontPageCountProvider);
+    final pages = [
+      for (var i = 0; i < count; i++) ref.watch(storefrontPageProvider(i)),
+    ];
+    final first = pages.first;
+    final products = first.value == null
+        ? null
+        : [
+            for (final page in pages)
+              if (page.value case final p?) ...p.items,
+          ];
+    final last = pages.last;
+    final noShop = subdomainAsync.hasValue && subdomainAsync.value == null;
 
     return SoScaffold(
       appBar: SoAppBar.root(
@@ -90,7 +152,7 @@ class StorefrontScreen extends ConsumerWidget {
         ],
       ),
       onRefresh: products != null ? () => _refresh(ref) : null,
-      scrollable: products != null || productsAsync.hasError,
+      scrollable: products != null || first.hasError,
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
@@ -99,16 +161,15 @@ class StorefrontScreen extends ConsumerWidget {
               : products != null
               ? SliverMainAxisGroup(
                   slivers: [
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: SoSpace.s16),
-                        child: SoMockBanner(
-                          message:
-                              'Sản phẩm của cửa hàng là dữ liệu mẫu, backend '
-                              'chưa có API.',
+                    if (!remote)
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: SoSpace.s16),
+                          child: SoMockBanner(
+                            message: 'Sản phẩm của cửa hàng là dữ liệu mẫu.',
+                          ),
                         ),
                       ),
-                    ),
                     if (products.isEmpty)
                       const SliverToBoxAdapter(
                         child: SoEmptyState(
@@ -117,21 +178,36 @@ class StorefrontScreen extends ConsumerWidget {
                           title: 'Cửa hàng chưa có sản phẩm',
                         ),
                       )
-                    else
+                    else ...[
                       _ProductGrid(products: products),
+                      SliverToBoxAdapter(
+                        child: _MoreButton(
+                          hasMore: last.value?.hasMore ?? false,
+                          loading: count > 1 && last.isLoading,
+                          failed: count > 1 && last.hasError,
+                          onMore: () => ref
+                              .read(storefrontPageCountProvider.notifier)
+                              .more(),
+                          onRetry: () =>
+                              ref.invalidate(storefrontPageProvider(count - 1)),
+                        ),
+                      ),
+                    ],
                   ],
                 )
-              : productsAsync.hasError || shopAsync.hasError
+              : first.hasError || shopAsync.hasError || subdomainAsync.hasError
               ? SliverToBoxAdapter(
                   child: SoEmptyState.error(
                     title: 'Không tải được sản phẩm',
-                    message: switch (productsAsync.error ?? shopAsync.error) {
+                    message: switch (first.error ??
+                        subdomainAsync.error ??
+                        shopAsync.error) {
                       final ApiException e => e.message,
                       _ => null,
                     },
                     onAction: () => ref
                       ..invalidate(myShopsProvider)
-                      ..invalidate(storefrontProductsProvider),
+                      ..invalidate(storefrontPageProvider),
                   ),
                 )
               : const _GridSkeleton(),
@@ -141,12 +217,56 @@ class StorefrontScreen extends ConsumerWidget {
   }
 }
 
+/// "Xem thêm" dưới lưới khi BE còn trang; lỗi trang sau thì cho thử lại.
+class _MoreButton extends StatelessWidget {
+  const _MoreButton({
+    required this.hasMore,
+    required this.loading,
+    required this.failed,
+    required this.onMore,
+    required this.onRetry,
+  });
+
+  final bool hasMore;
+  final bool loading;
+  final bool failed;
+  final VoidCallback onMore;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (failed) {
+      return Padding(
+        padding: const EdgeInsets.only(top: SoSpace.s16),
+        child: SoButton.secondary(
+          key: const Key('storefront_more_retry'),
+          label: 'Không tải được, thử lại',
+          icon: LucideIcons.refreshCw,
+          expand: true,
+          onPressed: onRetry,
+        ),
+      );
+    }
+    if (!hasMore && !loading) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: SoSpace.s16),
+      child: SoButton.secondary(
+        key: const Key('storefront_more'),
+        label: 'Xem thêm sản phẩm',
+        loading: loading,
+        expand: true,
+        onPressed: onMore,
+      ),
+    );
+  }
+}
+
 /// Lưới 2 cột; hai thẻ cùng hàng cao bằng nhau (tên dài, chữ phóng to,
 /// nhãn kênh xuống dòng đều không tràn).
 class _ProductGrid extends StatelessWidget {
   const _ProductGrid({required this.products});
 
-  final List<Product> products;
+  final List<StorefrontProduct> products;
 
   @override
   Widget build(BuildContext context) {
@@ -175,21 +295,51 @@ class _ProductGrid extends StatelessWidget {
   }
 }
 
-/// Thẻ sản phẩm: ảnh 4:5, tên, giá "từ", kênh đang bán.
+/// Ảnh sản phẩm hoặc ô fill + icon khi không có / tải lỗi.
+class _ProductImage extends StatelessWidget {
+  const _ProductImage({required this.url, this.iconSize = 24});
+
+  final String? url;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    final placeholder = ColoredBox(
+      color: c.fill,
+      child: Center(
+        child: Icon(
+          LucideIcons.image,
+          size: iconSize,
+          color: c.muted,
+          semanticLabel: 'Chưa có ảnh sản phẩm',
+        ),
+      ),
+    );
+    final u = url;
+    if (u == null) return placeholder;
+    return Image.network(
+      u,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder,
+      loadingBuilder: (_, child, progress) =>
+          progress == null ? child : ColoredBox(color: c.fill),
+    );
+  }
+}
+
+/// Thẻ sản phẩm: ảnh 4:5, tên, giá "từ", hết hàng, kênh đang bán.
 class _ProductCard extends StatelessWidget {
   const _ProductCard({required this.product});
 
-  final Product product;
+  final StorefrontProduct product;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
     final p = product;
     final price = 'Từ ${Formatters.vnd(p.minPrice)}';
-    final channels = [
-      for (final platform in Platform.values)
-        if (p.marketplaceUrls.containsKey(platform)) platform,
-    ];
+    final stock = p.inStock ? '' : ', hết hàng';
     return DecoratedBox(
       decoration: SoShape.card(c),
       child: Material(
@@ -201,18 +351,14 @@ class _ProductCard extends StatelessWidget {
           onTap: () => context.push(Routes.customerProduct(p.id)),
           child: Semantics(
             button: true,
-            label: '${p.name}, $price',
+            label: '${p.name}, $price$stock',
             excludeSemantics: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Chưa có ảnh sản phẩm thật: ô fill + icon.
                 AspectRatio(
                   aspectRatio: 4 / 5,
-                  child: ColoredBox(
-                    color: c.fill,
-                    child: Icon(LucideIcons.image, color: c.muted),
-                  ),
+                  child: _ProductImage(url: p.imageUrl),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(SoSpace.s12),
@@ -228,22 +374,27 @@ class _ProductCard extends StatelessWidget {
                       const SizedBox(height: SoSpace.s4),
                       Text(price, style: context.soText.money),
                       const SizedBox(height: SoSpace.s8),
-                      if (channels.isEmpty)
+                      // Chữ (không phải chip) để thẻ hẹp, chữ phóng to vẫn
+                      // xuống dòng được.
+                      if (!p.inStock) ...[
                         Text(
-                          'Chưa mở bán trên sàn',
+                          'Hết hàng',
+                          key: Key('storefront_out_${p.id}'),
                           style: context.textTheme.bodySmall?.copyWith(
                             color: c.ink2,
+                            fontWeight: FontWeight.w600,
                           ),
-                        )
-                      else
-                        Wrap(
-                          spacing: SoSpace.s8,
-                          runSpacing: SoSpace.s4,
-                          children: [
-                            for (final platform in channels)
-                              SoChannelTag(platform: platform),
-                          ],
                         ),
+                        const SizedBox(height: SoSpace.s4),
+                      ],
+                      Wrap(
+                        spacing: SoSpace.s8,
+                        runSpacing: SoSpace.s4,
+                        children: [
+                          for (final platform in p.platforms)
+                            SoChannelTag(platform: platform),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -307,33 +458,47 @@ class _GridSkeleton extends StatelessWidget {
 }
 
 /// C-11 Chi tiết sản phẩm cho khách (DESIGN.md mục 8b): ảnh lớn tràn trên +
-/// nút back kính; thẻ trắng bo trên 28 (tên, khoảng giá, ghi chú giá sàn,
-/// phân loại, mô tả, banner điểm dự kiến); thanh dưới chỉ có nút của sàn có
-/// URL (Shopee chính, TikTok Shop phụ).
-class StorefrontProductScreen extends ConsumerWidget {
+/// nút back kính; thẻ trắng bo trên 28 (tên, giá, chọn biến thể, giá từng
+/// sàn, mô tả, banner điểm dự kiến); thanh dưới có nút "Mua trên …" của mỗi
+/// sàn bán biến thể đang chọn (Shopee chính, TikTok Shop phụ), tắt khi hết
+/// hàng hoặc không có link.
+class StorefrontProductScreen extends ConsumerStatefulWidget {
   const StorefrontProductScreen({super.key, required this.productId});
 
   final int productId;
 
-  Future<void> _open(BuildContext context, String url) async {
+  @override
+  ConsumerState<StorefrontProductScreen> createState() =>
+      _StorefrontProductScreenState();
+}
+
+class _StorefrontProductScreenState
+    extends ConsumerState<StorefrontProductScreen> {
+  /// Biến thể khách chọn; `null` = biến thể mặc định.
+  int? _variantId;
+
+  Future<void> _open(String url) async {
     final ok = await launchUrl(
       Uri.parse(url),
       mode: LaunchMode.externalApplication,
     );
-    if (!ok && context.mounted) {
-      showSoToast(context, 'Không mở được liên kết');
-    }
+    if (!ok && mounted) showSoToast(context, 'Không mở được liên kết');
   }
 
-  /// Nút mua: Shopee là nút chính, TikTok Shop là nút phụ; chỉ sàn có URL.
-  Widget? _buyBar(BuildContext context, Product p) {
-    final shopee = p.marketplaceUrls[Platform.shopee];
-    final tiktok = p.marketplaceUrls[Platform.tiktokShop];
-    if (shopee == null && tiktok == null) return null;
-    Widget button(Platform platform, String url, {required bool primary}) {
-      final label = 'Mua trên ${platform.label}';
-      final key = Key('buy_${platform.name}');
-      void onPressed() => _open(context, url);
+  StorefrontVariant? _selected(StorefrontProduct p) =>
+      p.variants.where((v) => v.id == _variantId).firstOrNull ??
+      p.defaultVariant;
+
+  Widget? _buyBar(StorefrontVariant? variant) {
+    final offers = [
+      for (final platform in Platform.values) ?variant?.offerOn(platform),
+    ];
+    if (offers.isEmpty) return null;
+    Widget button(StorefrontOffer o, {required bool primary}) {
+      final key = Key('buy_${o.platform.name}');
+      final label = 'Mua trên ${o.platform.label}';
+      final url = o.url;
+      final onPressed = o.canBuy ? () => _open(url!) : null;
       return primary
           ? SoButton(key: key, label: label, onPressed: onPressed)
           : SoButton.secondary(key: key, label: label, onPressed: onPressed);
@@ -341,25 +506,23 @@ class StorefrontProductScreen extends ConsumerWidget {
 
     return SoActionBar(
       stacked: true,
-      primary: shopee != null
-          ? button(Platform.shopee, shopee, primary: true)
-          : button(Platform.tiktokShop, tiktok!, primary: true),
-      secondary: shopee != null && tiktok != null
-          ? button(Platform.tiktokShop, tiktok, primary: false)
-          : null,
+      primary: button(offers.first, primary: true),
+      secondary: offers.length > 1 ? button(offers[1], primary: false) : null,
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final productId = widget.productId;
     final async = ref.watch(storefrontProductProvider(productId));
     final product = async.value;
     final shopName = ref.watch(currentShopProvider).value?.name;
+    final variant = product == null ? null : _selected(product);
 
     return SoAmbientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        bottomNavigationBar: product == null ? null : _buyBar(context, product),
+        bottomNavigationBar: product == null ? null : _buyBar(variant),
         body: Stack(
           children: [
             CustomScrollView(
@@ -371,7 +534,13 @@ class StorefrontProductScreen extends ConsumerWidget {
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: _ImageAndSheet(
-                      child: _Details(product: product, shopName: shopName),
+                      imageUrl: product.imageUrl,
+                      child: _Details(
+                        product: product,
+                        variant: variant,
+                        shopName: shopName,
+                        onVariant: (v) => setState(() => _variantId = v.id),
+                      ),
                     ),
                   )
                 else if (async.hasError)
@@ -408,9 +577,14 @@ class StorefrontProductScreen extends ConsumerWidget {
 /// Ảnh 4:5 tràn hết bề ngang phía trên (cả dưới thanh trạng thái) và thẻ
 /// trắng bo trên 28 trồi lên đè đáy ảnh 28, kéo dài tới cuối màn.
 class _ImageAndSheet extends StatelessWidget {
-  const _ImageAndSheet({required this.child, this.skeleton = false});
+  const _ImageAndSheet({
+    required this.child,
+    this.imageUrl,
+    this.skeleton = false,
+  });
 
   final Widget child;
+  final String? imageUrl;
   final bool skeleton;
 
   static const _overlap = 28.0;
@@ -428,18 +602,9 @@ class _ImageAndSheet extends StatelessWidget {
           left: 0,
           right: 0,
           height: imageHeight,
-          // Chưa có ảnh sản phẩm thật: ô fill + icon.
-          child: ColoredBox(
-            color: c.fill,
-            child: skeleton
-                ? null
-                : Icon(
-                    LucideIcons.image,
-                    size: 48,
-                    color: c.muted,
-                    semanticLabel: 'Chưa có ảnh sản phẩm',
-                  ),
-          ),
+          child: skeleton
+              ? ColoredBox(color: c.fill)
+              : _ProductImage(url: imageUrl, iconSize: 48),
         ),
         Positioned(
           top: imageHeight - _overlap,
@@ -471,40 +636,58 @@ class _ImageAndSheet extends StatelessWidget {
 
 /// Nội dung thẻ trắng.
 class _Details extends StatelessWidget {
-  const _Details({required this.product, required this.shopName});
+  const _Details({
+    required this.product,
+    required this.variant,
+    required this.shopName,
+    required this.onVariant,
+  });
 
-  final Product product;
+  final StorefrontProduct product;
+  final StorefrontVariant? variant;
   final String? shopName;
+  final ValueChanged<StorefrontVariant> onVariant;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
     final p = product;
+    final v = variant;
     final min = p.minPrice;
     final max = p.maxPrice;
-    final variants = [for (final s in p.skus) ?s.variantName];
-    final points = min == null ? null : LoyaltyRules.pointsForAmount(min);
+    final points = v?.minPrice == null
+        ? null
+        : LoyaltyRules.pointsForAmount(v!.minPrice!);
+    // "Standard" là tên BE tự đặt khi SKU không có biến thể: không cần chọn.
+    final showVariants =
+        p.variants.length > 1 ||
+        (p.variants.length == 1 && p.variants.single.name != 'Standard');
+    final small = context.textTheme.bodySmall;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(p.name, style: context.textTheme.titleLarge),
-        if (min != null && max != null) ...[
+        const SizedBox(height: SoSpace.s8),
+        Text(
+          min == null || max == null || min == max
+              ? Formatters.vnd(min)
+              : '${Formatters.number(min)} – ${Formatters.vnd(max)}',
+          key: const Key('product_price'),
+          style: context.soText.metricSm,
+        ),
+        if (!p.inStock) ...[
           const SizedBox(height: SoSpace.s8),
-          Text(
-            min == max
-                ? Formatters.vnd(min)
-                : '${Formatters.number(min)} – ${Formatters.vnd(max)}',
-            key: const Key('product_price'),
-            style: context.soText.metricSm,
-          ),
-          const SizedBox(height: SoSpace.s4),
-          Text(
-            'Giá tham khảo, giá trên sàn có thể khác.',
-            style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: SoStatusTag(
+              key: Key('product_out_of_stock'),
+              label: 'Hết hàng',
+              status: SoStatus.neutral,
+            ),
           ),
         ],
-        if (variants.isNotEmpty) ...[
+        if (showVariants) ...[
           const SizedBox(height: SoSpace.s20),
           Text(
             'Phân loại',
@@ -514,11 +697,79 @@ class _Details extends StatelessWidget {
           Wrap(
             spacing: SoSpace.s8,
             runSpacing: SoSpace.s8,
-            children: [for (final v in variants) _VariantChip(v)],
+            children: [
+              for (final variant in p.variants)
+                SoFilterChip(
+                  key: Key('variant_${variant.id}'),
+                  label: variant.inStock
+                      ? variant.name
+                      : '${variant.name} · hết hàng',
+                  selected: variant.id == v?.id,
+                  onSelected: () => onVariant(variant),
+                ),
+            ],
+          ),
+        ],
+        if (v != null) ...[
+          const SizedBox(height: SoSpace.s16),
+          Container(
+            key: const Key('product_offers'),
+            clipBehavior: Clip.antiAlias,
+            decoration: ShapeDecoration(
+              color: c.fill,
+              shape: SoShape.squircle(SoRadius.lgAll),
+            ),
+            child: Column(
+              children: [
+                for (final (i, o) in v.offers.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  Padding(
+                    key: Key('offer_${o.platform.name}'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SoSpace.s16,
+                      vertical: SoSpace.s12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SoChannelTag(platform: o.platform),
+                              Text(
+                                Formatters.vnd(o.price),
+                                style: context.soText.money,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: SoSpace.s8),
+                        SoStatusTag(
+                          label: !o.available
+                              ? 'Hết hàng'
+                              : o.url == null
+                              ? 'Chưa có link'
+                              : 'Còn hàng',
+                          status: o.canBuy
+                              ? SoStatus.success
+                              : SoStatus.neutral,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: SoSpace.s4),
+          Text(
+            'Giá trên sàn, có thể thay đổi.',
+            style: small?.copyWith(color: c.ink2),
           ),
         ],
         if (p.description case final description?) ...[
           const SizedBox(height: SoSpace.s20),
+          // Mô tả dạng chữ thường (không hiểu HTML).
           Text(description, style: context.textTheme.bodyLarge),
         ],
         if (points != null && shopName != null) ...[
@@ -532,40 +783,7 @@ class _Details extends StatelessWidget {
                 'nhận điểm.',
           ),
         ],
-        if (p.marketplaceUrls.isEmpty) ...[
-          const SizedBox(height: SoSpace.s20),
-          Text(
-            'Sản phẩm chưa mở bán trên sàn.',
-            key: const Key('product_not_on_sale'),
-            style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
-          ),
-        ],
       ],
-    );
-  }
-}
-
-/// Chip phân loại chỉ để xem: capsule nền fill, chữ subhead ink2.
-class _VariantChip extends StatelessWidget {
-  const _VariantChip(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.soColors;
-    return Container(
-      constraints: const BoxConstraints(minHeight: SoSize.chip),
-      padding: const EdgeInsets.symmetric(horizontal: SoSpace.s12),
-      alignment: Alignment.center,
-      decoration: ShapeDecoration(
-        color: c.fill,
-        shape: SoShape.squircle(SoRadius.capsuleAll),
-      ),
-      child: Text(
-        label,
-        style: context.textTheme.labelLarge?.copyWith(color: c.ink2),
-      ),
     );
   }
 }
