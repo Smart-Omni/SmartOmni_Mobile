@@ -66,6 +66,18 @@ class _Harness {
 }
 
 void main() {
+  test('storefront công khai: không gắn token (kể cả hết hạn), 401 không '
+      'refresh', () async {
+    final h = _Harness(access: _expired);
+    final path = ApiPaths.storefrontProducts('shop-demo');
+    await h.dio.get<Object?>(path);
+    final req = h.backend.requests.single;
+    expect(req.path, path);
+    expect(req.headers['Authorization'], isNull);
+    expect(h.backend.calls(ApiPaths.refresh), 0);
+    expect(h.expiredEvents, 0);
+  });
+
   test('401 → refresh một lần → gọi lại request cũ thành công', () async {
     final h = _Harness(access: _old);
 

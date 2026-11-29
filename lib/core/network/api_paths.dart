@@ -23,6 +23,13 @@ abstract final class ApiPaths {
     resetPassword,
   ];
 
+  /// Tiền tố của API công khai (không gắn token): catalog storefront.
+  static const publicPrefixes = ['/api/v1/products/public/'];
+
+  /// Không gắn token, không refresh khi 401.
+  static bool isPublic(String path) =>
+      public.any(path.endsWith) || publicPrefixes.any(path.startsWith);
+
   // Tài khoản
   static const usersMe = '/api/v1/users/me';
   static const tenantsMe = '/api/v1/tenants/me';
@@ -56,6 +63,12 @@ abstract final class ApiPaths {
 
   /// SKU của nhiều sản phẩm một lần: `?productIds=1,2,3`.
   static const productSkusBatch = '/api/v1/products/skus';
+
+  // Storefront công khai (C-10, C-11; catalog-service, không cần đăng nhập).
+  static String storefrontProducts(String subdomain) =>
+      '/api/v1/products/public/by-subdomain/${Uri.encodeComponent(subdomain)}';
+  static String storefrontProduct(String subdomain, int productId) =>
+      '${storefrontProducts(subdomain)}/$productId';
 
   // Tồn kho
   static const inventoryList = '/api/v1/inventory';
