@@ -104,17 +104,17 @@ void main() {
       );
     });
 
-    test('T-30 Phát voucher: chỉ Tenant Admin', () {
+    test('T-30 Mốc hạng theo sàn: chỉ Tenant Admin', () {
       expect(
-        resolveRedirect(_as(UserRole.staff), Routes.merchantVouchers),
+        resolveRedirect(_as(UserRole.staff), Routes.merchantLoyaltyTiers),
         Routes.merchantMore,
       );
       expect(
-        resolveRedirect(_as(UserRole.customer), Routes.merchantVouchers),
+        resolveRedirect(_as(UserRole.customer), Routes.merchantLoyaltyTiers),
         Routes.customerShop,
       );
       expect(
-        resolveRedirect(_as(UserRole.tenantAdmin), Routes.merchantVouchers),
+        resolveRedirect(_as(UserRole.tenantAdmin), Routes.merchantLoyaltyTiers),
         isNull,
       );
     });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/loyalty_tiers/presentation/loyalty_tiers_screen.dart';
 import '../../features/account/presentation/customer_account_screen.dart';
 import '../../features/ai_insights/presentation/ai_screens.dart';
 import '../../features/auth/presentation/auth_controller.dart';
@@ -33,7 +34,6 @@ import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/storefront/presentation/storefront_screens.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
 import '../../features/support/presentation/support_screen.dart';
-import '../../features/voucher/presentation/voucher_screen.dart';
 import '../../features/customer_shop/presentation/customer_shops_screen.dart';
 import '../config/app_config.dart';
 import 'routes.dart';
@@ -130,8 +130,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const StaffScreen(),
       ),
       GoRoute(
-        path: Routes.merchantVouchers,
-        builder: (_, _) => const VoucherScreen(),
+        path: Routes.merchantLoyaltyTiers,
+        builder: (_, _) => const LoyaltyTiersScreen(),
       ),
       GoRoute(
         path: Routes.merchantSubscription,

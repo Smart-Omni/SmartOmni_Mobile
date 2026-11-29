@@ -61,10 +61,11 @@ class MerchantMoreScreen extends ConsumerWidget {
                       onTap: () => context.push(Routes.merchantStaff),
                     ),
                     SoListRow(
-                      key: const Key('menu_voucher'),
+                      key: const Key('menu_loyalty_tiers'),
                       icon: LucideIcons.ticket,
-                      title: 'Phát voucher cho khách',
-                      onTap: () => context.push(Routes.merchantVouchers),
+                      title: 'Mốc hạng theo sàn',
+                      subtitle: 'Điểm và % voucher cho từng sàn',
+                      onTap: () => context.push(Routes.merchantLoyaltyTiers),
                     ),
                     SoListRow(
                       key: const Key('menu_subscription'),
