@@ -4,6 +4,7 @@ import '../../../app/config/api_availability.dart';
 import '../../../app/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_response.dart';
+import '../../../core/utils/clock.dart';
 import '../../inventory/presentation/inventory_providers.dart';
 import '../../orders/domain/order.dart';
 import '../../orders/presentation/orders_providers.dart';
@@ -39,6 +40,16 @@ final salesInsightsProvider = FutureProvider.autoDispose<SalesInsights>(
       .watch(salesInsightsRepositoryProvider)
       .fetch(ref.watch(insightsPeriodProvider)),
 );
+
+/// Doanh thu hôm nay (00:00 giờ Việt Nam tới bây giờ) cho ô kính của M-10
+/// Admin. Provider riêng: lỗi ở đây không làm hỏng các ô khác.
+final todayRevenueProvider = FutureProvider.autoDispose<double?>((ref) async {
+  final range = todayRangeVn(ref.watch(clockProvider)());
+  final insights = await ref
+      .watch(salesInsightsRepositoryProvider)
+      .fetchRange(range.from, range.to);
+  return insights.totalSales;
+});
 
 /// Số đơn tối đa M-10 đọc để đếm ô (BE chưa lọc theo trạng thái / ngày).
 const dashboardOrdersPageSize = 100;

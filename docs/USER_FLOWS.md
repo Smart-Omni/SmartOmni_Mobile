@@ -230,7 +230,7 @@ Hồ sơ (email, role, cửa hàng, môi trường), AI dự báo, Hộp thư �
 Có **toàn bộ flow của Staff**, thêm:
 
 ### F-T1. Tổng quan cửa hàng (M-10 bản Admin)
-- Thẻ việc: Chờ xử lý, SKU sắp hết.
+- Thẻ số liệu như Staff + **Doanh thu hôm nay** (thay ô Chờ giao).
 - Doanh thu theo kỳ **7 / 30 / 90 ngày**: doanh thu, số đơn, giá trị TB đơn, hoàn tiền; biểu đồ 2 đường Shopee / TikTok Shop; theo sàn (tỷ lệ hủy, so với kỳ trước, dự kiến nhận); top 5 sản phẩm.
 - (Sau) **AI tư vấn chiến lược kinh doanh**.
 - API ✅ `GET /api/v1/ai/insights/sales?periodDays=` (BE `ae83b09`).

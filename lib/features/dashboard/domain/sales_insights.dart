@@ -266,7 +266,25 @@ List<TopProduct> topProducts(SalesInsights insights, {int limit = 5}) {
   return list.take(limit).toList();
 }
 
+/// Giờ Việt Nam (Asia/Ho_Chi_Minh) luôn là UTC+7, không đổi giờ mùa hè.
+const _vnOffset = Duration(hours: 7);
+
+/// Từ 00:00 hôm nay (giờ Việt Nam) tới [now], dạng UTC để gửi BE làm
+/// `Instant`. BE đòi `to` sau `from`: đúng 00:00 thì lùi `from` 1 giây không
+/// được, nên đẩy `to` thêm 1 giây.
+({DateTime from, DateTime to}) todayRangeVn(DateTime now) {
+  final utc = now.toUtc();
+  final vn = utc.add(_vnOffset);
+  final from = DateTime.utc(vn.year, vn.month, vn.day).subtract(_vnOffset);
+  final to = utc.isAfter(from) ? utc : from.add(const Duration(seconds: 1));
+  return (from: from, to: to);
+}
+
 abstract class SalesInsightsRepository {
   /// `GET /api/v1/ai/insights/sales?periodDays=` (TENANT_ADMIN, MANAGER).
   Future<SalesInsights> fetch(InsightsPeriod period);
+
+  /// `GET /api/v1/ai/insights/sales?from=&to=` (Instant UTC). Dùng cho ô
+  /// "Doanh thu hôm nay" ([todayRangeVn]).
+  Future<SalesInsights> fetchRange(DateTime from, DateTime to);
 }

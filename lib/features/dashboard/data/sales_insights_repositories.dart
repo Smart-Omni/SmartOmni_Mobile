@@ -14,11 +14,20 @@ class SalesInsightsRemoteRepository implements SalesInsightsRepository {
   final Dio _dio;
 
   @override
-  Future<SalesInsights> fetch(InsightsPeriod period) async {
+  Future<SalesInsights> fetch(InsightsPeriod period) =>
+      _get({'periodDays': period.days});
+
+  @override
+  Future<SalesInsights> fetchRange(DateTime from, DateTime to) => _get({
+    'from': from.toUtc().toIso8601String(),
+    'to': to.toUtc().toIso8601String(),
+  });
+
+  Future<SalesInsights> _get(Map<String, Object> query) async {
     try {
       final res = await _dio.get<Object?>(
         ApiPaths.salesInsights,
-        queryParameters: {'periodDays': period.days},
+        queryParameters: query,
       );
       return unwrapResponse<SalesInsights>(
         res.data,
@@ -57,6 +66,19 @@ String _label(InsightsPeriod period, int i, int points) {
 /// chụp phí từ sàn (`estimated`, các phí `null`).
 class SalesInsightsMockRepository implements SalesInsightsRepository {
   const SalesInsightsMockRepository();
+
+  /// Mock chỉ cần tổng doanh thu cho ô "Doanh thu hôm nay".
+  @override
+  Future<SalesInsights> fetchRange(DateTime from, DateTime to) async {
+    await MockDelay.short();
+    return const SalesInsights(
+      periodDays: 1,
+      totalSales: 3870000,
+      totalOrders: 12,
+      shopee: ChannelInsights(connected: true),
+      tiktok: ChannelInsights(connected: true),
+    );
+  }
 
   @override
   Future<SalesInsights> fetch(InsightsPeriod period) async {

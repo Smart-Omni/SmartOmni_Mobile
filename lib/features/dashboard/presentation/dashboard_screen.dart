@@ -46,7 +46,11 @@ class DashboardScreen extends ConsumerWidget {
       ref
         ..invalidate(dashboardOrdersProvider)
         ..invalidate(inventoryListProvider);
-      if (isAdmin) ref.invalidate(salesInsightsProvider);
+      if (isAdmin) {
+        ref
+          ..invalidate(salesInsightsProvider)
+          ..invalidate(todayRevenueProvider);
+      }
       try {
         await Future.wait([
           ref.read(dashboardOrdersProvider.future),
@@ -110,8 +114,8 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-/// Ô việc hôm nay. Staff: Đơn hôm nay, Chờ xử lý, Chờ giao, SKU sắp hết.
-/// Admin: Chờ xử lý, SKU sắp hết (doanh thu nằm ở phần theo kỳ bên dưới).
+/// Ô việc hôm nay: Đơn hôm nay, Chờ xử lý, Chờ giao, SKU sắp hết. Admin:
+/// ô "Doanh thu hôm nay" (thẻ kính) thay ô Chờ giao (DESIGN.md M-10 Admin).
 class _TodayTiles extends ConsumerWidget {
   const _TodayTiles({required this.isAdmin});
 
@@ -135,14 +139,13 @@ class _TodayTiles extends ConsumerWidget {
     final pending = counts?.pending.value ?? 0;
     return _TileGrid(
       tiles: [
-        if (!isAdmin)
-          SoStatTile(
-            key: const Key('tile_orders_today'),
-            label: 'Đơn hôm nay',
-            value: count(counts?.today),
-            note: ordersFailed ? failedNote : null,
-            onTap: toOrders,
-          ),
+        SoStatTile(
+          key: const Key('tile_orders_today'),
+          label: 'Đơn hôm nay',
+          value: count(counts?.today),
+          note: ordersFailed ? failedNote : null,
+          onTap: toOrders,
+        ),
         SoStatTile(
           key: const Key('tile_pending'),
           label: 'Chờ xử lý',
@@ -157,7 +160,9 @@ class _TodayTiles extends ConsumerWidget {
           attention: pending > 0,
           onTap: toOrders,
         ),
-        if (!isAdmin)
+        if (isAdmin)
+          const _TodayRevenueTile()
+        else
           SoStatTile(
             key: const Key('tile_to_ship'),
             label: 'Chờ giao',
@@ -178,6 +183,28 @@ class _TodayTiles extends ConsumerWidget {
           onTap: () => context.go(Routes.merchantInventory),
         ),
       ],
+    );
+  }
+}
+
+/// "Doanh thu hôm nay": thẻ kính nổi bật duy nhất của M-10 Admin. Lỗi chỉ
+/// hiện ở ô này.
+class _TodayRevenueTile extends ConsumerWidget {
+  const _TodayRevenueTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(todayRevenueProvider);
+    final failed = async.hasError && !async.isLoading;
+    return SoStatTile(
+      key: const Key('tile_revenue_today'),
+      label: 'Doanh thu hôm nay',
+      highlighted: true,
+      value: failed || !async.hasValue
+          ? '—'
+          : Formatters.compactVnd(async.value),
+      note: failed ? 'Không tải được' : null,
+      onTap: failed ? () => ref.invalidate(todayRevenueProvider) : null,
     );
   }
 }
@@ -259,8 +286,6 @@ class _SalesBody extends StatelessWidget {
             SoStatTile(
               key: const Key('tile_revenue'),
               label: 'Doanh thu',
-              // Thẻ kính nổi bật duy nhất của M-10 Admin (DESIGN.md mục 8).
-              highlighted: true,
               value: Formatters.compactVnd(data.totalSales),
             ),
             SoStatTile(

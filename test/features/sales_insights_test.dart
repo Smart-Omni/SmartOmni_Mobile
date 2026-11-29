@@ -303,6 +303,38 @@ void main() {
     });
   });
 
+  group('todayRangeVn', () {
+    test('00:00 giờ Việt Nam -> 17:00 UTC hôm trước, to = bây giờ', () {
+      final now = DateTime.utc(2026, 11, 29, 8, 30); // 15:30 giờ VN
+      final r = todayRangeVn(now);
+      expect(r.from, DateTime.utc(2026, 11, 28, 17));
+      expect(r.to, now);
+      expect(r.from.isUtc && r.to.isUtc, isTrue);
+    });
+
+    test('sau 17:00 UTC đã là ngày mới ở Việt Nam', () {
+      final r = todayRangeVn(DateTime.utc(2026, 11, 29, 18)); // 01:00 ngày 30
+      expect(r.from, DateTime.utc(2026, 11, 29, 17));
+    });
+
+    test('đúng 00:00 giờ VN: to vẫn sau from (BE đòi to > from)', () {
+      final r = todayRangeVn(DateTime.utc(2026, 11, 28, 17));
+      expect(r.to.isAfter(r.from), isTrue);
+    });
+  });
+
+  test('fetchRange gửi from/to dạng Instant UTC', () async {
+    final backend = FakeBackend((o) async => (200, ok(_response())));
+    await SalesInsightsRemoteRepository(fakeDio(backend)).fetchRange(
+      DateTime.utc(2026, 11, 28, 17),
+      DateTime.utc(2026, 11, 29, 8, 30),
+    );
+    expect(backend.requests.single.queryParameters, {
+      'from': '2026-11-28T17:00:00.000Z',
+      'to': '2026-11-29T08:30:00.000Z',
+    });
+  });
+
   test('Remote gọi GET /api/v1/ai/insights/sales?periodDays=', () async {
     final backend = FakeBackend((o) async => (200, ok(_response())));
     final repo = SalesInsightsRemoteRepository(fakeDio(backend));
@@ -321,11 +353,17 @@ void main() {
       WidgetTester tester, {
       UserRole role = UserRole.tenantAdmin,
       Map<String, Object?> Function(int periodDays)? body,
+      bool todayFails = false,
     }) async {
       tester.view.physicalSize = const Size(360, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       backend = FakeBackend((o) async {
+        if (o.queryParameters.containsKey('from')) {
+          return todayFails
+              ? (500, apiError('Lỗi'))
+              : (200, ok(_response(totalSales: 1250000)));
+        }
         final days = o.queryParameters['periodDays'] as int;
         return (200, ok((body ?? (d) => _response(periodDays: d))(days)));
       });
@@ -383,6 +421,17 @@ void main() {
     String? text(WidgetTester tester, String key) =>
         tester.widget<Text>(find.byKey(Key(key))).data;
 
+    /// Chữ số liệu của ô [key].
+    String? text2(WidgetTester tester, String key) => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(Text),
+          ),
+        )
+        .elementAt(1)
+        .data;
+
     testWidgets('Admin: không banner mẫu, số thật, cảnh báo AI "Sắp có"', (
       tester,
     ) async {
@@ -391,6 +440,15 @@ void main() {
       expect(find.byType(SoMockBanner), findsNothing);
       expect(find.text('Shop Thật · Chủ cửa hàng'), findsOneWidget);
       expect(find.text('6,8 tr'), findsOneWidget);
+      // Ô kính "Doanh thu hôm nay": from = 00:00 giờ VN, to = bây giờ (UTC).
+      expect(text2(tester, 'tile_revenue_today'), '1,25 tr');
+      final today = backend.requests.singleWhere(
+        (r) => r.queryParameters.containsKey('from'),
+      );
+      expect(today.queryParameters, {
+        'from': '2026-11-28T17:00:00.000Z',
+        'to': _now.toUtc().toIso8601String(),
+      });
       expect(find.text('52'), findsOneWidget);
       expect(find.byKey(const Key('insights_period_label')), findsOneWidget);
       expect(find.byKey(const Key('sales_chart')), findsOneWidget);
@@ -420,15 +478,22 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      expect(backend.requests.single.queryParameters, {'periodDays': 7});
+      List<Object?> periods() => [
+        for (final r in backend.requests)
+          if (r.queryParameters.containsKey('periodDays'))
+            r.queryParameters['periodDays'],
+      ];
+      expect(periods(), [7]);
 
       await tester.tap(find.text('30 ngày'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('90 ngày'));
       await tester.pumpAndSettle();
+      expect(periods(), [7, 30, 90]);
+      // Đổi kỳ không gọi lại doanh thu hôm nay.
       expect(
-        [for (final r in backend.requests) r.queryParameters['periodDays']],
-        [7, 30, 90],
+        backend.requests.where((r) => r.queryParameters.containsKey('from')),
+        hasLength(1),
       );
     });
 
@@ -476,6 +541,23 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('lỗi riêng ô Doanh thu hôm nay: ô đó "—", các ô khác vẫn '
+        'có số', (tester) async {
+      await pump(tester, todayFails: true);
+
+      expect(text2(tester, 'tile_revenue_today'), '—');
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('tile_revenue_today')),
+          matching: find.text('Không tải được'),
+        ),
+        findsOneWidget,
+      );
+      expect(text2(tester, 'tile_revenue'), '6,8 tr');
+      expect(text2(tester, 'tile_pending'), '1');
+      expect(find.byKey(const Key('insights_error')), findsNothing);
     });
 
     testWidgets('Staff: không gọi API doanh thu, không thấy doanh thu', (
@@ -527,6 +609,7 @@ void main() {
 
       expect(find.byKey(const Key('insights_error')), findsOneWidget);
       expect(find.byKey(const Key('tile_pending')), findsOneWidget);
+      expect(find.byKey(const Key('tile_revenue_today')), findsOneWidget);
       expect(find.byKey(const Key('tile_revenue')), findsNothing);
     });
   });

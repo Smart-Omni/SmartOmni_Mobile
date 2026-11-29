@@ -106,15 +106,16 @@ void main() {
     expect(find.byType(OrdersScreen), findsOneWidget);
   });
 
-  testWidgets('Admin (mock): ô việc + doanh thu theo kỳ, 1 thẻ kính, '
-      'đổi kỳ thì số đổi', (tester) async {
+  testWidgets('Admin (mock): ô Doanh thu hôm nay thay ô Chờ giao, doanh '
+      'thu theo kỳ, 1 thẻ kính, đổi kỳ thì số đổi', (tester) async {
     await _loginAs(tester, 'admin@demo.vn');
 
     expect(find.text('Shop Demo · Chủ cửa hàng'), findsOneWidget);
     expect(find.byKey(const Key('tile_pending')), findsOneWidget);
     expect(find.byKey(const Key('tile_low_stock')), findsOneWidget);
     expect(find.byKey(const Key('tile_to_ship')), findsNothing);
-    expect(find.byKey(const Key('tile_orders_today')), findsNothing);
+    expect(find.byKey(const Key('tile_orders_today')), findsOneWidget);
+    expect(_tileValue(tester, 'tile_revenue_today'), '3,87 tr');
     for (final key in [
       'tile_revenue',
       'tile_orders',
@@ -123,21 +124,24 @@ void main() {
     ]) {
       expect(find.byKey(Key(key)), findsOneWidget, reason: key);
     }
-    // Ô doanh thu là thẻ kính nổi bật duy nhất; các ô khác là thẻ đặc.
+    // Ô Doanh thu hôm nay là thẻ kính nổi bật duy nhất; các ô khác đặc.
     expect(
       find.descendant(
-        of: find.byKey(const Key('tile_revenue')),
+        of: find.byKey(const Key('tile_revenue_today')),
         matching: find.byType(SoGlass),
       ),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('tile_pending')),
-        matching: find.byType(SoGlass),
-      ),
-      findsNothing,
-    );
+    for (final key in ['tile_pending', 'tile_revenue']) {
+      expect(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(SoGlass),
+        ),
+        findsNothing,
+        reason: key,
+      );
+    }
     expect(find.byType(SoOrderRow), findsNothing);
     final week = _tileValue(tester, 'tile_orders');
 
