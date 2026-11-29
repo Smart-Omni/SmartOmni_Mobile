@@ -1,24 +1,36 @@
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_response.dart';
+import '../../../l10n/l10n.dart';
 
 /// Trạng thái đơn. Khớp `Order.OrderStatus` của backend.
 enum OrderStatus {
-  pending('PENDING', 'Chờ xử lý'),
-  toShip('TO_SHIP', 'Chờ giao'),
-  shipped('SHIPPED', 'Đã giao cho ĐVVC'),
-  delivering('DELIVERING', 'Đang giao'),
-  completed('COMPLETED', 'Hoàn tất'),
-  cancelled('CANCELLED', 'Đã hủy'),
-  returned('RETURNED', 'Trả hàng'),
+  pending('PENDING'),
+  toShip('TO_SHIP'),
+  shipped('SHIPPED'),
+  delivering('DELIVERING'),
+  completed('COMPLETED'),
+  cancelled('CANCELLED'),
+  returned('RETURNED'),
 
   /// Sàn tạm giữ đơn (TikTok `IN_CANCEL`/`ON_HOLD`, đang xử lý trả hàng).
   /// Sàn tự chuyển tiếp sang Chờ giao hoặc Đã hủy, người bán không thao tác.
-  onHold('ON_HOLD', 'Tạm giữ');
+  onHold('ON_HOLD');
 
-  const OrderStatus(this.backendValue, this.label);
+  const OrderStatus(this.backendValue);
 
   final String backendValue;
-  final String label;
+
+  /// Nhãn theo ngôn ngữ đang dùng.
+  String get label => switch (this) {
+    pending => appL10n.orderStatusPending,
+    toShip => appL10n.orderStatusToShip,
+    shipped => appL10n.orderStatusShipped,
+    delivering => appL10n.orderStatusDelivering,
+    completed => appL10n.orderStatusCompleted,
+    cancelled => appL10n.orderStatusCancelled,
+    returned => appL10n.orderStatusReturned,
+    onHold => appL10n.orderStatusOnHold,
+  };
 
   static OrderStatus fromBackend(String? value) =>
       OrderStatus.values.firstWhere(
@@ -140,7 +152,7 @@ class OrderItem {
       skuId: skuId,
       skuCode: (json['skuCode'] as String?)?.trim() ?? '',
       name: name == null || name.isEmpty
-          ? (skuId == null ? 'Sản phẩm' : 'SKU #$skuId')
+          ? (skuId == null ? appL10n.productFallbackName : 'SKU #$skuId')
           : name,
       quantity: Json.asInt(json['quantity']) ?? 0,
       unitPrice: Json.asDouble(json['unitPrice']) ?? 0,

@@ -45,7 +45,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         ..invalidate(orderDetailProvider(_order.id));
       if (!mounted) return;
       setState(() => _order = updated);
-      showSoToast(context, 'Đã chuyển sang ${next.label}');
+      showSoToast(context, context.l10n.orderMovedTo(next.label));
     } catch (e) {
       if (mounted) showSoToast(context, AsyncValueView.errorMessage(e));
     } finally {
@@ -55,7 +55,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   Future<void> _recordReturn() async {
     final ok = await showReturnSheet(context, _order);
-    if (ok && mounted) showSoToast(context, 'Đã ghi nhận hoàn/trả');
+    if (ok && mounted) showSoToast(context, context.l10n.orderReturnRecorded);
   }
 
   @override
@@ -66,14 +66,17 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     final canReturn = canRecordReturn(o.status);
 
     return SoScaffold(
-      appBar: SoAppBar(title: 'Chi tiết đơn', subtitle: o.platformOrderId),
+      appBar: SoAppBar(
+        title: context.l10n.orderDetailTitle,
+        subtitle: o.platformOrderId,
+      ),
       bottomBar: next == null && !canReturn
           ? null
           : SoActionBar(
               secondary: canReturn
                   ? SoButton.secondary(
                       key: const Key('order_return'),
-                      label: 'Hoàn/trả',
+                      label: context.l10n.orderReturnAction,
                       onPressed: _busy ? null : _recordReturn,
                     )
                   : null,
@@ -81,7 +84,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ? null
                   : SoButton(
                       key: const Key('order_prepare'),
-                      label: 'Chuẩn bị hàng',
+                      label: context.l10n.orderPrepare,
                       loading: _busy,
                       onPressed: () => _prepare(next),
                     ),
@@ -92,35 +95,32 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
           sliver: SliverList.list(
             children: [
               if (!remote) ...[
-                const SoMockBanner(
-                  key: Key('order_mock_banner'),
-                  message: 'Đơn hàng và hoàn/trả đang là dữ liệu mẫu.',
+                SoMockBanner(
+                  key: const Key('order_mock_banner'),
+                  message: context.l10n.orderDetailMockNote,
                 ),
                 const SizedBox(height: SoSpace.s16),
               ],
               if (o.status == OrderStatus.pending) ...[
-                const SoBanner(
-                  key: Key('order_pending_banner'),
+                SoBanner(
+                  key: const Key('order_pending_banner'),
                   tone: SoBannerTone.warning,
-                  title: 'Đơn đang chờ xử lý',
-                  message:
-                      'Soạn hàng xong, bấm "Chuẩn bị hàng" để chuyển sang Chờ giao.',
+                  title: context.l10n.orderPendingBannerTitle,
+                  message: context.l10n.orderPendingBannerMessage,
                 ),
                 const SizedBox(height: SoSpace.s16),
               ],
               if (o.status == OrderStatus.onHold) ...[
-                const SoBanner(
-                  key: Key('order_on_hold_banner'),
+                SoBanner(
+                  key: const Key('order_on_hold_banner'),
                   tone: SoBannerTone.info,
-                  title: 'Sàn đang tạm giữ đơn',
-                  message:
-                      'Thường do khách yêu cầu hủy hoặc đang xử lý trả hàng. '
-                      'Chờ sàn cập nhật, bạn không cần thao tác.',
+                  title: context.l10n.orderOnHoldBannerTitle,
+                  message: context.l10n.orderOnHoldBannerMessage,
                 ),
                 const SizedBox(height: SoSpace.s16),
               ],
               _HeaderCard(order: o),
-              const _GroupTitle('Sản phẩm'),
+              _GroupTitle(context.l10n.orderProducts),
               if (remote)
                 switch (ref.watch(orderDetailProvider(o.id))) {
                   AsyncData(:final value) => _ItemsCard(items: value.items),
@@ -131,9 +131,9 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 }
               else
                 _ItemsCard(items: o.items),
-              const _GroupTitle('Khách hàng'),
+              _GroupTitle(context.l10n.orderCustomer),
               _CustomerCard(order: o),
-              const _GroupTitle('Tiến trình'),
+              _GroupTitle(context.l10n.orderProgress),
               _Card(
                 child: SoTimeline(
                   steps: [
@@ -212,12 +212,12 @@ class _HeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: SoSpace.s12),
           Text(
-            'Đặt lúc ${Formatters.dateTime(o.createdAt)}',
+            context.l10n.orderPlacedAt(Formatters.dateTime(o.createdAt)),
             style: context.textTheme.bodySmall,
           ),
           const SizedBox(height: SoSpace.s12),
           Text(
-            'Tổng tiền',
+            context.l10n.orderTotal,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.soColors.ink2,
             ),
@@ -263,7 +263,7 @@ class _ItemsError extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Không tải được danh sách sản phẩm.',
+              context.l10n.orderItemsLoadFailed,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.soColors.ink2,
               ),
@@ -292,7 +292,7 @@ class _ItemsCard extends StatelessWidget {
     if (items.isEmpty) {
       return _Card(
         child: Text(
-          'Chưa có danh sách sản phẩm cho đơn này.',
+          context.l10n.orderNoItems,
           style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
         ),
       );
@@ -407,13 +407,23 @@ class _CustomerCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: field('Tên', order.customerName)),
+              Expanded(
+                child: field(
+                  context.l10n.orderCustomerName,
+                  order.customerName,
+                ),
+              ),
               const SizedBox(width: SoSpace.s16),
-              Expanded(child: field('Điện thoại', order.customerPhone)),
+              Expanded(
+                child: field(
+                  context.l10n.orderCustomerPhone,
+                  order.customerPhone,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: SoSpace.s12),
-          field('Địa chỉ', order.shippingAddress),
+          field(context.l10n.orderCustomerAddress, order.shippingAddress),
         ],
       ),
     );
@@ -435,8 +445,8 @@ class _ShippingLabelRow extends StatelessWidget {
         SoListRow(
           key: const Key('order_label'),
           icon: LucideIcons.printer,
-          title: 'In vận đơn',
-          subtitle: ready ? null : 'Có sau khi Chuẩn bị hàng',
+          title: context.l10n.orderPrintLabel,
+          subtitle: ready ? null : context.l10n.orderPrintLabelAfterPack,
           enabled: ready,
           onTap: () => context.push(Routes.merchantShippingLabel, extra: order),
         ),

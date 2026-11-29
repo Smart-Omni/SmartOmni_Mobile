@@ -1,4 +1,5 @@
 import '../../../core/utils/text_fold.dart';
+import '../../../l10n/l10n.dart';
 import 'order.dart';
 
 /// Vị trí của một bước trong tiến trình đơn.
@@ -70,12 +71,21 @@ enum ReturnReason {
   damaged('Hàng lỗi/hư hỏng'),
   wrongItem('Giao sai hàng');
 
-  const ReturnReason(this.label);
+  const ReturnReason(this.backendText);
 
-  final String label;
+  /// Câu gửi BE, luôn tiếng Việt để bản ghi hoàn/trả không lẫn ngôn ngữ.
+  final String backendText;
+
+  /// Nhãn hiển thị theo ngôn ngữ đang dùng.
+  String get label => switch (this) {
+    refusedDelivery => appL10n.returnReasonRefused,
+    customerRequest => appL10n.returnReasonRequest,
+    damaged => appL10n.returnReasonDamaged,
+    wrongItem => appL10n.returnReasonWrongItem,
+  };
 
   /// Chuỗi gửi lên `POST /api/returns`: `"<lý do>: <ghi chú>"`.
-  String compose(String note) => '$label: ${note.trim()}';
+  String compose(String note) => '$backendText: ${note.trim()}';
 }
 
 /// Đơn có thể ghi nhận hoàn/trả không. Đơn đã hủy hoặc đã là "Trả hàng" thì không.
