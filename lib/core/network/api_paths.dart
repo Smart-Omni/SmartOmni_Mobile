@@ -74,6 +74,9 @@ abstract final class ApiPaths {
   static const loyaltyClaims = '/api/v1/loyalty/claims';
   static const loyaltyMyClaims = '/api/v1/loyalty/me/claims';
 
+  /// "Voucher đã nhận" ở C-20 (`LoyaltyRewardRequestDto`, mới trước cũ).
+  static const loyaltyMyVouchers = '/api/v1/loyalty/me/vouchers';
+
   /// C-20 "Nhận voucher" ở mốc đã đạt: `{ campaignId, idempotencyKey }` ->
   /// 202 `LoyaltyRewardRequestDto` (`pending`, BE phát mã bất đồng bộ).
   static const loyaltyRewardRequests = '/api/v1/loyalty/me/reward-requests';

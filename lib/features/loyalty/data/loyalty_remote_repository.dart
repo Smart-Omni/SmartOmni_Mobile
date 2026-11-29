@@ -101,6 +101,26 @@ abstract final class LoyaltyJson {
     );
   }
 
+  /// `LoyaltyRewardRequestDto`: `{ id, tenantId, campaignId, campaignName,
+  /// discountPercent, customerId, requestKey, status, code,
+  /// externalVoucherId, failureReason, requestedAt, issuedAt, updatedAt }`.
+  static ReceivedVoucher voucher(JsonMap json) => ReceivedVoucher(
+    id: Json.asInt(json['id']),
+    campaignId: Json.asInt(json['campaignId']),
+    campaignName: _name(json['campaignName']),
+    discountPercent: Json.asDouble(json['discountPercent']),
+    status: VoucherIssueStatus.fromBackend(json['status']),
+    code: _name(json['code']),
+    failureReason: _name(json['failureReason']),
+    issuedAt: Json.asDate(json['issuedAt']),
+  );
+
+  /// Danh sách `LoyaltyRewardRequestDto`; phần tử không phải object thì bỏ.
+  static List<ReceivedVoucher> vouchers(Object? data) => [
+    for (final e in (data is List ? data : const []))
+      if (e is JsonMap) voucher(e),
+  ];
+
   /// Mã lỗi của `POST /loyalty/me/reward-requests` (`LoyaltyRewardService`).
   static const rewardErrorKinds = {
     'CAMPAIGN_QUOTA_EXHAUSTED': RewardFailureKind.soldOut,
@@ -202,7 +222,8 @@ abstract final class LoyaltyJson {
   }
 }
 
-/// C-20 gọi `/api/v1/loyalty/me`, `/me/claims`, `POST /me/reward-requests`
+/// C-20 gọi `/api/v1/loyalty/me`, `/me/claims`, `/me/vouchers`,
+/// `POST /me/reward-requests`
 /// (chỉ role CUSTOMER). BE lấy tenant và khách từ JWT nên không gửi `tenantId` hay
 /// header `X-Tenant-Id`; tham số `tenantId` của interface bị bỏ qua (lỗi
 /// L6: luôn là cửa hàng trong JWT).
@@ -224,6 +245,10 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
     ], eagerError: true);
     return LoyaltyJson.summary(profile, history: history! as List<PointEntry>);
   }
+
+  @override
+  Future<List<ReceivedVoucher>> getVouchers(int tenantId) =>
+      _get(ApiPaths.loyaltyMyVouchers, LoyaltyJson.vouchers);
 
   /// `idempotencyKey` là bắt buộc ở BE: mỗi lần bấm một khóa mới (bấm lại
   /// sau khi lỗi là yêu cầu mới).

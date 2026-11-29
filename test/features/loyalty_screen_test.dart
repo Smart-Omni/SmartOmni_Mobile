@@ -88,6 +88,11 @@ void main() {
     // Nhận voucher không trừ điểm.
     expect(find.text('620'), findsOneWidget);
 
+    // "Voucher đã nhận": mã vừa nhận và mã của mốc shop đã đóng.
+    expect(find.byKey(const Key('voucher_copy_SO101X7')), findsOneWidget);
+    expect(find.byKey(const Key('voucher_copy_SOTRIAN15')), findsOneWidget);
+    expect(find.text('Tri ân 11/11'), findsOneWidget);
+
     // TikTok Shop: Gold đủ điểm nhưng đã hết voucher.
     await tester.tap(find.text('TikTok Shop'));
     await tester.pumpAndSettle();

@@ -6,7 +6,7 @@ import '../domain/loyalty_rules.dart';
 
 /// Mock theo cửa hàng, khớp số điểm với C-00: Shop Demo (1) 620 điểm, mốc
 /// cho cả hai sàn; Hoa Mộc (2) 120 điểm, chỉ Shopee có mốc; cửa hàng khác
-/// chưa có gì. Đơn claim được
+/// chưa có gì. Shop Demo có thêm một mã của mốc đã đóng. Đơn claim được
 /// (`MockData.claimableOrdersAt`) thuộc Shop Demo.
 class LoyaltyMockRepository implements LoyaltyRepository {
   /// [demoData] = false cho tài khoản đăng ký mới: chưa có điểm, chưa có mốc.
@@ -50,6 +50,18 @@ class LoyaltyMockRepository implements LoyaltyRepository {
         _m(202, 'Platinum', 1000, 20, 10),
       ],
     };
+    // Mã của một mốc shop đã đóng: vẫn xem lại được ở "Voucher đã nhận".
+    _closedVouchers[1] = [
+      ReceivedVoucher(
+        id: 1,
+        campaignId: 90,
+        campaignName: 'Tri ân 11/11',
+        discountPercent: 15,
+        status: VoucherIssueStatus.issued,
+        code: 'SOTRIAN15',
+        issuedAt: now.subtract(const Duration(days: 18)),
+      ),
+    ];
     // Hoa Mộc chỉ đặt mốc cho Shopee.
     _milestones[2] = {
       Platform.shopee: [_m(301, 'Gold', 500, 10, 20)],
@@ -84,6 +96,31 @@ class LoyaltyMockRepository implements LoyaltyRepository {
   /// bộ).
   final Map<int, MilestoneReward> _rewards = {};
   final Set<int> _seenPending = {};
+
+  /// Voucher của mốc đã đóng (không còn trong [_milestones]).
+  final Map<int, List<ReceivedVoucher>> _closedVouchers = {};
+
+  @override
+  Future<List<ReceivedVoucher>> getVouchers(int tenantId) async {
+    await MockDelay.short();
+    final milestones = (_milestones[tenantId] ?? const {}).values.expand(
+      (l) => l,
+    );
+    return [
+      for (final m in milestones)
+        if (_rewards[m.id] case final r?)
+          ReceivedVoucher(
+            id: r.requestId,
+            campaignId: m.id,
+            campaignName: m.name,
+            discountPercent: m.pct,
+            status: r.status,
+            code: r.code,
+            failureReason: r.failureReason,
+          ),
+      ...?_closedVouchers[tenantId],
+    ];
+  }
 
   /// Khóa claim sau [_maxFailures] lần sai liên tiếp, trong [_lockFor].
   /// shortcut: ngưỡng thật do backend quyết định (REQUIREMENTS CUS-5).

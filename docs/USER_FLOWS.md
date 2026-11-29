@@ -141,11 +141,12 @@ Quy tắc hiển thị: điểm = `floor(tiền hàng thực trả / 1.000₫)`,
 2. Thanh tiến độ ngang từ 0 tới mốc cao nhất của sàn đang chọn, có vạch từng mốc và nhãn (tên · điểm · % giảm); "Còn X điểm để lên Y ở <sàn>". Sàn chưa đặt mốc: "Cửa hàng chưa đặt mốc cho sàn này".
 3. Danh sách mốc của sàn:
    - chưa đủ điểm: "Còn N điểm";
-   - đủ điểm, còn voucher: **Nhận voucher** → `POST /api/v1/loyalty/me/reward-requests { campaignId, idempotencyKey }` → "Đang tạo mã" (BE phát bất đồng bộ, app đọc lại `/me`) → **mã + Sao chép**; khách dùng mã trên app sàn;
+   - đủ điểm, còn voucher: **Nhận voucher** → `POST /api/v1/loyalty/me/reward-requests { campaignId, idempotencyKey }` → "Đang tạo mã" (BE phát bất đồng bộ, app đọc lại `/me` tối đa 10 lần) → **mã + Sao chép**; khách dùng mã trên app sàn. Đọc đủ 10 lần mà vẫn đang tạo: dừng, ghi "Đang tạo mã, vui lòng quay lại sau ít phút" + nút **Tải lại** (không báo lỗi);
    - tạo mã lỗi (`reward.status = failed`): lý do + **Thử lại**;
    - hết voucher (`availableQuantity = 0`): "Đã hết voucher".
-4. Quy tắc tích điểm (ngắn gọn).
-5. **Lịch sử tích điểm**: mã đơn, sàn, ngày claim, +điểm.
+4. **Voucher đã nhận** (`GET /api/v1/loyalty/me/vouchers`, dưới phần mốc): mỗi dòng mã (mono, Sao chép), tên mốc / chiến dịch, % giảm, trạng thái. Giữ cả mã của mốc shop đã đóng. Hơn 3 mã thì mặc định thu gọn ("Xem tất cả (N)"); chưa có mã nào thì ẩn cả nhóm.
+5. Quy tắc tích điểm (ngắn gọn).
+6. **Lịch sử tích điểm**: mã đơn, sàn, ngày claim, +điểm.
 
 ### F-C5. Tài khoản
 C-40: thông tin (email, SĐT), đổi mật khẩu ⚪, sửa thông tin ⚪, đăng xuất ✅.

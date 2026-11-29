@@ -72,7 +72,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | M-51 Dự báo AI | `GET /api/v1/ai/forecast/{skuId}?from=<hôm nay>&days=14` | BE lọc và sắp xếp; app vẫn sắp xếp, chỉ lấy từ hôm nay, tối đa 7 ngày; dòng không đọc được ngày bị bỏ. Danh sách SKU để chọn lấy từ tồn kho (M-40). Chỉ gói Pro (403 `FEATURE_NOT_AVAILABLE`) |
 | M-40 Tồn kho | `GET /api/v1/inventory`, `POST /api/v1/inventory/{skuId}/adjust` | Đọc thẳng `InventoryItemDto` (mã SKU, tên sản phẩm, `availableQuantity`, đủ SKU kể cả tồn 0), giữ thứ tự BE. Tên biến thể ghép từ danh sách sản phẩm (dùng chung M-30). Dòng tồn không khớp SKU: BE trả `SKU-<id>` / "Unknown Product". Nhãn tồn ở M-30, M-31 hiện lại |
 | T-20 Nhân viên | `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{id}/status` | Danh sách (chủ cửa hàng và role `MANAGER`, giữ `STAFF` cũ), thêm (họ tên + email + mật khẩu tạm, role `MANAGER`), khóa / mở khóa. App chặn chủ cửa hàng tự khóa (BE không chặn) |
-| C-20 Điểm & hạng (khách) | `GET /api/v1/loyalty/me` (có `platforms[]`), `GET /api/v1/loyalty/me/claims`, `POST /api/v1/loyalty/me/reward-requests` | Chỉ role `CUSTOMER`. Xem "Mốc hạng theo sàn (BE `ae83b09`)" bên dưới |
+| C-20 Điểm & hạng (khách) | `GET /api/v1/loyalty/me` (có `platforms[]`), `GET /api/v1/loyalty/me/claims`, `GET /api/v1/loyalty/me/vouchers`, `POST /api/v1/loyalty/me/reward-requests` | Chỉ role `CUSTOMER`. Xem "Mốc hạng theo sàn (BE `ae83b09`)" bên dưới |
 | T-30 Mốc hạng theo sàn (chỉ Tenant Admin) | `GET`/`PUT /api/v1/loyalty/tiers`, `GET /api/v1/tiktok/vouchers/batches` | Xem "Mốc hạng theo sàn (BE `ae83b09`)" bên dưới |
 | T-40 Gói dịch vụ (chỉ Tenant Admin) | `GET /api/v1/tenants/subscription/status`, `GET …/invoices`, `POST …/checkout`, `GET …/orders/{orderCode}/status` | Thẻ gói theo `/status` (tên, trạng thái, hạn, số ngày còn lại); hóa đơn theo `/invoices`. Nút Thanh toán / Nâng cấp PRO chỉ khi `FREE`, `EXPIRED` hoặc `canRenewEarly`: sheet VietQR (ảnh `qrUrl`, STK, ngân hàng, chủ TK, nội dung, số tiền, đếm ngược `expiresAt`), hỏi trạng thái đơn mỗi 5 giây khi sheet mở; `PAID` → đóng sheet, tải lại `/status`, `/invoices`, `tenants/me`. Hạn mức và mức đã dùng vẫn mẫu (P3). `simulate-pay` chỉ bản dev (P1). Xem "Gói dịch vụ: P1–P7" |
 
@@ -170,7 +170,8 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 - `GET /api/v1/loyalty/me` thêm `platforms[]`: `{ platform ("shopee" / "tiktok_shop"), connectionId, shopName, currentTier, nextTier, nextTierThreshold, pointsToNextTier, milestones[{ campaignId, name, requiredPoints, discountPercent, reached, availableQuantity, reward{ requestId, status, code, failureReason } | null }] }`. Chỉ có shop đang `connected` và campaign `active`; sàn chưa đặt mốc **không có** trong danh sách (app ghi "Cửa hàng chưa đặt mốc cho sàn này"). `totalPoints` vẫn là một ví chung.
 - `POST /api/v1/loyalty/me/reward-requests` `{ campaignId, idempotencyKey }` → 202 `LoyaltyRewardRequestDto` (`pending`). **`idempotencyKey` bắt buộc** (`@NotBlank`; BE đọc dạng UUID, chuỗi khác thì băm thành UUID): app tạo UUID v4 mới mỗi lần bấm. Worker phát mã bất đồng bộ (`pending` → `issued` / `failed`), app đọc lại `/me` mỗi 2 giây, tối đa 10 lần.
 - Lỗi POST → câu tiếng Việt (arb `rewardErr*`): `CAMPAIGN_QUOTA_EXHAUSTED` (409) hết voucher; `REWARD_ALREADY_REQUESTED` / `REWARD_RESERVATION_CONFLICT` (409) đã nhận; `INSUFFICIENT_LOYALTY_POINTS` (400) chưa đủ điểm; `CAMPAIGN_INACTIVE` (400) / `CAMPAIGN_NOT_FOUND` (404) mốc đã kết thúc; `CONNECTION_NOT_CONNECTED` (400) shop đã ngắt sàn. `failed` thì BE cho nhận lại (chỉ chặn `pending` / `issued`), app hiện `failureReason` + "Thử lại".
-- Đã bỏ `GET /api/v1/loyalty/me/vouchers` ở app: mã nằm ngay ở mốc. (Hệ quả: mã của mốc đã bị shop đóng không còn hiện ở C-20.)
+- Đọc đủ 10 lần mà `reward` vẫn `pending`: app dừng đọc, ghi "Đang tạo mã, vui lòng quay lại sau ít phút" + nút "Tải lại" (đọc `/me` một lần), không báo lỗi.
+- `GET /api/v1/loyalty/me/vouchers` (`LoyaltyRewardRequestDto`, mới trước cũ) vẫn dùng cho nhóm "Voucher đã nhận": mã của mốc shop đã đóng không còn trong `platforms[]` nhưng vẫn có ở đây.
 
 **T-30 (app chỉ mở cho `TENANT_ADMIN`; BE cho cả `MANAGER`, `ADMIN`)**
 - `GET /api/v1/loyalty/tiers` → `[LoyaltyTierSetupDto]`: `{ connectionId, platform, shopName, provisioningMode ("api" Shopee / "import" TikTok), tiers[{ campaignId, name, requiredPoints, discountPercent, tiktokBatchTitle, quantity, availableQuantity, endsAt }], suggested[] }` (một phần tử mỗi shop Shopee / TikTok đang kết nối).
@@ -193,7 +194,7 @@ DTO app đọc:
 | L1 ✅ Đã làm (`feature/loyalty-milestones`) | T-30 Mốc hạng theo sàn, C-20 Nhận voucher | `/api/v1/loyalty/tiers`, `POST /api/v1/loyalty/me/reward-requests` | Mô hình voucher trước đây chưa chốt | Đã chốt theo `specs/customer-loyalty-tiers.md` (2026-11-27) và đã nối ở BE `ae83b09`: xem "Mốc hạng theo sàn (BE `ae83b09`)". Đã bỏ luồng admin phát voucher theo đợt |
 | L2 ✅ Đã sửa (`084b908`) | C-30 Claim đơn | `POST /api/v1/loyalty/claims` `{ platformOrderId, platform? }` | Trước đây đòi `orderId` nội bộ + `totalAmount` | Đã nối: `LoyaltyRemoteRepository.claimOrder` (xem bảng `e808fca` ở trên) |
 | L3 | C-20 Lịch sử điểm | `GET /api/v1/loyalty/me/claims` | Không có mã đơn trên sàn và sàn | App tạm hiện "Đơn #<orderId>" (id nội bộ), ẩn nhãn sàn. Đề xuất thêm `platformOrderCode`, `platform` |
-| L4 (không còn dùng) | C-20 Voucher | `GET /api/v1/loyalty/me/vouchers` | Không có sàn dùng voucher và hạn dùng | App không gọi API này nữa (mã hiện ở mốc theo sàn). Hạn dùng voucher vẫn chưa có trong `reward` của `/me` |
+| L4 | C-20 Voucher đã nhận | `GET /api/v1/loyalty/me/vouchers` | Không có sàn dùng voucher và hạn dùng | App ẩn nhãn sàn và hạn dùng. Đề xuất thêm `platform`, `expiresAt` |
 | L5 ✅ Đã rõ | C-20 Thẻ hạng | `GET /api/v1/loyalty/me` | Không phải lỗi. Câu hỏi: hạng thấp nhất BE trả `null` hay tên khác "Standard"? | `LoyaltyTierCalculator` luôn trả `"Standard"` (kể cả khách chưa có tài khoản điểm: 0 điểm), không trả `null`. App map về `LoyaltyTier.standard`; phòng hờ `tier` thiếu / lạ thì tự tính theo `totalPoints` |
 | L6 | C-00 đổi cửa hàng → C-20 | mọi `/api/v1/loyalty/me*` | Tenant lấy từ JWT nên chỉ xem được cửa hàng đã đăng ký; khách không có cách xem điểm ở cửa hàng khác | C-00 còn mock: đổi cửa hàng ở C-00 không đổi dữ liệu C-20 khi dùng BE thật. Cần quyết định: một tài khoản mỗi cửa hàng (bỏ C-00) hay tách khách khỏi tenant (mục 4.5 ý 7) |
 
@@ -305,7 +306,7 @@ JWT payload: `{ sub: "<userId>", role, tenantId?, tenant_id?, subdomain?, iat, e
 | Danh sách sản phẩm (Storefront) | `GET /api/storefront/products` (công khai theo tenant, chỉ sản phẩm ACTIVE + URL sàn) | 🟡 |
 | Chi tiết sản phẩm | `GET /api/storefront/products/{id}` | 🟡 |
 | Điểm & hạng | Đã nối `GET /api/v1/loyalty/me`, `GET /api/v1/loyalty/me/claims` (mục 0). Còn chờ: mã đơn trên sàn và sàn (L3) | ✅ |
-| Voucher | Mốc theo sàn trong `GET /api/v1/loyalty/me` + `POST /api/v1/loyalty/me/reward-requests` (mục 0, "Mốc hạng theo sàn") | ✅ |
+| Voucher | Mốc theo sàn trong `GET /api/v1/loyalty/me` + `POST /api/v1/loyalty/me/reward-requests`; "Voucher đã nhận" từ `GET /api/v1/loyalty/me/vouchers` (mục 0, "Mốc hạng theo sàn"). Còn chờ: sàn và hạn dùng (L4) | ✅ |
 | Claim đơn | `POST /api/v1/loyalty/claims` `{ platformOrderId, platform? }` → `LoyaltyClaimDto`; lỗi có `code` (bảng `e808fca` ở mục 0) | ✅ |
 | Chatbot | `POST /api/storefront/chat` | ⚪ |
 | Đăng ký khách (A-05) | Đã có `POST /api/v1/auth/register` (mục 1). Còn chờ: gắn khách vào cửa hàng theo `subdomain`; OTP xác minh email nếu cần | ✅ (không OTP) |
@@ -360,7 +361,7 @@ BE lấy tenant từ JWT, app không gửi `X-Tenant-Id` (xem L6 ở mục 0).
 | C-10 Sản phẩm | `GET /api/storefront/products` (chỉ sản phẩm ACTIVE + URL sàn) | `StorefrontMockRepository.listProducts` |
 | C-11 Chi tiết sản phẩm | `GET /api/storefront/products/{id}` | `StorefrontMockRepository.getProduct` |
 | C-12 Trợ lý | `POST /api/storefront/chat` `{ question }` → `{ text, productIds: [], fallback }` (không đặt hàng) | `ChatbotMockRepository` |
-| C-20 Điểm & hạng | Đã nối `/api/v1/loyalty/me` (cả `platforms[]`), `/me/claims`, `POST /me/reward-requests` (`LoyaltyRemoteRepository`). Còn đề xuất: L3, hạn dùng voucher | `LoyaltyMockRepository.getSummary`, `.requestReward` (chỉ chế độ mock) |
+| C-20 Điểm & hạng | Đã nối `/api/v1/loyalty/me` (cả `platforms[]`), `/me/claims`, `/me/vouchers`, `POST /me/reward-requests` (`LoyaltyRemoteRepository`). Còn đề xuất: L3, L4 | `LoyaltyMockRepository.getSummary`, `.getVouchers`, `.requestReward` (chỉ chế độ mock) |
 | C-30 Claim đơn | ✅ Đã có (`084b908`). Còn đề xuất: 429 `TOO_MANY_CLAIM_ATTEMPTS` trả thời gian chờ; trả hạng mới trong `LoyaltyClaimDto` để khỏi gọi lại `/me` | `LoyaltyRemoteRepository.claimOrder` |
 
 ### 4.5. Yêu cầu chung

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
@@ -166,6 +167,37 @@ void main() {
     );
   });
 
+  test('LoyaltyJson.voucher đọc LoyaltyRewardRequestDto', () {
+    final v = LoyaltyJson.voucher({
+      'id': 9,
+      'campaignId': 11,
+      'campaignName': ' Tri ân 11/11 ',
+      'discountPercent': '15.00',
+      'status': 'ISSUED',
+      'code': 'SOTRIAN15',
+      'failureReason': null,
+      'issuedAt': '2026-11-10T02:05:00Z',
+    });
+    expect(v.id, 9);
+    expect(v.campaignId, 11);
+    expect(v.campaignName, 'Tri ân 11/11');
+    expect(v.discountPercent, 15);
+    expect(v.status, VoucherIssueStatus.issued);
+    expect(v.code, 'SOTRIAN15');
+    expect(v.issuedAt, isNotNull);
+    final bare = LoyaltyJson.voucher(const {'code': '  '});
+    expect(bare.code, isNull);
+    expect(bare.status, VoucherIssueStatus.unknown);
+    expect(LoyaltyJson.vouchers([42, null, <String, dynamic>{}]), hasLength(1));
+  });
+
+  test('getVouchers gọi GET /loyalty/me/vouchers', () async {
+    final backend = FakeBackend((o) async => (200, ok(const [])));
+    await LoyaltyRemoteRepository(fakeDio(backend)).getVouchers(9);
+    expect(backend.requests.single.path, ApiPaths.loyaltyMyVouchers);
+    expect(backend.requests.single.method, 'GET');
+  });
+
   test('idempotencyKey là UUID v4 mới mỗi lần', () {
     final uuid = RegExp(
       r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
@@ -241,6 +273,11 @@ void main() {
     expect(issued.reward!.code, 'SO101X7');
     // Nhận voucher không trừ điểm.
     expect((await repo.getSummary(1)).totalPoints, 620);
+    expect(
+      [for (final v in await repo.getVouchers(1)) v.code],
+      ['SO101X7', 'SOTRIAN15'],
+    );
+    expect(await repo.getVouchers(2), isEmpty);
 
     await expectLater(
       repo.requestReward(tenantId: 1, campaignId: 101),
@@ -282,6 +319,7 @@ void main() {
       List<Map<String, Object?>?> rewardAfterPost = const [],
       String? postError,
       int available = 5,
+      List<Object?> Function()? vouchers,
     }) {
       var posted = 0;
       var reads = 0;
@@ -316,6 +354,8 @@ void main() {
             );
           case ('GET', ApiPaths.loyaltyMyClaims):
             return (200, ok(const []));
+          case ('GET', ApiPaths.loyaltyMyVouchers):
+            return (200, ok(vouchers?.call() ?? const []));
         }
         return (404, apiError('Not found'));
       });
@@ -366,17 +406,48 @@ void main() {
       );
     });
 
-    testWidgets('BE vẫn đang tạo sau hết số lần đọc: giữ nhãn "Đang tạo mã"', (
-      tester,
-    ) async {
-      final be = backend(rewardAfterPost: [_reward('pending')]);
+    testWidgets('hết 10 lần đọc lại vẫn đang tạo: dừng đọc, mời quay lại sau, '
+        '"Tải lại" không báo lỗi', (tester) async {
+      Map<String, Object?>? afterReload;
+      final reads = <Map<String, Object?>?>[_reward('pending')];
+      final be = backend(rewardAfterPost: reads);
       await open(tester, be);
       await tapVisible(tester, find.byKey(const Key('claim_reward_11')));
+
       expect(find.byKey(const Key('milestone_pending_11')), findsOneWidget);
       expect(
-        be.requests.where((r) => r.path == ApiPaths.loyaltyMe).length,
-        1 + rewardPollAttempts,
+        find.text('Đang tạo mã, vui lòng quay lại sau ít phút.'),
+        findsOneWidget,
       );
+      expect(find.byKey(const Key('reload_reward_11')), findsOneWidget);
+      int meReads() =>
+          be.requests.where((r) => r.path == ApiPaths.loyaltyMe).length;
+      // 1 lần mở màn + đúng 10 lần đọc lại, rồi dừng.
+      expect(meReads(), 1 + rewardPollAttempts);
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(meReads(), 1 + rewardPollAttempts);
+      // Không có toast lỗi.
+      expect(
+        find.text('Chưa nhận được voucher. Thử lại sau ít phút.'),
+        findsNothing,
+      );
+      expect(find.byType(SoToast), findsNothing);
+
+      // "Tải lại" lúc vẫn đang tạo: giữ lời nhắn, chỉ đọc 1 lần.
+      await tapVisible(tester, find.byKey(const Key('reload_reward_11')));
+      expect(meReads(), 2 + rewardPollAttempts);
+      expect(find.byKey(const Key('reload_reward_11')), findsOneWidget);
+
+      // Sàn tạo xong: "Tải lại" hiện mã, lời nhắn biến mất.
+      afterReload = _reward('issued', code: 'SOGOLD10C');
+      reads
+        ..clear()
+        ..add(afterReload);
+      await tapVisible(tester, find.byKey(const Key('reload_reward_11')));
+      expect(find.byKey(const Key('copy_SOGOLD10C')), findsOneWidget);
+      expect(find.byKey(const Key('milestone_wait_11')), findsNothing);
+      expect(find.byKey(const Key('reload_reward_11')), findsNothing);
     });
 
     testWidgets('thất bại: hiện lý do + "Thử lại", bấm thì gửi yêu cầu mới', (
@@ -393,6 +464,110 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('retry_reward_11')));
       expect(posts(be), 1);
       expect(find.byKey(const Key('copy_SOGOLD10B')), findsOneWidget);
+    });
+
+    Map<String, Object?> dto(
+      int id, {
+      String status = 'issued',
+      String? code,
+      String? name = 'Gold',
+      Object? percent = 10,
+    }) => {
+      'id': id,
+      'tenantId': 3,
+      'campaignId': 100 + id,
+      'campaignName': name,
+      'discountPercent': percent,
+      'customerId': 42,
+      'requestKey': 'k$id',
+      'status': status,
+      'code': code,
+      'externalVoucherId': null,
+      'failureReason': null,
+      'requestedAt': '2026-11-10T02:00:00Z',
+      'issuedAt': code == null ? null : '2026-11-10T02:05:00Z',
+      'updatedAt': '2026-11-10T02:05:00Z',
+    };
+
+    testWidgets('"Voucher đã nhận": giữ mã của mốc đã đóng; mã mono + Sao '
+        'chép, tên, % giảm, trạng thái; hơn 3 mã thì thu gọn', (tester) async {
+      await open(
+        tester,
+        backend(
+          vouchers: () => [
+            dto(1, code: 'SOTRIAN15', name: 'Tri ân 11/11', percent: 15),
+            dto(2, code: 'SOGOLD10A'),
+            dto(3, status: 'pending'),
+            dto(4, status: 'failed', name: 'Platinum', percent: 20),
+            dto(5, code: 'SODIA30', name: 'Diamond', percent: '30.00'),
+          ],
+        ),
+      );
+      final group = find.byKey(const Key('received_vouchers'));
+      expect(group, findsOneWidget);
+      // Nằm dưới phần mốc.
+      expect(
+        tester.getRect(group).top,
+        greaterThan(tester.getRect(find.byKey(const Key('milestone_11'))).top),
+      );
+      final closed = find.byKey(const Key('received_1'));
+      for (final text in ['Tri ân 11/11', 'Giảm 15%', 'Đã nhận', 'SOTRIAN15']) {
+        expect(
+          find.descendant(of: closed, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      expect(find.byKey(const Key('voucher_copy_SOTRIAN15')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('received_3')),
+          matching: find.text('Đang tạo mã'),
+        ),
+        findsOneWidget,
+      );
+      // 5 voucher: mặc định 3 dòng.
+      expect(find.byKey(const Key('received_4')), findsNothing);
+      expect(find.text('Xem tất cả (5)'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('vouchers_toggle')));
+      expect(find.byKey(const Key('received_5')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('received_4')),
+          matching: find.text('Chưa tạo được mã'),
+        ),
+        findsOneWidget,
+      );
+      await tapVisible(tester, find.byKey(const Key('vouchers_toggle')));
+      expect(find.byKey(const Key('received_5')), findsNothing);
+    });
+
+    testWidgets('"Voucher đã nhận" từ 3 mã trở xuống: không thu gọn', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        backend(
+          vouchers: () => [dto(1, code: 'A1'), dto(2, code: 'A2')],
+        ),
+      );
+      expect(find.byKey(const Key('received_2')), findsOneWidget);
+      expect(find.byKey(const Key('vouchers_toggle')), findsNothing);
+    });
+
+    testWidgets('"Voucher đã nhận": chưa có mã nào thì ẩn cả nhóm', (
+      tester,
+    ) async {
+      await open(tester, backend(vouchers: () => [dto(3, status: 'pending')]));
+      expect(find.byKey(const Key('received_vouchers')), findsNothing);
+      expect(find.text('Voucher đã nhận'), findsNothing);
+    });
+
+    testWidgets('"Voucher đã nhận": danh sách rỗng thì ẩn cả nhóm', (
+      tester,
+    ) async {
+      await open(tester, backend());
+      expect(find.byKey(const Key('received_vouchers')), findsNothing);
     });
 
     testWidgets('hết voucher: availableQuantity = 0 -> "Đã hết voucher", '

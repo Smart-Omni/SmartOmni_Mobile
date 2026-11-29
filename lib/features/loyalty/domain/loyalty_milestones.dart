@@ -41,6 +41,35 @@ class MilestoneReward {
   final String? failureReason;
 }
 
+/// Một voucher khách đã nhận (`LoyaltyRewardRequestDto` của
+/// `GET /loyalty/me/vouchers`). Giữ cả voucher của mốc shop đã đóng, để khách
+/// vẫn xem lại được mã.
+class ReceivedVoucher {
+  const ReceivedVoucher({
+    this.id,
+    this.campaignId,
+    this.campaignName,
+    this.discountPercent,
+    required this.status,
+    this.code,
+    this.failureReason,
+    this.issuedAt,
+  });
+
+  final int? id;
+  final int? campaignId;
+
+  /// Tên mốc / chiến dịch.
+  final String? campaignName;
+  final double? discountPercent;
+  final VoucherIssueStatus status;
+
+  /// Chỉ có khi [status] là `issued`.
+  final String? code;
+  final String? failureReason;
+  final DateTime? issuedAt;
+}
+
 /// Khách làm được gì ở một mốc.
 enum MilestoneAction {
   /// Chưa đủ điểm.

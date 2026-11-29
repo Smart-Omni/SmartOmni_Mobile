@@ -167,7 +167,7 @@ class ClaimFailure implements Exception {
 /// đổi dữ liệu Remote (lỗi L6, docs/API_CONTRACT.md mục 0).
 ///
 /// Đã nối BE (`LoyaltyRemoteRepository`): [getSummary] (kèm mốc theo sàn),
-/// [requestReward], [claimOrder] (`POST /loyalty/claims` bằng mã đơn trên
+/// [requestReward], [getVouchers], [claimOrder] (`POST /loyalty/claims` bằng mã đơn trên
 /// sàn, BE `084b908`).
 abstract class LoyaltyRepository {
   Future<LoyaltySummary> getSummary(int tenantId);
@@ -176,6 +176,10 @@ abstract class LoyaltyRepository {
   /// khi gọi, đọc lại [getSummary] tới khi `reward.status` hết `pending`.
   /// BE từ chối thì ném [RewardFailure]; lỗi khác ném `ApiException`.
   Future<void> requestReward({required int tenantId, required int campaignId});
+
+  /// `GET /loyalty/me/vouchers`: mọi voucher khách đã nhận (mới trước cũ),
+  /// kể cả của mốc shop đã đóng.
+  Future<List<ReceivedVoucher>> getVouchers(int tenantId);
 
   /// Claim đơn: khách chọn shop (sàn) + nhập mã đơn.
   /// Không hợp lệ thì ném [ClaimFailure]; lỗi mạng thì ném `ApiException`.

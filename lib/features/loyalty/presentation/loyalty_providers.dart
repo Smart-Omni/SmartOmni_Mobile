@@ -36,6 +36,15 @@ final loyaltySummaryProvider = FutureProvider.autoDispose<LoyaltySummary>((
   return ref.watch(loyaltyRepositoryProvider).getSummary(shop.tenantId);
 });
 
+/// "Voucher đã nhận" của khách tại cửa hàng đang xem.
+final vouchersProvider = FutureProvider.autoDispose<List<ReceivedVoucher>>((
+  ref,
+) async {
+  final shop = await ref.watch(currentShopProvider.future);
+  if (shop == null) return const [];
+  return ref.watch(loyaltyRepositoryProvider).getVouchers(shop.tenantId);
+});
+
 /// Nhận voucher là bất đồng bộ: sau khi bấm, C-20 đọc lại `/loyalty/me`
 /// mỗi [rewardPollInterval] tới khi mốc hết `pending`, tối đa
 /// [rewardPollAttempts] lần (test ghi đè bằng `Duration.zero`).

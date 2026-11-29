@@ -31,7 +31,9 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
   Platform? _platform;
 
   Future<void> _refresh() async {
-    ref.invalidate(loyaltySummaryProvider);
+    ref
+      ..invalidate(loyaltySummaryProvider)
+      ..invalidate(vouchersProvider);
     await ref.read(loyaltySummaryProvider.future);
   }
 
@@ -102,6 +104,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
                         ),
                       ],
                     ],
+                    const _ReceivedVouchers(),
                     const _SectionTitle('Lịch sử điểm'),
                     _History(entries: summary.history),
                   ],
@@ -409,6 +412,10 @@ class _MilestoneCard extends ConsumerStatefulWidget {
 class _MilestoneCardState extends ConsumerState<_MilestoneCard> {
   bool _busy = false;
 
+  /// Đã đọc lại đủ [rewardPollAttempts] lần mà mã vẫn đang tạo: thôi đọc,
+  /// mời khách quay lại sau (không coi là lỗi).
+  bool _gaveUp = false;
+
   String _failureText(RewardFailureKind kind) {
     final l10n = context.l10n;
     return switch (kind) {
@@ -447,23 +454,49 @@ class _MilestoneCardState extends ConsumerState<_MilestoneCard> {
 
     // BE phát mã bất đồng bộ: đọc lại tới khi hết "đang tạo".
     final interval = ref.read(rewardPollIntervalProvider);
+    var stillPending = true;
     for (var i = 0; i < rewardPollAttempts && mounted; i++) {
       if (i > 0) await Future<void>.delayed(interval);
       if (!mounted) return;
-      ref.invalidate(loyaltySummaryProvider);
-      try {
-        final s = await ref.read(loyaltySummaryProvider.future);
-        final now = s
-            .progressFor(widget.platform)
-            ?.milestones
-            .where((m) => m.campaignId == id)
-            .firstOrNull;
-        if (now == null || now.action != MilestoneAction.pending) break;
-      } on Object {
+      if (!await _stillPending()) {
+        stillPending = false;
         break;
       }
     }
-    if (mounted) setState(() => _busy = false);
+    if (!mounted) return;
+    ref.invalidate(vouchersProvider);
+    setState(() {
+      _busy = false;
+      _gaveUp = stillPending;
+    });
+  }
+
+  /// Đọc lại `/me`; `true` khi mốc vẫn đang tạo mã (đọc lỗi cũng coi như
+  /// chưa biết, để khách bấm "Tải lại").
+  Future<bool> _stillPending() async {
+    ref.invalidate(loyaltySummaryProvider);
+    try {
+      final s = await ref.read(loyaltySummaryProvider.future);
+      final now = s
+          .progressFor(widget.platform)
+          ?.milestones
+          .where((m) => m.campaignId == widget.milestone.campaignId)
+          .firstOrNull;
+      return now != null && now.action == MilestoneAction.pending;
+    } on Object {
+      return true;
+    }
+  }
+
+  Future<void> _reload() async {
+    setState(() => _busy = true);
+    final pending = await _stillPending();
+    if (!mounted) return;
+    ref.invalidate(vouchersProvider);
+    setState(() {
+      _busy = false;
+      _gaveUp = pending;
+    });
   }
 
   @override
@@ -552,6 +585,25 @@ class _MilestoneCardState extends ConsumerState<_MilestoneCard> {
               ],
             ),
           ],
+          if (action == MilestoneAction.pending && _gaveUp && !_busy) ...[
+            const SizedBox(height: SoSpace.s8),
+            Text(
+              'Đang tạo mã, vui lòng quay lại sau ít phút.',
+              key: Key('milestone_wait_$id'),
+              style: small?.copyWith(color: c.ink2),
+            ),
+            const SizedBox(height: SoSpace.s8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SoButton.secondary(
+                key: Key('reload_reward_$id'),
+                label: 'Tải lại',
+                icon: LucideIcons.refreshCw,
+                size: SoButtonSize.small,
+                onPressed: _reload,
+              ),
+            ),
+          ],
           if (action == MilestoneAction.failed) ...[
             const SizedBox(height: SoSpace.s8),
             Text(
@@ -568,6 +620,136 @@ class _MilestoneCardState extends ConsumerState<_MilestoneCard> {
                 size: SoButtonSize.small,
                 onPressed: _claim,
               ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Nhóm "Voucher đã nhận" (`/loyalty/me/vouchers`) dưới phần mốc: giữ cả mã
+/// của mốc shop đã đóng. Hơn [_collapsedCount] voucher thì mặc định thu gọn;
+/// chưa có mã nào thì ẩn cả nhóm.
+class _ReceivedVouchers extends ConsumerStatefulWidget {
+  const _ReceivedVouchers();
+
+  @override
+  ConsumerState<_ReceivedVouchers> createState() => _ReceivedVouchersState();
+}
+
+class _ReceivedVouchersState extends ConsumerState<_ReceivedVouchers> {
+  static const _collapsedCount = 3;
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = ref.watch(vouchersProvider).value ?? const [];
+    if (!list.any((v) => v.code != null)) return const SizedBox.shrink();
+    final c = context.soColors;
+    final collapsible = list.length > _collapsedCount;
+    final shown = collapsible && !_expanded
+        ? list.take(_collapsedCount).toList()
+        : list;
+
+    return Column(
+      key: const Key('received_vouchers'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionTitle('Voucher đã nhận', count: list.length),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: SoShape.card(c),
+          child: Column(
+            children: [
+              for (final (i, v) in shown.indexed) ...[
+                if (i > 0) const Divider(indent: SoSpace.s16),
+                _ReceivedVoucherRow(
+                  key: Key('received_${v.id ?? 'i$i'}'),
+                  voucher: v,
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (collapsible)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const Key('vouchers_toggle'),
+              onPressed: () => setState(() => _expanded = !_expanded),
+              child: Text(
+                _expanded ? 'Thu gọn' : 'Xem tất cả (${list.length})',
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ReceivedVoucherRow extends StatelessWidget {
+  const _ReceivedVoucherRow({super.key, required this.voucher});
+
+  final ReceivedVoucher voucher;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    final v = voucher;
+    final code = v.code;
+    final small = context.textTheme.bodySmall;
+    final (label, status) = switch (v.status) {
+      VoucherIssueStatus.issued => ('Đã nhận', SoStatus.success),
+      VoucherIssueStatus.pending => ('Đang tạo mã', SoStatus.neutral),
+      VoucherIssueStatus.failed => ('Chưa tạo được mã', SoStatus.danger),
+      VoucherIssueStatus.unknown => ('Đang xử lý', SoStatus.neutral),
+    };
+    return Padding(
+      padding: SoSpace.card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      v.campaignName ?? 'Voucher',
+                      style: context.textTheme.titleMedium,
+                    ),
+                    if (v.discountPercent case final pct? when pct > 0)
+                      Text(
+                        'Giảm ${Formatters.percentValue(pct)}',
+                        style: small?.copyWith(color: c.ink2),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: SoSpace.s12),
+              SoStatusTag(label: label, status: status),
+            ],
+          ),
+          if (code != null) ...[
+            const SizedBox(height: SoSpace.s8),
+            Row(
+              children: [
+                Flexible(child: SoCodeTag(code)),
+                const Spacer(),
+                SoButton.secondary(
+                  key: Key('voucher_copy_$code'),
+                  label: 'Sao chép',
+                  size: SoButtonSize.small,
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: code));
+                    if (context.mounted) {
+                      showSoToast(context, 'Đã sao chép $code');
+                    }
+                  },
+                ),
+              ],
             ),
           ],
         ],
