@@ -375,7 +375,7 @@ void main() {
     final c = tester.element(find.byType(SubscriptionScreen)).soColors;
 
     expect(find.byType(SoMockBanner), findsOneWidget);
-    expect(find.byKey(const Key('usage_mock')), findsNothing);
+    expect(find.byKey(const Key('usage_soon')), findsNothing);
     expect(_text(tester, 'plan_name'), 'PRO');
     expect(_planStatus(tester), 'Sắp hết hạn');
     expect(_text(tester, 'plan_detail'), 'Hết hạn 28/11/2026 · còn 3 ngày');
@@ -392,8 +392,8 @@ void main() {
     expect(find.text('Đổi gói'), findsNothing);
   });
 
-  testWidgets('T-40 BE thật: chỉ phần hạn mức có dải mẫu, PRO còn dài '
-      'thì không có nút thanh toán', (tester) async {
+  testWidgets('T-40 BE thật: không banner mẫu, hạn mức "Sắp có", PRO còn '
+      'dài thì không có nút thanh toán', (tester) async {
     final be = _Be()
       ..status = _summary(
         status: 'ACTIVE',
@@ -403,8 +403,10 @@ void main() {
       );
     await _openPlan(tester, repo: be.repo());
 
-    expect(find.byKey(const Key('usage_mock')), findsOneWidget);
-    expect(find.byType(SoMockBanner), findsOneWidget);
+    expect(find.byType(SoMockBanner), findsNothing);
+    expect(find.byKey(const Key('usage_soon')), findsOneWidget);
+    expect(find.text('Sắp có'), findsOneWidget);
+    expect(find.byKey(const Key('usage_skus')), findsNothing);
     expect(_planStatus(tester), 'Đang dùng');
     expect(_text(tester, 'plan_detail'), 'Hết hạn 15/12/2026 · còn 20 ngày');
     expect(find.byKey(const Key('invoice_INV-12')), findsOneWidget);

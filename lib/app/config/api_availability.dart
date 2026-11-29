@@ -16,7 +16,7 @@ enum ApiFeature {
   /// C-20 cho khách: thẻ hạng, lịch sử điểm, voucher. C-30 claim vẫn mock.
   loyalty,
 
-  /// T-40: trạng thái gói, hóa đơn, thanh toán VietQR. Hạn mức vẫn mock (P3).
+  /// T-40: trạng thái gói, hóa đơn, thanh toán VietQR. Hạn mức chưa có API (P3): "Sắp có".
   subscription,
 }
 
@@ -37,7 +37,8 @@ const connectedFeatures = {
 };
 
 extension ApiAvailability on AppConfig {
-  /// `true`: gọi Remote. `false`: dùng Mock và màn hiện `SoMockBanner`.
+  /// `true`: gọi Remote, màn không hiện `SoMockBanner` (phần nhỏ chưa có API
+  /// thì ẩn hoặc gắn "Sắp có" tại chỗ). `false`: dùng Mock, hiện banner.
   /// Chế độ mock (`useMock = true`) luôn trả `false`.
   bool usesRemote(ApiFeature feature) =>
       !useMock && connectedFeatures.contains(feature);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/utils/formatters.dart';
@@ -110,14 +111,22 @@ class _Body extends ConsumerWidget {
           ),
         ],
         const GroupTitle('Mức đã dùng'),
-        if (remote) ...[
-          const SoMockBanner(
-            key: Key('usage_mock'),
-            message: 'Hạn mức và mức đã dùng là dữ liệu mẫu, chờ backend.',
-          ),
-          const SizedBox(height: SoSpace.s12),
-        ],
-        const _UsageCard(),
+        // BE thật chưa có API hạn mức (P3): không hiện số mẫu, chỉ báo
+        // "Sắp có" ngay tại mục này. Chế độ mẫu vẫn hiện thẻ số liệu mẫu.
+        if (remote)
+          const SoListGroup(
+            key: Key('usage_soon'),
+            children: [
+              SoListRow(
+                title: 'Hạn mức gói',
+                subtitle: 'Số SKU, kết nối sàn, dung lượng ảnh',
+                icon: LucideIcons.gauge,
+                comingSoon: true,
+              ),
+            ],
+          )
+        else
+          const _UsageCard(),
         const GroupTitle('Hóa đơn'),
         _Invoices(async: invoices),
       ],
