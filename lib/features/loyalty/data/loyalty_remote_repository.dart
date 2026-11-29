@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart' show Locale;
 
@@ -5,17 +7,16 @@ import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 
-/// Đọc JSON của `/api/v1/loyalty/*` (BE `develop` @ `361e8b5`, order-service,
+/// Đọc JSON của `/api/v1/loyalty/*` (BE `develop` @ `ae83b09`, order-service,
 /// `dto/loyalty`). Tên trường camelCase như DTO Java (order-service không
 /// cấu hình snake_case); `Instant` là chuỗi ISO-8601, `BigDecimal` là số.
 abstract final class LoyaltyJson {
   /// `LoyaltyProfileDto`: `{ customerId, tenantId, totalPoints, tier,
-  /// nextTier, nextTierThreshold, pointsToNextTier }`.
+  /// nextTier, nextTierThreshold, pointsToNextTier, platforms[] }`.
   ///
   /// Có `tier` thì hiện đúng tên BE trả (kể cả tên mốc shop tự đặt); thiếu
   /// `tier` thì tính hạng theo `totalPoints`. `nextTier`/`pointsToNextTier`
@@ -37,8 +38,79 @@ abstract final class LoyaltyJson {
       backendPointsToNext: tier == null || toNext == null || toNext < 0
           ? null
           : toNext,
+      platforms: platforms(map['platforms']),
     );
   }
+
+  /// `platforms[]`: `{ platform ("shopee" / "tiktok_shop"), connectionId,
+  /// shopName, currentTier, nextTier, nextTierThreshold, pointsToNextTier,
+  /// milestones[] }`. Sàn lạ thì bỏ.
+  static List<PlatformProgress> platforms(Object? data) => [
+    for (final e in (data is List ? data : const []))
+      if (e is JsonMap && _platform(e['platform']) != null) progress(e),
+  ];
+
+  static Platform? _platform(Object? value) =>
+      switch (value?.toString().trim().toLowerCase().replaceAll('-', '_')) {
+        'shopee' => Platform.shopee,
+        'tiktok_shop' || 'tiktok' => Platform.tiktokShop,
+        _ => null,
+      };
+
+  static PlatformProgress progress(JsonMap json) {
+    final milestones = [
+      for (final m
+          in (json['milestones'] is List
+              ? json['milestones'] as List
+              : const []))
+        if (m is JsonMap && Json.asInt(m['campaignId']) != null) milestone(m),
+    ]..sort((a, b) => a.requiredPoints.compareTo(b.requiredPoints));
+    final toNext = Json.asInt(json['pointsToNextTier']) ?? 0;
+    return PlatformProgress(
+      platform: _platform(json['platform'])!,
+      connectionId: Json.asInt(json['connectionId']),
+      shopName: _name(json['shopName']),
+      currentTier: _name(json['currentTier']),
+      nextTier: _name(json['nextTier']),
+      nextTierThreshold: Json.asInt(json['nextTierThreshold']),
+      pointsToNextTier: toNext < 0 ? 0 : toNext,
+      milestones: milestones,
+    );
+  }
+
+  /// `{ campaignId, name, requiredPoints, discountPercent, reached,
+  /// availableQuantity, reward{ requestId, status, code, failureReason } }`.
+  static LoyaltyMilestone milestone(JsonMap json) {
+    final reward = json['reward'];
+    final code = reward is JsonMap ? _name(reward['code']) : null;
+    return LoyaltyMilestone(
+      campaignId: Json.asInt(json['campaignId'])!,
+      name: _name(json['name']) ?? 'Mốc',
+      requiredPoints: Json.asInt(json['requiredPoints']) ?? 0,
+      discountPercent: Json.asDouble(json['discountPercent']) ?? 0,
+      reached: json['reached'] == true,
+      availableQuantity: Json.asInt(json['availableQuantity']) ?? 0,
+      reward: reward is JsonMap
+          ? MilestoneReward(
+              requestId: Json.asInt(reward['requestId']),
+              status: VoucherIssueStatus.fromBackend(reward['status']),
+              code: code,
+              failureReason: _name(reward['failureReason']),
+            )
+          : null,
+    );
+  }
+
+  /// Mã lỗi của `POST /loyalty/me/reward-requests` (`LoyaltyRewardService`).
+  static const rewardErrorKinds = {
+    'CAMPAIGN_QUOTA_EXHAUSTED': RewardFailureKind.soldOut,
+    'REWARD_ALREADY_REQUESTED': RewardFailureKind.alreadyRequested,
+    'REWARD_RESERVATION_CONFLICT': RewardFailureKind.alreadyRequested,
+    'INSUFFICIENT_LOYALTY_POINTS': RewardFailureKind.notEnoughPoints,
+    'CAMPAIGN_INACTIVE': RewardFailureKind.inactive,
+    'CAMPAIGN_NOT_FOUND': RewardFailureKind.inactive,
+    'CONNECTION_NOT_CONNECTED': RewardFailureKind.disconnected,
+  };
 
   static String? _name(Object? value) {
     final s = value is String ? value.trim() : null;
@@ -69,28 +141,6 @@ abstract final class LoyaltyJson {
     for (final e in (data is List ? data : const []))
       if (e is JsonMap) claim(e),
   ];
-
-  /// `LoyaltyRewardRequestDto` (`/me/vouchers`): `{ id, tenantId, campaignId,
-  /// campaignName, discountPercent, customerId, requestKey, status, code,
-  /// externalVoucherId, failureReason, requestedAt, issuedAt, updatedAt }`.
-  ///
-  /// BE chưa có sàn và hạn dùng (lỗi L4) nên để `null`. Mô tả ghép từ
-  /// `campaignName` và `discountPercent`.
-  static CustomerVoucher voucher(JsonMap json) {
-    final code = Json.asString(json['code'])?.trim();
-    final name = Json.asString(json['campaignName'])?.trim();
-    final percent = Json.asDouble(json['discountPercent']);
-    final parts = [
-      if (name != null && name.isNotEmpty) name,
-      if (percent != null && percent > 0) 'Giảm ${Formatters.number(percent)}%',
-    ];
-    return CustomerVoucher(
-      id: Json.asInt(json['id']),
-      code: code == null || code.isEmpty ? null : code,
-      description: parts.isEmpty ? 'Voucher' : parts.join(' · '),
-      status: VoucherIssueStatus.fromBackend(json['status']),
-    );
-  }
 
   /// Mã lỗi của `POST /loyalty/claims` (BE `084b908`) → loại lỗi C-30.
   static const claimErrorKinds = {
@@ -150,16 +200,10 @@ abstract final class LoyaltyJson {
     }
     return null;
   }
-
-  /// Danh sách `LoyaltyRewardRequestDto`; phần tử không phải object thì bỏ.
-  static List<CustomerVoucher> vouchers(Object? data) => [
-    for (final e in (data is List ? data : const []))
-      if (e is JsonMap) voucher(e),
-  ];
 }
 
-/// C-20 gọi `/api/v1/loyalty/me`, `/me/claims`, `/me/vouchers` (chỉ role
-/// CUSTOMER). BE lấy tenant và khách từ JWT nên không gửi `tenantId` hay
+/// C-20 gọi `/api/v1/loyalty/me`, `/me/claims`, `POST /me/reward-requests`
+/// (chỉ role CUSTOMER). BE lấy tenant và khách từ JWT nên không gửi `tenantId` hay
 /// header `X-Tenant-Id`; tham số `tenantId` của interface bị bỏ qua (lỗi
 /// L6: luôn là cửa hàng trong JWT).
 ///
@@ -181,9 +225,25 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
     return LoyaltyJson.summary(profile, history: history! as List<PointEntry>);
   }
 
+  /// `idempotencyKey` là bắt buộc ở BE: mỗi lần bấm một khóa mới (bấm lại
+  /// sau khi lỗi là yêu cầu mới).
   @override
-  Future<List<CustomerVoucher>> getVouchers(int tenantId) =>
-      _get(ApiPaths.loyaltyMyVouchers, LoyaltyJson.vouchers);
+  Future<void> requestReward({
+    required int tenantId,
+    required int campaignId,
+  }) async {
+    try {
+      await _dio.post<Object?>(
+        ApiPaths.loyaltyRewardRequests,
+        data: {'campaignId': campaignId, 'idempotencyKey': newIdempotencyKey()},
+      );
+    } on DioException catch (e) {
+      final api = ApiException.fromDio(e);
+      final kind = LoyaltyJson.rewardErrorKinds[api.code];
+      if (kind != null) throw RewardFailure(kind);
+      throw api;
+    }
+  }
 
   @override
   Future<ClaimResult> claimOrder({
@@ -250,4 +310,15 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
       throw ApiException.fromDio(e);
     }
   }
+}
+
+/// UUID v4 ngẫu nhiên (BE đọc `idempotencyKey` dạng UUID).
+String newIdempotencyKey([Random? random]) {
+  final r = random ?? Random.secure();
+  final b = List<int>.generate(16, (_) => r.nextInt(256));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final h = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-'
+      '${h.substring(16, 20)}-${h.substring(20)}';
 }

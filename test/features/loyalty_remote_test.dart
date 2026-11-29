@@ -36,40 +36,19 @@ Map<String, Object?> _profile(int points) {
   };
 }
 
-/// `LoyaltyRewardRequestDto` như `LoyaltyRewardService.mapRequest` trả.
-Map<String, Object?> _voucher({
-  required int id,
-  required String status,
-  String? code,
-  String? campaignName = 'Tri ân hạng Bạc',
-  Object? discountPercent = 10.00,
-}) => {
-  'id': id,
-  'tenantId': 3,
-  'campaignId': 5,
-  'campaignName': campaignName,
-  'discountPercent': discountPercent,
-  'customerId': 42,
-  'requestKey': '6f1c2d3e-0000-4000-8000-000000000001',
-  'status': status,
-  'code': code,
-  'externalVoucherId': code == null ? null : 'ext-$id',
-  'failureReason': status == 'failed' ? 'Shop disconnected' : null,
-  'requestedAt': '2026-11-10T02:00:00Z',
-  'issuedAt': code == null ? null : '2026-11-10T02:05:00Z',
-  'updatedAt': '2026-11-10T02:05:00Z',
-};
-
-/// BE giả cho 3 endpoint của C-20.
+/// BE giả cho 2 endpoint đọc của C-20; [platforms] là `platforms[]` của
+/// `/loyalty/me` (BE `ae83b09`).
 FakeBackend _loyaltyBackend({
   int points = 620,
   List<Object?> claims = const [],
-  List<Object?> vouchers = const [],
+  List<Object?>? platforms,
 }) => FakeBackend(
   (o) async => switch (o.path) {
-    ApiPaths.loyaltyMe => (200, ok(_profile(points))),
+    ApiPaths.loyaltyMe => (
+      200,
+      ok({..._profile(points), 'platforms': ?platforms}),
+    ),
     ApiPaths.loyaltyMyClaims => (200, ok(claims)),
-    ApiPaths.loyaltyMyVouchers => (200, ok(vouchers)),
     _ => (404, apiError('Not found')),
   },
 );
@@ -271,84 +250,25 @@ void main() {
     });
   });
 
-  group('LoyaltyJson.vouchers (GET /loyalty/me/vouchers)', () {
-    test('đã phát: có mã, mô tả từ campaignName + discountPercent', () {
-      final v = LoyaltyJson.voucher(
-        _voucher(id: 1, status: 'issued', code: 'SO-GOLD-7Q2'),
-      );
-      expect(v.id, 1);
-      expect(v.code, 'SO-GOLD-7Q2');
-      expect(v.description, 'Tri ân hạng Bạc · Giảm 10%');
-      expect(v.status, VoucherIssueStatus.issued);
-      expect(v.status.label, isNull);
-      // L4: BE chưa có sàn và hạn dùng.
-      expect(v.platform, isNull);
-      expect(v.expiresAt, isNull);
-    });
-
-    test('chưa phát xong: không mã, nhãn trung tính theo status', () {
-      final pending = LoyaltyJson.voucher(_voucher(id: 2, status: 'pending'));
-      expect(pending.code, isNull);
-      expect(pending.status, VoucherIssueStatus.pending);
-      expect(pending.status.label, 'Đang phát');
-      expect(
-        LoyaltyJson.voucher(_voucher(id: 3, status: 'FAILED')).status.label,
-        'Chưa phát được',
-      );
-      expect(
-        LoyaltyJson.voucher(_voucher(id: 4, status: 'reserved')).status,
-        VoucherIssueStatus.unknown,
-      );
-      expect(VoucherIssueStatus.fromBackend(null), VoucherIssueStatus.unknown);
-    });
-
-    test('thiếu dữ liệu: mã rỗng, thiếu tên, % lẻ hoặc dạng chuỗi', () {
-      final blank = LoyaltyJson.voucher(
-        _voucher(id: 5, status: 'issued', code: '  '),
-      );
-      expect(blank.code, isNull);
-      expect(
-        LoyaltyJson.voucher(
-          _voucher(id: 6, status: 'issued', campaignName: null),
-        ).description,
-        'Giảm 10%',
-      );
-      expect(
-        LoyaltyJson.voucher(
-          _voucher(id: 7, status: 'issued', discountPercent: '12.5'),
-        ).description,
-        'Tri ân hạng Bạc · Giảm 12,5%',
-      );
-      final bare = LoyaltyJson.voucher(const {});
-      expect(bare.description, 'Voucher');
-      expect(bare.id, isNull);
-      expect(bare.status, VoucherIssueStatus.unknown);
-      expect(LoyaltyJson.vouchers(null), isEmpty);
-      expect(LoyaltyJson.vouchers([42, null]), isEmpty);
-    });
-  });
-
   group('LoyaltyRemoteRepository', () {
-    test('gọi đúng 3 endpoint, không gửi X-Tenant-Id hay tenantId', () async {
+    test('gọi đúng 2 endpoint, không gửi X-Tenant-Id hay tenantId', () async {
       final backend = _loyaltyBackend(
         points: 1200,
         claims: [
           {'orderId': 5, 'pointsAwarded': 1200, 'claimedAt': null},
         ],
-        vouchers: [_voucher(id: 1, status: 'issued', code: 'A1')],
       );
       final repo = LoyaltyRemoteRepository(fakeDio(backend));
       final summary = await repo.getSummary(99);
-      final vouchers = await repo.getVouchers(99);
 
       expect(summary.totalPoints, 1200);
       expect(summary.tier, LoyaltyTier.platinum);
       expect(summary.history.single.orderCode, 'Đơn #5');
-      expect(vouchers.single.code, 'A1');
+      // BE cũ chưa có `platforms`: không có mốc theo sàn.
+      expect(summary.platforms, isEmpty);
       expect(backend.requests.map((r) => r.path).toSet(), {
         ApiPaths.loyaltyMe,
         ApiPaths.loyaltyMyClaims,
-        ApiPaths.loyaltyMyVouchers,
       });
       for (final r in backend.requests) {
         expect(r.method, 'GET');
@@ -513,8 +433,8 @@ void main() {
     });
   });
 
-  testWidgets('C-20 BE thật: không banner, đơn #id không nhãn sàn, voucher '
-      'chưa phát không có nút Sao chép', (tester) async {
+  testWidgets('C-20 BE thật: không banner, đơn #id không nhãn sàn, mốc '
+      'theo sàn từ `platforms`', (tester) async {
     final backend = _loyaltyBackend(
       points: 620,
       claims: [
@@ -527,9 +447,41 @@ void main() {
           'claimedAt': '2026-11-01T03:15:00Z',
         },
       ],
-      vouchers: [
-        _voucher(id: 1, status: 'issued', code: 'SO-GOLD-7Q2'),
-        _voucher(id: 2, status: 'pending'),
+      platforms: [
+        {
+          'platform': 'shopee',
+          'connectionId': 1,
+          'shopName': 'Shop Demo Official',
+          'currentTier': 'Gold',
+          'nextTier': 'Platinum',
+          'nextTierThreshold': 1000,
+          'pointsToNextTier': 380,
+          'milestones': [
+            {
+              'campaignId': 11,
+              'name': 'Gold',
+              'requiredPoints': 500,
+              'discountPercent': 10.00,
+              'reached': true,
+              'availableQuantity': 3,
+              'reward': {
+                'requestId': 7,
+                'status': 'issued',
+                'code': 'SOGOLD10A',
+                'failureReason': null,
+              },
+            },
+            {
+              'campaignId': 12,
+              'name': 'Platinum',
+              'requiredPoints': 1000,
+              'discountPercent': 20,
+              'reached': false,
+              'availableQuantity': 10,
+              'reward': null,
+            },
+          ],
+        },
       ],
     );
     await loginAs(
@@ -569,32 +521,17 @@ void main() {
       findsOneWidget,
     );
 
-    // Voucher đã phát: mã + Sao chép; chưa phát: nhãn trung tính, không nút.
-    final issued = find.byKey(const Key('voucher_SO-GOLD-7Q2'));
-    expect(issued, findsOneWidget);
-    expect(find.byKey(const Key('copy_SO-GOLD-7Q2')), findsOneWidget);
-    expect(
-      find.descendant(of: issued, matching: find.byType(SoChannelTag)),
-      findsNothing,
-    );
-    final pending = find.byKey(const Key('voucher_id2'));
-    expect(pending, findsOneWidget);
-    expect(
-      find.descendant(of: pending, matching: find.text('Đang phát')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: pending, matching: find.byType(SoButton)),
-      findsNothing,
-    );
-    expect(
-      tester
-          .widget<SoStatusTag>(
-            find.descendant(of: pending, matching: find.byType(SoStatusTag)),
-          )
-          .status,
-      SoStatus.neutral,
-    );
+    // Mốc Shopee: Gold đã nhận (mã + Sao chép), Platinum còn 380 điểm.
+    expect(find.byKey(const Key('copy_SOGOLD10A')), findsOneWidget);
+    expect(find.byKey(const Key('milestone_locked_12')), findsOneWidget);
+    expect(find.text('Còn 380 điểm'), findsOneWidget);
+    expect(find.textContaining('để lên Platinum ở Shopee'), findsOneWidget);
+
+    // TikTok Shop không có trong `platforms`: chưa đặt mốc.
+    await tester.tap(find.text('TikTok Shop'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('milestones_empty')), findsOneWidget);
+    expect(find.byKey(const Key('milestone_11')), findsNothing);
   });
 
   Future<void> openRemoteClaim(WidgetTester tester, FakeBackend backend) async {
@@ -646,7 +583,6 @@ void main() {
         case ('GET', ApiPaths.loyaltyMe):
           return (200, ok({..._profile(points), 'tier': tierName}));
         case ('GET', ApiPaths.loyaltyMyClaims):
-        case ('GET', ApiPaths.loyaltyMyVouchers):
           return (200, ok(const []));
       }
       return (404, apiError('Not found'));

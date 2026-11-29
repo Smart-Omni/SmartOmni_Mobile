@@ -161,8 +161,14 @@ void main() {
                 .first,
           )
           .position;
-      position.jumpTo(position.maxScrollExtent);
-      await tester.pumpAndSettle();
+      // Danh sách dựng lười: maxScrollExtent chỉ chắc chắn sau khi đã dựng
+      // tới cuối, nên nhảy lại tới khi không đổi.
+      var extent = -1.0;
+      while (extent != position.maxScrollExtent) {
+        extent = position.maxScrollExtent;
+        position.jumpTo(extent);
+        await tester.pumpAndSettle();
+      }
 
       final item = last.last;
       expect(item.hitTestable(), findsOneWidget);

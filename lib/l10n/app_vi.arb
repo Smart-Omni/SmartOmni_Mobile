@@ -155,5 +155,35 @@
     }
   },
   "claimErrTooManyLater": "Bạn đã nhập sai mã đơn quá nhiều lần. Thử lại sau ít phút.",
-  "claimErrGeneric": "Không claim được đơn này. Kiểm tra lại mã đơn hoặc thử lại sau."
+  "claimErrGeneric": "Không claim được đơn này. Kiểm tra lại mã đơn hoặc thử lại sau.",
+  "rewardErrSoldOut": "Mốc này đã hết voucher.",
+  "rewardErrAlreadyRequested": "Bạn đã nhận voucher của mốc này.",
+  "rewardErrNotEnoughPoints": "Bạn chưa đủ điểm cho mốc này.",
+  "rewardErrInactive": "Mốc này đã kết thúc.",
+  "rewardErrDisconnected": "Cửa hàng đã ngắt kết nối sàn này.",
+  "rewardErrGeneric": "Chưa nhận được voucher. Thử lại sau ít phút.",
+  "tierErrCount": "Cần từ 1 đến 10 mốc.",
+  "tierErrName": "Nhập tên mốc, tối đa 60 ký tự.",
+  "tierErrNameDup": "Tên mốc bị trùng với mốc khác.",
+  "tierErrPoints": "Điểm phải là số nguyên lớn hơn 0.",
+  "tierErrPointsDup": "Hai mốc không được cùng số điểm.",
+  "tierErrPercent": "% giảm phải lớn hơn 0 và tối đa 100.",
+  "tierErrPercentWhole": "% giảm phải là số nguyên.",
+  "tierErrBatch": "Chọn lô mã TikTok cho mốc này.",
+  "tierErrBatchDup": "Hai mốc không được dùng chung một lô mã.",
+  "tierErrBatchPercent": "Lô mã này giảm {batch}%, mốc đang đặt {tier}%.",
+  "@tierErrBatchPercent": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "tierErrBatchEmpty": "Lô mã này đã hết mã.",
+  "tierSaveErrGeneric": "Chưa lưu được mốc. Kiểm tra lại rồi lưu lần nữa.",
+  "tierSaveErrBatch": "Lô mã TikTok không khớp: kiểm tra tiêu đề, % giảm và số mã còn lại trên Seller Center.",
+  "tierSaveErrNotConnected": "Sàn này không còn kết nối. Kết nối lại rồi lưu."
 }

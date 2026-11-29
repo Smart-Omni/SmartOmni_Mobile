@@ -192,21 +192,13 @@ void main() {
     });
   });
 
-  group('thẻ hạng và voucher (C-20)', () {
+  group('thẻ hạng (C-20)', () {
     test('tierSegments: 3 nấc Standard→Gold→Platinum→Diamond', () {
       expect(LoyaltyRules.tierSegments(0), [0, 0, 0]);
       expect(LoyaltyRules.tierSegments(250), [0.5, 0, 0]);
       expect(LoyaltyRules.tierSegments(620), [1, closeTo(0.24, 1e-9), 0]);
       expect(LoyaltyRules.tierSegments(1500), [1, 1, 1]);
       expect(LoyaltyRules.tierSegments(9000), [1, 1, 1]);
-    });
-
-    test('voucherDaysLeft tính theo ngày lịch', () {
-      final now = DateTime(2026, 10, 20, 23, 30);
-      expect(LoyaltyRules.voucherDaysLeft(null, now), isNull);
-      expect(LoyaltyRules.voucherDaysLeft(DateTime(2026, 10, 20, 8), now), 0);
-      expect(LoyaltyRules.voucherDaysLeft(DateTime(2026, 11, 3), now), 14);
-      expect(LoyaltyRules.voucherDaysLeft(DateTime(2026, 10, 19), now), -1);
     });
   });
 
@@ -224,8 +216,13 @@ void main() {
           );
         }
         expect((await repo.getSummary(3)).totalPoints, 0);
-        expect(await repo.getVouchers(1), hasLength(2));
-        expect(await repo.getVouchers(2), isEmpty);
+        // Shop Demo: mốc cho cả hai sàn; Hoa Mộc: chỉ Shopee.
+        final demo = await repo.getSummary(1);
+        expect(demo.progressFor(Platform.shopee)?.milestones, hasLength(3));
+        expect(demo.progressFor(Platform.tiktokShop)?.milestones, hasLength(2));
+        final hoaMoc = await repo.getSummary(2);
+        expect(hoaMoc.progressFor(Platform.shopee), isNotNull);
+        expect(hoaMoc.progressFor(Platform.tiktokShop), isNull);
       },
     );
   });

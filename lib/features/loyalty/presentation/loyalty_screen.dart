@@ -2,37 +2,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
+import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/l10n.dart';
 import '../../customer_shop/presentation/customer_shop_providers.dart';
 import '../../customer_shop/presentation/no_shop_state.dart';
 import '../domain/loyalty_repository.dart';
-import '../domain/loyalty_rules.dart';
 import 'loyalty_providers.dart';
 
-/// C-20 Điểm & hạng (DESIGN.md mục 8b, mockup glass): thẻ hạng kính, voucher,
-/// lịch sử điểm của cửa hàng đang xem.
-class LoyaltyScreen extends ConsumerWidget {
+/// C-20 Điểm & hạng (DESIGN.md mục 8b): thẻ kính điểm + chọn sàn + thanh
+/// tiến độ có vạch từng mốc; danh sách mốc của sàn đang chọn (nhận voucher,
+/// mã, thử lại); lịch sử điểm. Một ví điểm chung, mốc và % riêng theo sàn
+/// (BE `ae83b09`); nhận voucher không trừ điểm, mỗi mốc một lần.
+class LoyaltyScreen extends ConsumerStatefulWidget {
   const LoyaltyScreen({super.key});
 
-  Future<void> _refresh(WidgetRef ref) async {
-    ref
-      ..invalidate(loyaltySummaryProvider)
-      ..invalidate(vouchersProvider);
+  @override
+  ConsumerState<LoyaltyScreen> createState() => _LoyaltyScreenState();
+}
+
+class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
+  /// Sàn khách chọn; `null` = tự chọn sàn đầu tiên có mốc.
+  Platform? _platform;
+
+  Future<void> _refresh() async {
+    ref.invalidate(loyaltySummaryProvider);
     await ref.read(loyaltySummaryProvider.future);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final shopAsync = ref.watch(currentShopProvider);
     final shop = shopAsync.value;
     final summaryAsync = ref.watch(loyaltySummaryProvider);
     final summary = summaryAsync.value;
     final noShop = shopAsync.hasValue && shop == null;
     final remote = ref.watch(loyaltyUseRemoteProvider);
+    final platform =
+        _platform ??
+        summary?.platforms
+            .where((p) => p.milestones.isNotEmpty)
+            .firstOrNull
+            ?.platform ??
+        Platform.shopee;
+    final progress = summary?.progressFor(platform);
 
     return SoScaffold(
       appBar: SoAppBar.root(
@@ -45,7 +63,7 @@ class LoyaltyScreen extends ConsumerWidget {
                 onTap: () => context.push(Routes.customerShops),
               ),
       ),
-      onRefresh: summary != null ? () => _refresh(ref) : null,
+      onRefresh: summary != null ? _refresh : null,
       scrollable: summary != null || summaryAsync.hasError,
       slivers: [
         SliverPadding(
@@ -58,13 +76,32 @@ class LoyaltyScreen extends ConsumerWidget {
                     if (!remote) ...[
                       const SoMockBanner(
                         message:
-                            'Điểm, voucher và lịch sử là dữ liệu mẫu, backend '
+                            'Điểm, mốc hạng và lịch sử là dữ liệu mẫu, backend '
                             'chưa có API.',
                       ),
                       const SizedBox(height: SoSpace.s16),
                     ],
-                    _TierCard(summary: summary),
-                    const _Vouchers(),
+                    _TierCard(
+                      summary: summary,
+                      platform: platform,
+                      progress: progress,
+                      onPlatform: (p) => setState(() => _platform = p),
+                    ),
+                    if (progress != null) ...[
+                      _SectionTitle(
+                        'Mốc của ${platform.label}',
+                        count: progress.milestones.length,
+                      ),
+                      for (final (i, m) in progress.milestones.indexed) ...[
+                        if (i > 0) const SizedBox(height: SoSpace.cardGap),
+                        _MilestoneCard(
+                          key: Key('milestone_${m.campaignId}'),
+                          milestone: m,
+                          platform: platform,
+                          points: summary.totalPoints,
+                        ),
+                      ],
+                    ],
                     const _SectionTitle('Lịch sử điểm'),
                     _History(entries: summary.history),
                   ],
@@ -123,24 +160,30 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// Thẻ kính nổi bật duy nhất của màn: điểm, nhãn hạng, thanh 3 nấc, câu
-/// "còn N điểm" kèm quy tắc tích điểm.
+/// Thẻ kính nổi bật duy nhất của màn: điểm (ví chung), nhãn hạng, chọn sàn,
+/// thanh tiến độ tới mốc cao nhất của sàn, câu "còn N điểm".
 class _TierCard extends StatelessWidget {
-  const _TierCard({required this.summary});
+  const _TierCard({
+    required this.summary,
+    required this.platform,
+    required this.progress,
+    required this.onPlatform,
+  });
 
   final LoyaltySummary summary;
+  final Platform platform;
+  final PlatformProgress? progress;
+  final ValueChanged<Platform> onPlatform;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
     final points = summary.totalPoints;
-    // Tên hạng hiện đúng như BE trả; chỉ tự tính khi BE thiếu `tier`.
-    final tierLabel = summary.tierLabel;
-    final next = summary.nextTierLabel;
-    final segments = LoyaltyRules.tierSegments(points);
+    final p = progress;
     final ink2 = context.textTheme.bodyMedium?.copyWith(color: c.ink2);
     const rule =
-        'Cứ 1.000 ₫ đã thanh toán được 1 điểm, không tính phí ship và thuế.';
+        'Cứ 1.000 ₫ đã thanh toán được 1 điểm, không tính phí ship và thuế. '
+        'Nhận voucher không trừ điểm.';
 
     return SoGlass(
       key: const Key('tier_card'),
@@ -172,68 +215,59 @@ class _TierCard extends StatelessWidget {
               SoTierBadge(
                 key: const Key('tier_badge'),
                 tier: summary.tier,
-                label: tierLabel,
+                label: summary.tierLabel,
                 large: true,
               ),
             ],
           ),
           const SizedBox(height: SoSpace.s16),
-          Semantics(
-            label: next == null
-                ? 'Đang ở hạng $tierLabel, hạng cao nhất'
-                : 'Đang ở hạng $tierLabel, còn ${summary.pointsToNext} '
-                      'điểm để lên $next',
-            excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    for (final (i, value) in segments.indexed) ...[
-                      if (i > 0) const SizedBox(width: SoSpace.s4),
-                      Expanded(
-                        child: SoProgressBar(value: value, onGlass: true),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: SoSpace.s8),
-                Row(
-                  children: [
-                    for (final (i, t) in LoyaltyTier.values.skip(1).indexed)
-                      Expanded(
-                        child: Text(
-                          '${t.label} · ${Formatters.number(t.minPoints)}',
-                          textAlign: i == 2 ? TextAlign.end : TextAlign.start,
-                          style: context.textTheme.labelSmall?.copyWith(
-                            color: c.ink2,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+          SoSegmented<Platform>(
+            key: const Key('loyalty_platform'),
+            segments: [
+              for (final pl in Platform.values)
+                SoSegment(value: pl, label: pl.label),
+            ],
+            selected: platform,
+            onChanged: onPlatform,
           ),
           const SizedBox(height: SoSpace.s16),
-          Text.rich(
-            key: const Key('tier_next'),
-            next == null
-                ? const TextSpan(text: 'Bạn đang ở hạng cao nhất. $rule')
-                : TextSpan(
-                    children: [
-                      const TextSpan(text: 'Còn '),
-                      TextSpan(
-                        text: '${Formatters.number(summary.pointsToNext)} điểm',
-                        style: TextStyle(
-                          color: c.ink,
-                          fontWeight: FontWeight.w600,
+          if (p == null)
+            Text(
+              'Cửa hàng chưa đặt mốc cho sàn này.',
+              key: const Key('milestones_empty'),
+              style: ink2,
+            )
+          else ...[
+            MilestoneProgressBar(points: points, progress: p),
+            const SizedBox(height: SoSpace.s16),
+            Text.rich(
+              key: const Key('tier_next'),
+              p.nextTier == null
+                  ? TextSpan(
+                      text: 'Bạn đã đạt mốc cao nhất ở ${platform.label}.',
+                    )
+                  : TextSpan(
+                      children: [
+                        const TextSpan(text: 'Còn '),
+                        TextSpan(
+                          text: '${Formatters.number(p.pointsToNextTier)} điểm',
+                          style: TextStyle(
+                            color: c.ink,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      TextSpan(text: ' để lên $next. $rule'),
-                    ],
-                  ),
-            style: ink2,
+                        TextSpan(
+                          text: ' để lên ${p.nextTier} ở ${platform.label}.',
+                        ),
+                      ],
+                    ),
+              style: ink2,
+            ),
+          ],
+          const SizedBox(height: SoSpace.s8),
+          Text(
+            rule,
+            style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
           ),
         ],
       ),
@@ -241,110 +275,299 @@ class _TierCard extends StatelessWidget {
   }
 }
 
-/// Nhóm "Voucher của bạn": mỗi voucher một thẻ trắng.
-class _Vouchers extends ConsumerWidget {
-  const _Vouchers();
+/// Thanh ngang 0 → mốc cao nhất của sàn, phần tô = min(điểm / mốc cao
+/// nhất, 1), mỗi mốc một vạch; dưới thanh là nhãn mốc (tên · điểm · % giảm),
+/// màn hẹp thì tự xuống hàng. Trình đọc màn hình nghe một câu tóm tắt.
+class MilestoneProgressBar extends StatelessWidget {
+  const MilestoneProgressBar({
+    super.key,
+    required this.points,
+    required this.progress,
+  });
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(vouchersProvider);
-    final vouchers = async.value;
-    final c = context.soColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionTitle('Voucher của bạn', count: vouchers?.length),
-        if (vouchers == null && async.hasError)
-          SoEmptyState.error(
-            title: 'Không tải được voucher',
-            onAction: () => ref.invalidate(vouchersProvider),
-          )
-        else if (vouchers == null)
-          const SoSkeleton(height: 84, radius: SoRadius.lg)
-        else if (vouchers.isEmpty)
-          Container(
-            padding: SoSpace.card,
-            decoration: SoShape.card(c),
-            child: Text(
-              'Chưa có voucher. Cửa hàng sẽ gửi khi có ưu đãi.',
-              style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
-            ),
-          )
-        else
-          for (final (i, v) in vouchers.indexed) ...[
-            if (i > 0) const SizedBox(height: SoSpace.cardGap),
-            _VoucherCard(voucher: v),
-          ],
-      ],
-    );
-  }
-}
+  final int points;
+  final PlatformProgress progress;
 
-class _VoucherCard extends StatelessWidget {
-  const _VoucherCard({required this.voucher});
-
-  final CustomerVoucher voucher;
+  static const _height = 20.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
-    final v = voucher;
-    final daysLeft = LoyaltyRules.voucherDaysLeft(v.expiresAt, DateTime.now());
-    final small = context.textTheme.bodySmall;
-    final Widget? expiry = switch (daysLeft) {
-      null => null,
-      < 0 => Text('Đã hết hạn', style: small?.copyWith(color: c.ink2)),
-      <= LoyaltyRules.voucherExpiringDays => Text(
-        daysLeft == 0 ? 'Hết hạn hôm nay' : 'Hết hạn sau $daysLeft ngày',
-        style: small?.copyWith(color: c.warning, fontWeight: FontWeight.w600),
+    final p = progress;
+    final max = p.maxPoints;
+    final label = [
+      'Tiến độ hạng ${p.platform.label}',
+      '${Formatters.number(points)} trên ${Formatters.number(max)} điểm',
+      for (final m in p.milestones)
+        '${m.name} ${Formatters.number(m.requiredPoints)} điểm, giảm '
+            '${Formatters.percentValue(m.discountPercent)}'
+            '${m.reached ? ', đã đạt' : ''}',
+    ].join('. ');
+
+    return Semantics(
+      key: const Key('milestone_progress'),
+      label: label,
+      value: '${(p.fillFor(points) * 100).round()}%',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: _height,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: SoProgressBar(
+                        value: p.fillFor(points),
+                        onGlass: true,
+                      ),
+                    ),
+                    for (final m in p.milestones)
+                      Positioned(
+                        left: max <= 0
+                            ? 0
+                            : (m.requiredPoints / max * w - 1).clamp(0, w - 2),
+                        top: 2,
+                        bottom: 2,
+                        child: Container(
+                          width: 2,
+                          decoration: ShapeDecoration(
+                            color: m.reached ? c.brand : c.ink2,
+                            shape: SoShape.squircle(SoRadius.capsuleAll),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: SoSpace.s8),
+          Wrap(
+            spacing: SoSpace.s12,
+            runSpacing: SoSpace.s4,
+            children: [
+              for (final m in p.milestones)
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      if (m.reached)
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 2),
+                            child: Icon(
+                              LucideIcons.check,
+                              size: SoSize.iconSmall,
+                              color: c.success,
+                            ),
+                          ),
+                        ),
+                      TextSpan(
+                        text:
+                            '${m.name} · ${Formatters.number(m.requiredPoints)}'
+                            ' · −${Formatters.percentValue(m.discountPercent)}',
+                      ),
+                    ],
+                  ),
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: m.reached ? c.ink : c.ink2,
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
-      _ => Text(
-        'HSD ${Formatters.date(v.expiresAt).substring(0, 5)}',
+    );
+  }
+}
+
+/// Một mốc của sàn đang chọn: tên, điểm, % giảm và việc khách làm được
+/// ([MilestoneAction]). Bấm "Nhận voucher" thì gọi BE rồi đọc lại tới khi
+/// có mã hoặc lỗi.
+class _MilestoneCard extends ConsumerStatefulWidget {
+  const _MilestoneCard({
+    super.key,
+    required this.milestone,
+    required this.platform,
+    required this.points,
+  });
+
+  final LoyaltyMilestone milestone;
+  final Platform platform;
+  final int points;
+
+  @override
+  ConsumerState<_MilestoneCard> createState() => _MilestoneCardState();
+}
+
+class _MilestoneCardState extends ConsumerState<_MilestoneCard> {
+  bool _busy = false;
+
+  String _failureText(RewardFailureKind kind) {
+    final l10n = context.l10n;
+    return switch (kind) {
+      RewardFailureKind.soldOut => l10n.rewardErrSoldOut,
+      RewardFailureKind.alreadyRequested => l10n.rewardErrAlreadyRequested,
+      RewardFailureKind.notEnoughPoints => l10n.rewardErrNotEnoughPoints,
+      RewardFailureKind.inactive => l10n.rewardErrInactive,
+      RewardFailureKind.disconnected => l10n.rewardErrDisconnected,
+    };
+  }
+
+  Future<void> _claim() async {
+    final shop = ref.read(currentShopProvider).value;
+    if (shop == null) return;
+    final id = widget.milestone.campaignId;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(loyaltyRepositoryProvider)
+          .requestReward(tenantId: shop.tenantId, campaignId: id);
+    } on RewardFailure catch (e) {
+      if (!mounted) return;
+      showSoToast(context, _failureText(e.kind));
+      // Đã nhận rồi: đọc lại để hiện mã; lỗi khác: đọc lại số còn lại.
+      if (e.kind != RewardFailureKind.alreadyRequested) {
+        setState(() => _busy = false);
+        ref.invalidate(loyaltySummaryProvider);
+        return;
+      }
+    } on ApiException {
+      if (!mounted) return;
+      showSoToast(context, context.l10n.rewardErrGeneric);
+      setState(() => _busy = false);
+      return;
+    }
+
+    // BE phát mã bất đồng bộ: đọc lại tới khi hết "đang tạo".
+    final interval = ref.read(rewardPollIntervalProvider);
+    for (var i = 0; i < rewardPollAttempts && mounted; i++) {
+      if (i > 0) await Future<void>.delayed(interval);
+      if (!mounted) return;
+      ref.invalidate(loyaltySummaryProvider);
+      try {
+        final s = await ref.read(loyaltySummaryProvider.future);
+        final now = s
+            .progressFor(widget.platform)
+            ?.milestones
+            .where((m) => m.campaignId == id)
+            .firstOrNull;
+        if (now == null || now.action != MilestoneAction.pending) break;
+      } on Object {
+        break;
+      }
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    final m = widget.milestone;
+    final id = m.campaignId;
+    final action = _busy ? MilestoneAction.pending : m.action;
+    final small = context.textTheme.bodySmall;
+    final code = m.reward?.code;
+
+    final Widget trailing = switch (action) {
+      MilestoneAction.locked => Text(
+        'Còn ${Formatters.number(m.requiredPoints - widget.points)} điểm',
+        key: Key('milestone_locked_$id'),
         style: small?.copyWith(color: c.ink2),
+      ),
+      MilestoneAction.claimable => SoButton(
+        key: Key('claim_reward_$id'),
+        label: 'Nhận voucher',
+        size: SoButtonSize.small,
+        onPressed: _claim,
+      ),
+      MilestoneAction.pending => SoStatusTag(
+        key: Key('milestone_pending_$id'),
+        label: 'Đang tạo mã',
+        status: SoStatus.neutral,
+      ),
+      MilestoneAction.issued => const SoStatusTag(
+        label: 'Đã nhận',
+        status: SoStatus.success,
+      ),
+      MilestoneAction.failed => const SoStatusTag(
+        label: 'Chưa tạo được mã',
+        status: SoStatus.danger,
+      ),
+      MilestoneAction.soldOut => SoStatusTag(
+        key: Key('milestone_soldout_$id'),
+        label: 'Đã hết voucher',
+        status: SoStatus.neutral,
       ),
     };
 
-    final code = v.code;
     return Container(
-      key: Key('voucher_${code ?? 'id${v.id}'}'),
       padding: SoSpace.card,
       decoration: SoShape.card(c),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(v.description, style: context.textTheme.titleMedium),
-                const SizedBox(height: SoSpace.s8),
-                Wrap(
-                  spacing: SoSpace.s8,
-                  runSpacing: SoSpace.s4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (code != null) SoCodeTag(code),
-                    if (v.platform case final p?) SoChannelTag(platform: p),
-                    if (v.status.label case final label?)
-                      SoStatusTag(label: label, status: SoStatus.neutral),
-                    ?expiry,
+                    Text(m.name, style: context.textTheme.titleMedium),
+                    Text(
+                      '${Formatters.number(m.requiredPoints)} điểm · giảm '
+                      '${Formatters.percentValue(m.discountPercent)}',
+                      style: small?.copyWith(color: c.ink2),
+                    ),
                   ],
+                ),
+              ),
+              const SizedBox(width: SoSpace.s12),
+              trailing,
+            ],
+          ),
+          if (action == MilestoneAction.issued && code != null) ...[
+            const SizedBox(height: SoSpace.s12),
+            Row(
+              children: [
+                Flexible(child: SoCodeTag(code)),
+                const Spacer(),
+                SoButton.secondary(
+                  key: Key('copy_$code'),
+                  label: 'Sao chép',
+                  size: SoButtonSize.small,
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: code));
+                    if (context.mounted) {
+                      showSoToast(context, 'Đã sao chép $code');
+                    }
+                  },
                 ),
               ],
             ),
-          ),
-          // Chỉ sao chép được khi đã có mã (voucher đã phát xong).
-          if (code != null) ...[
-            const SizedBox(width: SoSpace.s12),
-            SoButton.secondary(
-              key: Key('copy_$code'),
-              label: 'Sao chép',
-              size: SoButtonSize.small,
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: code));
-                if (context.mounted) {
-                  showSoToast(context, 'Đã sao chép $code');
-                }
-              },
+          ],
+          if (action == MilestoneAction.failed) ...[
+            const SizedBox(height: SoSpace.s8),
+            Text(
+              m.reward?.failureReason ?? 'Sàn chưa tạo được mã cho mốc này.',
+              key: Key('milestone_failure_$id'),
+              style: small?.copyWith(color: c.danger),
+            ),
+            const SizedBox(height: SoSpace.s8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SoButton.secondary(
+                key: Key('retry_reward_$id'),
+                label: 'Thử lại',
+                size: SoButtonSize.small,
+                onPressed: _claim,
+              ),
             ),
           ],
         ],
@@ -434,7 +657,7 @@ class _History extends StatelessWidget {
   }
 }
 
-/// Skeleton cùng hình thẻ hạng + nhóm voucher.
+/// Skeleton cùng hình thẻ hạng + nhóm mốc.
 class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
