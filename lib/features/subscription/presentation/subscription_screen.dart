@@ -9,6 +9,7 @@ import '../../account/presentation/account_widgets.dart';
 import '../domain/subscription.dart';
 import 'checkout_sheet.dart';
 import 'subscription_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// T-40 Gói dịch vụ (chỉ Tenant Admin, chặn ở `resolveRedirect`; BE không
 /// kiểm role cho `/tenants/subscription/*`, lỗi P2).
@@ -29,14 +30,14 @@ class SubscriptionScreen extends ConsumerWidget {
 
     return SoScaffold(
       scrollable: summary != null || async.hasError,
-      appBar: const SoAppBar(title: 'Gói dịch vụ'),
+      appBar: SoAppBar(title: context.l10n.moreSubscription),
       bottomBar: summary != null && summary.canPay
           ? SoActionBar(
               primary: SoButton(
                 key: const Key('plan_pay'),
                 label: summary.status == PlanStatus.free
-                    ? 'Nâng cấp PRO'
-                    : 'Thanh toán',
+                    ? context.l10n.planUpgrade
+                    : context.l10n.planPay,
                 onPressed: () => _openCheckout(context, ref),
               ),
             )
@@ -47,9 +48,7 @@ class SubscriptionScreen extends ConsumerWidget {
           sliver: SliverList.list(
             children: [
               if (!remote) ...[
-                const SoMockBanner(
-                  message: 'Gói, hóa đơn, hạn mức là dữ liệu mẫu.',
-                ),
+                SoMockBanner(message: context.l10n.planMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
               if (summary != null)
@@ -57,8 +56,8 @@ class SubscriptionScreen extends ConsumerWidget {
               else if (async.hasError && !async.isLoading)
                 SoEmptyState.error(
                   key: const Key('plan_error'),
-                  title: 'Không tải được gói dịch vụ',
-                  message: 'Kiểm tra kết nối mạng rồi thử lại.',
+                  title: context.l10n.planLoadFailed,
+                  message: context.l10n.errCheckConnection,
                   onAction: () => ref.invalidate(subscriptionStatusProvider),
                 )
               else
@@ -79,7 +78,7 @@ class SubscriptionScreen extends ConsumerWidget {
       ..invalidate(subscriptionStatusProvider)
       ..invalidate(subscriptionInvoicesProvider)
       ..invalidate(accountProfileProvider);
-    showSoToast(context, 'Thanh toán thành công. Cửa hàng đã ở gói PRO.');
+    showSoToast(context, context.l10n.planPaidSuccess);
   }
 }
 
@@ -105,21 +104,22 @@ class _Body extends ConsumerWidget {
           SoBanner(
             key: const Key('plan_unpaid'),
             tone: SoBannerTone.warning,
-            title: '${unpaid.length} hóa đơn chưa thanh toán',
-            message:
-                'Tổng ${Formatters.vnd(unpaid.fold<num>(0, (t, i) => t + i.amount))}',
+            title: context.l10n.planUnpaidCount(unpaid.length),
+            message: context.l10n.planUnpaidTotal(
+              Formatters.vnd(unpaid.fold<num>(0, (t, i) => t + i.amount)),
+            ),
           ),
         ],
-        const GroupTitle('Mức đã dùng'),
+        GroupTitle(context.l10n.planUsage),
         // BE thật chưa có API hạn mức (P3): không hiện số mẫu, chỉ báo
         // "Sắp có" ngay tại mục này. Chế độ mẫu vẫn hiện thẻ số liệu mẫu.
         if (remote)
-          const SoListGroup(
-            key: Key('usage_soon'),
+          SoListGroup(
+            key: const Key('usage_soon'),
             children: [
               SoListRow(
-                title: 'Hạn mức gói',
-                subtitle: 'Số SKU, kết nối sàn, dung lượng ảnh',
+                title: context.l10n.planQuota,
+                subtitle: context.l10n.planQuotaSubtitle,
                 icon: LucideIcons.gauge,
                 comingSoon: true,
               ),
@@ -127,7 +127,7 @@ class _Body extends ConsumerWidget {
           )
         else
           const _UsageCard(),
-        const GroupTitle('Hóa đơn'),
+        GroupTitle(context.l10n.planInvoices),
         _Invoices(async: invoices),
       ],
     );
@@ -147,19 +147,28 @@ class _PlanCard extends StatelessWidget {
       color: context.soColors.ink2,
     );
     final (label, status) = switch (s.status) {
-      PlanStatus.free => ('Miễn phí', SoStatus.neutral),
-      PlanStatus.active => ('Đang dùng', SoStatus.success),
-      PlanStatus.expiringSoon => ('Sắp hết hạn', SoStatus.warning),
-      PlanStatus.expired => ('Đã hết hạn', SoStatus.danger),
+      PlanStatus.free => (context.l10n.planStatusFree, SoStatus.neutral),
+      PlanStatus.active => (context.l10n.planStatusActive, SoStatus.success),
+      PlanStatus.expiringSoon => (
+        context.l10n.planStatusExpiring,
+        SoStatus.warning,
+      ),
+      PlanStatus.expired => (context.l10n.planStatusExpired, SoStatus.danger),
     };
     final end = s.periodEnd;
     final detail = switch (s.status) {
-      PlanStatus.free => 'Nâng cấp PRO để dùng dự báo nhu cầu bằng AI.',
+      PlanStatus.free => context.l10n.planFreeDetail,
       PlanStatus.expired =>
-        end == null ? 'Gói PRO đã hết hạn.' : 'Hết hạn ${Formatters.date(end)}',
+        end == null
+            ? context.l10n.planExpiredDetail
+            : context.l10n.planExpiredOn(Formatters.date(end)),
       _ =>
-        '${end == null ? 'Còn' : 'Hết hạn ${Formatters.date(end)} · còn'} '
-            '${s.daysRemaining} ngày',
+        end == null
+            ? context.l10n.planDaysLeft(s.daysRemaining)
+            : context.l10n.planEndsOnDaysLeft(
+                Formatters.date(end),
+                s.daysRemaining,
+              ),
     };
     final name = s.planName.toUpperCase() == 'FREE' ? 'Free' : s.planName;
     return SoGlass(
@@ -168,7 +177,7 @@ class _PlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Gói hiện tại', style: context.textTheme.bodySmall),
+          Text(context.l10n.planCurrent, style: context.textTheme.bodySmall),
           const SizedBox(height: SoSpace.s4),
           Row(
             children: [
@@ -211,21 +220,21 @@ class _UsageCard extends ConsumerWidget {
         children: [
           _UsageRow(
             key: const Key('usage_skus'),
-            label: 'Số SKU',
+            label: context.l10n.planSkus,
             unit: 'SKU',
             quota: usage.skus,
           ),
           const SizedBox(height: SoSpace.s16),
           _UsageRow(
             key: const Key('usage_connections'),
-            label: 'Kết nối sàn',
-            unit: 'kết nối',
+            label: context.l10n.connectMarketplace,
+            unit: context.l10n.planConnectionUnit,
             quota: usage.connections,
           ),
           const SizedBox(height: SoSpace.s16),
           _UsageRow(
             key: const Key('usage_storage'),
-            label: 'Dung lượng ảnh',
+            label: context.l10n.planImageStorage,
             unit: 'GB',
             quota: usage.imageStorageGb,
           ),
@@ -256,11 +265,11 @@ class _UsageRow extends StatelessWidget {
     final level = usageLevel(quota);
     final (color, note) = switch (level) {
       UsageLevel.normal => (c.brand, null),
-      UsageLevel.near => (c.warning, 'Sắp chạm hạn mức'),
-      UsageLevel.full => (c.danger, 'Đã hết hạn mức'),
+      UsageLevel.near => (c.warning, context.l10n.planNearLimit),
+      UsageLevel.full => (c.danger, context.l10n.planAtLimit),
     };
     final amount = limit == null
-        ? '${Formatters.number(quota.used)} $unit · Không giới hạn'
+        ? context.l10n.planUnlimited(Formatters.number(quota.used), unit)
         : '${Formatters.number(quota.used)} / ${Formatters.number(limit)} $unit';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -302,8 +311,8 @@ class _Invoices extends ConsumerWidget {
         return SoBanner(
           key: const Key('invoices_error'),
           tone: SoBannerTone.danger,
-          title: 'Không tải được hóa đơn',
-          actionLabel: 'Thử lại',
+          title: context.l10n.planInvoicesLoadFailed,
+          actionLabel: context.l10n.retry,
           onAction: () => ref.invalidate(subscriptionInvoicesProvider),
         );
       }
@@ -311,7 +320,7 @@ class _Invoices extends ConsumerWidget {
     }
     if (list.isEmpty) {
       return Text(
-        'Chưa có hóa đơn nào.',
+        context.l10n.planNoInvoices,
         key: const Key('invoices_empty'),
         style: context.textTheme.bodyMedium?.copyWith(
           color: context.soColors.ink2,
@@ -339,8 +348,9 @@ class _InvoiceRow extends StatelessWidget {
     final parts = [
       if (start != null && end != null)
         '${Formatters.date(start)} – ${Formatters.date(end)}',
-      if (i.paid && paidAt != null) 'Trả ${Formatters.date(paidAt)}',
-      if (!i.paid && due != null) 'Hạn ${Formatters.date(due)}',
+      if (i.paid && paidAt != null)
+        context.l10n.invoicePaidOn(Formatters.date(paidAt)),
+      if (!i.paid && due != null) context.l10n.invoiceDue(Formatters.date(due)),
     ];
     return Container(
       key: Key('invoice_${i.code}'),
@@ -363,12 +373,12 @@ class _InvoiceRow extends StatelessWidget {
               Expanded(child: Text(parts.join(' · '), style: text.bodySmall)),
               const SizedBox(width: SoSpace.s8),
               i.paid
-                  ? const SoStatusTag(
-                      label: 'Đã thanh toán',
+                  ? SoStatusTag(
+                      label: context.l10n.invoicePaid,
                       status: SoStatus.success,
                     )
-                  : const SoStatusTag(
-                      label: 'Chưa thanh toán',
+                  : SoStatusTag(
+                      label: context.l10n.invoiceUnpaid,
                       status: SoStatus.warning,
                     ),
             ],

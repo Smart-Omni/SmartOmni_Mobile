@@ -755,5 +755,124 @@
     "placeholders": {
       "label": {}
     }
+  },
+  "payErrSimulate": "Không giả lập được thanh toán.",
+  "payNewCode": "Tạo mã mới",
+  "close": "Đóng",
+  "payExpiredTitle": "Mã đã hết hạn.",
+  "payExpiredMessage": "Nếu bạn đã chuyển khoản, đừng chuyển lại - hệ thống sẽ ghi nhận trong vài phút, hãy tải lại trang Gói dịch vụ.",
+  "payFailedTitle": "Thanh toán không thành công",
+  "payFailedMessage": "Số tiền chuyển chưa đủ hoặc giao dịch bị từ chối. Tạo mã mới để thanh toán lại.",
+  "payCreateFailed": "Không tạo được mã thanh toán",
+  "payTitle": "Thanh toán gói PRO",
+  "payBank": "Ngân hàng",
+  "payAccountNumber": "Số tài khoản",
+  "payAccountName": "Chủ tài khoản",
+  "payAmount": "Số tiền",
+  "payContent": "Nội dung",
+  "payContentHint": "Ghi đúng nội dung chuyển khoản để hệ thống tự xác nhận. Màn này tự cập nhật khi nhận được tiền.",
+  "paySimulate": "Giả lập đã thanh toán (bản dev)",
+  "payMockNoQr": "Bản mẫu không có mã QR. Chuyển khoản theo thông tin bên dưới.",
+  "payQrLoadFailed": "Không tải được mã QR. Chuyển khoản theo thông tin bên dưới.",
+  "payQrSemantics": "Mã QR chuyển khoản",
+  "payCodeExpired": "Mã đã hết hạn",
+  "payExpiresIn": "Mã hết hạn sau {mm}:{ss}",
+  "@payExpiresIn": {
+    "placeholders": {
+      "mm": {},
+      "ss": {}
+    }
+  },
+  "copy": "Sao chép",
+  "copied": "Đã sao chép {value}",
+  "@copied": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "planUpgrade": "Nâng cấp PRO",
+  "planPay": "Thanh toán",
+  "planMockNote": "Gói, hóa đơn, hạn mức là dữ liệu mẫu.",
+  "planLoadFailed": "Không tải được gói dịch vụ",
+  "planPaidSuccess": "Thanh toán thành công. Cửa hàng đã ở gói PRO.",
+  "planUnpaidCount": "{length} hóa đơn chưa thanh toán",
+  "@planUnpaidCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "planUnpaidTotal": "Tổng {value}",
+  "@planUnpaidTotal": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "planUsage": "Mức đã dùng",
+  "planQuota": "Hạn mức gói",
+  "planQuotaSubtitle": "Số SKU, kết nối sàn, dung lượng ảnh",
+  "planInvoices": "Hóa đơn",
+  "planStatusFree": "Miễn phí",
+  "planStatusActive": "Đang dùng",
+  "planStatusExpiring": "Sắp hết hạn",
+  "planStatusExpired": "Đã hết hạn",
+  "planFreeDetail": "Nâng cấp PRO để dùng dự báo nhu cầu bằng AI.",
+  "planExpiredDetail": "Gói PRO đã hết hạn.",
+  "planExpiredOn": "Hết hạn {value}",
+  "@planExpiredOn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "planCurrent": "Gói hiện tại",
+  "planSkus": "Số SKU",
+  "planConnectionUnit": "kết nối",
+  "planImageStorage": "Dung lượng ảnh",
+  "planNearLimit": "Sắp chạm hạn mức",
+  "planAtLimit": "Đã hết hạn mức",
+  "planUnlimited": "{value} {unit} · Không giới hạn",
+  "@planUnlimited": {
+    "placeholders": {
+      "value": {},
+      "unit": {}
+    }
+  },
+  "planInvoicesLoadFailed": "Không tải được hóa đơn",
+  "planNoInvoices": "Chưa có hóa đơn nào.",
+  "invoicePaidOn": "Trả {value}",
+  "@invoicePaidOn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "invoiceDue": "Hạn {value}",
+  "@invoiceDue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "invoicePaid": "Đã thanh toán",
+  "invoiceUnpaid": "Chưa thanh toán",
+  "planEarlyRenewal": "Gói PRO còn hơn {earlyRenewalDays} ngày hiệu lực. Bạn chỉ gia hạn được khi còn từ {earlyRenewalDays} ngày trở xuống.",
+  "@planEarlyRenewal": {
+    "placeholders": {
+      "earlyRenewalDays": {}
+    }
+  },
+  "payCreateFailedRetry": "Không tạo được mã thanh toán. Vui lòng thử lại.",
+  "invoiceFallback": "Hóa đơn",
+  "payNoCode": "Máy chủ không trả mã thanh toán. Vui lòng thử lại.",
+  "paySimulateNoSession": "Không giả lập được: không tìm thấy phiên thanh toán.",
+  "planDaysLeft": "Còn {days} ngày",
+  "planEndsOnDaysLeft": "Hết hạn {date} · còn {days} ngày",
+  "@planDaysLeft": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "@planEndsOnDaysLeft": {
+    "placeholders": {
+      "date": {},
+      "days": {}
+    }
   }
 }

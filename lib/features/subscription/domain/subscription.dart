@@ -4,6 +4,7 @@
 library;
 
 import '../../../core/network/api_exception.dart';
+import '../../../l10n/l10n.dart';
 
 /// Trạng thái gói theo `SubscriptionSummaryResponse.status` của BE.
 enum PlanStatus {
@@ -183,12 +184,11 @@ const earlyRenewalTooEarlyCode = 'SUBSCRIPTION_EARLY_RENEWAL_TOO_EARLY';
 String checkoutErrorMessage(Object error) {
   if (error is ApiException) {
     if (error.code == earlyRenewalTooEarlyCode) {
-      return 'Gói PRO còn hơn $earlyRenewalDays ngày hiệu lực. Bạn chỉ gia '
-          'hạn được khi còn từ $earlyRenewalDays ngày trở xuống.';
+      return appL10n.planEarlyRenewal(earlyRenewalDays);
     }
     return error.message;
   }
-  return 'Không tạo được mã thanh toán. Vui lòng thử lại.';
+  return appL10n.payCreateFailedRetry;
 }
 
 enum UsageLevel {

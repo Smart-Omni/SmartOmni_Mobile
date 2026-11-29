@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/utils/clock.dart';
 import '../domain/subscription.dart';
 import 'subscription_providers.dart';
+import '../../../l10n/l10n.dart';
 
 enum CheckoutPhase {
   /// Đang gọi `POST /checkout`.
@@ -155,7 +156,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     } on ApiException catch (e) {
       error = e.message;
     } on Object {
-      error = 'Không giả lập được thanh toán.';
+      error = appL10n.payErrSimulate;
     }
     if (!ref.mounted || state.session != session) return error;
     state = state.copyWith(simulating: false);

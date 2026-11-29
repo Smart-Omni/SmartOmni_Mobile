@@ -9,6 +9,7 @@ import '../../../core/design/design.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/formatters.dart';
 import 'checkout_controller.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mở sheet thanh toán PRO. Trả `true` khi BE báo đã thanh toán.
 Future<bool?> showCheckoutSheet(BuildContext context) =>
@@ -35,12 +36,12 @@ class CheckoutSheet extends ConsumerWidget {
 
     final retry = SoButton(
       key: const Key('checkout_retry'),
-      label: 'Tạo mã mới',
+      label: context.l10n.payNewCode,
       onPressed: controller.retry,
     );
     final close = SoButton.secondary(
       key: const Key('checkout_close'),
-      label: 'Đóng',
+      label: context.l10n.close,
       onPressed: () => Navigator.of(context).pop(),
     );
 
@@ -48,24 +49,20 @@ class CheckoutSheet extends ConsumerWidget {
       CheckoutPhase.creating || CheckoutPhase.paid => (const _Loading(), null),
       CheckoutPhase.waiting => (_Waiting(state: state), null),
       CheckoutPhase.expired => (
-        const SoBanner(
-          key: Key('checkout_expired'),
+        SoBanner(
+          key: const Key('checkout_expired'),
           tone: SoBannerTone.warning,
-          title: 'Mã đã hết hạn.',
-          message:
-              'Nếu bạn đã chuyển khoản, đừng chuyển lại - hệ thống sẽ ghi '
-              'nhận trong vài phút, hãy tải lại trang Gói dịch vụ.',
+          title: context.l10n.payExpiredTitle,
+          message: context.l10n.payExpiredMessage,
         ),
         retry,
       ),
       CheckoutPhase.failed => (
-        const SoBanner(
-          key: Key('checkout_failed'),
+        SoBanner(
+          key: const Key('checkout_failed'),
           tone: SoBannerTone.danger,
-          title: 'Thanh toán không thành công',
-          message:
-              'Số tiền chuyển chưa đủ hoặc giao dịch bị từ chối. Tạo mã '
-              'mới để thanh toán lại.',
+          title: context.l10n.payFailedTitle,
+          message: context.l10n.payFailedMessage,
         ),
         retry,
       ),
@@ -73,7 +70,7 @@ class CheckoutSheet extends ConsumerWidget {
         SoBanner(
           key: const Key('checkout_error'),
           tone: SoBannerTone.danger,
-          title: 'Không tạo được mã thanh toán',
+          title: context.l10n.payCreateFailed,
           message: state.error,
         ),
         state.canRetry ? retry : null,
@@ -81,7 +78,7 @@ class CheckoutSheet extends ConsumerWidget {
     };
 
     return SoBottomSheet(
-      title: 'Thanh toán gói PRO',
+      title: context.l10n.payTitle,
       secondary: close,
       primary: primary,
       child: body,
@@ -136,21 +133,24 @@ class _Waiting extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _InfoRow(label: 'Ngân hàng', value: s.bankId),
+              _InfoRow(label: context.l10n.payBank, value: s.bankId),
               _InfoRow(
-                label: 'Số tài khoản',
+                label: context.l10n.payAccountNumber,
                 value: s.accountNumber,
                 code: true,
                 copyKey: const Key('copy_account'),
               ),
-              _InfoRow(label: 'Chủ tài khoản', value: s.accountHolder),
               _InfoRow(
-                label: 'Số tiền',
+                label: context.l10n.payAccountName,
+                value: s.accountHolder,
+              ),
+              _InfoRow(
+                label: context.l10n.payAmount,
                 value: Formatters.vnd(s.amount),
                 money: true,
               ),
               _InfoRow(
-                label: 'Nội dung',
+                label: context.l10n.payContent,
                 value: s.memo,
                 code: true,
                 copyKey: const Key('copy_memo'),
@@ -161,8 +161,7 @@ class _Waiting extends ConsumerWidget {
         ),
         const SizedBox(height: SoSpace.s12),
         Text(
-          'Ghi đúng nội dung chuyển khoản để hệ thống tự xác nhận. Màn này '
-          'tự cập nhật khi nhận được tiền.',
+          context.l10n.payContentHint,
           style: text.bodySmall?.copyWith(color: c.ink2),
         ),
         // Chỉ bản dev. BE đang mở `simulate-pay` cho mọi user (lỗi P1); bản
@@ -171,7 +170,7 @@ class _Waiting extends ConsumerWidget {
           const SizedBox(height: SoSpace.s12),
           SoButton.ghost(
             key: const Key('pay_simulate'),
-            label: 'Giả lập đã thanh toán (bản dev)',
+            label: context.l10n.paySimulate,
             loading: state.simulating,
             onPressed: state.simulating
                 ? null
@@ -202,8 +201,8 @@ class _Qr extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = _QrFallback(
       message: url.isEmpty
-          ? 'Bản mẫu không có mã QR. Chuyển khoản theo thông tin bên dưới.'
-          : 'Không tải được mã QR. Chuyển khoản theo thông tin bên dưới.',
+          ? context.l10n.payMockNoQr
+          : context.l10n.payQrLoadFailed,
     );
     if (url.isEmpty) return fallback;
     return Image.network(
@@ -212,7 +211,7 @@ class _Qr extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      semanticLabel: 'Mã QR chuyển khoản',
+      semanticLabel: context.l10n.payQrSemantics,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
           : const SoSkeleton(
@@ -280,7 +279,7 @@ class _CountdownState extends ConsumerState<_Countdown> {
     final style = context.textTheme.bodyMedium;
     if (left <= Duration.zero) {
       return Text(
-        'Mã đã hết hạn',
+        context.l10n.payCodeExpired,
         key: const Key('checkout_countdown'),
         style: style?.copyWith(color: c.warning),
       );
@@ -288,7 +287,7 @@ class _CountdownState extends ConsumerState<_Countdown> {
     final mm = left.inMinutes.toString().padLeft(2, '0');
     final ss = (left.inSeconds % 60).toString().padLeft(2, '0');
     return Text(
-      'Mã hết hạn sau $mm:$ss',
+      context.l10n.payExpiresIn(mm, ss),
       key: const Key('checkout_countdown'),
       style: style?.copyWith(color: c.ink2),
     );
@@ -340,12 +339,15 @@ class _InfoRow extends StatelessWidget {
             const SizedBox(width: SoSpace.s12),
             SoButton.secondary(
               key: copyKey,
-              label: 'Sao chép',
+              label: context.l10n.copy,
               size: SoButtonSize.small,
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: value));
                 if (context.mounted) {
-                  showSoToast(context, 'Đã sao chép ${label.toLowerCase()}');
+                  showSoToast(
+                    context,
+                    context.l10n.copied(label.toLowerCase()),
+                  );
                 }
               },
             ),
