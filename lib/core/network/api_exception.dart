@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart' show Locale;
 
-import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/l10n.dart';
 
 /// Loại lỗi để UI hiển thị thông báo phù hợp.
 enum ApiErrorType {
@@ -46,8 +45,7 @@ class ApiException implements Exception {
 
   /// Câu hiện cho [staffNoTenantCode] (từ `app_vi.arb`; mọi thông điệp của
   /// [ApiException] đều tiếng Việt).
-  static String get staffNoTenantMessage =>
-      lookupAppLocalizations(const Locale('vi')).staffNoTenant;
+  static String get staffNoTenantMessage => appL10n.staffNoTenant;
 
   /// Chuyển [DioException] thành [ApiException].
   ///
@@ -60,14 +58,14 @@ class ApiException implements Exception {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return const ApiException(
+        return ApiException(
           type: ApiErrorType.timeout,
-          message: 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+          message: appL10n.errTimeout,
         );
       case DioExceptionType.connectionError:
-        return const ApiException(
+        return ApiException(
           type: ApiErrorType.network,
-          message: 'Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.',
+          message: appL10n.errNetwork,
         );
       case DioExceptionType.badResponse:
         final code = _extractCode(e.response?.data);
@@ -83,7 +81,7 @@ class ApiException implements Exception {
         if (e.error is ApiException) return e.error! as ApiException;
         return ApiException(
           type: ApiErrorType.unknown,
-          message: serverMessage ?? 'Đã có lỗi xảy ra. Vui lòng thử lại.',
+          message: serverMessage ?? appL10n.errGeneric,
           statusCode: status,
         );
     }
@@ -117,12 +115,12 @@ class ApiException implements Exception {
 
   static String _defaultMessageForStatus(int? status) {
     return switch (_typeForStatus(status)) {
-      ApiErrorType.unauthorized => 'Phiên đăng nhập đã hết hạn.',
-      ApiErrorType.forbidden => 'Bạn không có quyền thực hiện thao tác này.',
-      ApiErrorType.notFound => 'Không tìm thấy dữ liệu.',
-      ApiErrorType.validation => 'Dữ liệu không hợp lệ.',
-      ApiErrorType.server => 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
-      _ => 'Đã có lỗi xảy ra. Vui lòng thử lại.',
+      ApiErrorType.unauthorized => appL10n.errSessionExpired,
+      ApiErrorType.forbidden => appL10n.errForbidden,
+      ApiErrorType.notFound => appL10n.errNotFound,
+      ApiErrorType.validation => appL10n.errInvalidData,
+      ApiErrorType.server => appL10n.errServer,
+      _ => appL10n.errGeneric,
     };
   }
 

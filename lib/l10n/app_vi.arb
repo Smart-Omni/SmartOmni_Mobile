@@ -190,5 +190,65 @@
   "storefrontErrProductNotFound": "Sản phẩm này không còn bán ở cửa hàng.",
   "settingsGroup": "Cài đặt",
   "settingsLanguage": "Ngôn ngữ",
-  "settingsLanguageSheet": "Chọn ngôn ngữ"
+  "settingsLanguageSheet": "Chọn ngôn ngữ",
+  "errTimeout": "Máy chủ phản hồi quá lâu. Vui lòng thử lại.",
+  "errNetwork": "Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.",
+  "errGeneric": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  "errSessionExpired": "Phiên đăng nhập đã hết hạn.",
+  "errForbidden": "Bạn không có quyền thực hiện thao tác này.",
+  "errNotFound": "Không tìm thấy dữ liệu.",
+  "errInvalidData": "Dữ liệu không hợp lệ.",
+  "errServer": "Máy chủ đang gặp sự cố. Vui lòng thử lại sau.",
+  "errBadResponse": "Phản hồi từ máy chủ không đúng định dạng.",
+  "errRequestFailed": "Yêu cầu không thành công.",
+  "valRequired": "{field} không được để trống",
+  "@valRequired": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "valEmailInvalid": "Email không hợp lệ",
+  "valPasswordField": "Mật khẩu",
+  "valPasswordLength": "Mật khẩu phải từ 6 đến 100 ký tự",
+  "valShopCodeField": "Mã cửa hàng",
+  "valShopCodeFormat": "Mã cửa hàng gồm 3–30 chữ thường, số hoặc dấu gạch ngang",
+  "valPhoneField": "Số điện thoại",
+  "valPhoneFormat": "Số điện thoại gồm 10 số, bắt đầu bằng 0",
+  "valPasswordMismatch": "Hai mật khẩu chưa giống nhau",
+  "valPriceField": "Giá",
+  "valGreaterThanZero": "{field} phải lớn hơn 0",
+  "@valGreaterThanZero": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "valQuantityField": "Số lượng",
+  "valWholeNonNegative": "{field} phải là số nguyên không âm",
+  "@valWholeNonNegative": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "roleCustomer": "Khách hàng",
+  "roleStaff": "Nhân viên",
+  "roleTenantAdmin": "Chủ cửa hàng",
+  "roleUnknown": "Không xác định",
+  "chatInputHint": "Nhập tin nhắn",
+  "chatSendPhoto": "Gửi ảnh",
+  "chatSend": "Gửi",
+  "comingSoon": "Sắp có",
+  "shopSwitcherSemantics": "Cửa hàng đang xem: {name}. Đổi cửa hàng",
+  "@shopSwitcherSemantics": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "errGenericDetail": "Đã có lỗi xảy ra: {error}",
+  "@errGenericDetail": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "mockDataFeatureNote": "Dữ liệu mẫu - backend chưa có API cho chức năng này.",
+  "valFieldDefault": "Trường này"
 }

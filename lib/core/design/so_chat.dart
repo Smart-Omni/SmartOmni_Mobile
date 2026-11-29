@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'so_glass.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// Màu nền của bong bóng chat.
 enum SoChatTone {
@@ -100,14 +101,16 @@ class SoChatComposer extends StatefulWidget {
     required this.onSend,
     this.sending = false,
     this.onPhoto,
-    this.hint = 'Nhập tin nhắn',
+    this.hint,
   });
 
   final TextEditingController controller;
   final VoidCallback onSend;
   final bool sending;
   final VoidCallback? onPhoto;
-  final String hint;
+
+  /// `null`: "Nhập tin nhắn" theo ngôn ngữ đang dùng.
+  final String? hint;
 
   @override
   State<SoChatComposer> createState() => _SoChatComposerState();
@@ -161,7 +164,7 @@ class _SoChatComposerState extends State<SoChatComposer> {
                 if (widget.onPhoto != null)
                   IconButton(
                     key: const Key('composer_photo'),
-                    tooltip: 'Gửi ảnh',
+                    tooltip: context.l10n.chatSendPhoto,
                     icon: Icon(LucideIcons.imagePlus, color: c.ink2),
                     onPressed: widget.onPhoto,
                   ),
@@ -174,7 +177,7 @@ class _SoChatComposerState extends State<SoChatComposer> {
                     textCapitalization: TextCapitalization.sentences,
                     style: context.textTheme.bodyLarge,
                     decoration: InputDecoration(
-                      hintText: widget.hint,
+                      hintText: widget.hint ?? context.l10n.chatInputHint,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: SoSpace.s16,
                         vertical: SoSpace.s12,
@@ -185,7 +188,7 @@ class _SoChatComposerState extends State<SoChatComposer> {
                 const SizedBox(width: SoSpace.s4),
                 IconButton(
                   key: const Key('composer_send'),
-                  tooltip: 'Gửi',
+                  tooltip: context.l10n.chatSend,
                   onPressed: canSend ? widget.onSend : null,
                   style: IconButton.styleFrom(
                     backgroundColor: c.brand,

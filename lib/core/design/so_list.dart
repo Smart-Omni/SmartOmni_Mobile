@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'so_tags.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// Nhóm danh sách: thẻ trắng squircle bo 22, bóng thẻ, các hàng ngăn bằng
 /// đường chia.
@@ -71,7 +72,10 @@ class SoListRow extends StatelessWidget {
     final end =
         trailing ??
         (comingSoon
-            ? const SoStatusTag(label: 'Sắp có', status: SoStatus.neutral)
+            ? SoStatusTag(
+                label: context.l10n.comingSoon,
+                status: SoStatus.neutral,
+              )
             : onTap != null && enabled
             ? Icon(
                 LucideIcons.chevronRight,

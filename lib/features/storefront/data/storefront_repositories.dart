@@ -1,17 +1,13 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart' show Locale;
 
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/l10n.dart';
 import '../../products/data/products_repositories.dart';
 import '../domain/storefront_repository.dart';
-
-/// Câu lỗi tiếng Việt (app chỉ có giao diện tiếng Việt).
-AppLocalizations get _l10n => lookupAppLocalizations(const Locale('vi'));
 
 /// C-10 / C-11 gọi catalog công khai của BE `ae83b09` (catalog-service,
 /// `PublicStorefrontController`). Không gắn token (`ApiPaths.isPublic`): BE
@@ -30,7 +26,7 @@ class StorefrontRemoteRepository implements StorefrontRepository {
   }) => _get(
     ApiPaths.storefrontProducts(subdomain),
     query: {'page': page, 'size': size},
-    notFound: _l10n.storefrontErrStoreNotFound,
+    notFound: appL10n.storefrontErrStoreNotFound,
     parse: (data) => PageResult.fromJson(data, StorefrontProduct.fromJson),
   );
 
@@ -205,7 +201,7 @@ class StorefrontMockRepository implements StorefrontRepository {
       (p) => p.id == productId,
       orElse: () => throw ApiException(
         type: ApiErrorType.notFound,
-        message: _l10n.storefrontErrProductNotFound,
+        message: appL10n.storefrontErrProductNotFound,
       ),
     );
   }

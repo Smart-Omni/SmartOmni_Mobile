@@ -1,13 +1,12 @@
 import 'dart:math';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart' show Locale;
 
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 
@@ -296,7 +295,7 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
       if (api.code != null) {
         throw ApiException(
           type: api.type,
-          message: lookupAppLocalizations(const Locale('vi')).claimErrGeneric,
+          message: appL10n.claimErrGeneric,
           statusCode: api.statusCode,
           code: api.code,
         );
