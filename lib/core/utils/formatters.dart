@@ -16,8 +16,9 @@ class Formatters {
   static String number(num? value) => value == null ? '—' : _vnd.format(value);
 
   /// Số tiền rút gọn cho ô chỉ số: 3870000 -> "3,87 tr", 1250000000 -> "1,25 tỷ".
-  /// Dưới 1 triệu thì hiện đầy đủ ("870.000 ₫").
-  static String compactVnd(num amount) {
+  /// Dưới 1 triệu thì hiện đầy đủ ("870.000 ₫"). `null` -> "—".
+  static String compactVnd(num? amount) {
+    if (amount == null) return '—';
     final abs = amount.abs();
     if (abs >= 1e9) return '${_short(amount / 1e9)} tỷ';
     if (abs >= 1e6) return '${_short(amount / 1e6)} tr';
@@ -29,6 +30,15 @@ class Formatters {
 
   /// 0.634 -> "63%"
   static String percent(double ratio) => '${(ratio * 100).round()}%';
+
+  /// Số đã là phần trăm: 12.5 -> "12,5%"; [signed]: "+12,5%" / "−3,1%".
+  /// `null` -> "—".
+  static String percentValue(num? pct, {bool signed = false}) {
+    if (pct == null) return '—';
+    final text = NumberFormat('#,##0.#', 'vi_VN').format(pct.abs());
+    final sign = pct < 0 ? '−' : (signed && pct > 0 ? '+' : '');
+    return '$sign$text%';
+  }
 
   /// 14:05
   static String time(DateTime? value) =>

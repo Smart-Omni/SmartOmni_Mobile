@@ -64,6 +64,10 @@ abstract final class ApiPaths {
   // AI
   static String forecast(int skuId) => '/api/v1/ai/forecast/$skuId';
 
+  /// M-10 doanh thu theo sàn (ai-service, TENANT_ADMIN và MANAGER):
+  /// `?periodDays=7|30|60|90|180|365|730|1095` hoặc `?from=&to=` (Instant).
+  static const salesInsights = '/api/v1/ai/insights/sales';
+
   // Điểm & hạng của khách (C-20, chỉ role CUSTOMER). BE lấy tenant và
   // khách từ JWT, không cần header `X-Tenant-Id`.
   static const loyaltyMe = '/api/v1/loyalty/me';
