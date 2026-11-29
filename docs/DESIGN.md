@@ -163,7 +163,7 @@ Giữ nguyên tên và tham số của bản 1 để màn hình không phải s�
 | `SoToast` | Kính thin capsule nổi phía trên thanh tab, chữ ink, nút hành động màu brand |
 | `SoEmptyState` | Ô icon 64 bo `md` nền `fill` + tiêu đề `title3` + mô tả `callout` ink2 + nút. Biến thể lỗi: ô icon nền dangerTint |
 | `SoSkeleton` | Khối `fill` cùng hình với nội dung, ánh sáng quét chậm 1,2 s (tắt khi giảm chuyển động). Không dùng vòng xoay giữa màn |
-| `SoMockBanner` | Capsule nền brandTint dưới AppBar: nhãn "Dữ liệu mẫu" 600 + một câu |
+| `SoMockBanner` | Capsule nền brandTint dưới AppBar: nhãn "Dữ liệu mẫu" 600 + một câu. Chỉ khi **cả màn** là mẫu; màn đã nối BE mà còn phần chưa có API thì ẩn phần đó hoặc tắt + chip "Sắp có" tại chỗ (API_CONTRACT.md mục 0.1) |
 | `SoTimeline` | Chấm tròn 12px: xong = brand đặc, hiện tại = vòng brand 2px, chưa = vòng `fillStrong`; đường nối 2px |
 
 ## 6. Ánh xạ nghiệp vụ → giao diện
@@ -225,7 +225,7 @@ Bổ sung ngày 20/10: A-02 có thêm dòng "Khách mua hàng chưa có tài kho
 
 ## 8b. Các màn còn lại (mockup glass 20/10/2026)
 
-Mockup đầy đủ 41 màn: https://claude.ai/artifact/WE5CeBwvbjgsRvMcrewpCQ (6 hàng theo luồng). Bảng dưới là **nội dung chốt**; chỉ làm đúng những gì ghi ở đây, không thêm tính năng ngoài `docs/USER_FLOWS.md`. Màn chưa có API hiện `SoMockBanner`.
+Mockup đầy đủ 41 màn: https://claude.ai/artifact/WE5CeBwvbjgsRvMcrewpCQ (6 hàng theo luồng). Bảng dưới là **nội dung chốt**; chỉ làm đúng những gì ghi ở đây, không thêm tính năng ngoài `docs/USER_FLOWS.md`. Màn chưa có API hiện `SoMockBanner` (chỉ khi cả màn là mẫu).
 
 **Quy ước chung:** màn con dùng AppBar con (nút back tròn + tiêu đề `headline`, dòng phụ mono nếu có mã); nút chính ở thanh hành động kính dưới đáy; sheet dùng `SoBottomSheet` kính dày.
 
@@ -248,7 +248,7 @@ Mockup đầy đủ 41 màn: https://claude.ai/artifact/WE5CeBwvbjgsRvMcrewpCQ (
 | T-10 xong | Thẻ kính: dấu tích, "Đã kết nối …", tên shop và Shop ID (trường nào DTO kết nối của BE có thì hiện), nút Xong. |
 | T-20 | Danh sách: chủ cửa hàng (bạn) + Staff (tên, email, trạng thái Đang hoạt động / Đã khóa). Chạm để vô hiệu hóa / kích hoạt lại. Thanh dưới: **Thêm nhân viên** (họ tên + email + mật khẩu tạm; họ tên bắt buộc, tối đa 100 ký tự, đặt trên ô Email). |
 | T-30 | Thẻ form: Phát cho (chip hạng có số khách + "Chọn từng khách"), Sàn (segmented), Giá trị giảm, Đơn tối thiểu, Hạn dùng; ghi chú "chỉ gửi email khi sàn xác nhận tạo thành công". Nhóm "Đợt phát gần đây" với trạng thái Đang tạo / Thành công / Lỗi / Chưa rõ · đối soát. Thanh dưới: "Phát cho N khách …" (chống bấm lặp). |
-| T-40 | Thẻ kính gói hiện tại: tên gói, nhãn trạng thái (Miễn phí neutral / Đang dùng success / Sắp hết hạn warning / Đã hết hạn danger), "Hết hạn dd/MM/yyyy · còn N ngày". Mức đã dùng: Số SKU, Kết nối sàn, Dung lượng ảnh (thanh capsule; còn mẫu, `SoMockBanner` riêng phần này). Nhóm "Hóa đơn" (mã mono, số tiền, kỳ, Đã/Chưa thanh toán). Thanh dưới chỉ khi FREE / hết hạn / được gia hạn sớm: **Nâng cấp PRO** (FREE) hoặc **Thanh toán**. Không có "Đổi gói" (BE chưa có). |
+| T-40 | Thẻ kính gói hiện tại: tên gói, nhãn trạng thái (Miễn phí neutral / Đang dùng success / Sắp hết hạn warning / Đã hết hạn danger), "Hết hạn dd/MM/yyyy · còn N ngày". Mức đã dùng: Số SKU, Kết nối sàn, Dung lượng ảnh (thanh capsule; chế độ mock là số mẫu; BE thật chưa có hạn mức thì chỉ một dòng tắt "Hạn mức gói" + "Sắp có"). Nhóm "Hóa đơn" (mã mono, số tiền, kỳ, Đã/Chưa thanh toán). Thanh dưới chỉ khi FREE / hết hạn / được gia hạn sớm: **Nâng cấp PRO** (FREE) hoặc **Thanh toán**. Không có "Đổi gói" (BE chưa có). |
 | T-40 sheet | "Thanh toán gói PRO" trên kính dày; QR và thông tin chuyển khoản trên thẻ trắng: ảnh QR 200 (đang tải: khung xám; lỗi: câu "chuyển khoản theo thông tin bên dưới"), "Mã hết hạn sau mm:ss", Ngân hàng, Số tài khoản (mono + Sao chép), Chủ tài khoản, Số tiền, Nội dung (mono + Sao chép). Tự hỏi trạng thái mỗi 5 giây; đã thanh toán thì đóng + toast. Hết hạn (warning, hỏi lại một lần trước; "Mã đã hết hạn." + dặn không chuyển lại) / thất bại (danger) / lỗi tạo mã (danger): banner + **Tạo mã mới**. Bản dev có thêm nút ghost "Giả lập đã thanh toán (bản dev)". |
 | T-50 | Segmented "Chưa xong / Đã giải quyết". Hàng ticket: mã mono, thời gian, tiêu đề, dòng cuối; nhãn Mở / Đang xử lý / Đã giải quyết. Thanh dưới: **Tạo yêu cầu** (tiêu đề, mô tả). |
 | A-05 | AppBar con "Tạo tài khoản khách". Thẻ 1: Mã cửa hàng (mono) + nút quét QR, kết quả "Đã tìm thấy" (logo tròn + tên). Thẻ 2: Họ tên, Email, SĐT, Mật khẩu (≥ 8). Ô đồng ý điều khoản. Thanh dưới: **Tạo tài khoản** + "Đã có tài khoản? Đăng nhập". |

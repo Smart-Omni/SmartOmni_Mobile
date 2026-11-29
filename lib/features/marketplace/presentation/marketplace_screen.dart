@@ -19,7 +19,8 @@ import 'marketplace_providers.dart';
 /// Key.
 /// - Mock: mọi thứ là dữ liệu mẫu, OAuth giả không mở trình duyệt.
 /// - BE thật: trạng thái, kết nối, ngắt kết nối, công tắc tự nhập Shopee gọi
-///   API. Công tắc tự nhập TikTok vẫn là mẫu (BE chưa có API).
+///   API. TikTok chưa có API settings tự nhập (BE tự nhập ngay sau khi kết
+///   nối): thay công tắc bằng dòng "Tự nhập sau khi kết nối" + "Sắp có".
 /// Staff không được kết nối / ngắt kết nối (BE chỉ cho Tenant Admin).
 class MarketplaceScreen extends ConsumerStatefulWidget {
   const MarketplaceScreen({super.key});
@@ -61,13 +62,14 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
           sliver: connections != null
               ? SliverList.list(
                   children: [
-                    SoMockBanner(
-                      message: connectRemote
-                          ? 'Công tắc tự nhập của TikTok Shop là dữ liệu mẫu, '
-                                'backend chưa có API.'
-                          : 'Kết nối sàn đang là dữ liệu mẫu.',
-                    ),
-                    const SizedBox(height: SoSpace.s16),
+                    // Banner chỉ khi cả màn là mẫu. BE thật: phần chưa có
+                    // API (tự nhập TikTok) gắn "Sắp có" ngay tại chỗ.
+                    if (!connectRemote) ...[
+                      const SoMockBanner(
+                        message: 'Kết nối sàn đang là dữ liệu mẫu.',
+                      ),
+                      const SizedBox(height: SoSpace.s16),
+                    ],
                     if (done != null) ...[
                       _DoneCard(connection: done),
                       const SizedBox(height: SoSpace.cardGap),
@@ -123,6 +125,10 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
   bool _busy = false;
 
   Platform get _platform => widget.platform;
+
+  /// BE thật chưa có API công tắc tự nhập cho sàn này (chỉ Shopee có).
+  bool get _autoImportSoon =>
+      _platform != Platform.shopee && ref.watch(marketplaceUseRemoteProvider);
 
   /// Chạy [action] (mock), tải lại danh sách; lỗi thì báo toast.
   Future<void> _run(Future<void> Function() action, String done) async {
@@ -274,11 +280,14 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
             if (status == ConnectionStatus.connected) ...[
               const SizedBox(height: SoSpace.s12),
               const Divider(height: 1),
-              _AutoImportRow(
-                switchKey: Key('auto_import_$name'),
-                value: conn.autoImportProducts,
-                onChanged: _busy || !canManage ? null : _setAutoImport,
-              ),
+              if (_autoImportSoon)
+                _AutoImportSoonRow(key: Key('auto_import_soon_$name'))
+              else
+                _AutoImportRow(
+                  switchKey: Key('auto_import_$name'),
+                  value: conn.autoImportProducts,
+                  onChanged: _busy || !canManage ? null : _setAutoImport,
+                ),
               const Divider(height: 1),
               if (canManage) ...[
                 const SizedBox(height: SoSpace.s12),
@@ -354,6 +363,44 @@ class _AutoImportRow extends StatelessWidget {
           ),
           Switch(key: switchKey, value: value, onChanged: onChanged),
         ],
+      ),
+    );
+  }
+}
+
+/// Thay công tắc tự nhập khi BE chưa có API settings cho sàn (TikTok Shop):
+/// BE vẫn tự nhập sản phẩm ngay sau khi kết nối, chỉ chưa bật/tắt được.
+class _AutoImportSoonRow extends StatelessWidget {
+  const _AutoImportSoonRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SoSpace.s8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Tự nhập sản phẩm & đơn',
+                    style: context.textTheme.bodyLarge,
+                  ),
+                  Text(
+                    'Tự nhập sau khi kết nối',
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.soColors.ink2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: SoSpace.s12),
+            const SoStatusTag(label: 'Sắp có', status: SoStatus.neutral),
+          ],
+        ),
       ),
     );
   }
@@ -528,21 +575,7 @@ class _OAuthSheetState extends ConsumerState<_OAuthSheet> {
               onChanged: _busy ? null : (v) => setState(() => _autoImport = v),
             )
           else
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Tự nhập sản phẩm & đơn',
-                    style: context.textTheme.bodyLarge,
-                  ),
-                ),
-                const SoStatusTag(
-                  key: Key('oauth_auto_import_soon'),
-                  label: 'Sắp có',
-                  status: SoStatus.neutral,
-                ),
-              ],
-            ),
+            const _AutoImportSoonRow(key: Key('oauth_auto_import_soon')),
         ],
       ),
     );

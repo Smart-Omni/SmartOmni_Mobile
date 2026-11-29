@@ -428,13 +428,8 @@ void main() {
       );
       await pump(tester, backend);
 
-      expect(
-        find.text(
-          'Công tắc tự nhập của TikTok Shop là dữ liệu mẫu, backend chưa có '
-          'API.',
-        ),
-        findsOneWidget,
-      );
+      // Màn đã nối BE thật: không banner "Dữ liệu mẫu".
+      expect(find.byType(SoMockBanner), findsNothing);
       expect(status(tester, 'tiktokShop'), 'Chưa kết nối');
 
       await tester.tap(find.byKey(const Key('connect_tiktokShop')));
@@ -751,6 +746,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(backend.calls(ApiPaths.marketplaceDisconnect(Platform.shopee)), 1);
       expect(status(tester, 'shopee'), 'Chưa kết nối');
+    });
+
+    testWidgets('TikTok đã kết nối: không banner mẫu, thay công tắc tự nhập '
+        'bằng "Tự nhập sau khi kết nối" + "Sắp có"', (tester) async {
+      final backend = _integration(
+        shopee: _dto(1, 'CONNECTED'),
+        tiktok: _dto(2, 'CONNECTED'),
+      );
+      await pump(tester, backend);
+
+      expect(find.byType(SoMockBanner), findsNothing);
+      expect(find.byKey(const Key('auto_import_shopee')), findsOneWidget);
+      expect(find.byKey(const Key('auto_import_tiktokShop')), findsNothing);
+      final soon = find.byKey(const Key('auto_import_soon_tiktokShop'));
+      expect(soon, findsOneWidget);
+      for (final text in ['Tự nhập sau khi kết nối', 'Sắp có']) {
+        expect(
+          find.descendant(of: soon, matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('lỗi kết nối có "Kết nối lại", vừa 360dp', (tester) async {

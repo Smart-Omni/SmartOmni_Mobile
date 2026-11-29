@@ -17,7 +17,41 @@ Chú thích cột **Trạng thái**:
 
 ## 0. Tình trạng nối API (BE `develop` @ `f9495df`)
 
-Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `lib/app/config/api_availability.dart` (`connectedFeatures`); chức năng chưa nối được dùng Mock và hiện `SoMockBanner`. Mọi đường dẫn API nằm ở `lib/core/network/api_paths.dart`. BE sửa xong: sửa đường dẫn (nếu đổi) rồi thêm chức năng vào `connectedFeatures`.
+Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `lib/app/config/api_availability.dart` (`connectedFeatures`); chức năng chưa nối được dùng Mock và hiện `SoMockBanner` (quy tắc ở mục 0.1). Mọi đường dẫn API nằm ở `lib/core/network/api_paths.dart`. BE sửa xong: sửa đường dẫn (nếu đổi) rồi thêm chức năng vào `connectedFeatures`.
+
+### 0.1. Quy tắc `SoMockBanner` (nhánh `fix/mock-banner-cleanup`)
+
+- `SoMockBanner` **chỉ** hiện khi **toàn bộ** dữ liệu của màn là mẫu: `ApiFeature` của màn chưa `usesRemote`, hoặc màn không có `ApiFeature` (BE chưa có API nào cho màn).
+- Màn đã nối BE thật thì **không** hiện banner, kể cả khi còn một phần nhỏ chưa có API. Phần đó làm gọn theo DESIGN.md: **ẩn** nếu không cần, hoặc **giữ nhưng tắt** và gắn chip "Sắp có" ngay tại chỗ (`SoListRow(comingSoon: true)` hoặc `SoStatusTag('Sắp có', neutral)`).
+- `USE_MOCK=true`: `usesRemote` luôn `false`, mọi màn hiện banner như cũ.
+
+| Màn | `ApiFeature` | Đã nối thật? | Xử lý |
+|---|---|---|---|
+| A-05 Đăng ký (`register_screen`) | `register` | Có | Banner chỉ khi mock (đã đúng) |
+| A-05 OTP (`register_otp_screen`) | `register` | Có, nhưng BE không có OTP | Giữ banner: màn chỉ mở được ở chế độ mock |
+| M-10 Tổng quan Staff/Admin (`dashboard_screen`) | không có | Không (cả màn là mẫu, `dashboard_data.dart`) | Giữ banner. Khi BE có `GET /api/dashboard/summary`, ô nào chưa có API thì "Sắp có" tại ô |
+| M-20 Đơn hàng (`orders_screen`) | `orders` | Có | Banner chỉ khi mock (đã đúng) |
+| M-21 Chi tiết đơn (`order_detail_screen`) | `orders` | Có | Banner chỉ khi mock (đã đúng) |
+| Sheet hoàn/trả (`return_sheet`) | `orders` | Có (`createReturn`) | Banner chỉ khi mock (đã đúng) |
+| M-22 Tem vận đơn (`shipping_label_screen`) | không có | Không | Giữ banner |
+| M-30 Sản phẩm (`products_screen`) | `products` | Có | Banner chỉ khi mock (đã đúng) |
+| M-31 Chi tiết sản phẩm (`product_detail_screen`) | `products` | Có | Banner chỉ khi mock; nhóm "Liên kết sàn" ẩn khi BE thật (đã đúng) |
+| M-40 Tồn kho (`inventory_screen`) | `inventory` | Có | Banner chỉ khi mock (đã đúng) |
+| M-51 Dự báo AI (`ai_screens`) | `aiForecast` + `inventory` | Có | Banner chỉ khi một trong hai chưa nối (đã đúng) |
+| M-60 Hộp thư (`inbox_screen`) | không có | Không | Giữ banner |
+| M-61 Hội thoại (`conversation_screen`) | không có | Không | Giữ banner |
+| T-10 Kết nối sàn (`marketplace_screen`) | `marketplace` | Có | **Bỏ banner** khi BE thật. Công tắc tự nhập TikTok → dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (cả thẻ sàn và sheet OAuth) |
+| T-20 Nhân viên (`staff_screen`) | `staff` | Có | Banner chỉ khi mock (đã đúng) |
+| T-30 Phát voucher (`voucher_screen`) | không có | Không (L1 app chưa làm) | Giữ banner |
+| T-40 Gói dịch vụ (`subscription_screen`, đầu màn) | `subscription` | Có | Banner chỉ khi mock (đã đúng) |
+| T-40 Mức đã dùng (`subscription_screen`, `_Body`) | `subscription` | Có, thiếu hạn mức (P3) | **Bỏ banner riêng phần** khi BE thật; ẩn thẻ số mẫu, thay bằng dòng tắt "Hạn mức gói" + chip "Sắp có" |
+| T-50 Hỗ trợ (`support_screen`) | không có | Không | Giữ banner |
+| C-00 Cửa hàng của bạn (`customer_shops_screen`) | không có | Không | Giữ banner |
+| C-10 Storefront (`storefront_screens`) | không có | Không | Giữ banner |
+| C-12 Trợ lý (`chatbot_screen`) | không có | Không | Giữ banner |
+| C-20 Điểm & hạng (`loyalty_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
+| C-30 Claim đơn (`claim_order_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
+| Gallery (`design_gallery_screen`, chỉ bản dev) | không có | - | Giữ (minh họa widget) |
 
 ### ✅ Nối được ngay
 
@@ -33,7 +67,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | Đổi mật khẩu (C-40, M-50 đang ghi "Sắp có") | `POST /api/v1/auth/change-password` | Bật lên được vì API đã có |
 | M-30, M-31, M-32 Sản phẩm | `GET /api/v1/products`, `GET /api/v1/products/skus?productIds=…`, `GET /api/v1/products/{id}`, `GET /api/v1/products/{id}/skus`, `POST /api/v1/products` | SKU của cả danh sách lấy một lần ở `/products/skus?productIds=1,2,3` (danh sách rỗng thì không gọi). BE không trả link sàn: ẩn chấm kênh ở M-30, ẩn nhóm "Liên kết sàn" ở M-31. Nhãn tồn kho ẩn tới khi nối tồn kho. Gói Free quá 100 SKU: 400 `SKU_LIMIT_EXCEEDED`, hiện ở banner |
 | M-20, M-21 Đơn hàng, hoàn/trả | `GET /api/v1/orders`, `GET /api/v1/orders/{id}`, `PATCH /api/v1/orders/{id}/status?status=TO_SHIP`, `POST /api/v1/returns` | M-21 hiện ngay dữ liệu từ danh sách, sản phẩm tải ở `GET /orders/{id}` (đang tải: khung xám; lỗi: "Không tải được danh sách sản phẩm." + Thử lại). BE chưa điền `skuCode`, `productName` nên tạm hiện "SKU #id". App chỉ cho chuyển sang `TO_SHIP` (chặn cả ở repository). Hộp thư (còn mock) dùng đơn mẫu riêng và không mở M-21 từ thẻ đơn |
-| T-10 Kết nối sàn | `GET /api/v1/marketplace-connections/{shopee,tiktok-shop}`, `POST …/authorization`, `POST …/callback`, `POST …/disconnect`, `PATCH …/shopee/settings` | Kết nối qua OAuth (xem "Cách thử OAuth T-10"), ngắt kết nối, công tắc tự nhập Shopee. Công tắc tự nhập TikTok vẫn là mẫu (BE chưa có). Staff không thấy nút Kết nối / Ngắt kết nối |
+| T-10 Kết nối sàn | `GET /api/v1/marketplace-connections/{shopee,tiktok-shop}`, `POST …/authorization`, `POST …/callback`, `POST …/disconnect`, `PATCH …/shopee/settings` | Kết nối qua OAuth (xem "Cách thử OAuth T-10"), ngắt kết nối, công tắc tự nhập Shopee. TikTok chưa có API settings: thay công tắc bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (BE tự nhập ngay sau khi kết nối). Staff không thấy nút Kết nối / Ngắt kết nối |
 | M-51 Dự báo AI | `GET /api/v1/ai/forecast/{skuId}?from=<hôm nay>&days=14` | BE lọc và sắp xếp; app vẫn sắp xếp, chỉ lấy từ hôm nay, tối đa 7 ngày; dòng không đọc được ngày bị bỏ. Danh sách SKU để chọn lấy từ tồn kho (M-40). Chỉ gói Pro (403 `FEATURE_NOT_AVAILABLE`) |
 | M-40 Tồn kho | `GET /api/v1/inventory`, `POST /api/v1/inventory/{skuId}/adjust` | Đọc thẳng `InventoryItemDto` (mã SKU, tên sản phẩm, `availableQuantity`, đủ SKU kể cả tồn 0), giữ thứ tự BE. Tên biến thể ghép từ danh sách sản phẩm (dùng chung M-30). Dòng tồn không khớp SKU: BE trả `SKU-<id>` / "Unknown Product". Nhãn tồn ở M-30, M-31 hiện lại |
 | T-20 Nhân viên | `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{id}/status` | Danh sách (chủ cửa hàng và role `MANAGER`, giữ `STAFF` cũ), thêm (họ tên + email + mật khẩu tạm, role `MANAGER`), khóa / mở khóa. App chặn chủ cửa hàng tự khóa (BE không chặn) |
@@ -144,7 +178,7 @@ DTO app đọc:
 |---|---|---|---|---|
 | P1 | T-40 sheet thanh toán | `POST /api/v1/tenants/subscription/orders/{orderCode}/simulate-pay` | Ai đăng nhập cũng gọi được, không tắt theo môi trường: tự lên PRO, sinh hóa đơn PAID mà không trả tiền | Nút "Giả lập đã thanh toán" chỉ có ở flavor dev (`AppConfig.allowsPaymentSimulation`); staging / prod không có. Luồng thật chỉ chờ webhook SePay và hỏi trạng thái đơn, không phụ thuộc API này. Đề xuất: chỉ bật API ở profile dev |
 | P2 | T-40 | mọi `/api/v1/tenants/subscription/*` | Không kiểm role (chỉ cần `authenticated`): STAFF xem gói, hóa đơn và tạo được phiên thanh toán | App chỉ cho Tenant Admin mở T-40 (`resolveRedirect`). Đề xuất chỉ cho `TENANT_ADMIN` |
-| P3 | T-40 Mức đã dùng | `GET …/status` | Thiếu giới hạn (SKU, kết nối sàn, dung lượng ảnh), mức đã dùng và giá gói | Phần "Mức đã dùng" giữ dữ liệu mẫu + `SoMockBanner` riêng phần đó. Giá chỉ biết khi checkout (`amount`). Ngoài danh sách: BE cũng chưa có API đổi / hạ gói, app không hiện nút "Đổi gói" |
+| P3 | T-40 Mức đã dùng | `GET …/status` | Thiếu giới hạn (SKU, kết nối sàn, dung lượng ảnh), mức đã dùng và giá gói | BE thật: không hiện số mẫu, mục "Mức đã dùng" chỉ có dòng tắt "Hạn mức gói" + chip "Sắp có" (mục 0.1). Chế độ mock vẫn hiện thẻ số liệu mẫu. Giá chỉ biết khi checkout (`amount`). Ngoài danh sách: BE cũng chưa có API đổi / hạ gói, app không hiện nút "Đổi gói" |
 | P4 | T-40, M-51 | `SubscriptionServiceImpl.isProTenant` | Coi `planId == 2` là PRO (hardcode), trước cả khi tra tên gói | Không ảnh hưởng code app; dữ liệu gói đổi id thì `/status` sai. Đề xuất chỉ tra theo tên / mã gói |
 | P5 | T-40 và M-51 | `GET …/subscription/status`, `GET /api/v1/tenants/me` | Shop PRO mà không có hóa đơn PAID (vd. đặt `plan_type = PRO` tay / seed) thì `/status` trả `FREE`, còn `/tenants/me` trả `planType: PRO` | T-40 hiện theo `/status` (FREE, có nút Nâng cấp PRO). M-51 vẫn theo `planType` của `/tenants/me`. Hai màn có thể lệch nhau tới khi BE thống nhất một nguồn |
 | P6 | T-40 Hóa đơn | `GET …/invoices` | Chỉ trả hóa đơn `PAID` (checkout không tạo hóa đơn chờ) nên app không bao giờ có "Chưa thanh toán"; `period` là một chuỗi ghép `"yyyy-MM-dd - yyyy-MM-dd"`, không phải hai trường ngày | App tách `period` theo `" - "`; vẫn hiện nhãn "Chưa thanh toán" nếu BE sau này trả trạng thái khác `PAID`. Đề xuất `periodStart`, `periodEnd` riêng |
@@ -158,7 +192,7 @@ DTO app đọc:
 | T-30 | `/api/v1/loyalty/*` | Mô hình voucher đã chốt (L1) nhưng app chưa làm | Xem L1 ở "Loyalty: L1–L6" |
 | Mọi màn cần đăng nhập | `POST /api/v1/auth/refresh` | Không phân biệt phiên bị thu hồi với hết hạn | API refresh nên trả mã riêng (vd. `TOKEN_REVOKED`) khi refresh token bị thu hồi do khóa/đổi quyền, để app phân biệt với hết hạn thường. Hiện trả 401 `INVALID_TOKEN` cho cả hai |
 | M-21 Chi tiết đơn | `GET /api/v1/orders/{id}` | Sản phẩm không có mã SKU, tên | `OrderItemDto` khai báo `skuCode`, `productName` nhưng `OrderService.getOrderDetail` không điền (entity `OrderItem` chỉ có `skuId`), nên luôn `null`. App tạm hiện "SKU #<skuId>". Đề xuất điền từ `product_skus` + `products` |
-| T-10 Công tắc tự nhập (TikTok) | `GET /api/v1/marketplace-connections/tiktok-shop` | Không có `autoImportProducts` | `3eb89ec` chỉ thêm cho Shopee (`ShopeeConnectionDto` + `PATCH …/shopee/settings`); `TiktokConnectionDto` chưa có. App giữ công tắc ở dạng mẫu cho cả hai sàn |
+| T-10 Công tắc tự nhập (TikTok) | `GET /api/v1/marketplace-connections/tiktok-shop` | Không có `autoImportProducts` | `3eb89ec` chỉ thêm cho Shopee (`ShopeeConnectionDto` + `PATCH …/shopee/settings`); `TiktokConnectionDto` chưa có. BE thật: app thay công tắc TikTok bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (mục 0.1); chế độ mock giữ công tắc mẫu |
 | Chạy thử | - | Không có sẵn tài khoản | BE chưa có dữ liệu demo. Phải tự tạo: mở cửa hàng qua web FE (`/api/v1/tenants/onboarding`) và đăng ký khách qua app |
 
 ### Cách thử OAuth T-10 trên máy ảo Android
