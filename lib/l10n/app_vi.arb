@@ -680,5 +680,80 @@
     "placeholders": {
       "name": {}
     }
+  },
+  "mktMockNote": "Kết nối sàn đang là dữ liệu mẫu.",
+  "mktLoadFailed": "Không tải được kết nối sàn",
+  "mktConnected": "Đã kết nối",
+  "mktError": "Lỗi kết nối",
+  "mktAutoImportOn": "Đã bật tự nhập sản phẩm & đơn",
+  "mktAutoImportOff": "Đã tắt tự nhập sản phẩm & đơn",
+  "mktDisconnectTitle": "Ngắt kết nối {label}?",
+  "@mktDisconnectTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktDisconnect": "Ngắt kết nối",
+  "mktDisconnectMessage": "Đơn, sản phẩm và tồn kho sẽ ngừng đồng bộ với shop này.",
+  "mktDisconnected": "Đã ngắt kết nối {label}",
+  "@mktDisconnected": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktConnectHint": "Kết nối để nhập đơn và sản phẩm từ {label}.",
+  "@mktConnectHint": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktConnect": "Kết nối",
+  "mktLastSync": "Đồng bộ lần cuối",
+  "mktLostConnection": "Mất kết nối với {label}",
+  "@mktLostConnection": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktLostConnectionMessage": "Đơn và tồn kho đang ngừng đồng bộ.",
+  "mktReconnect": "Kết nối lại",
+  "mktAutoImport": "Tự nhập sản phẩm & đơn",
+  "mktAutoImportAfterConnect": "Tự nhập sau khi kết nối",
+  "mktStepOpen": "Mở {label} và đăng nhập tài khoản người bán.",
+  "@mktStepOpen": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktStepAllow": "Đồng ý cho SmartOmni đọc dữ liệu của shop.",
+  "mktStepReturn": "Quay về SmartOmni, kết nối tự hoàn tất.",
+  "mktScopeOrders": "Đơn hàng",
+  "mktScopeProducts": "Sản phẩm",
+  "mktScopeInventory": "Tồn kho",
+  "mktScopeMessages": "Tin nhắn",
+  "mktConnectTitle": "Kết nối {label}",
+  "@mktConnectTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktOpen": "Mở {label}",
+  "@mktOpen": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktOpenFailed": "Chưa mở được trang của {label}",
+  "@mktOpenFailed": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktWillRead": "SmartOmni sẽ đọc",
+  "mktOneShopPerPlatform": "Cửa hàng đã kết nối {label}. Mỗi sàn chỉ 1 shop.",
+  "@mktOneShopPerPlatform": {
+    "placeholders": {
+      "label": {}
+    }
   }
 }
