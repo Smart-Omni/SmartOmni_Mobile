@@ -17,7 +17,7 @@ flowchart TD
     Role -->|ADMIN = Tenant Admin| MHome
     Role -->|SUPER_ADMIN| Deny["Báo lỗi: dùng Super Admin Console trên web"]
     Deny --> Login
-    MHome -->|chỉ Tenant Admin| Admin["Mục quản trị: Kết nối sàn, Nhân viên, Voucher, Gói SaaS, Hỗ trợ"]
+    MHome -->|chỉ Tenant Admin| Admin["Mục quản trị: Kết nối sàn, Nhân viên, Mốc hạng theo sàn, Gói SaaS, Hỗ trợ"]
 ```
 
 ### Danh sách màn hình
@@ -33,7 +33,7 @@ flowchart TD
 | C-10 | Storefront - danh sách sản phẩm | Customer | ✅ (mock) |
 | C-11 | Chi tiết sản phẩm + nút mua trên sàn | Customer | ✅ (mock) |
 | C-12 | Chatbot tư vấn | Customer | ✅ (mock) |
-| C-20 | Điểm & hạng + lịch sử + voucher | Customer | ✅ (mock) |
+| C-20 | Điểm & hạng: mốc theo sàn, nhận voucher, lịch sử | Customer | ✅ |
 | C-30 | Claim đơn | Customer | ✅ |
 | C-40 | Tài khoản | Customer | ✅ (khung) |
 | M-10 | Tổng quan (Staff: việc hôm nay / Admin: tổng quan cửa hàng) | Staff, Admin | ✅ (cảnh báo AI: Sắp có) |
@@ -50,7 +50,7 @@ flowchart TD
 | M-61 | Chi tiết hội thoại | Staff, Admin | ✅ (mock) |
 | T-10 | Kết nối sàn | Admin | ✅ |
 | T-20 | Quản lý nhân viên | Admin | 🟡 |
-| T-30 | Phát voucher | Admin | 🟡 |
+| T-30 | Mốc hạng theo sàn | Admin | ✅ |
 | T-40 | Gói dịch vụ SaaS | Admin | ✅ (hạn mức mock) |
 | T-50 | Yêu cầu hỗ trợ | Admin | 🟡 |
 
@@ -100,7 +100,7 @@ flowchart LR
     Shop -.-> Chat["C-12 Chatbot (mock)"]
     Ext -. "đơn hoàn tất + 15 ngày" .-> Claim["C-30 Claim đơn"]
     Claim -->|thành công| Points["C-20 Điểm & hạng"]
-    Points -. "đạt mốc của sàn (chưa làm)" .-> Voucher["Bấm Nhận voucher → mã dùng trên sàn"]
+    Points -->|đạt mốc của sàn| Voucher["Bấm Nhận voucher → mã dùng trên sàn"]
 ```
 
 ### F-C1. Khám phá sản phẩm và mua trên sàn
@@ -135,13 +135,17 @@ Quy tắc hiển thị: điểm = `floor(tiền hàng thực trả / 1.000₫)`,
 
 > Gợi ý thiết kế: thêm hướng dẫn "Tìm mã đơn ở đâu trên Shopee/TikTok" (ảnh minh họa), nút dán (paste) mã.
 
-### F-C4. Xem điểm, hạng, voucher
-**C-20** gồm:
-1. Thẻ hạng: tên hạng (Standard / Gold / Platinum / Diamond), tổng điểm, thanh tiến độ, "Còn X điểm để lên hạng Y".
-2. Quy tắc tích điểm (ngắn gọn).
-3. **Voucher của bạn**: mã, sàn áp dụng, mô tả, hạn dùng, nút **Sao chép mã**. Khách dùng mã trên app sàn.
-   - **Quyết định mới (BE `specs/customer-loyalty-tiers.md`, 2026-11-27) – CHƯA LÀM:** ví điểm chung cho mọi sàn, nhưng **mốc và % giảm riêng theo từng sàn** (mỗi shop Shopee/TikTok đã kết nối có các mốc riêng, gợi ý Gold 500 / 10%, Platinum 1.000 / 20%, Diamond 1.500 / 30%). Thẻ hạng hiện thanh tiến độ theo mốc của từng sàn; ở mốc đã đạt, khách **bấm Nhận voucher** (mỗi mốc một lần, **không trừ điểm**) → BE phát mã trên sàn (`POST /api/v1/loyalty/me/reward-requests`, `platforms[].milestones[]` trong `GET /loyalty/me`). Thay cho cách cũ "Tenant Admin chủ động phát".
-4. **Lịch sử tích điểm**: mã đơn, sàn, ngày claim, +điểm.
+### F-C4. Xem điểm, mốc hạng, nhận voucher
+**C-20** (BE `ae83b09`, `GET /api/v1/loyalty/me` có `platforms[]`). Đã chốt: **một ví điểm chung** cho mọi sàn; **mốc và % voucher riêng theo từng sàn** do shop đặt ở T-30; khách đạt mốc thì bấm nhận, **mỗi mốc một lần, không trừ điểm**.
+1. Thẻ hạng: tổng điểm, nhãn hạng, chọn sàn (Shopee / TikTok Shop).
+2. Thanh tiến độ ngang từ 0 tới mốc cao nhất của sàn đang chọn, có vạch từng mốc và nhãn (tên · điểm · % giảm); "Còn X điểm để lên Y ở <sàn>". Sàn chưa đặt mốc: "Cửa hàng chưa đặt mốc cho sàn này".
+3. Danh sách mốc của sàn:
+   - chưa đủ điểm: "Còn N điểm";
+   - đủ điểm, còn voucher: **Nhận voucher** → `POST /api/v1/loyalty/me/reward-requests { campaignId, idempotencyKey }` → "Đang tạo mã" (BE phát bất đồng bộ, app đọc lại `/me`) → **mã + Sao chép**; khách dùng mã trên app sàn;
+   - tạo mã lỗi (`reward.status = failed`): lý do + **Thử lại**;
+   - hết voucher (`availableQuantity = 0`): "Đã hết voucher".
+4. Quy tắc tích điểm (ngắn gọn).
+5. **Lịch sử tích điểm**: mã đơn, sàn, ngày claim, +điểm.
 
 ### F-C5. Tài khoản
 C-40: thông tin (email, SĐT), đổi mật khẩu ⚪, sửa thông tin ⚪, đăng xuất ✅.
@@ -248,14 +252,12 @@ Có **toàn bộ flow của Staff**, thêm:
 ### F-T3. Quản lý nhân viên (T-20) 🟡
 Danh sách Staff (tên, email, trạng thái) → Mời/Tạo Staff (email, mật khẩu tạm) → Vô hiệu hóa / kích hoạt lại. (Chưa chốt Staff có quyền con.)
 
-### F-T4. Phát voucher cho khách (T-30) 🟡
-> **Quyết định mới – CHƯA LÀM:** voucher theo **mốc riêng từng sàn**, khách tự bấm nhận ở mốc đã đạt (xem F-C4). Màn T-30 sẽ thành màn cấu hình mốc cho từng sàn (tên mốc, điểm, %; nút "Dùng gợi ý"; `PUT /api/v1/loyalty/tiers`). Luồng phát theo đợt bên dưới là bản mock hiện tại.
-
-1. Chọn đối tượng: theo **hạng** (Gold trở lên…) hoặc chọn từng khách.
-2. Chọn sàn/shop, cấu hình voucher (giá trị, đơn tối thiểu, hạn dùng - tùy API sàn).
-3. Xác nhận → SmartOmni gọi API sàn tạo voucher → **chỉ gửi email cho khách khi sàn xác nhận tạo thành công**.
-4. Theo dõi trạng thái: đang tạo / thành công / lỗi / chưa rõ (cần đối soát, không tạo lại).
-5. Nếu sàn không cho tạo voucher qua API → chức năng ẩn/khóa cho sàn đó.
+### F-T4. Mốc hạng theo sàn (T-30) ✅
+Thay luồng "Tenant Admin chủ động phát voucher theo đợt" (đã bỏ). Chỉ Tenant Admin.
+1. Mở T-30 từ M-50 → mỗi shop Shopee / TikTok Shop đang kết nối một thẻ (`GET /api/v1/loyalty/tiers`). Chưa kết nối sàn nào: nút "Kết nối sàn" → T-10.
+2. Sửa danh sách mốc: tên, điểm, % giảm; **Dùng gợi ý** điền Gold 500 / 10%, Platinum 1.000 / 20%, Diamond 1.500 / 30%; Thêm / Bỏ mốc.
+3. TikTok Shop: không tạo mã qua API được; mỗi mốc chọn **một lô mã đã tạo trên Seller Center** (`GET /api/v1/tiktok/vouchers/batches`, gửi `tiktokBatchTitle`), % của mốc phải bằng % của lô, mốc mới cần lô còn mã. Shopee: SmartOmni tạo voucher dùng một lần.
+4. **Lưu** → kiểm tra trước theo quy tắc BE (1–10 mốc, tên và điểm không trùng, % trong (0, 100] và là số nguyên) → `PUT /api/v1/loyalty/tiers { connectionId, tiers[] }`. Mốc bỏ khỏi danh sách bị đóng (khách đã nhận vẫn giữ mã).
 
 ### F-T5. Gói dịch vụ SaaS (T-40) ✅
 Gói hiện tại, giới hạn (số SKU, số kết nối, dung lượng) và mức đã dùng, nâng/hạ cấp, lịch sử hóa đơn, thanh toán.
