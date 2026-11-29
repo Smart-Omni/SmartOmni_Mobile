@@ -83,7 +83,7 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
         ),
         primary: SoButton(
           key: const Key('label_print'),
-          label: 'In',
+          label: context.l10n.labelPrint,
           icon: LucideIcons.printer,
           loading: _busy == _Action.print,
           onPressed: onTap(_Action.print),

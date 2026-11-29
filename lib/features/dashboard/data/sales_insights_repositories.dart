@@ -5,6 +5,7 @@ import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../domain/sales_insights.dart';
+import '../../../l10n/l10n.dart';
 
 /// `GET /api/v1/ai/insights/sales?periodDays=` (ai-service, BE `ae83b09`).
 /// BE lấy cửa hàng từ JWT; kỳ tính theo giờ Việt Nam, kết thúc hôm nay.
@@ -103,7 +104,7 @@ class SalesInsightsMockRepository implements SalesInsightsRepository {
     final tiktokOrders = (41 * k).round();
     return SalesInsights(
       periodDays: period.days,
-      periodLabel: 'Dữ liệu mẫu · ${period.label}',
+      periodLabel: appL10n.mockPeriodLabel(period.label),
       currency: 'VND',
       totalSales: shopeeSales + tiktokSales,
       totalOrders: shopeeOrders + tiktokOrders,

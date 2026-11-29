@@ -163,7 +163,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               key: const Key('register_shop_code'),
                               label: context.l10n.valShopCodeField,
                               controller: _shopCtrl,
-                              hint: 'Vd: shopdemo',
+                              hint: context.l10n.exampleHint('shopdemo'),
                               mono: true,
                               inputFormatters: subdomainFormatters,
                               textInputAction: TextInputAction.next,
@@ -221,7 +221,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             key: const Key('register_phone'),
                             label: context.l10n.valPhoneField,
                             controller: _phoneCtrl,
-                            hint: 'Vd: 0901234567',
+                            hint: context.l10n.exampleHint('0901234567'),
                             keyboardType: TextInputType.phone,
                             autofillHints: const [
                               AutofillHints.telephoneNumber,

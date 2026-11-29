@@ -187,7 +187,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
             key: const Key('claim_code'),
             label: context.l10n.claimOrderCode,
             controller: _codeCtrl,
-            hint: 'Vd: 240920SHOP01',
+            hint: context.l10n.exampleHint('240920SHOP01'),
             mono: true,
             inputFormatters: orderCodeFormatters,
             textInputAction: TextInputAction.done,

@@ -1376,5 +1376,19 @@
   },
   "ticketStatusOpen": "Mở",
   "ticketStatusInProgress": "Đang xử lý",
-  "ticketStatusResolved": "Đã giải quyết"
+  "ticketStatusResolved": "Đã giải quyết",
+  "mockPeriodLabel": "Dữ liệu mẫu · {period}",
+  "@mockPeriodLabel": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "exampleHint": "Vd: {value}",
+  "@exampleHint": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "done": "Xong",
+  "labelPrint": "In"
 }

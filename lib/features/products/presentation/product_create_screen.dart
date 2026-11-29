@@ -232,7 +232,7 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
                           key: const Key('sku_price'),
                           label: context.l10n.productPriceLabel,
                           controller: _price,
-                          hint: 'Vd: 159.000',
+                          hint: context.l10n.exampleHint('159.000'),
                           keyboardType: TextInputType.number,
                           inputFormatters: const [VndInputFormatter()],
                           textInputAction: TextInputAction.done,

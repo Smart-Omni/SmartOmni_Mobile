@@ -657,7 +657,7 @@ class _DoneCard extends ConsumerWidget {
           const SizedBox(height: SoSpace.s16),
           SoButton.secondary(
             key: const Key('oauth_done_close'),
-            label: 'Xong',
+            label: context.l10n.done,
             expand: true,
             onPressed: () => ref.read(oauthDoneProvider.notifier).dismiss(),
           ),

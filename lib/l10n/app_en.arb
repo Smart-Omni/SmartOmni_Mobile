@@ -749,5 +749,9 @@
   "inboxOnlyPlatformOrder": "Only {label} orders can be linked.",
   "ticketStatusOpen": "Open",
   "ticketStatusInProgress": "In progress",
-  "ticketStatusResolved": "Resolved"
+  "ticketStatusResolved": "Resolved",
+  "mockPeriodLabel": "Sample data · {period}",
+  "exampleHint": "e.g. {value}",
+  "done": "Done",
+  "labelPrint": "Print"
 }

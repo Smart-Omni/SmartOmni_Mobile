@@ -129,9 +129,46 @@ void main() {
     });
   }
 
-  testWidgets('mở lại app: dùng ngôn ngữ đã lưu', (tester) async {
+  testWidgets('mở lại app: dùng ngôn ngữ đã lưu, màn đăng nhập tiếng Anh', (
+    tester,
+  ) async {
     await pumpSmartOmniApp(tester, localeStorage: InMemoryLocaleStorage('en'));
     expect(_appLocale(tester), const Locale('en'));
     expect(AppLocale.current, const Locale('en'));
+    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text('Đăng nhập'), findsNothing);
+  });
+
+  testWidgets('màn mẫu M-10 (Admin) sau khi đổi sang English: chữ, số, '
+      'thanh tab tiếng Anh', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpSmartOmniApp(tester);
+    await tester.enterText(
+      find.byKey(const Key('login_email')),
+      'admin@demo.vn',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login_password')),
+      MockAccounts.password,
+    );
+    await tester.tap(find.byKey(const Key('login_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tổng quan cửa hàng'), findsWidgets);
+
+    await _openMore(tester, 'admin@demo.vn');
+    await _pickLanguage(tester, 'en');
+    expect(find.text('More'), findsWidgets);
+    await tester.tap(find.byKey(const Key('nav_dashboard')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Store overview'), findsWidgets);
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Pending'), findsWidgets);
+    expect(find.text('Revenue today'), findsOneWidget);
+    expect(find.text('Tổng quan cửa hàng'), findsNothing);
+    expect(find.text('Chờ xử lý'), findsNothing);
+    // Tiền theo kiểu tiếng Anh, vẫn là VND.
+    expect(find.textContaining('M ₫'), findsWidgets);
   });
 }

@@ -33,7 +33,7 @@ class StorefrontRemoteRepository implements StorefrontRepository {
   @override
   Future<StorefrontProduct> getProduct(String subdomain, int productId) => _get(
     ApiPaths.storefrontProduct(subdomain, productId),
-    notFound: 'Sản phẩm này không còn bán ở cửa hàng.',
+    notFound: appL10n.storefrontErrProductNotFound,
     parse: (data) => StorefrontProduct.fromJson(
       data is JsonMap ? data : const <String, dynamic>{},
     ),
