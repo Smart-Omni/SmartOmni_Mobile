@@ -73,7 +73,20 @@ abstract final class ApiPaths {
   static const loyaltyMe = '/api/v1/loyalty/me';
   static const loyaltyClaims = '/api/v1/loyalty/claims';
   static const loyaltyMyClaims = '/api/v1/loyalty/me/claims';
+
+  /// "Voucher đã nhận" ở C-20 (`LoyaltyRewardRequestDto`, mới trước cũ).
   static const loyaltyMyVouchers = '/api/v1/loyalty/me/vouchers';
+
+  /// C-20 "Nhận voucher" ở mốc đã đạt: `{ campaignId, idempotencyKey }` ->
+  /// 202 `LoyaltyRewardRequestDto` (`pending`, BE phát mã bất đồng bộ).
+  static const loyaltyRewardRequests = '/api/v1/loyalty/me/reward-requests';
+
+  /// T-30 mốc hạng theo sàn (TENANT_ADMIN; BE cho cả MANAGER, app chỉ mở cho
+  /// chủ cửa hàng). GET -> danh sách theo kết nối; PUT -> lưu một kết nối.
+  static const loyaltyTiers = '/api/v1/loyalty/tiers';
+
+  /// Lô mã TikTok trên Seller Center để gắn vào mốc (integration-service).
+  static const tiktokVoucherBatches = '/api/v1/tiktok/vouchers/batches';
 
   // Kết nối sàn: chỉ OAuth (BE `9558375` bỏ `POST /marketplace-connections`
   // bằng App Key).

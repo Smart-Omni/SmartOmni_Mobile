@@ -17,8 +17,11 @@ enum ApiFeature {
   salesInsights,
   marketplace,
 
-  /// C-20 cho khách: thẻ hạng, lịch sử điểm, voucher. C-30 claim vẫn mock.
+  /// C-20 cho khách: điểm, mốc theo sàn, nhận voucher, lịch sử; C-30 claim.
   loyalty,
+
+  /// T-30 mốc hạng theo sàn của chủ cửa hàng (`/loyalty/tiers`, BE `ae83b09`).
+  loyaltyTiers,
 
   /// T-40: trạng thái gói, hóa đơn, thanh toán VietQR. Hạn mức chưa có API (P3): "Sắp có".
   subscription,
@@ -38,6 +41,7 @@ const connectedFeatures = {
   ApiFeature.salesInsights,
   ApiFeature.marketplace,
   ApiFeature.loyalty,
+  ApiFeature.loyaltyTiers,
   ApiFeature.subscription,
 };
 

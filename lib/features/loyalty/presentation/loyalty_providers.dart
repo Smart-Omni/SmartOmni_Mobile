@@ -9,7 +9,8 @@ import '../data/loyalty_mock_repository.dart';
 import '../data/loyalty_remote_repository.dart';
 import '../domain/loyalty_repository.dart';
 
-/// `true`: C-20 (thẻ hạng, lịch sử, voucher) gọi `/api/v1/loyalty/me*`.
+/// `true`: C-20 (điểm, mốc theo sàn, nhận voucher, lịch sử) gọi
+/// `/api/v1/loyalty/me*`.
 /// `false`: dữ liệu mẫu, C-20 hiện `SoMockBanner`.
 final loyaltyUseRemoteProvider = Provider<bool>(
   (ref) => ref.watch(appConfigProvider).usesRemote(ApiFeature.loyalty),
@@ -35,11 +36,20 @@ final loyaltySummaryProvider = FutureProvider.autoDispose<LoyaltySummary>((
   return ref.watch(loyaltyRepositoryProvider).getSummary(shop.tenantId);
 });
 
-/// Voucher của khách tại cửa hàng đang xem.
-final vouchersProvider = FutureProvider.autoDispose<List<CustomerVoucher>>((
+/// "Voucher đã nhận" của khách tại cửa hàng đang xem.
+final vouchersProvider = FutureProvider.autoDispose<List<ReceivedVoucher>>((
   ref,
 ) async {
   final shop = await ref.watch(currentShopProvider.future);
   if (shop == null) return const [];
   return ref.watch(loyaltyRepositoryProvider).getVouchers(shop.tenantId);
 });
+
+/// Nhận voucher là bất đồng bộ: sau khi bấm, C-20 đọc lại `/loyalty/me`
+/// mỗi [rewardPollInterval] tới khi mốc hết `pending`, tối đa
+/// [rewardPollAttempts] lần (test ghi đè bằng `Duration.zero`).
+final rewardPollIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 2),
+);
+
+const rewardPollAttempts = 10;

@@ -32,7 +32,7 @@ class Routes {
   static String merchantAiForecast(int skuId) => '/m/ai/$skuId';
   static const merchantMarketplace = '/m/marketplace';
   static const merchantStaff = '/m/staff';
-  static const merchantVouchers = '/m/vouchers';
+  static const merchantLoyaltyTiers = '/m/loyalty-tiers';
   static const merchantSubscription = '/m/subscription';
   static const merchantSupport = '/m/support';
   static const merchantInbox = '/m/inbox';
@@ -58,7 +58,7 @@ class Routes {
   static const tenantAdminOnly = [
     merchantMarketplace,
     merchantStaff,
-    merchantVouchers,
+    merchantLoyaltyTiers,
     merchantSubscription,
     merchantSupport,
   ];

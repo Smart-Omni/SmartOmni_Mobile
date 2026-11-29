@@ -57,7 +57,8 @@ lib/
 │   ├── marketplace/          # Tenant Admin: kết nối sàn
 │   ├── merchant_more/        # Merchant: tab "Thêm"
 │   ├── storefront/           # Customer: xem sản phẩm, mua trên sàn
-│   ├── loyalty/              # Customer: điểm, hạng, voucher, claim đơn
+│   ├── loyalty/              # Customer: điểm, mốc theo sàn, nhận voucher, claim đơn
+│   ├── loyalty_tiers/        # Tenant Admin: mốc hạng theo sàn (T-30)
 │   └── account/              # Customer: tài khoản; widget hồ sơ/đăng xuất dùng chung
 │
 └── l10n/                     # app_vi.arb, app_en.arb (+ generated/ tự sinh, không commit)

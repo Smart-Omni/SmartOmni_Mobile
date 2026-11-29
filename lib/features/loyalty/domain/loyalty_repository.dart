@@ -1,5 +1,8 @@
 import '../../../core/models/platform.dart';
+import 'loyalty_milestones.dart';
 import 'loyalty_rules.dart';
+
+export 'loyalty_milestones.dart';
 
 /// Một lần cộng điểm từ đơn đã claim.
 class PointEntry {
@@ -38,10 +41,20 @@ class LoyaltySummary {
     this.backendTierName,
     this.backendNextTierName,
     this.backendPointsToNext,
+    this.platforms = const [],
   });
 
   final int totalPoints;
   final List<PointEntry> history;
+
+  /// Mốc theo sàn (`platforms` của `/loyalty/me`, BE `ae83b09`). Chỉ có sàn
+  /// đang kết nối và đã có mốc đang chạy; BE cũ không có trường này -> rỗng.
+  final List<PlatformProgress> platforms;
+
+  /// Tiến độ ở [platform]; `null` khi cửa hàng chưa đặt mốc cho sàn đó.
+  PlatformProgress? progressFor(Platform platform) => platforms
+      .where((p) => p.platform == platform && p.milestones.isNotEmpty)
+      .firstOrNull;
 
   /// `tier` của BE, đã bỏ khoảng trắng; `null` khi BE không trả.
   final String? backendTierName;
@@ -71,56 +84,6 @@ class LoyaltySummary {
   int get pointsToNext => _fromBackend && backendPointsToNext != null
       ? backendPointsToNext!
       : LoyaltyRules.pointsToNextTier(totalPoints);
-}
-
-/// Trạng thái phát voucher (`status` của `LoyaltyRewardRequestDto`: BE lưu
-/// chữ thường `pending` / `issued` / `failed`).
-enum VoucherIssueStatus {
-  issued(null),
-  pending('Đang phát'),
-  failed('Chưa phát được'),
-
-  /// Giá trị BE mới hoặc thiếu.
-  unknown('Đang xử lý');
-
-  const VoucherIssueStatus(this.label);
-
-  /// Nhãn trung tính cho voucher chưa phát xong; `null` khi đã phát.
-  final String? label;
-
-  static VoucherIssueStatus fromBackend(Object? value) =>
-      switch (value?.toString().trim().toLowerCase()) {
-        'issued' => issued,
-        'pending' => pending,
-        'failed' => failed,
-        _ => unknown,
-      };
-}
-
-/// Voucher Tenant Admin phát cho khách (khách dùng mã trên app sàn).
-class CustomerVoucher {
-  const CustomerVoucher({
-    this.id,
-    this.code,
-    this.platform,
-    required this.description,
-    this.expiresAt,
-    this.status = VoucherIssueStatus.issued,
-  });
-
-  /// Id yêu cầu đổi thưởng ở BE; `null` với dữ liệu mẫu.
-  final int? id;
-
-  /// Mã dùng trên sàn; `null` khi chưa phát xong (BE chỉ có mã khi `issued`).
-  final String? code;
-
-  /// `null` khi BE chưa trả sàn (lỗi L4): ẩn nhãn sàn.
-  final Platform? platform;
-  final String description;
-
-  /// `null` khi không có hạn hoặc BE chưa trả (lỗi L4).
-  final DateTime? expiresAt;
-  final VoucherIssueStatus status;
 }
 
 /// Kết quả claim thành công (thẻ kết quả C-30).
@@ -203,12 +166,20 @@ class ClaimFailure implements Exception {
 /// thì phải có JWT của cửa hàng đó: đổi cửa hàng ở C-00 (còn mock) không
 /// đổi dữ liệu Remote (lỗi L6, docs/API_CONTRACT.md mục 0).
 ///
-/// Đã nối BE (`LoyaltyRemoteRepository`): [getSummary], [getVouchers],
-/// [claimOrder] (`POST /loyalty/claims` bằng mã đơn trên sàn, BE `084b908`).
+/// Đã nối BE (`LoyaltyRemoteRepository`): [getSummary] (kèm mốc theo sàn),
+/// [requestReward], [getVouchers], [claimOrder] (`POST /loyalty/claims` bằng mã đơn trên
+/// sàn, BE `084b908`).
 abstract class LoyaltyRepository {
   Future<LoyaltySummary> getSummary(int tenantId);
 
-  Future<List<CustomerVoucher>> getVouchers(int tenantId);
+  /// Khách bấm "Nhận voucher" ở một mốc đã đạt. BE tạo mã bất đồng bộ: sau
+  /// khi gọi, đọc lại [getSummary] tới khi `reward.status` hết `pending`.
+  /// BE từ chối thì ném [RewardFailure]; lỗi khác ném `ApiException`.
+  Future<void> requestReward({required int tenantId, required int campaignId});
+
+  /// `GET /loyalty/me/vouchers`: mọi voucher khách đã nhận (mới trước cũ),
+  /// kể cả của mốc shop đã đóng.
+  Future<List<ReceivedVoucher>> getVouchers(int tenantId);
 
   /// Claim đơn: khách chọn shop (sàn) + nhập mã đơn.
   /// Không hợp lệ thì ném [ClaimFailure]; lỗi mạng thì ném `ApiException`.

@@ -47,7 +47,7 @@ Quyết định cho mobile:
 | CUS-5 | **Claim đơn**: chọn shop (sàn) + nhập mã đơn. Điều kiện: đơn **đã hoàn tất trên sàn** và **qua 15 ngày** kể từ `completed_at`; **mỗi đơn chỉ claim 1 lần** trong tenant; người claim hợp lệ đầu tiên được điểm (không xác minh là người mua) → cần giới hạn số lần thử |
 | CUS-6 | **Điểm** = `floor(tiền hàng thực trả sau giảm giá / 1.000 ₫)`, **không** tính phí ship và thuế. Điểm **không hết hạn**, **không** dùng để đổi thưởng |
 | CUS-7 | **Hạng** theo tổng điểm: Standard < 500 ≤ Gold < 1.000 ≤ Platinum < 1.500 ≤ Diamond. Thông thường không hạ hạng |
-| CUS-8 | Xem voucher được Tenant Admin phát (mã dùng trên app sàn; BE gửi email khi tạo thành công) |
+| CUS-8 | Xem mốc hạng theo sàn và **bấm nhận voucher** ở mốc đã đạt (mỗi mốc một lần, không trừ điểm); mã dùng trên app sàn |
 | CUS-9 | Điểm tích chung cho các shop trong **cùng tenant**; không gộp danh tính khách giữa Shopee và TikTok |
 
 ### 3.3 Staff
@@ -70,7 +70,7 @@ Quyết định cho mobile:
 | ADM-2 | Kết nối shop Shopee / TikTok Shop (appKey, appSecret, tự nhập sản phẩm) - mỗi sàn 1 shop |
 | ADM-3 | Dashboard BI: đơn, doanh thu, sản phẩm, tồn kho, theo kênh. **Ưu tiên tiếp theo của dự án**: phân tích chỉ số + AI tư vấn chiến lược |
 | ADM-4 | Quản lý tài khoản Staff |
-| ADM-5 | Chọn khách / nhóm hạng để **phát voucher** (nếu API sàn cho phép tạo voucher) |
+| ADM-5 | Đặt **mốc hạng theo sàn** (tên, điểm, % voucher; TikTok gắn lô mã Seller Center). Đã bỏ việc admin phát voucher thủ công |
 | ADM-6 | Quản lý gói SaaS: xem gói, nâng/hạ cấp, thanh toán, hóa đơn |
 | ADM-7 | Gửi yêu cầu hỗ trợ (support ticket) cho Super Admin |
 

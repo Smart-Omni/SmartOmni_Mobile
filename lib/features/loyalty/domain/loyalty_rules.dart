@@ -79,18 +79,6 @@ class LoyaltyRules {
           .clamp(0.0, 1.0),
   ];
 
-  /// Voucher còn từ chừng này ngày trở xuống thì báo "Hết hạn sau N ngày".
-  static const voucherExpiringDays = 14;
-
-  /// Số ngày lịch còn lại tới hạn dùng (0 = hết hạn trong hôm nay, âm = đã
-  /// hết hạn); `null` khi voucher không có hạn.
-  static int? voucherDaysLeft(DateTime? expiresAt, DateTime now) {
-    if (expiresAt == null) return null;
-    final end = DateTime(expiresAt.year, expiresAt.month, expiresAt.day);
-    final today = DateTime(now.year, now.month, now.day);
-    return end.difference(today).inDays;
-  }
-
   /// Thời điểm sớm nhất đơn được claim.
   static DateTime claimableFrom(DateTime completedAt) =>
       completedAt.add(claimWaitingPeriod);
