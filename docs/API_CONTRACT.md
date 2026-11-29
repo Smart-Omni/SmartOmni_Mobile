@@ -47,7 +47,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | T-40 Mức đã dùng (`subscription_screen`, `_Body`) | `subscription` | Có, thiếu hạn mức (P3) | **Bỏ banner riêng phần** khi BE thật; ẩn thẻ số mẫu, thay bằng dòng tắt "Hạn mức gói" + chip "Sắp có" |
 | T-50 Hỗ trợ (`support_screen`) | không có | Không | Giữ banner |
 | C-00 Cửa hàng của bạn (`customer_shops_screen`) | không có | Không | Giữ banner |
-| C-10 Storefront (`storefront_screens`) | không có | Không | Giữ banner |
+| C-10 / C-11 Storefront (`storefront_screens`) | `storefront` | Có (nhánh `feature/api-storefront`) | Banner chỉ khi mock |
 | C-12 Trợ lý (`chatbot_screen`) | không có | Không | Giữ banner |
 | C-20 Điểm & hạng (`loyalty_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
 | C-30 Claim đơn (`claim_order_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
@@ -69,6 +69,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | M-20, M-21 Đơn hàng, hoàn/trả | `GET /api/v1/orders`, `GET /api/v1/orders/{id}`, `PATCH /api/v1/orders/{id}/status?status=TO_SHIP`, `POST /api/v1/returns` | M-21 hiện ngay dữ liệu từ danh sách, sản phẩm tải ở `GET /orders/{id}` (đang tải: khung xám; lỗi: "Không tải được danh sách sản phẩm." + Thử lại). BE chưa điền `skuCode`, `productName` nên tạm hiện "SKU #id". App chỉ cho chuyển sang `TO_SHIP` (chặn cả ở repository). Hộp thư (còn mock) dùng đơn mẫu riêng và không mở M-21 từ thẻ đơn |
 | T-10 Kết nối sàn | `GET /api/v1/marketplace-connections/{shopee,tiktok-shop}`, `POST …/authorization`, `POST …/callback`, `POST …/disconnect`, `PATCH …/shopee/settings` | Kết nối qua OAuth (xem "Cách thử OAuth T-10"), ngắt kết nối, công tắc tự nhập Shopee. TikTok chưa có API settings: thay công tắc bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (BE tự nhập ngay sau khi kết nối). Staff không thấy nút Kết nối / Ngắt kết nối |
 | M-10 Tổng quan (Admin: doanh thu; Staff: ô việc) | `GET /api/v1/ai/insights/sales?periodDays=7\|30\|90` và `?from=&to=` (ô Doanh thu hôm nay) (BE `ae83b09`, ai-service, `TENANT_ADMIN` và `MANAGER`), `GET /api/v1/orders?size=100`, `GET /api/v1/inventory` | Xem "M-10 doanh thu (BE `ae83b09`)" bên dưới |
+| C-10 / C-11 Storefront (khách) | `GET /api/v1/products/public/by-subdomain/{subdomain}`, `…/{subdomain}/{productId}` (catalog-service, không cần đăng nhập) | Xem "Storefront công khai (BE `ae83b09`)" bên dưới |
 | M-51 Dự báo AI | `GET /api/v1/ai/forecast/{skuId}?from=<hôm nay>&days=14` | BE lọc và sắp xếp; app vẫn sắp xếp, chỉ lấy từ hôm nay, tối đa 7 ngày; dòng không đọc được ngày bị bỏ. Danh sách SKU để chọn lấy từ tồn kho (M-40). Chỉ gói Pro (403 `FEATURE_NOT_AVAILABLE`) |
 | M-40 Tồn kho | `GET /api/v1/inventory`, `POST /api/v1/inventory/{skuId}/adjust` | Đọc thẳng `InventoryItemDto` (mã SKU, tên sản phẩm, `availableQuantity`, đủ SKU kể cả tồn 0), giữ thứ tự BE. Tên biến thể ghép từ danh sách sản phẩm (dùng chung M-30). Dòng tồn không khớp SKU: BE trả `SKU-<id>` / "Unknown Product". Nhãn tồn ở M-30, M-31 hiện lại |
 | T-20 Nhân viên | `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{id}/status` | Danh sách (chủ cửa hàng và role `MANAGER`, giữ `STAFF` cũ), thêm (họ tên + email + mật khẩu tạm, role `MANAGER`), khóa / mở khóa. App chặn chủ cửa hàng tự khóa (BE không chặn) |
@@ -162,6 +163,20 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 |---|---|---|
 | M-22 In vận đơn | `/api/v1/marketplace-connections/shopee/...` | Để sau buổi review |
 
+### Storefront công khai (BE `ae83b09`)
+
+Đối chiếu `PublicStorefrontController`, `PublicStorefrontCatalogService`, `PublicStorefrontProductDto` và `specs/storefront-public-catalog.md`. Đọc code, chưa chạy với BE thật.
+
+- `GET /api/v1/products/public/by-subdomain/{subdomain}?page=0&size=20&search=&sort=newest|name` → `ApiResponse<Page<PublicStorefrontProductDto>>` (Spring `Page`: `content`, `totalElements`, `totalPages`, `number`, `size` hoặc lồng trong `page`; app đọc bằng `PageResult`). `size` tối đa 50. App dùng `page` + `size=20`, nút "Xem thêm" khi còn trang; chưa dùng `search` / `sort`.
+- `GET /api/v1/products/public/by-subdomain/{subdomain}/{productId}` → `PublicStorefrontProductDto`.
+- DTO (camelCase, whitelist): `{ id, name, description, imageUrl, variants[{ id, variantName, offers[{ platform ("shopee" / "tiktok_shop"), price, currency, available, url }] }] }`. Không có giá gốc, mã SKU, số tồn. `variantName` trống thì BE ghi `"Standard"` (app không hiện chip phân loại khi chỉ có biến thể này). `available` = còn hàng (chỉ đúng/sai). `url` chỉ http/https, có thể `null`. `imageUrl` có thể `null` (app hiện ô placeholder).
+- BE chỉ trả sản phẩm `active` có ít nhất một offer (link có giá, shop `connected`, listing đang bán). Sản phẩm hết hàng **vẫn trả**: app ghi "Hết hàng" ở C-10, C-11 tắt nút mua.
+- C-11: nút "Mua trên Shopee / TikTok Shop" theo biến thể đang chọn, mở `offer.url` bằng `url_launcher` (`LaunchMode.externalApplication`); tắt khi `available = false` hoặc `url = null`.
+- **Không gắn token** (`ApiPaths.isPublic`, tiền tố `/api/v1/products/public/`): `JwtAuthenticationFilter` vẫn từ chối token hết hạn kể cả ở path `permitAll`. 401 ở path này không làm app refresh / đăng xuất.
+- `subdomain`: khi dùng BE thật lấy từ phiên của khách (`user_info.subdomain`, thiếu thì claim `subdomain` của JWT). Đổi cửa hàng ở C-00 (còn mock) không đổi C-10 (như L6). Chế độ mock lấy mã cửa hàng đang chọn ở C-00.
+- 404 (subdomain sai / không có, cửa hàng không `active`, sản phẩm ẩn / của cửa hàng khác / hết offer) → câu tiếng Việt (arb `storefrontErrStoreNotFound`, `storefrontErrProductNotFound`).
+- C-12 Trợ lý (vẫn mock) gợi ý từ cùng nguồn sản phẩm của C-10, nên khi dùng BE thật bấm gợi ý mở đúng sản phẩm thật.
+
 ### Mốc hạng theo sàn (BE `ae83b09`)
 
 Đối chiếu `specs/customer-loyalty-tiers.md`, `LoyaltyController`, `LoyaltyCustomerService.getMyProfile`, `LoyaltyTierService`, `LoyaltyRewardService`, `dto/loyalty` (`LoyaltyProfileDto`, `LoyaltyTierSetupDto`, `SaveLoyaltyTiersRequest`, `CreateRewardRequest`, `TiktokVoucherBatchDto`) và commit `2fdc516` (lô mã TikTok). Đọc code, chưa chạy với BE thật. JSON camelCase.
@@ -222,7 +237,7 @@ DTO app đọc:
 
 | Màn trong app | API | Lỗi | Nguyên nhân |
 |---|---|---|---|
-| M-10 Cảnh báo AI, M-60/61, T-50, C-00, C-10, C-11, C-12 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu đã nối ở `ae83b09`) |
+| M-10 Cảnh báo AI, M-60/61, T-50, C-00, C-12 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`) |
 | Mọi màn cần đăng nhập | `POST /api/v1/auth/refresh` | Không phân biệt phiên bị thu hồi với hết hạn | API refresh nên trả mã riêng (vd. `TOKEN_REVOKED`) khi refresh token bị thu hồi do khóa/đổi quyền, để app phân biệt với hết hạn thường. Hiện trả 401 `INVALID_TOKEN` cho cả hai |
 | M-21 Chi tiết đơn | `GET /api/v1/orders/{id}` | Sản phẩm không có mã SKU, tên | `OrderItemDto` khai báo `skuCode`, `productName` nhưng `OrderService.getOrderDetail` không điền (entity `OrderItem` chỉ có `skuId`), nên luôn `null`. App tạm hiện "SKU #<skuId>". Đề xuất điền từ `product_skus` + `products` |
 | T-10 Công tắc tự nhập (TikTok) | `GET /api/v1/marketplace-connections/tiktok-shop` | Không có `autoImportProducts` | `3eb89ec` chỉ thêm cho Shopee (`ShopeeConnectionDto` + `PATCH …/shopee/settings`); `TiktokConnectionDto` chưa có. BE thật: app thay công tắc TikTok bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (mục 0.1); chế độ mock giữ công tắc mẫu |
@@ -303,8 +318,8 @@ JWT payload: `{ sub: "<userId>", role, tenantId?, tenant_id?, subdomain?, iat, e
 
 | Màn hình | API đề xuất cho backend | Trạng thái |
 |---|---|---|
-| Danh sách sản phẩm (Storefront) | `GET /api/storefront/products` (công khai theo tenant, chỉ sản phẩm ACTIVE + URL sàn) | 🟡 |
-| Chi tiết sản phẩm | `GET /api/storefront/products/{id}` | 🟡 |
+| Danh sách sản phẩm (Storefront) | `GET /api/v1/products/public/by-subdomain/{subdomain}?page&size` (mục 0, "Storefront công khai") | ✅ |
+| Chi tiết sản phẩm | `GET /api/v1/products/public/by-subdomain/{subdomain}/{productId}` | ✅ |
 | Điểm & hạng | Đã nối `GET /api/v1/loyalty/me`, `GET /api/v1/loyalty/me/claims` (mục 0). Còn chờ: mã đơn trên sàn và sàn (L3) | ✅ |
 | Voucher | Mốc theo sàn trong `GET /api/v1/loyalty/me` + `POST /api/v1/loyalty/me/reward-requests`; "Voucher đã nhận" từ `GET /api/v1/loyalty/me/vouchers` (mục 0, "Mốc hạng theo sàn"). Còn chờ: sàn và hạn dùng (L4) | ✅ |
 | Claim đơn | `POST /api/v1/loyalty/claims` `{ platformOrderId, platform? }` → `LoyaltyClaimDto`; lỗi có `code` (bảng `e808fca` ở mục 0) | ✅ |
@@ -358,8 +373,8 @@ BE lấy tenant từ JWT, app không gửi `X-Tenant-Id` (xem L6 ở mục 0).
 | Màn hình | Endpoint đề xuất | Mock đang thay thế |
 |---|---|---|
 | C-00 Cửa hàng của bạn | `GET /api/customer/shops` → `[{ tenantId, name, logoUrl, tier, points }]`; `GET /api/storefront/shops/{shopCode}` (xem trước); `POST /api/customer/shops` `{ shopCode }` (tham gia) | `CustomerShopMockRepository` |
-| C-10 Sản phẩm | `GET /api/storefront/products` (chỉ sản phẩm ACTIVE + URL sàn) | `StorefrontMockRepository.listProducts` |
-| C-11 Chi tiết sản phẩm | `GET /api/storefront/products/{id}` | `StorefrontMockRepository.getProduct` |
+| C-10 Sản phẩm | Đã nối (`StorefrontRemoteRepository`). Còn đề xuất: ảnh sản phẩm (TikTok import chưa lưu ảnh, mọi `imageUrl` đang `null`) | `StorefrontMockRepository.listProducts` (chỉ chế độ mock) |
+| C-11 Chi tiết sản phẩm | Đã nối. Còn đề xuất: cho khách chọn cửa hàng (C-00) mà không cần JWT của cửa hàng đó (L6) | `StorefrontMockRepository.getProduct` (chỉ chế độ mock) |
 | C-12 Trợ lý | `POST /api/storefront/chat` `{ question }` → `{ text, productIds: [], fallback }` (không đặt hàng) | `ChatbotMockRepository` |
 | C-20 Điểm & hạng | Đã nối `/api/v1/loyalty/me` (cả `platforms[]`), `/me/claims`, `/me/vouchers`, `POST /me/reward-requests` (`LoyaltyRemoteRepository`). Còn đề xuất: L3, L4 | `LoyaltyMockRepository.getSummary`, `.getVouchers`, `.requestReward` (chỉ chế độ mock) |
 | C-30 Claim đơn | ✅ Đã có (`084b908`). Còn đề xuất: 429 `TOO_MANY_CLAIM_ATTEMPTS` trả thời gian chờ; trả hạng mới trong `LoyaltyClaimDto` để khỏi gọi lại `/me` | `LoyaltyRemoteRepository.claimOrder` |

@@ -30,8 +30,8 @@ flowchart TD
 | A-04 | Đặt lại mật khẩu (mã + mật khẩu mới) | Tất cả | ✅ |
 | A-05 | Đăng ký tài khoản khách (+ OTP email) | Customer | ✅ (mock) |
 | C-00 | Chọn cửa hàng / thêm cửa hàng (1 khách nhiều cửa hàng) | Customer | ✅ (mock) |
-| C-10 | Storefront - danh sách sản phẩm | Customer | ✅ (mock) |
-| C-11 | Chi tiết sản phẩm + nút mua trên sàn | Customer | ✅ (mock) |
+| C-10 | Storefront - danh sách sản phẩm | Customer | ✅ |
+| C-11 | Chi tiết sản phẩm + nút mua trên sàn | Customer | ✅ |
 | C-12 | Chatbot tư vấn | Customer | ✅ (mock) |
 | C-20 | Điểm & hạng: mốc theo sàn, nhận voucher, lịch sử | Customer | ✅ |
 | C-30 | Claim đơn | Customer | ✅ |
@@ -106,9 +106,9 @@ flowchart LR
 ### F-C1. Khám phá sản phẩm và mua trên sàn
 | Bước | Màn hình | Nội dung / thao tác | API |
 |---|---|---|---|
-| 1 | C-10 | Lưới sản phẩm: ảnh, tên, giá "Từ …₫". Kéo để làm mới. (Sau: tìm kiếm, lọc danh mục) | 🟡 `GET /api/storefront/products` |
-| 2 | C-11 | Ảnh lớn, tên, giá, mô tả, các phân loại (SKU) | 🟡 |
-| 3 | C-11 | Nút **Mua trên Shopee** / **Mua trên TikTok Shop** - chỉ hiện sàn có URL | - |
+| 1 | C-10 | Lưới sản phẩm: ảnh, tên, giá "Từ …₫", "Hết hàng", sàn đang bán; "Xem thêm" khi còn trang. Kéo để làm mới. (Sau: tìm kiếm) | ✅ `GET /api/v1/products/public/by-subdomain/{subdomain}` |
+| 2 | C-11 | Ảnh lớn, tên, giá, mô tả, chọn biến thể; giá và còn / hết hàng của từng sàn | ✅ `…/{subdomain}/{productId}` |
+| 3 | C-11 | Nút **Mua trên Shopee** / **Mua trên TikTok Shop** của biến thể đang chọn, mở app / trang sàn (`offer.url`); tắt khi hết hàng hoặc không có link | - |
 | 4 | | Mở app sàn (nếu cài) hoặc trình duyệt. **Không có giỏ hàng/thanh toán trong SmartOmni** | - |
 
 Trạng thái: đang tải (skeleton), rỗng ("Cửa hàng chưa có sản phẩm"), lỗi + thử lại, sản phẩm chưa mở bán trên sàn nào.
