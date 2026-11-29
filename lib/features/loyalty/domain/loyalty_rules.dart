@@ -8,6 +8,8 @@
 /// trước cho khách (vd: "đơn này sẽ được ~520 điểm").
 library;
 
+import '../../../l10n/l10n.dart';
+
 enum LoyaltyTier {
   standard('Standard', 0),
   gold('Gold', 500),
@@ -100,22 +102,30 @@ class LoyaltyRules {
 }
 
 enum ClaimEligibility {
-  eligible('Đơn hợp lệ'),
-  notCompleted('Đơn chưa được sàn xác nhận hoàn tất'),
-  tooEarly('Đơn chưa đủ 15 ngày kể từ khi hoàn tất'),
-  alreadyClaimed('Đơn này đã được claim'),
-  notFound('Không tìm thấy đơn trong shop đã chọn'),
+  eligible,
+  notCompleted,
+  tooEarly,
+  alreadyClaimed,
+  notFound,
 
   /// Mã đơn có ở nhiều sàn, cần chọn sàn (BE `PLATFORM_REQUIRED`).
-  platformRequired('Cần chọn sàn của đơn'),
+  platformRequired,
 
   /// BE đang đồng bộ đơn từ sàn (`ORDER_SYNCING`), thử lại sau ít phút.
-  syncing('Đơn đang được đồng bộ từ sàn'),
+  syncing,
 
   /// Thử sai quá nhiều lần, tạm khóa claim (backend quyết định ngưỡng).
-  tooManyAttempts('Thử sai quá nhiều lần');
+  tooManyAttempts;
 
-  const ClaimEligibility(this.message);
-
-  final String message;
+  /// Câu ngắn theo ngôn ngữ đang dùng.
+  String get message => switch (this) {
+    eligible => appL10n.claimEligible,
+    notCompleted => appL10n.claimNotCompleted,
+    tooEarly => appL10n.claimTooEarly,
+    alreadyClaimed => appL10n.claimAlreadyClaimed,
+    notFound => appL10n.claimNotFound,
+    platformRequired => appL10n.claimPlatformRequired,
+    syncing => appL10n.claimSyncing,
+    tooManyAttempts => appL10n.claimTooManyAttempts,
+  };
 }

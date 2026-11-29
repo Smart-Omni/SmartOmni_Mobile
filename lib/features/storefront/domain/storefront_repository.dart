@@ -1,5 +1,6 @@
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_response.dart';
+import '../../../l10n/l10n.dart';
 
 /// Một chỗ mua trên sàn (`PublicStorefrontProductDto.Offer`, BE `ae83b09`).
 class StorefrontOffer {
@@ -127,7 +128,7 @@ class StorefrontProduct {
 
   factory StorefrontProduct.fromJson(JsonMap json) => StorefrontProduct(
     id: Json.asInt(json['id']) ?? 0,
-    name: _text(json['name']) ?? 'Sản phẩm',
+    name: _text(json['name']) ?? appL10n.productFallbackName,
     description: _text(json['description']),
     imageUrl: _httpUrl(json['imageUrl']),
     variants: [

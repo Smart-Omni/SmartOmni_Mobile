@@ -76,14 +76,14 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
     final o = widget.order;
     final c = context.soColors;
     return SoBottomSheet(
-      title: 'Ghi nhận hoàn/trả',
+      title: context.l10n.returnSheetTitle,
       secondary: SoButton.secondary(
         label: context.l10n.cancel,
         onPressed: _busy ? null : () => Navigator.of(context).pop(false),
       ),
       primary: SoButton(
         key: const Key('return_submit'),
-        label: 'Ghi nhận',
+        label: context.l10n.returnSubmit,
         loading: _busy,
         onPressed: _submit,
       ),
@@ -97,9 +97,9 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!ref.watch(ordersUseRemoteProvider)) ...[
-              const SoMockBanner(
-                key: Key('return_mock_banner'),
-                message: 'Ghi nhận hoàn/trả chỉ lưu vào dữ liệu mẫu.',
+              SoMockBanner(
+                key: const Key('return_mock_banner'),
+                message: context.l10n.returnMockNote,
               ),
               const SizedBox(height: SoSpace.s16),
             ],
@@ -115,7 +115,7 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
             ),
             const SizedBox(height: SoSpace.s16),
             Text(
-              'Lý do',
+              context.l10n.returnReason,
               style: context.textTheme.labelLarge?.copyWith(color: c.ink2),
             ),
             const SizedBox(height: SoSpace.s8),
@@ -138,7 +138,7 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
             if (_reasonMissing) ...[
               const SizedBox(height: SoSpace.s4),
               Text(
-                'Chọn một lý do',
+                context.l10n.returnReasonRequired,
                 key: const Key('return_reason_error'),
                 style: context.textTheme.bodySmall?.copyWith(color: c.danger),
               ),
@@ -146,27 +146,25 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
             const SizedBox(height: SoSpace.s16),
             SoTextField(
               key: const Key('return_note'),
-              label: 'Ghi chú',
+              label: context.l10n.returnNote,
               controller: _noteCtrl,
-              hint: 'Vd. khách báo áo bị rách đường may',
+              hint: context.l10n.returnNoteHint,
               maxLines: 3,
               validator: (v) => v == null || v.trim().isEmpty
-                  ? 'Nhập ghi chú để đối chiếu sau này'
+                  ? context.l10n.returnNoteRequired
                   : null,
             ),
             const SizedBox(height: SoSpace.s16),
-            const SoBanner(
+            SoBanner(
               tone: SoBannerTone.info,
-              title: 'Đây là ghi nhận nội bộ',
-              message:
-                  'Trạng thái đơn trên sàn không đổi. Shopee / TikTok Shop '
-                  'tự cập nhật khi đơn được trả.',
+              title: context.l10n.returnInternalTitle,
+              message: context.l10n.returnInternalMessage,
             ),
             if (_error != null) ...[
               const SizedBox(height: SoSpace.s12),
               SoBanner(
                 tone: SoBannerTone.danger,
-                title: 'Chưa ghi nhận được',
+                title: context.l10n.returnFailed,
                 message: _error,
               ),
             ],

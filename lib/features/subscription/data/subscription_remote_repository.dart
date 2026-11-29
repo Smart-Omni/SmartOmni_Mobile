@@ -4,6 +4,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../domain/subscription.dart';
+import '../../../l10n/l10n.dart';
 
 /// Đọc JSON của `/api/v1/tenants/subscription/*` (BE `develop` @ `f9495df`,
 /// tenant-service, `dto/Subscription*`). camelCase như DTO Java; `LocalDate`
@@ -41,7 +42,7 @@ abstract final class SubscriptionJson {
     return Invoice(
       code: number != null && number.isNotEmpty
           ? number
-          : (id == null ? 'Hóa đơn' : 'INV-$id'),
+          : (id == null ? appL10n.invoiceFallback : 'INV-$id'),
       amount: Json.asDouble(json['amount']) ?? 0,
       paid: Json.asString(json['status'])?.trim().toUpperCase() == 'PAID',
       periodStart: start,
@@ -64,9 +65,9 @@ abstract final class SubscriptionJson {
     final map = data is JsonMap ? data : const <String, dynamic>{};
     final code = Json.asString(map['orderCode'])?.trim() ?? '';
     if (code.isEmpty) {
-      throw const ApiException(
+      throw ApiException(
         type: ApiErrorType.unknown,
-        message: 'Máy chủ không trả mã thanh toán. Vui lòng thử lại.',
+        message: appL10n.payNoCode,
       );
     }
     String text(String key) => Json.asString(map[key])?.trim() ?? '';
@@ -151,9 +152,9 @@ class SubscriptionRemoteRepository implements SubscriptionRepository {
     () => _dio.post<Object?>(ApiPaths.subscriptionSimulatePay(orderCode)),
     (d) {
       if (d == false) {
-        throw const ApiException(
+        throw ApiException(
           type: ApiErrorType.unknown,
-          message: 'Không giả lập được: không tìm thấy phiên thanh toán.',
+          message: appL10n.paySimulateNoSession,
         );
       }
     },

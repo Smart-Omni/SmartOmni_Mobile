@@ -4,6 +4,7 @@ import '../../../core/design/design.dart';
 import '../../../core/utils/formatters.dart';
 import '../domain/order.dart';
 import '../domain/order_rules.dart';
+import '../../../l10n/l10n.dart';
 
 /// Ánh xạ trạng thái đơn -> tông nhãn (docs/DESIGN.md mục 6).
 extension OrderStatusUi on OrderStatus {
@@ -21,11 +22,11 @@ extension OrderUi on Order {
   /// "Áo thun… và 1 sản phẩm khác". Danh sách đơn của BE không kèm sản
   /// phẩm, khi đó hiện dòng "Chưa có thông tin sản phẩm".
   String get productSummary {
-    if (items.isEmpty) return 'Chưa có thông tin sản phẩm';
+    if (items.isEmpty) return appL10n.orderNoProductInfo;
     final first = items.first.name;
     return items.length == 1
         ? first
-        : '$first và ${items.length - 1} sản phẩm khác';
+        : appL10n.orderProductSummaryMore(first, items.length - 1);
   }
 
   /// "Nguyễn Văn A · 09:41"
@@ -55,20 +56,20 @@ extension ProgressStepUi on OrderProgressStep {
     state: soState,
     subtitle: switch (status) {
       OrderStatus.pending => Formatters.dateTime(order.createdAt),
-      OrderStatus.toShip => 'Nhân viên chuẩn bị hàng',
-      _ => 'Sàn tự cập nhật',
+      OrderStatus.toShip => appL10n.orderStepByStaff,
+      _ => appL10n.orderStepByMarketplace,
     },
   );
 }
 
 /// Tiêu đề nhóm ngày: "Hôm nay", "Hôm qua", hoặc "12/10/2026".
 String dayGroupLabel(DateTime? day, {DateTime? now}) {
-  if (day == null) return 'Không rõ ngày';
+  if (day == null) return appL10n.dateUnknown;
   final n = now ?? DateTime.now();
   final today = DateTime(n.year, n.month, n.day);
   final diff = today.difference(day).inDays;
-  if (diff == 0) return 'Hôm nay';
-  if (diff == 1) return 'Hôm qua';
+  if (diff == 0) return appL10n.today;
+  if (diff == 1) return appL10n.yesterday;
   return Formatters.date(day);
 }
 

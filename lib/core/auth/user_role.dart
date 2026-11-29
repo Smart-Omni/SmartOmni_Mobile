@@ -1,3 +1,5 @@
+import '../../l10n/l10n.dart';
+
 /// Vai trò người dùng trong app mobile.
 ///
 /// Ánh xạ từ `role` trong JWT / `user_info.role` (enum `User.UserRole` của BE):
@@ -43,10 +45,10 @@ enum UserRole {
   bool get isSupportedOnMobile => isMerchant || isCustomer;
 
   String get label => switch (this) {
-    UserRole.customer => 'Khách hàng',
-    UserRole.staff => 'Nhân viên',
-    UserRole.tenantAdmin => 'Chủ cửa hàng',
+    UserRole.customer => appL10n.roleCustomer,
+    UserRole.staff => appL10n.roleStaff,
+    UserRole.tenantAdmin => appL10n.roleTenantAdmin,
     UserRole.superAdmin => 'Super Admin',
-    UserRole.unknown => 'Không xác định',
+    UserRole.unknown => appL10n.roleUnknown,
   };
 }

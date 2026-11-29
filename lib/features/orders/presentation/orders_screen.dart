@@ -11,6 +11,7 @@ import '../domain/order.dart';
 import '../domain/order_rules.dart';
 import 'order_ui.dart';
 import 'orders_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-20 Danh sách đơn đa kênh (Shopee + TikTok Shop).
 ///
@@ -56,11 +57,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           : null,
       scrollable: !pageAsync.isLoading || pageAsync.hasValue,
       appBar: SoAppBar.root(
-        title: 'Đơn hàng',
+        title: context.l10n.ordersTitle,
         actions: [
           IconButton(
             key: const Key('orders_search'),
-            tooltip: _searching ? 'Đóng tìm kiếm' : 'Tìm đơn',
+            tooltip: _searching
+                ? context.l10n.ordersCloseSearch
+                : context.l10n.ordersSearch,
             icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
             onPressed: _toggleSearch,
           ),
@@ -72,7 +75,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           chips: [
             SoFilterChip(
               key: const Key('filter_all'),
-              label: 'Tất cả',
+              label: context.l10n.filterAll,
               count: orders.length,
               selected: _filter == null,
               onSelected: () => setState(() => _filter = null),
@@ -90,8 +93,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       ),
       slivers: [
         if (!ref.watch(ordersUseRemoteProvider))
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
               SoSpace.screen,
               SoSpace.s8,
               SoSpace.screen,
@@ -99,8 +102,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             ),
             sliver: SliverToBoxAdapter(
               child: SoMockBanner(
-                key: Key('orders_mock_banner'),
-                message: 'Đơn hàng đang là dữ liệu mẫu.',
+                key: const Key('orders_mock_banner'),
+                message: context.l10n.ordersMockNote,
               ),
             ),
           ),
@@ -115,7 +118,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           ),
           AsyncError(:final error) => SliverToBoxAdapter(
             child: SoEmptyState.error(
-              title: 'Không tải được đơn hàng',
+              title: context.l10n.ordersLoadFailed,
               message: AsyncValueView.errorMessage(error),
               onAction: () => ref.invalidate(ordersPageProvider),
             ),
@@ -173,10 +176,13 @@ class _FilterBar extends StatelessWidget implements PreferredSizeWidget {
               onChanged: onSearchChanged,
               textInputAction: TextInputAction.search,
               style: context.textTheme.bodyMedium,
-              decoration: const InputDecoration(
-                hintText: 'Mã đơn hoặc tên khách',
-                prefixIcon: Icon(LucideIcons.search, size: SoSize.iconSmall),
-                constraints: BoxConstraints(minHeight: SoSize.control),
+              decoration: InputDecoration(
+                hintText: context.l10n.ordersSearchHint,
+                prefixIcon: const Icon(
+                  LucideIcons.search,
+                  size: SoSize.iconSmall,
+                ),
+                constraints: const BoxConstraints(minHeight: SoSize.control),
               ),
             ),
           ),
@@ -205,15 +211,15 @@ class _OrderList extends StatelessWidget {
       return SliverList.list(
         children: [
           hasAnyOrder
-              ? const SoEmptyState(
+              ? SoEmptyState(
                   icon: LucideIcons.searchX,
-                  title: 'Không có đơn phù hợp',
-                  message: 'Thử chọn trạng thái khác hoặc đổi từ khóa tìm.',
+                  title: context.l10n.ordersNoMatch,
+                  message: context.l10n.ordersNoMatchHint,
                 )
-              : const SoEmptyState(
+              : SoEmptyState(
                   icon: LucideIcons.receiptText,
-                  title: 'Chưa có đơn nào',
-                  message: 'Đơn mới từ Shopee và TikTok Shop sẽ hiện ở đây.',
+                  title: context.l10n.ordersEmpty,
+                  message: context.l10n.ordersEmptyHint,
                 ),
         ],
       );

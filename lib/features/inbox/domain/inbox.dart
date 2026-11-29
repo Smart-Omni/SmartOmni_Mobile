@@ -1,5 +1,6 @@
 import '../../../core/models/platform.dart';
 import '../../orders/domain/order.dart';
+import '../../../l10n/l10n.dart';
 
 /// Nhãn AI gắn cho hội thoại (USER_FLOWS F-S6). AI chỉ gắn nhãn, không soạn
 /// hay gửi tin thay.
@@ -178,7 +179,7 @@ int _daysBetween(DateTime from, DateTime to) => DateTime(
 String inboxTimeLabel(DateTime at, {required DateTime now}) {
   final diff = _daysBetween(at, now);
   if (diff == 0) return '${_two(at.hour)}:${_two(at.minute)}';
-  if (diff == 1) return 'Hôm qua';
+  if (diff == 1) return appL10n.yesterday;
   return '${_two(at.day)}/${_two(at.month)}';
 }
 
@@ -188,6 +189,6 @@ String responseDueLabel(DateTime due, {required DateTime now}) {
   final when = _daysBetween(now, due) == 0
       ? hm
       : '$hm ${_two(due.day)}/${_two(due.month)}';
-  if (!due.isAfter(now)) return 'Khiếu nại · đã quá hạn phản hồi ($when)';
-  return 'Khiếu nại · phản hồi trước $when';
+  if (!due.isAfter(now)) return appL10n.inboxOverdue(when);
+  return appL10n.inboxReplyBy(when);
 }

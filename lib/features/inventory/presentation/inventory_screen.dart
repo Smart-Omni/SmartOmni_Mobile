@@ -9,6 +9,7 @@ import '../domain/inventory_item.dart';
 import 'inventory_providers.dart';
 import 'stock_sheet.dart';
 import 'stock_ui.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-40 Tồn kho theo SKU. Chạm một SKU để đặt lại số tồn (sheet).
 class InventoryScreen extends ConsumerStatefulWidget {
@@ -25,14 +26,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final saved = await showStockSheet(context, item);
     if (saved == null || !mounted) return;
     ref.invalidate(inventoryListProvider);
-    showSoToast(context, 'Đã lưu số tồn ${item.displayCode}: $saved');
+    showSoToast(context, context.l10n.stockSaved(item.displayCode, saved));
   }
 
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(inventoryListProvider);
     return SoScaffold(
-      appBar: const SoAppBar.root(title: 'Tồn kho'),
+      appBar: SoAppBar.root(title: context.l10n.inventoryTitle),
       onRefresh: async.hasValue
           ? () async {
               reloadInventory(ref);
@@ -51,7 +52,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           ),
           AsyncError(:final error) => SliverToBoxAdapter(
             child: SoEmptyState.error(
-              title: 'Không tải được tồn kho',
+              title: context.l10n.inventoryLoadFailed,
               message: AsyncValueView.errorMessage(error),
               onAction: () => reloadInventory(ref),
             ),
@@ -94,14 +95,14 @@ class _InventoryBody extends StatelessWidget {
     return SliverList.list(
       children: [
         if (!stockRemote)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
               SoSpace.screen,
               SoSpace.s8,
               SoSpace.screen,
               0,
             ),
-            child: SoMockBanner(message: 'Tồn kho đang là dữ liệu mẫu.'),
+            child: SoMockBanner(message: context.l10n.inventoryMockNote),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -117,7 +118,7 @@ class _InventoryBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Toàn kho · ${items.length} SKU',
+                  context.l10n.inventoryTotal(items.length),
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context.soColors.ink2,
                   ),
@@ -159,11 +160,11 @@ class _InventoryBody extends StatelessWidget {
           SoEmptyState(
             icon: LucideIcons.packageCheck,
             title: filter == InventoryFilter.all
-                ? 'Chưa có SKU nào'
-                : 'Không có SKU nào cần chú ý',
+                ? context.l10n.inventoryEmpty
+                : context.l10n.inventoryNoAttention,
             message: filter == InventoryFilter.all
-                ? 'Thêm sản phẩm để bắt đầu theo dõi tồn kho.'
-                : 'Mọi SKU đều còn đủ hàng.',
+                ? context.l10n.inventoryEmptyHint
+                : context.l10n.inventoryAllGood,
           )
         else
           // Một thẻ trắng bo lg cách lề 16; đường chia thụt vào 16 (như M-20).
@@ -239,7 +240,10 @@ class _StockRow extends StatelessWidget {
                       color: item.level.numberColor(c),
                     ),
                   ),
-                  Text('có thể bán', style: context.textTheme.bodySmall),
+                  Text(
+                    context.l10n.sellable,
+                    style: context.textTheme.bodySmall,
+                  ),
                   const SizedBox(height: SoSpace.s4),
                   StockLevelTag(level: item.level),
                 ],

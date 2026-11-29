@@ -2,12 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/design/design.dart';
 import '../domain/inventory_item.dart';
+import '../../../l10n/l10n.dart';
 
 extension StockLevelUi on StockLevel {
   /// Nhãn trạng thái, `null` khi còn hàng (không cần nhãn).
   String? get label => switch (this) {
-    StockLevel.out => 'Hết hàng',
-    StockLevel.low => 'Sắp hết',
+    StockLevel.out => appL10n.stockOut,
+    StockLevel.low => appL10n.stockLow,
     StockLevel.ok => null,
   };
 

@@ -5,6 +5,7 @@ import '../../customer_shop/domain/customer_shop.dart';
 import '../domain/registration.dart';
 import 'auth_mock_repository.dart';
 import 'mock_account_store.dart';
+import '../../../l10n/l10n.dart';
 
 /// Giả lập đăng ký khách + OTP. Mã OTP đúng: [MockAccounts.otp].
 class RegistrationMockRepository implements RegistrationRepository {
@@ -20,9 +21,9 @@ class RegistrationMockRepository implements RegistrationRepository {
     final email = request.email.trim().toLowerCase();
     if (MockAccounts.accounts.containsKey(email) ||
         _store.find(email) != null) {
-      throw const RegisterFailure(
+      throw RegisterFailure(
         RegisterFailureKind.emailTaken,
-        'Email này đã có tài khoản.',
+        appL10n.registerErrEmailTaken,
       );
     }
     final code = normalizeShopCode(request.shopCode);
@@ -30,9 +31,9 @@ class RegistrationMockRepository implements RegistrationRepository {
         .where((s) => s.code == code)
         .firstOrNull;
     if (shop == null) {
-      throw const RegisterFailure(
+      throw RegisterFailure(
         RegisterFailureKind.shopNotFound,
-        'Không tìm thấy cửa hàng với mã này.',
+        appL10n.registerErrShopNotFound,
       );
     }
     _store.addPending(
@@ -64,9 +65,9 @@ class RegistrationMockRepository implements RegistrationRepository {
   }) async {
     await MockDelay.short();
     if (_store.pending(email) == null) {
-      throw const OtpFailure(
+      throw OtpFailure(
         OtpFailureKind.other,
-        message: 'Phiên đăng ký đã hết. Hãy đăng ký lại.',
+        message: appL10n.registerErrSessionGone,
       );
     }
     if (_store.attemptsLeft(email) <= 0) {

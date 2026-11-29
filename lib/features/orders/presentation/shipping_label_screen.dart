@@ -9,6 +9,7 @@ import '../../../core/utils/pdf_tools.dart';
 import '../domain/order.dart';
 import '../domain/shipping_label_repository.dart';
 import 'orders_providers.dart';
+import '../../../l10n/l10n.dart';
 
 enum _Action { share, print }
 
@@ -41,15 +42,15 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
         case _Action.share:
           await tools.share(pdf, 'van-don-$code.pdf');
         case _Action.print:
-          await tools.printPdf(pdf, 'Vận đơn $code');
+          await tools.printPdf(pdf, context.l10n.labelShareSubject(code));
       }
     } catch (_) {
       if (mounted) {
         showSoToast(
           context,
           action == _Action.share
-              ? 'Không mở được bảng chia sẻ. Thử lại.'
-              : 'Không mở được hộp thoại in. Thử lại.',
+              ? context.l10n.labelShareFailed
+              : context.l10n.labelPrintFailed,
         );
       }
     } finally {
@@ -69,17 +70,20 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
 
     return SoScaffold(
       scrollable: !_zoomed,
-      appBar: SoAppBar(title: 'In vận đơn', subtitle: order.platformOrderId),
+      appBar: SoAppBar(
+        title: context.l10n.orderPrintLabel,
+        subtitle: order.platformOrderId,
+      ),
       bottomBar: SoActionBar(
         secondary: SoButton.secondary(
           key: const Key('label_share'),
-          label: 'Chia sẻ PDF',
+          label: context.l10n.labelSharePdf,
           loading: _busy == _Action.share,
           onPressed: onTap(_Action.share),
         ),
         primary: SoButton(
           key: const Key('label_print'),
-          label: 'In',
+          label: context.l10n.labelPrint,
           icon: LucideIcons.printer,
           loading: _busy == _Action.print,
           onPressed: onTap(_Action.print),
@@ -90,9 +94,7 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
           padding: SoSpace.page,
           sliver: SliverList.list(
             children: [
-              const SoMockBanner(
-                message: 'Tem mẫu, chưa phải tem thật của sàn.',
-              ),
+              SoMockBanner(message: context.l10n.labelMockNote),
               const SizedBox(height: SoSpace.s16),
               switch (label) {
                 AsyncData(:final value) => _Preview(
@@ -105,15 +107,15 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
                 AsyncError(error: LabelNotReadyException()) => SoEmptyState(
                   key: const Key('label_not_ready'),
                   icon: LucideIcons.fileClock,
-                  title: 'Sàn chưa tạo tem cho đơn này',
-                  message: 'Thường mất vài phút sau khi chuẩn bị hàng.',
-                  actionLabel: 'Thử lại',
+                  title: context.l10n.labelNotReady,
+                  message: context.l10n.labelNotReadyHint,
+                  actionLabel: context.l10n.retry,
                   onAction: () => ref.invalidate(provider),
                 ),
                 AsyncError() => SoEmptyState.error(
                   key: const Key('label_error'),
-                  title: 'Không tải được tem vận đơn',
-                  message: 'Kiểm tra kết nối mạng rồi thử lại.',
+                  title: context.l10n.labelLoadFailed,
+                  message: context.l10n.errCheckConnection,
                   onAction: () => ref.invalidate(provider),
                 ),
                 _ => const _Frame(
@@ -214,9 +216,12 @@ class _PreviewState extends State<_Preview> {
                       fit: BoxFit.contain,
                       gaplessPlayback: true,
                       semanticLabel: pages.length == 1
-                          ? 'Xem trước tem vận đơn ${widget.orderCode}'
-                          : 'Xem trước tem vận đơn ${widget.orderCode}, '
-                                'trang ${i + 1}/${pages.length}',
+                          ? context.l10n.labelPreviewSemantics(widget.orderCode)
+                          : context.l10n.labelPreviewPageSemantics(
+                              widget.orderCode,
+                              i + 1,
+                              pages.length,
+                            ),
                     ),
                   ),
                 ),

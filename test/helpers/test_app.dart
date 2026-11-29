@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/app/app.dart';
 import 'package:smartomni_mobile/app/bootstrap.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
+import 'package:smartomni_mobile/app/locale/locale_controller.dart';
 import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_oauth.dart';
@@ -24,6 +25,7 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
   WidgetTester tester, {
   String? savedToken,
   List<Override> overrides = const [],
+  LocaleStorage? localeStorage,
 }) async {
   MockDelay.enabled = false;
   final storage = InMemoryTokenStorage(savedToken);
@@ -33,6 +35,9 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
       overrides: [
         appConfigProvider.overrideWithValue(testConfig),
         tokenStorageProvider.overrideWithValue(storage),
+        localeStorageProvider.overrideWithValue(
+          localeStorage ?? InMemoryLocaleStorage(),
+        ),
         deepLinkSourceProvider.overrideWithValue(FakeDeepLinkSource()),
         oauthPendingStoreProvider.overrideWithValue(
           InMemoryOAuthPendingStore(),
@@ -75,6 +80,14 @@ Future<InMemoryTokenStorage> loginAs(
 /// tab nổi, nên mục nằm sát mép trên/dưới (chỗ `ensureVisible` để nó) có thể
 /// bị khung che và chạm trúng khung.
 Future<void> revealCentered(WidgetTester tester, Finder finder) async {
+  // Danh sách dựng lười: mục ở dưới chưa có trong cây thì cuộn tới trước.
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().last,
+    );
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);

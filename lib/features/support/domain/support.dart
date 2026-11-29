@@ -3,14 +3,19 @@
 /// chưa có API trong hợp đồng.
 library;
 
+import '../../../l10n/l10n.dart';
+
 enum TicketStatus {
-  open('Mở'),
-  inProgress('Đang xử lý'),
-  resolved('Đã giải quyết');
+  open,
+  inProgress,
+  resolved;
 
-  const TicketStatus(this.label);
-
-  final String label;
+  /// Nhãn theo ngôn ngữ đang dùng.
+  String get label => switch (this) {
+    open => appL10n.ticketStatusOpen,
+    inProgress => appL10n.ticketStatusInProgress,
+    resolved => appL10n.ticketStatusResolved,
+  };
 
   bool get isDone => this == TicketStatus.resolved;
 }
@@ -64,18 +69,18 @@ const ticketDescriptionMax = 2000;
 
 String? validateTicketTitle(String? v) {
   final t = v?.trim() ?? '';
-  if (t.isEmpty) return 'Tiêu đề không được để trống';
+  if (t.isEmpty) return appL10n.supportTitleRequired;
   if (t.length > ticketTitleMax) {
-    return 'Tiêu đề tối đa $ticketTitleMax ký tự';
+    return appL10n.supportTitleMax(ticketTitleMax);
   }
   return null;
 }
 
 String? validateTicketDescription(String? v) {
   final t = v?.trim() ?? '';
-  if (t.isEmpty) return 'Mô tả không được để trống';
+  if (t.isEmpty) return appL10n.supportDescriptionRequired;
   if (t.length > ticketDescriptionMax) {
-    return 'Mô tả tối đa $ticketDescriptionMax ký tự';
+    return appL10n.supportDescriptionMax(ticketDescriptionMax);
   }
   return null;
 }

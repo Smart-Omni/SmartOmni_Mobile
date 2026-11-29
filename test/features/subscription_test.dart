@@ -18,6 +18,7 @@ import 'package:smartomni_mobile/features/subscription/domain/subscription.dart'
 import 'package:smartomni_mobile/features/subscription/presentation/checkout_sheet.dart';
 import 'package:smartomni_mobile/features/subscription/presentation/subscription_providers.dart';
 import 'package:smartomni_mobile/features/subscription/presentation/subscription_screen.dart';
+import 'package:smartomni_mobile/l10n/l10n.dart';
 
 import '../helpers/fake_backend.dart';
 import '../helpers/test_app.dart';
@@ -188,6 +189,9 @@ Future<void> _pumpSheet(
         subscriptionRepositoryProvider.overrideWithValue(repo),
       ],
       child: MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: SoTheme.light(),
         home: Scaffold(
           body: Builder(

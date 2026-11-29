@@ -7,6 +7,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../domain/order.dart';
 import '../domain/orders_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Gọi API thật của Order Service.
 class OrdersRemoteRepository implements OrdersRepository {
@@ -48,11 +49,7 @@ class OrdersRemoteRepository implements OrdersRepository {
   @override
   Future<Order> updateStatus(int orderId, OrderStatus status) async {
     if (status != OrderStatus.toShip) {
-      throw ArgumentError.value(
-        status,
-        'status',
-        'Chỉ được chuyển sang TO_SHIP',
-      );
+      throw ArgumentError.value(status, 'status', appL10n.orderOnlyToShip);
     }
     try {
       final res = await _dio.patch<Object?>(
@@ -110,9 +107,9 @@ class OrdersMockRepository implements OrdersRepository {
     await MockDelay.short();
     return _orders.firstWhere(
       (o) => o.id == orderId,
-      orElse: () => throw const ApiException(
+      orElse: () => throw ApiException(
         type: ApiErrorType.notFound,
-        message: 'Đơn hàng không tồn tại',
+        message: appL10n.orderNotFound,
       ),
     );
   }
@@ -122,9 +119,9 @@ class OrdersMockRepository implements OrdersRepository {
     await MockDelay.short();
     final index = _orders.indexWhere((o) => o.id == orderId);
     if (index < 0) {
-      throw const ApiException(
+      throw ApiException(
         type: ApiErrorType.notFound,
-        message: 'Đơn hàng không tồn tại',
+        message: appL10n.orderNotFound,
       );
     }
     final updated = _orders[index].copyWith(status: status);

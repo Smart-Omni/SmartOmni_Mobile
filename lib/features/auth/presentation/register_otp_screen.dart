@@ -11,6 +11,7 @@ import '../../loyalty/domain/loyalty_rules.dart';
 import '../data/auth_mock_repository.dart';
 import '../domain/registration.dart';
 import 'auth_controller.dart';
+import '../../../l10n/l10n.dart';
 
 /// Dữ liệu A-05 chuyển sang màn OTP (GoRouter `extra`).
 class RegisterOtpArgs {
@@ -89,7 +90,7 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
         });
       }
     } catch (_) {
-      if (mounted) showSoToast(context, 'Kiểm tra kết nối mạng rồi thử lại.');
+      if (mounted) showSoToast(context, context.l10n.errCheckConnection);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -105,9 +106,9 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
         _codeCtrl.clear();
         _startCountdown();
       });
-      showSoToast(context, 'Đã gửi mã mới tới $email.');
+      showSoToast(context, context.l10n.otpResent(email));
     } catch (_) {
-      if (mounted) showSoToast(context, 'Kiểm tra kết nối mạng rồi thử lại.');
+      if (mounted) showSoToast(context, context.l10n.errCheckConnection);
     } finally {
       if (mounted) setState(() => _resending = false);
     }
@@ -117,10 +118,10 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
     final f = _failure;
     return switch (f?.kind) {
       null => null,
-      OtpFailureKind.wrongCode =>
-        'Mã không đúng. Bạn còn ${f!.attemptsLeft} lần thử.',
-      OtpFailureKind.noAttemptsLeft =>
-        'Bạn đã nhập sai quá nhiều lần. Hãy gửi lại mã.',
+      OtpFailureKind.wrongCode => context.l10n.otpWrongAttempts(
+        f!.attemptsLeft,
+      ),
+      OtpFailureKind.noAttemptsLeft => context.l10n.otpTooManyAttempts,
       OtpFailureKind.other => f!.message,
     };
   }
@@ -130,14 +131,14 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
     final args = widget.args;
     if (args == null) {
       return SoScaffold(
-        appBar: const SoAppBar(title: 'Xác minh email'),
+        appBar: SoAppBar(title: context.l10n.otpTitle),
         slivers: [
           SliverPadding(
             padding: SoSpace.page,
             sliver: SliverToBoxAdapter(
               child: SoEmptyState(
-                title: 'Chưa có thông tin đăng ký',
-                actionLabel: 'Về Đăng ký',
+                title: context.l10n.otpNoRegistration,
+                actionLabel: context.l10n.otpBackToRegister,
                 onAction: () => context.go(Routes.register),
               ),
             ),
@@ -151,11 +152,11 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
     final complete = OtpRules.isComplete(_codeCtrl.text);
 
     return SoScaffold(
-      appBar: const SoAppBar(title: 'Xác minh email'),
+      appBar: SoAppBar(title: context.l10n.otpTitle),
       bottomBar: SoActionBar(
         primary: SoButton(
           key: const Key('otp_submit'),
-          label: 'Xác minh',
+          label: context.l10n.otpVerify,
           loading: _busy,
           onPressed: complete && !_noAttempts
               ? () => _verify(args.email)
@@ -169,12 +170,14 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SoMockBanner(message: 'Mã OTP mẫu: ${MockAccounts.otp}.'),
+                SoMockBanner(
+                  message: context.l10n.otpMockHint(MockAccounts.otp),
+                ),
                 const SizedBox(height: SoSpace.s16),
                 Text.rich(
                   TextSpan(
                     children: [
-                      const TextSpan(text: 'Nhập mã 6 số đã gửi tới '),
+                      TextSpan(text: context.l10n.otpSentToPrefix),
                       TextSpan(
                         text: args.email,
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -217,8 +220,11 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
                           child: Align(
                             widthFactor: 1,
                             child: Text(
-                              'Gửi lại sau '
-                              '${OtpRules.countdown(Duration(seconds: _secondsLeft))}',
+                              context.l10n.otpResendIn(
+                                OtpRules.countdown(
+                                  Duration(seconds: _secondsLeft),
+                                ),
+                              ),
                               key: const Key('otp_countdown'),
                               style: context.textTheme.bodyMedium?.copyWith(
                                 color: c.muted,
@@ -231,7 +237,7 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
                           onPressed: _resending
                               ? null
                               : () => _resend(args.email),
-                          child: const Text('Gửi lại mã'),
+                          child: Text(context.l10n.otpResend),
                         ),
                 ),
                 const SizedBox(height: SoSpace.s16),
@@ -247,7 +253,7 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Bạn sẽ tham gia',
+                              context.l10n.otpYouWillJoin,
                               style: context.textTheme.bodySmall?.copyWith(
                                 color: c.ink2,
                               ),
@@ -318,7 +324,7 @@ class _OtpBoxesState extends State<_OtpBoxes> {
     final current = code.length.clamp(0, OtpRules.length - 1);
 
     return Semantics(
-      label: 'Mã OTP 6 số',
+      label: context.l10n.otpFieldLabel,
       child: SizedBox(
         height: 56,
         child: Stack(

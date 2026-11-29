@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'so_glass.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// Viên kính mỏng đổi cửa hàng ở đầu C-10 / C-20 / C-30 (DESIGN.md mục 8b):
 /// logo tròn 32 + tên cửa hàng + mũi tên xuống. Bấm để mở C-00.
@@ -18,7 +19,7 @@ class SoShopSwitcher extends StatelessWidget {
     final c = context.soColors;
     return Semantics(
       button: true,
-      label: 'Cửa hàng đang xem: $name. Đổi cửa hàng',
+      label: context.l10n.shopSwitcherSemantics(name),
       excludeSemantics: true,
       // Vùng chạm tối thiểu 48 quanh viên cao 40.
       child: ConstrainedBox(

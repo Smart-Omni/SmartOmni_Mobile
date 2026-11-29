@@ -173,7 +173,11 @@ Ghi đè khi chạy: `--dart-define=API_BASE_URL=http://192.168.1.10:8080 --dart
 
 - Chuỗi nằm ở `lib/l10n/app_vi.arb` (gốc) và `app_en.arb`. Dùng: `context.l10n.loginTitle`.
 - Code được sinh vào `lib/l10n/generated/` khi chạy `flutter pub get` / `flutter run` / `flutter gen-l10n` (không commit).
-- Hiện mới đưa chuỗi của **đăng nhập, điều hướng, thao tác chung** vào ARB. Chuỗi trong các màn nghiệp vụ đang viết thẳng tiếng Việt; sẽ chuyển vào ARB khi chốt thiết kế giao diện.
+- **Mọi chuỗi giao diện** nằm trong ARB (cả `vi` và `en`), kể cả thông báo lỗi của `ApiException`, validator và nhãn trạng thái. Không viết thẳng tiếng Việt trong widget: `test/tool/hardcoded_vi_test.dart` quét `lib/features/**/presentation`, `lib/core/design`, `lib/core/widgets`, `lib/app` và báo lỗi. Ngoại lệ (dữ liệu mẫu, màn gallery bản dev, lỗi chỉ cho lập trình viên) ghi ở `tool/hardcoded_vi_allowlist.txt`. Liệt kê nhanh: `dart run tool/find_hardcoded_vi.dart lib`.
+- Có `BuildContext` thì dùng `context.l10n` (trong builder của sheet / dialog dùng context của sheet). Không có (repository, `domain/`, getter `label` của enum) thì dùng `appL10n` (theo ngôn ngữ đang chọn). Không đặt chuỗi vào biến `static final` / biến cấp file: chỉ được tính một lần, đổi ngôn ngữ không cập nhật.
+- Ngôn ngữ: `LocaleController` (`lib/app/locale/locale_controller.dart`, `NotifierProvider<Locale>`) nối vào `MaterialApp.router(locale:)`, lưu trong secure storage (`smartomni_locale`), `bootstrap()` đọc trước khi dựng app. Đổi ở M-50 / C-40 ("Ngôn ngữ") là áp dụng ngay: cây màn hình được gắn khóa theo locale nên dựng lại hết (trạng thái cuộn / form của màn đang mở bị đặt lại).
+- `Formatters` theo `AppLocale`: tiếng Việt `1.250.000 ₫`, `29/11/2026`, `CN, 29/11`; tiếng Anh `1,250,000 ₫`, `Nov 29, 2026`, `Sun, Nov 29`. Tiền luôn là VND.
+- Dữ liệu gửi BE không dịch (vd. lý do hoàn/trả luôn tiếng Việt). Câu lỗi BE trả về (`message`) hiện nguyên văn.
 
 ## 9. Quyết định kỹ thuật và lý do
 

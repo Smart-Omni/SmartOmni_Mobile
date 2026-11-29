@@ -8,6 +8,7 @@ import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../domain/product.dart';
 import '../domain/products_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Gọi API thật của Catalog Service. BE trả thẳng entity (camelCase):
 /// `Product { id, name, description, status }`, SKU lấy riêng: một sản phẩm ở
@@ -140,9 +141,9 @@ class ProductsMockRepository implements ProductsRepository {
     await MockDelay.short();
     return _products.firstWhere(
       (p) => p.id == id,
-      orElse: () => throw const ApiException(
+      orElse: () => throw ApiException(
         type: ApiErrorType.notFound,
-        message: 'Sản phẩm không tồn tại',
+        message: appL10n.productNotFound,
       ),
     );
   }

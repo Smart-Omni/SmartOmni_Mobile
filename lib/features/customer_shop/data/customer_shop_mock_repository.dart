@@ -1,6 +1,7 @@
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../domain/customer_shop.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mock: khách demo đã tham gia 2 cửa hàng; còn 1 mã ("BEPXINH") để thử
 /// tham gia thêm. Tài khoản đăng ký mới ([joinedCodes]) chỉ có cửa hàng đã
@@ -51,9 +52,9 @@ class CustomerShopMockRepository implements CustomerShopRepository {
     final c = normalizeShopCode(code);
     return all.firstWhere(
       (s) => s.code == c,
-      orElse: () => throw const ApiException(
+      orElse: () => throw ApiException(
         type: ApiErrorType.notFound,
-        message: 'Không tìm thấy cửa hàng với mã này.',
+        message: appL10n.registerErrShopNotFound,
       ),
     );
   }
@@ -62,9 +63,9 @@ class CustomerShopMockRepository implements CustomerShopRepository {
   Future<CustomerShop> joinShop(String code) async {
     final preview = await previewShop(code);
     if (hasJoined(_joined, preview.code)) {
-      throw const ApiException(
+      throw ApiException(
         type: ApiErrorType.validation,
-        message: 'Bạn đã tham gia cửa hàng này.',
+        message: appL10n.shopAlreadyJoined,
       );
     }
     final shop = CustomerShop(

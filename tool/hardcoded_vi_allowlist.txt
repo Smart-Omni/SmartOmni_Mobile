@@ -1,0 +1,41 @@
+# Ngoại lệ cho tool/find_hardcoded_vi.dart và test/tool/hardcoded_vi_test.dart.
+# Mỗi dòng: tiền tố đường dẫn (bỏ qua cả file / thư mục), hoặc
+# "đường-dẫn:chuỗi" (đúng nguyên văn, kể cả dấu nháy) để bỏ qua một chuỗi.
+
+# Màn gallery chỉ có ở bản dev: minh họa widget, không giao cho người dùng.
+lib/features/dev_gallery/
+
+# Dữ liệu mẫu (tên sản phẩm, tin nhắn, tên shop…): là nội dung, không phải
+# chuỗi giao diện.
+lib/core/mock/
+lib/features/account/data/account_repositories.dart:'Trần Chủ Shop'
+lib/features/account/data/account_repositories.dart:'Lê Nhân Viên'
+lib/features/account/data/account_repositories.dart:'Nguyễn Khách'
+lib/features/customer_shop/data/customer_shop_mock_repository.dart
+lib/features/dashboard/data/dashboard_data.dart
+lib/features/dashboard/data/sales_insights_repositories.dart
+lib/features/inbox/data/inbox_mock_repository.dart
+lib/features/loyalty/data/loyalty_mock_repository.dart
+lib/features/staff/data/staff_mock_repository.dart
+lib/features/storefront/data/storefront_repositories.dart
+lib/features/support/data/support_mock_repository.dart
+lib/features/products/data/products_repositories.dart
+lib/features/subscription/data/subscription_mock_repository.dart
+
+# Lỗi chỉ dành cho lập trình viên (không hiện cho người dùng).
+lib/features/loyalty/presentation/claim_result_screen.dart:'Claim hợp lệ không có lỗi'
+lib/app/config/app_config.dart:'appConfigProvider phải được override trong bootstrap()'
+lib/features/auth/data/registration_remote_repository.dart:'BE không có bước OTP'
+lib/features/auth/domain/registration.dart:'OtpFailure($kind, còn $attemptsLeft)'
+
+# Tên ngôn ngữ luôn viết bằng chính ngôn ngữ đó.
+lib/app/locale/locale_controller.dart:'Tiếng Việt'
+
+# Bảng bỏ dấu tiếng Việt để tìm kiếm.
+lib/core/utils/text_fold.dart
+
+# Từ khóa khách gõ tiếng Việt để nhận ra ý muốn đặt hàng (C-12).
+lib/features/chatbot/domain/chatbot.dart
+
+# Lý do hoàn/trả gửi BE luôn tiếng Việt (bản ghi không lẫn ngôn ngữ).
+lib/features/orders/domain/order_rules.dart

@@ -1,13 +1,12 @@
 import 'dart:math';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart' show Locale;
 
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 
@@ -85,7 +84,7 @@ abstract final class LoyaltyJson {
     final code = reward is JsonMap ? _name(reward['code']) : null;
     return LoyaltyMilestone(
       campaignId: Json.asInt(json['campaignId'])!,
-      name: _name(json['name']) ?? 'Mốc',
+      name: _name(json['name']) ?? appL10n.milestoneFallback,
       requiredPoints: Json.asInt(json['requiredPoints']) ?? 0,
       discountPercent: Json.asDouble(json['discountPercent']) ?? 0,
       reached: json['reached'] == true,
@@ -149,7 +148,9 @@ abstract final class LoyaltyJson {
         Json.asInt(json['pointsAwarded']) ??
         (amount == null ? 0 : LoyaltyRules.pointsForAmount(amount));
     return PointEntry(
-      orderCode: orderId == null ? 'Đơn không rõ mã' : 'Đơn #$orderId',
+      orderCode: orderId == null
+          ? appL10n.orderUnknownCode
+          : appL10n.orderInternalId(orderId),
       points: points < 0 ? 0 : points,
       claimedAt: Json.asDate(json['claimedAt']),
       amountPaid: amount,
@@ -296,7 +297,7 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
       if (api.code != null) {
         throw ApiException(
           type: api.type,
-          message: lookupAppLocalizations(const Locale('vi')).claimErrGeneric,
+          message: appL10n.claimErrGeneric,
           statusCode: api.statusCode,
           code: api.code,
         );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/config/app_config.dart';
+import '../../../app/locale/locale_controller.dart';
 import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -22,7 +23,7 @@ class ProfileCard extends ConsumerWidget {
     final email =
         profile?.email ??
         session?.email ??
-        'Người dùng #${session?.userId ?? ''}';
+        context.l10n.accountUserFallback(session?.userId ?? '');
     final name = profile?.fullName ?? session?.fullName;
     final title = name ?? email;
     final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
@@ -74,7 +75,7 @@ class ProfileCard extends ConsumerWidget {
                     if (storeName != null)
                       storeName
                     else if (tenantId != null)
-                      'Cửa hàng #$tenantId',
+                      context.l10n.accountStoreFallback(tenantId),
                   ].join(' · '),
                   style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
                 ),
@@ -86,8 +87,9 @@ class ProfileCard extends ConsumerWidget {
                   children: [
                     if (tenantId != null) SoCodeTag('TENANT-$tenantId'),
                     Text(
-                      'Bản ${config.flavor.name}'
-                      '${config.useMock ? ' · dữ liệu mẫu' : ''}',
+                      config.useMock
+                          ? context.l10n.accountBuildMock(config.flavor.name)
+                          : context.l10n.accountBuild(config.flavor.name),
                       style: context.textTheme.bodySmall,
                     ),
                   ],
@@ -153,4 +155,65 @@ class GroupTitle extends StatelessWidget {
     padding: const EdgeInsets.only(top: SoSpace.group, bottom: SoSpace.s8),
     child: Text(title, style: context.soText.title3),
   );
+}
+
+/// Hàng "Ngôn ngữ" (M-50, C-40): hiện ngôn ngữ đang dùng, bấm mở sheet chọn
+/// "Tiếng Việt" / "English". Đổi là áp dụng ngay và được lưu trên máy.
+class LanguageRow extends ConsumerWidget {
+  const LanguageRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(localeControllerProvider);
+    final l10n = context.l10n;
+    return SoListRow(
+      key: const Key('menu_language'),
+      icon: LucideIcons.languages,
+      title: l10n.settingsLanguage,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            localeDisplayName(current),
+            key: const Key('menu_language_value'),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.soColors.ink2,
+            ),
+          ),
+          const SizedBox(width: SoSpace.s4),
+          Icon(
+            LucideIcons.chevronRight,
+            size: SoSize.iconSmall,
+            color: context.soColors.muted,
+          ),
+        ],
+      ),
+      onTap: () => showSoBottomSheet<void>(
+        context: context,
+        builder: (sheetContext) => SoBottomSheet(
+          key: const Key('language_sheet'),
+          title: sheetContext.l10n.settingsLanguageSheet,
+          child: SoListGroup(
+            children: [
+              for (final locale in appLocales)
+                SoListRow(
+                  key: Key('language_${locale.languageCode}'),
+                  title: localeDisplayName(locale),
+                  trailing: locale == current
+                      ? Icon(
+                          LucideIcons.check,
+                          color: sheetContext.soColors.brand,
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    ref.read(localeControllerProvider.notifier).select(locale);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

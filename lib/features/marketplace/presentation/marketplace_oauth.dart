@@ -126,7 +126,7 @@ class OAuthOutcome {
 /// Câu tiếng Việt cho lỗi khi bắt đầu hoặc hoàn tất OAuth.
 String oauthErrorMessage(AppLocalizations l10n, Object error) {
   if (error is OAuthLaunchFailure) return l10n.marketplaceOauthLaunchFailed;
-  if (error is! ApiException) return 'Kiểm tra kết nối mạng rồi thử lại.';
+  if (error is! ApiException) return appL10n.errCheckConnection;
   // Mã lỗi của BE có tiền tố sàn: SHOPEE_STATE_INVALID, TIKTOK_STATE_EXPIRED…
   final code = error.code ?? '';
   return switch (code) {

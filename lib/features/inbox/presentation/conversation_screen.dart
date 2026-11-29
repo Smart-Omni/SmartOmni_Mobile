@@ -17,6 +17,7 @@ import '../../orders/presentation/orders_providers.dart';
 import '../domain/inbox.dart';
 import 'attach_order_sheet.dart';
 import 'inbox_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-61 Hội thoại (DESIGN.md mục 8b), bản khiếu nại và bản thường: banner
 /// hạn phản hồi (khiếu nại), thẻ đơn liên quan, tin nhắn, ô soạn kính.
@@ -118,7 +119,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       ref
         ..invalidate(conversationProvider(_id))
         ..invalidate(conversationsProvider);
-      if (mounted) showSoToast(context, 'Đã đánh dấu đã giải quyết');
+      if (mounted) showSoToast(context, context.l10n.inboxMarkedResolved);
     } catch (e) {
       if (mounted) showSoToast(context, AsyncValueView.errorMessage(e));
     } finally {
@@ -130,7 +131,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final order = await showAttachOrderSheet(context, conv);
     if (order == null || !mounted) return;
     ref.invalidate(conversationProvider(_id));
-    showSoToast(context, 'Đã gắn đơn ${order.platformOrderId}');
+    showSoToast(context, context.l10n.inboxOrderLinked(order.platformOrderId));
   }
 
   @override
@@ -148,14 +149,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       controller: _scroll,
       scrollable: convAsync.hasValue || convAsync.hasError,
       appBar: SoAppBar(
-        title: conv?.customerName ?? 'Hội thoại',
+        title: conv?.customerName ?? context.l10n.inboxConversation,
         channel: conv?.platform,
         actions: [
           if (conv != null && !conv.resolved)
             TextButton(
               key: const Key('conversation_resolve'),
               onPressed: _resolving ? null : _resolve,
-              child: const Text('Đã giải quyết'),
+              child: Text(context.l10n.inboxResolved),
             ),
           const SizedBox(width: SoSpace.s8),
         ],
@@ -166,7 +167,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               controller: _input,
               sending: _sending,
               onSend: _send,
-              onPhoto: () => showSoToast(context, 'Gửi ảnh sắp có'),
+              onPhoto: () => showSoToast(context, context.l10n.inboxPhotoSoon),
             ),
       slivers: [
         SliverPadding(
@@ -174,18 +175,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           sliver: switch (convAsync) {
             AsyncData(value: final conv) => SliverList.list(
               children: [
-                const SoMockBanner(
-                  message: 'Tin nhắn là dữ liệu mẫu, backend chưa có API.',
-                ),
+                SoMockBanner(message: context.l10n.inboxMockNote),
                 const SizedBox(height: SoSpace.s16),
                 if (conv.showsDeadline) ...[
                   SoBanner(
                     key: const Key('conversation_deadline'),
                     tone: SoBannerTone.danger,
                     title: responseDueLabel(conv.responseDueAt!, now: now),
-                    message:
-                        'Nhãn khiếu nại đã khóa, chỉ bỏ khi đánh dấu Đã '
-                        'giải quyết.',
+                    message: context.l10n.inboxComplaintLocked,
                   ),
                   const SizedBox(height: SoSpace.cardGap),
                 ],
@@ -200,7 +197,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     now: now,
                   ),
                   AsyncError(:final error) => SoEmptyState.error(
-                    title: 'Không tải được tin nhắn',
+                    title: context.l10n.inboxMessagesLoadFailed,
                     message: AsyncValueView.errorMessage(error),
                     onAction: () => ref.invalidate(messagesProvider(_id)),
                   ),
@@ -210,7 +207,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             ),
             AsyncError(:final error) => SliverToBoxAdapter(
               child: SoEmptyState.error(
-                title: 'Không tải được hội thoại',
+                title: context.l10n.inboxConversationLoadFailed,
                 message: AsyncValueView.errorMessage(error),
                 onAction: () => ref.invalidate(conversationProvider(_id)),
               ),
@@ -288,7 +285,10 @@ class _OrderCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Đơn liên quan', style: context.textTheme.bodySmall),
+                      Text(
+                        context.l10n.inboxRelatedOrder,
+                        style: context.textTheme.bodySmall,
+                      ),
                       const SizedBox(height: SoSpace.s4),
                       Row(
                         children: [
@@ -313,7 +313,7 @@ class _OrderCard extends ConsumerWidget {
                 TextButton(
                   key: const Key('conversation_change_order'),
                   onPressed: onAttach,
-                  child: const Text('Đổi'),
+                  child: Text(context.l10n.inboxChange),
                 ),
               ],
             ),
@@ -345,9 +345,12 @@ class _NoOrderCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Chưa gắn đơn', style: context.textTheme.titleMedium),
                   Text(
-                    'Gắn đơn để xem trạng thái khi trả lời khách.',
+                    context.l10n.inboxNoOrder,
+                    style: context.textTheme.titleMedium,
+                  ),
+                  Text(
+                    context.l10n.inboxNoOrderHint,
                     style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
                   ),
                 ],
@@ -356,7 +359,7 @@ class _NoOrderCard extends StatelessWidget {
             const SizedBox(width: SoSpace.s12),
             SoButton.secondary(
               key: const Key('conversation_find_order'),
-              label: 'Tìm đơn',
+              label: context.l10n.ordersSearch,
               size: SoButtonSize.small,
               onPressed: onAttach,
             ),
@@ -443,11 +446,11 @@ class _Bubble extends StatelessWidget {
     final unsupported = m.text == null;
     final meta = mine
         ? [
-            m.senderName ?? 'Bạn',
+            m.senderName ?? context.l10n.you,
             if (m.status != MessageStatus.sending) _time(m.sentAt),
             switch (m.status) {
-              MessageStatus.sending => 'Đang gửi…',
-              MessageStatus.sent => 'Đã gửi',
+              MessageStatus.sending => context.l10n.inboxSending,
+              MessageStatus.sent => context.l10n.inboxSent,
               MessageStatus.unknown => null,
             },
           ].nonNulls.join(' · ')
@@ -470,7 +473,7 @@ class _Bubble extends StatelessWidget {
               const SizedBox(width: SoSpace.s4),
               Flexible(
                 child: Text(
-                  'Chưa rõ đã gửi chưa · đối soát trước khi gửi lại',
+                  context.l10n.inboxUnknownSent,
                   key: Key('message_unknown_${m.id}'),
                   textAlign: TextAlign.end,
                   style: context.textTheme.bodySmall?.copyWith(
@@ -489,7 +492,7 @@ class _Bubble extends StatelessWidget {
                 const SizedBox(width: SoSpace.s8),
                 Flexible(
                   child: Text(
-                    'Không xem được nội dung này',
+                    context.l10n.inboxUnsupported,
                     style: context.textTheme.bodyMedium?.copyWith(
                       color: c.ink2,
                     ),

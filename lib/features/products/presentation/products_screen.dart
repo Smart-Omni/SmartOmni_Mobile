@@ -15,6 +15,7 @@ import '../../inventory/presentation/stock_ui.dart';
 import '../domain/product.dart';
 import '../domain/product_stock.dart';
 import 'products_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-30 Sản phẩm: segmented Đang bán / Đã ẩn, tìm theo tên hoặc mã SKU,
 /// nút "+" trên AppBar để thêm (không dùng FAB).
@@ -64,11 +65,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           : null,
       scrollable: !async.isLoading || async.hasValue,
       appBar: SoAppBar.root(
-        title: 'Sản phẩm',
+        title: context.l10n.productsTitle,
         actions: [
           IconButton(
             key: const Key('products_search'),
-            tooltip: _searching ? 'Đóng tìm kiếm' : 'Tìm sản phẩm',
+            tooltip: _searching
+                ? context.l10n.ordersCloseSearch
+                : context.l10n.productsSearch,
             icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
             onPressed: () => setState(() {
               _searching = !_searching;
@@ -77,7 +80,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ),
           IconButton(
             key: const Key('products_add'),
-            tooltip: 'Thêm sản phẩm',
+            tooltip: context.l10n.productsAdd,
             icon: const Icon(LucideIcons.plus),
             onPressed: () => context.push(Routes.merchantProductCreate),
           ),
@@ -95,13 +98,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     autofocus: true,
                     onChanged: (_) => setState(() {}),
                     style: context.textTheme.bodyMedium,
-                    decoration: const InputDecoration(
-                      hintText: 'Tên sản phẩm hoặc mã SKU',
-                      prefixIcon: Icon(
+                    decoration: InputDecoration(
+                      hintText: context.l10n.productsSearchHint,
+                      prefixIcon: const Icon(
                         LucideIcons.search,
                         size: SoSize.iconSmall,
                       ),
-                      constraints: BoxConstraints(minHeight: SoSize.control),
+                      constraints: const BoxConstraints(
+                        minHeight: SoSize.control,
+                      ),
                     ),
                   ),
                 ),
@@ -112,10 +117,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 selected: _showHidden,
                 onChanged: (v) => setState(() => _showHidden = v),
                 segments: [
-                  SoSegment(value: false, label: 'Đang bán · $activeCount'),
+                  SoSegment(
+                    value: false,
+                    label: context.l10n.productsActiveCount(activeCount),
+                  ),
                   SoSegment(
                     value: true,
-                    label: 'Đã ẩn · ${products.length - activeCount}',
+                    label: context.l10n.productsHiddenCount(
+                      products.length - activeCount,
+                    ),
                   ),
                 ],
               ),
@@ -137,7 +147,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ),
           AsyncError(:final error) => SliverToBoxAdapter(
             child: SoEmptyState.error(
-              title: 'Không tải được sản phẩm',
+              title: context.l10n.productLoadFailed,
               message: AsyncValueView.errorMessage(error),
               onAction: () => ref.invalidate(productsListProvider),
             ),
@@ -183,10 +193,21 @@ class _StickyBar extends StatelessWidget implements PreferredSizeWidget {
   );
 }
 
-const _mockBanner = Padding(
-  padding: EdgeInsets.fromLTRB(SoSpace.screen, SoSpace.s8, SoSpace.screen, 0),
-  child: SoMockBanner(message: 'Danh sách sản phẩm đang là dữ liệu mẫu.'),
-);
+/// Dải "Dữ liệu mẫu" của M-30 (widget để chữ theo ngôn ngữ đang dùng).
+class _MockBanner extends StatelessWidget {
+  const _MockBanner();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      SoSpace.screen,
+      SoSpace.s8,
+      SoSpace.screen,
+      0,
+    ),
+    child: SoMockBanner(message: context.l10n.productsMockNote),
+  );
+}
 
 class _ProductList extends StatelessWidget {
   const _ProductList({
@@ -210,24 +231,24 @@ class _ProductList extends StatelessWidget {
     if (products.isEmpty) {
       return SliverList.list(
         children: [
-          if (mockBanner) _mockBanner,
+          if (mockBanner) const _MockBanner(),
           if (searching)
-            const SoEmptyState(
+            SoEmptyState(
               icon: LucideIcons.searchX,
-              title: 'Không tìm thấy sản phẩm',
-              message: 'Thử tên khác hoặc một phần mã SKU.',
+              title: context.l10n.productsNoMatch,
+              message: context.l10n.productsNoMatchHint,
             )
           else if (showHidden)
-            const SoEmptyState(
+            SoEmptyState(
               icon: LucideIcons.box,
-              title: 'Không có sản phẩm nào đang ẩn',
+              title: context.l10n.productsNoHidden,
             )
           else
             SoEmptyState(
               icon: LucideIcons.box,
-              title: 'Chưa có sản phẩm',
-              message: 'Thêm sản phẩm đầu tiên để bán trên các sàn.',
-              actionLabel: 'Thêm sản phẩm',
+              title: context.l10n.productsEmpty,
+              message: context.l10n.productsEmptyHint,
+              actionLabel: context.l10n.productsAdd,
               onAction: () => context.push(Routes.merchantProductCreate),
             ),
         ],
@@ -235,7 +256,7 @@ class _ProductList extends StatelessWidget {
     }
     return SliverList.list(
       children: [
-        if (mockBanner) _mockBanner,
+        if (mockBanner) const _MockBanner(),
         const SizedBox(height: SoSpace.s12),
         // Một thẻ trắng bo lg cách lề 16; đường chia thụt vào 16 (như M-20).
         Container(
@@ -332,7 +353,10 @@ class _ProductRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (p.minPrice != null) ...[
-                    Text('từ', style: context.textTheme.bodySmall),
+                    Text(
+                      context.l10n.priceFromShort,
+                      style: context.textTheme.bodySmall,
+                    ),
                     Text(
                       Formatters.vnd(p.minPrice),
                       style: context.soText.money,

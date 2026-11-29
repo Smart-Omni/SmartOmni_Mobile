@@ -10,6 +10,7 @@ import '../../../core/utils/validators.dart';
 import '../../account/presentation/account_widgets.dart';
 import '../domain/product.dart';
 import 'products_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-32 Tạo sản phẩm mới kèm 1 SKU (POST /api/products), DESIGN.md mục 8b.
 /// Nhiều SKU, ảnh, link sàn: "Sắp có" (USER_FLOWS F-S3 bước 4).
@@ -79,14 +80,14 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
           );
       ref.invalidate(productsListProvider);
       if (!mounted) return;
-      showSoToast(context, 'Đã tạo sản phẩm');
+      showSoToast(context, context.l10n.productCreated);
       // Mở chi tiết sản phẩm mới; quay lại thì M-30 đã tải lại.
       context.pushReplacement(Routes.merchantProductDetail(created.id));
     } catch (e) {
       if (!mounted) return;
       final message = e is ApiException
           ? e.message
-          : 'Kiểm tra kết nối mạng rồi thử lại.';
+          : context.l10n.errCheckConnection;
       // Vượt hạn mức SKU của gói là lỗi cả form, không phải lỗi ô Mã SKU
       // (dù message có chữ "SKU").
       final skuLimit = e is ApiException && e.code == 'SKU_LIMIT_EXCEEDED';
@@ -107,19 +108,19 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
     final discard = await showSoBottomSheet<bool>(
       context: context,
       builder: (sheetContext) => SoBottomSheet(
-        title: 'Bỏ sản phẩm đang nhập?',
+        title: sheetContext.l10n.productDiscardTitle,
         secondary: SoButton.secondary(
           key: const Key('discard_cancel'),
-          label: 'Tiếp tục nhập',
+          label: sheetContext.l10n.productKeepEditing,
           onPressed: () => Navigator.pop(sheetContext, false),
         ),
         primary: SoButton.danger(
           key: const Key('discard_confirm'),
-          label: 'Bỏ',
+          label: sheetContext.l10n.productDiscard,
           onPressed: () => Navigator.pop(sheetContext, true),
         ),
         child: Text(
-          'Những gì bạn đã nhập sẽ không được lưu.',
+          sheetContext.l10n.productDiscardMessage,
           // context của sheet: màn tạo có thể đã đóng khi sheet còn đang đóng.
           style: sheetContext.textTheme.bodyMedium,
         ),
@@ -140,17 +141,17 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
       child: Form(
         key: _formKey,
         child: SoScaffold(
-          appBar: const SoAppBar(title: 'Sản phẩm mới', close: true),
+          appBar: SoAppBar(title: context.l10n.productNewTitle, close: true),
           bottomBar: SoActionBar(
             // Hủy đi qua PopScope: form có dữ liệu thì hỏi trước khi bỏ.
             secondary: SoButton.secondary(
               key: const Key('product_create_cancel'),
-              label: 'Hủy',
+              label: context.l10n.cancel,
               onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
             ),
             primary: SoButton(
               key: const Key('product_create_submit'),
-              label: 'Lưu sản phẩm',
+              label: context.l10n.productSave,
               loading: _busy,
               onPressed: _submit,
             ),
@@ -168,7 +169,7 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
                       SoBanner(
                         key: const Key('product_create_error'),
                         tone: SoBannerTone.danger,
-                        title: 'Chưa tạo được sản phẩm',
+                        title: context.l10n.productCreateFailed,
                         message: _formError,
                       ),
                       const SizedBox(height: SoSpace.s16),
@@ -177,16 +178,18 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
                       children: [
                         SoTextField(
                           key: const Key('product_name'),
-                          label: 'Tên sản phẩm *',
+                          label: context.l10n.productNameLabel,
                           controller: _name,
-                          hint: 'Vd: Áo thun cổ tròn',
+                          hint: context.l10n.productNameHint,
                           textInputAction: TextInputAction.next,
-                          validator: (v) =>
-                              Validators.required(v, field: 'Tên sản phẩm'),
+                          validator: (v) => Validators.required(
+                            v,
+                            field: context.l10n.productNameField,
+                          ),
                         ),
                         SoTextField(
                           key: const Key('product_desc'),
-                          label: 'Mô tả',
+                          label: context.l10n.productDescription,
                           controller: _desc,
                           maxLines: 3,
                           keyboardType: TextInputType.multiline,
@@ -195,7 +198,7 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
                     ),
                     const GroupTitle('SKU'),
                     Text(
-                      'Nhiều SKU, ảnh, link sàn · Sắp có',
+                      context.l10n.productMoreSkusSoon,
                       style: context.textTheme.bodySmall?.copyWith(
                         color: c.ink2,
                       ),
@@ -205,36 +208,40 @@ class _ProductCreateScreenState extends ConsumerState<ProductCreateScreen> {
                       children: [
                         SoTextField(
                           key: const Key('sku_code'),
-                          label: 'Mã SKU *',
+                          label: context.l10n.productSkuLabel,
                           controller: _skuCode,
                           hint: 'AT-001-M',
-                          helper: 'Chữ in hoa, số và dấu -, không có dấu cách.',
+                          helper: context.l10n.productSkuHelp,
                           mono: true,
                           errorText: _skuError,
                           inputFormatters: skuCodeFormatters,
                           textInputAction: TextInputAction.next,
-                          validator: (v) =>
-                              Validators.required(v, field: 'Mã SKU'),
+                          validator: (v) => Validators.required(
+                            v,
+                            field: context.l10n.productSkuField,
+                          ),
                         ),
                         SoTextField(
                           key: const Key('sku_variant'),
-                          label: 'Phân loại',
+                          label: context.l10n.productVariant,
                           controller: _variant,
-                          hint: 'Vd: Đen / M',
+                          hint: context.l10n.productVariantHint,
                           textInputAction: TextInputAction.next,
                         ),
                         SoTextField(
                           key: const Key('sku_price'),
-                          label: 'Giá bán *',
+                          label: context.l10n.productPriceLabel,
                           controller: _price,
-                          hint: 'Vd: 159.000',
+                          hint: context.l10n.exampleHint('159.000'),
                           keyboardType: TextInputType.number,
                           inputFormatters: const [VndInputFormatter()],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _submit(),
                           suffixText: '₫',
-                          validator: (v) =>
-                              Validators.positiveVnd(v, field: 'Giá bán'),
+                          validator: (v) => Validators.positiveVnd(
+                            v,
+                            field: context.l10n.productPriceField,
+                          ),
                         ),
                       ],
                     ),

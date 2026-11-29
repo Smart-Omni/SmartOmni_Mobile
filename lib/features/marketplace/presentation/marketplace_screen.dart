@@ -54,7 +54,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
     final connections = async.value;
 
     return SoScaffold(
-      appBar: const SoAppBar(title: 'Kết nối sàn'),
+      appBar: SoAppBar(title: context.l10n.connectMarketplace),
       scrollable: connections != null || async.hasError,
       slivers: [
         SliverPadding(
@@ -65,9 +65,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                     // Banner chỉ khi cả màn là mẫu. BE thật: phần chưa có
                     // API (tự nhập TikTok) gắn "Sắp có" ngay tại chỗ.
                     if (!connectRemote) ...[
-                      const SoMockBanner(
-                        message: 'Kết nối sàn đang là dữ liệu mẫu.',
-                      ),
+                      SoMockBanner(message: context.l10n.mktMockNote),
                       const SizedBox(height: SoSpace.s16),
                     ],
                     if (done != null) ...[
@@ -86,7 +84,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               : async.hasError
               ? SliverToBoxAdapter(
                   child: SoEmptyState.error(
-                    title: 'Không tải được kết nối sàn',
+                    title: context.l10n.mktLoadFailed,
                     message: async.error is ApiException
                         ? (async.error! as ApiException).message
                         : null,
@@ -104,9 +102,10 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
 extension ConnectionStatusUi on ConnectionStatus? {
   /// `null` = sàn chưa có kết nối nào.
   (String, SoStatus) get tag => switch (this) {
-    ConnectionStatus.connected => ('Đã kết nối', SoStatus.success),
-    ConnectionStatus.error => ('Lỗi kết nối', SoStatus.danger),
-    ConnectionStatus.disconnected || null => ('Chưa kết nối', SoStatus.neutral),
+    ConnectionStatus.connected => (appL10n.mktConnected, SoStatus.success),
+    ConnectionStatus.error => (appL10n.mktError, SoStatus.danger),
+    ConnectionStatus.disconnected ||
+    null => (appL10n.notConnected, SoStatus.neutral),
   };
 }
 
@@ -141,7 +140,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
       if (mounted) {
         showSoToast(
           context,
-          e is ApiException ? e.message : 'Kiểm tra kết nối mạng rồi thử lại.',
+          e is ApiException ? e.message : context.l10n.errCheckConnection,
         );
       }
     } finally {
@@ -153,7 +152,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
     () => ref
         .read(marketplaceRepositoryProvider)
         .setAutoImport(_platform, enabled: enabled),
-    enabled ? 'Đã bật tự nhập sản phẩm & đơn' : 'Đã tắt tự nhập sản phẩm & đơn',
+    enabled ? context.l10n.mktAutoImportOn : context.l10n.mktAutoImportOff,
   );
 
   Future<void> _disconnect() async {
@@ -161,19 +160,19 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
     final ok = await showSoBottomSheet<bool>(
       context: context,
       builder: (sheetContext) => SoBottomSheet(
-        title: 'Ngắt kết nối $label?',
+        title: sheetContext.l10n.mktDisconnectTitle(label),
         secondary: SoButton.secondary(
           key: const Key('disconnect_cancel'),
-          label: 'Hủy',
+          label: sheetContext.l10n.cancel,
           onPressed: () => Navigator.pop(sheetContext, false),
         ),
         primary: SoButton.danger(
           key: const Key('disconnect_confirm'),
-          label: 'Ngắt kết nối',
+          label: sheetContext.l10n.mktDisconnect,
           onPressed: () => Navigator.pop(sheetContext, true),
         ),
         child: Text(
-          'Đơn, sản phẩm và tồn kho sẽ ngừng đồng bộ với shop này.',
+          sheetContext.l10n.mktDisconnectMessage,
           style: sheetContext.textTheme.bodyMedium,
         ),
       ),
@@ -181,7 +180,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
     if (!(ok ?? false) || !mounted) return;
     await _run(
       () => ref.read(marketplaceRepositoryProvider).disconnect(_platform),
-      'Đã ngắt kết nối $label',
+      context.l10n.mktDisconnected(label),
     );
   }
 
@@ -239,7 +238,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
           if (!active || conn == null) ...[
             const SizedBox(height: SoSpace.s8),
             Text(
-              'Kết nối để nhập đơn và sản phẩm từ ${_platform.label}.',
+              context.l10n.mktConnectHint(_platform.label),
               style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
             ),
             if (canManage) ...[
@@ -248,7 +247,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
                 alignment: Alignment.centerLeft,
                 child: _connectButton(
                   key: Key('connect_$name'),
-                  label: 'Kết nối',
+                  label: context.l10n.mktConnect,
                 ),
               ),
             ],
@@ -271,7 +270,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
             ),
             const SizedBox(height: SoSpace.s4),
             _InfoRow(
-              label: 'Đồng bộ lần cuối',
+              label: context.l10n.mktLastSync,
               value: Text(
                 Formatters.dateTime(conn.lastSyncedAt),
                 style: context.textTheme.bodySmall?.copyWith(color: c.ink),
@@ -293,7 +292,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
                 const SizedBox(height: SoSpace.s12),
                 SoButton.secondary(
                   key: Key('disconnect_$name'),
-                  label: 'Ngắt kết nối',
+                  label: context.l10n.mktDisconnect,
                   size: SoButtonSize.small,
                   expand: true,
                   onPressed: _busy ? null : _disconnect,
@@ -304,8 +303,8 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
               SoBanner(
                 key: Key('platform_error_$name'),
                 tone: SoBannerTone.danger,
-                title: 'Mất kết nối với ${_platform.label}',
-                message: 'Đơn và tồn kho đang ngừng đồng bộ.',
+                title: context.l10n.mktLostConnection(_platform.label),
+                message: context.l10n.mktLostConnectionMessage,
               ),
               if (canManage) ...[
                 const SizedBox(height: SoSpace.s12),
@@ -314,7 +313,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
                     Expanded(
                       child: SoButton.secondary(
                         key: Key('disconnect_$name'),
-                        label: 'Ngắt kết nối',
+                        label: context.l10n.mktDisconnect,
                         size: SoButtonSize.small,
                         onPressed: _busy ? null : _disconnect,
                       ),
@@ -324,7 +323,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
                       flex: 2,
                       child: _connectButton(
                         key: Key('reconnect_$name'),
-                        label: 'Kết nối lại',
+                        label: context.l10n.mktReconnect,
                       ),
                     ),
                   ],
@@ -357,7 +356,7 @@ class _AutoImportRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Tự nhập sản phẩm & đơn',
+              context.l10n.mktAutoImport,
               style: context.textTheme.bodyLarge,
             ),
           ),
@@ -385,11 +384,11 @@ class _AutoImportSoonRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Tự nhập sản phẩm & đơn',
+                    context.l10n.mktAutoImport,
                     style: context.textTheme.bodyLarge,
                   ),
                   Text(
-                    'Tự nhập sau khi kết nối',
+                    context.l10n.mktAutoImportAfterConnect,
                     style: context.textTheme.bodySmall?.copyWith(
                       color: context.soColors.ink2,
                     ),
@@ -398,7 +397,10 @@ class _AutoImportSoonRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: SoSpace.s12),
-            const SoStatusTag(label: 'Sắp có', status: SoStatus.neutral),
+            SoStatusTag(
+              label: context.l10n.comingSoon,
+              status: SoStatus.neutral,
+            ),
           ],
         ),
       ),
@@ -477,23 +479,28 @@ class _OAuthSheetState extends ConsumerState<_OAuthSheet> {
     final c = context.soColors;
     final label = _platform.label;
     final steps = [
-      'Mở $label và đăng nhập tài khoản người bán.',
-      'Đồng ý cho SmartOmni đọc dữ liệu của shop.',
-      'Quay về SmartOmni, kết nối tự hoàn tất.',
+      context.l10n.mktStepOpen(label),
+      context.l10n.mktStepAllow,
+      context.l10n.mktStepReturn,
     ];
-    const scopes = ['Đơn hàng', 'Sản phẩm', 'Tồn kho', 'Tin nhắn'];
+    final scopes = [
+      context.l10n.mktScopeOrders,
+      context.l10n.mktScopeProducts,
+      context.l10n.mktScopeInventory,
+      context.l10n.mktScopeMessages,
+    ];
 
     return SoBottomSheet(
       key: const Key('oauth_sheet'),
-      title: 'Kết nối $label',
+      title: context.l10n.mktConnectTitle(label),
       secondary: SoButton.secondary(
         key: const Key('oauth_cancel'),
-        label: 'Hủy',
+        label: context.l10n.cancel,
         onPressed: _busy ? null : () => Navigator.pop(context),
       ),
       primary: SoButton(
         key: const Key('oauth_open'),
-        label: 'Mở $label',
+        label: context.l10n.mktOpen(label),
         loading: _busy,
         onPressed: _open,
       ),
@@ -504,7 +511,7 @@ class _OAuthSheetState extends ConsumerState<_OAuthSheet> {
             SoBanner(
               key: const Key('oauth_error'),
               tone: SoBannerTone.danger,
-              title: 'Chưa mở được trang của $label',
+              title: context.l10n.mktOpenFailed(label),
               message: _error,
             ),
             const SizedBox(height: SoSpace.s16),
@@ -538,7 +545,7 @@ class _OAuthSheetState extends ConsumerState<_OAuthSheet> {
           ],
           const SizedBox(height: SoSpace.s16),
           Text(
-            'SmartOmni sẽ đọc',
+            context.l10n.mktWillRead,
             style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
           ),
           const SizedBox(height: SoSpace.s8),
@@ -650,7 +657,7 @@ class _DoneCard extends ConsumerWidget {
           const SizedBox(height: SoSpace.s16),
           SoButton.secondary(
             key: const Key('oauth_done_close'),
-            label: 'Xong',
+            label: context.l10n.done,
             expand: true,
             onPressed: () => ref.read(oauthDoneProvider.notifier).dismiss(),
           ),

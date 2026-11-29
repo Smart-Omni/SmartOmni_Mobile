@@ -9,6 +9,7 @@ import '../../../core/utils/validators.dart';
 import '../../account/presentation/account_widgets.dart';
 import '../domain/staff.dart';
 import 'staff_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// T-20 Quản lý nhân viên (chỉ Tenant Admin, chặn ở `resolveRedirect`).
 ///
@@ -33,29 +34,28 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
       context: context,
       builder: (sheetContext) => SoBottomSheet(
         title: lock
-            ? 'Khóa tài khoản ${m.displayName}?'
-            : 'Mở khóa ${m.displayName}?',
+            ? sheetContext.l10n.staffLockTitle(m.displayName)
+            : sheetContext.l10n.staffUnlockTitle(m.displayName),
         secondary: SoButton.secondary(
           key: const Key('staff_toggle_cancel'),
-          label: 'Hủy',
+          label: sheetContext.l10n.cancel,
           onPressed: () => Navigator.pop(sheetContext, false),
         ),
         primary: lock
             ? SoButton.danger(
                 key: const Key('staff_toggle_confirm'),
-                label: 'Khóa tài khoản',
+                label: sheetContext.l10n.staffLock,
                 onPressed: () => Navigator.pop(sheetContext, true),
               )
             : SoButton(
                 key: const Key('staff_toggle_confirm'),
-                label: 'Mở khóa',
+                label: sheetContext.l10n.staffUnlock,
                 onPressed: () => Navigator.pop(sheetContext, true),
               ),
         child: Text(
           lock
-              ? '${m.email} sẽ không đăng nhập được vào SmartOmni. Đơn và '
-                    'tin nhắn đã xử lý vẫn giữ nguyên.'
-              : '${m.email} đăng nhập lại được bằng mật khẩu cũ.',
+              ? sheetContext.l10n.staffLockMessage(m.email)
+              : sheetContext.l10n.staffUnlockMessage(m.email),
           style: sheetContext.textTheme.bodyMedium,
         ),
       ),
@@ -69,17 +69,21 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
       if (mounted) {
         showSoToast(
           context,
-          lock ? 'Đã khóa ${m.displayName}' : 'Đã mở khóa ${m.displayName}',
+          lock
+              ? context.l10n.staffLocked(m.displayName)
+              : context.l10n.staffUnlocked(m.displayName),
         );
       }
     } catch (e) {
       if (mounted) {
         final reason = e is ApiException
             ? e.message
-            : 'Kiểm tra kết nối mạng rồi thử lại.';
+            : context.l10n.errCheckConnection;
         showSoToast(
           context,
-          lock ? 'Chưa khóa được. $reason' : 'Chưa mở khóa được. $reason',
+          lock
+              ? context.l10n.staffLockFailed(reason)
+              : context.l10n.staffUnlockFailed(reason),
         );
       }
     } finally {
@@ -93,7 +97,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
       builder: (_) => const _AddStaffSheet(),
     );
     if (added != null && mounted) {
-      showSoToast(context, 'Đã thêm ${added.email}');
+      showSoToast(context, context.l10n.staffAdded(added.email));
     }
   }
 
@@ -104,11 +108,11 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
 
     return SoScaffold(
       scrollable: staff != null || async.hasError,
-      appBar: const SoAppBar(title: 'Nhân viên'),
+      appBar: SoAppBar(title: context.l10n.roleStaff),
       bottomBar: SoActionBar(
         primary: SoButton(
           key: const Key('staff_add'),
-          label: 'Thêm nhân viên',
+          label: context.l10n.staffAdd,
           icon: LucideIcons.userPlus,
           onPressed: staff == null ? null : _add,
         ),
@@ -119,9 +123,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           sliver: SliverList.list(
             children: [
               if (!ref.watch(staffUseRemoteProvider)) ...[
-                const SoMockBanner(
-                  message: 'Danh sách mẫu, backend chưa có API nhân viên.',
-                ),
+                SoMockBanner(message: context.l10n.staffMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
               if (staff != null)
@@ -129,8 +131,8 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               else if (async.hasError && !async.isLoading)
                 SoEmptyState.error(
                   key: const Key('staff_error'),
-                  title: 'Không tải được danh sách nhân viên',
-                  message: 'Kiểm tra kết nối mạng rồi thử lại.',
+                  title: context.l10n.staffLoadFailed,
+                  message: context.l10n.errCheckConnection,
                   onAction: () => ref.invalidate(staffListProvider),
                 )
               else
@@ -158,12 +160,11 @@ class _Body extends StatelessWidget {
       children: [
         if (owners.isNotEmpty)
           SoListGroup(children: [for (final m in owners) _StaffRow(member: m)]),
-        GroupTitle('Nhân viên · ${staff.length}'),
+        GroupTitle(context.l10n.staffCount(staff.length)),
         if (staff.isEmpty)
           Text(
             key: const Key('staff_empty'),
-            'Chưa có nhân viên. Bấm Thêm nhân viên để mời người cùng xử lý '
-            'đơn.',
+            context.l10n.staffEmpty,
             style: context.textTheme.bodyMedium?.copyWith(
               color: context.soColors.ink2,
             ),
@@ -196,10 +197,13 @@ class _StaffRow extends StatelessWidget {
     final m = member;
     final c = context.soColors;
     final tag = m.isOwner
-        ? const SoStatusTag(label: 'Bạn', status: SoStatus.brand)
+        ? SoStatusTag(label: context.l10n.you, status: SoStatus.brand)
         : m.active
-        ? const SoStatusTag(label: 'Đang hoạt động', status: SoStatus.success)
-        : const SoStatusTag(label: 'Đã khóa', status: SoStatus.neutral);
+        ? SoStatusTag(label: context.l10n.staffActive, status: SoStatus.success)
+        : SoStatusTag(
+            label: context.l10n.staffLockedStatus,
+            status: SoStatus.neutral,
+          );
     return SoListRow(
       key: Key('staff_${m.id}'),
       title: m.displayName,
@@ -270,14 +274,14 @@ class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
       if (mounted) Navigator.pop(context, added);
     } on DuplicateStaffEmailException {
       if (mounted) {
-        setState(() => _emailError = 'Email này đã có trong cửa hàng');
+        setState(() => _emailError = context.l10n.staffEmailTaken);
       }
     } catch (e) {
       if (mounted) {
         setState(
           () => _error = e is ApiException
               ? e.message
-              : 'Kiểm tra kết nối mạng rồi thử lại.',
+              : context.l10n.errCheckConnection,
         );
       }
     } finally {
@@ -290,15 +294,15 @@ class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
     return Form(
       key: _formKey,
       child: SoBottomSheet(
-        title: 'Thêm nhân viên',
+        title: context.l10n.staffAdd,
         secondary: SoButton.secondary(
           key: const Key('staff_add_cancel'),
-          label: 'Hủy',
+          label: context.l10n.cancel,
           onPressed: _busy ? null : () => Navigator.pop(context),
         ),
         primary: SoButton(
           key: const Key('staff_add_submit'),
-          label: 'Thêm nhân viên',
+          label: context.l10n.staffAdd,
           loading: _busy,
           onPressed: _submit,
         ),
@@ -309,19 +313,20 @@ class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
               SoBanner(
                 key: const Key('staff_add_error'),
                 tone: SoBannerTone.danger,
-                title: 'Chưa thêm được nhân viên',
+                title: context.l10n.staffAddFailed,
                 message: _error,
               ),
               const SizedBox(height: SoSpace.s16),
             ],
             SoTextField(
               key: const Key('staff_name'),
-              label: 'Họ tên',
+              label: context.l10n.registerFullName,
               controller: _name,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
               inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              validator: (v) => Validators.required(v, field: 'Họ tên'),
+              validator: (v) =>
+                  Validators.required(v, field: context.l10n.registerFullName),
             ),
             const SizedBox(height: SoSpace.s16),
             SoTextField(
@@ -340,8 +345,8 @@ class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
             const SizedBox(height: SoSpace.s16),
             SoTextField(
               key: const Key('staff_password'),
-              label: 'Mật khẩu tạm',
-              helper: 'Từ 6 đến 100 ký tự',
+              label: context.l10n.staffTempPassword,
+              helper: context.l10n.staffTempPasswordHelp,
               controller: _password,
               obscureText: _obscure,
               textInputAction: TextInputAction.done,
@@ -349,7 +354,9 @@ class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
               validator: Validators.newPassword,
               suffix: IconButton(
                 key: const Key('staff_password_toggle'),
-                tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                tooltip: _obscure
+                    ? context.l10n.passwordShow
+                    : context.l10n.passwordHide,
                 icon: Icon(
                   _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
                   color: context.soColors.ink2,
@@ -358,11 +365,10 @@ class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
               ),
             ),
             const SizedBox(height: SoSpace.s16),
-            const SoBanner(
+            SoBanner(
               tone: SoBannerTone.info,
-              title: 'Gửi thông tin đăng nhập',
-              message:
-                  'Gửi email và mật khẩu tạm cho nhân viên để họ đăng nhập.',
+              title: context.l10n.staffSendCredentials,
+              message: context.l10n.staffSendCredentialsHelp,
             ),
           ],
         ),

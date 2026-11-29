@@ -7,6 +7,7 @@ import '../../../app/router/routes.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
+import '../../../l10n/l10n.dart';
 import '../../account/presentation/account_widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../inbox/presentation/inbox_providers.dart';
@@ -23,65 +24,67 @@ class MerchantMoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(currentRoleProvider) == UserRole.tenantAdmin;
     return SoScaffold(
-      appBar: const SoAppBar.root(title: 'Thêm'),
+      appBar: SoAppBar.root(title: context.l10n.moreTitle),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
           sliver: SliverList.list(
             children: [
               const ProfileCard(),
-              const GroupTitle('Công cụ'),
+              GroupTitle(context.l10n.moreTools),
               SoListGroup(
                 children: [
                   SoListRow(
                     key: const Key('menu_ai'),
                     icon: LucideIcons.chartLine,
-                    title: 'Dự báo nhu cầu',
-                    subtitle: 'Dự kiến bán 7 ngày tới theo SKU',
+                    title: context.l10n.aiForecastTitle,
+                    subtitle: context.l10n.moreForecastSubtitle,
                     trailing: const SoAiLabel(),
                     onTap: () => context.push(Routes.merchantAi),
                   ),
                   const _InboxRow(),
-                  const SoListRow(
+                  SoListRow(
                     icon: LucideIcons.undo2,
-                    title: 'Danh sách hoàn/trả',
+                    title: context.l10n.moreReturnsList,
                     comingSoon: true,
                   ),
                 ],
               ),
               if (isAdmin) ...[
-                const GroupTitle('Quản trị cửa hàng'),
+                GroupTitle(context.l10n.moreStoreAdmin),
                 SoListGroup(
                   children: [
                     const _MarketplaceRow(),
                     SoListRow(
                       key: const Key('menu_staff'),
                       icon: LucideIcons.users,
-                      title: 'Quản lý nhân viên',
+                      title: context.l10n.moreStaff,
                       onTap: () => context.push(Routes.merchantStaff),
                     ),
                     SoListRow(
                       key: const Key('menu_loyalty_tiers'),
                       icon: LucideIcons.ticket,
-                      title: 'Mốc hạng theo sàn',
-                      subtitle: 'Điểm và % voucher cho từng sàn',
+                      title: context.l10n.tiersTitle,
+                      subtitle: context.l10n.moreTiersSubtitle,
                       onTap: () => context.push(Routes.merchantLoyaltyTiers),
                     ),
                     SoListRow(
                       key: const Key('menu_subscription'),
                       icon: LucideIcons.badgeCheck,
-                      title: 'Gói dịch vụ',
+                      title: context.l10n.moreSubscription,
                       onTap: () => context.push(Routes.merchantSubscription),
                     ),
                     SoListRow(
                       key: const Key('menu_support'),
                       icon: LucideIcons.lifeBuoy,
-                      title: 'Yêu cầu hỗ trợ',
+                      title: context.l10n.moreSupport,
                       onTap: () => context.push(Routes.merchantSupport),
                     ),
                   ],
                 ),
               ],
+              GroupTitle(context.l10n.settingsGroup),
+              const SoListGroup(children: [LanguageRow()]),
               const SizedBox(height: SoSpace.group),
               const SoListGroup(children: [LogoutRow()]),
             ],
@@ -103,8 +106,8 @@ class _InboxRow extends ConsumerWidget {
     return SoListRow(
       key: const Key('menu_inbox'),
       icon: LucideIcons.messagesSquare,
-      title: 'Hộp thư CSKH',
-      subtitle: 'Tin nhắn Shopee và TikTok Shop',
+      title: context.l10n.moreInbox,
+      subtitle: context.l10n.moreInboxSubtitle,
       onTap: () => context.push(Routes.merchantInbox),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -113,7 +116,7 @@ class _InboxRow extends ConsumerWidget {
             Text(
               '$unread',
               key: const Key('menu_inbox_unread'),
-              semanticsLabel: '$unread chưa đọc',
+              semanticsLabel: context.l10n.moreUnread(unread),
               style: context.textTheme.bodySmall?.copyWith(
                 color: c.ink2,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -155,7 +158,10 @@ class _MarketplaceRow extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Kết nối sàn', style: context.textTheme.titleMedium),
+                    Text(
+                      context.l10n.connectMarketplace,
+                      style: context.textTheme.titleMedium,
+                    ),
                     const SizedBox(height: SoSpace.s8),
                     switch (connections) {
                       AsyncData(:final value) => Column(
@@ -174,7 +180,7 @@ class _MarketplaceRow extends ConsumerWidget {
                         ],
                       ),
                       AsyncError() => Text(
-                        'Không tải được trạng thái',
+                        context.l10n.moreStatusLoadFailed,
                         style: context.textTheme.bodySmall,
                       ),
                       _ => const SoSkeleton(width: 160, height: 16),

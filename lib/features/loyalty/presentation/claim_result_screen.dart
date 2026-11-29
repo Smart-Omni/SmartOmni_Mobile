@@ -107,7 +107,7 @@ class ClaimResultScreen extends StatelessWidget {
     final result = outcome?.result;
     final failure = outcome?.failure;
     return SoScaffold(
-      appBar: const SoAppBar(title: 'Kết quả claim'),
+      appBar: SoAppBar(title: context.l10n.claimResultTitle),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
@@ -119,8 +119,8 @@ class ClaimResultScreen extends StatelessWidget {
                 ..._failure(context, failure)
               else
                 SoEmptyState(
-                  title: 'Không có kết quả claim',
-                  actionLabel: 'Về Claim đơn',
+                  title: context.l10n.claimNoResult,
+                  actionLabel: context.l10n.claimBack,
                   onAction: () => context.go(Routes.customerClaim),
                 ),
             ],
@@ -142,7 +142,7 @@ class ClaimResultScreen extends StatelessWidget {
       const SizedBox(height: SoSpace.s16),
       SoButton(
         key: const Key('claim_edit'),
-        label: 'Sửa mã đơn',
+        label: context.l10n.claimEditCode,
         expand: true,
         onPressed: () => context.pop(ClaimNext.edit),
       ),
@@ -185,7 +185,7 @@ class _SuccessCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '+${Formatters.number(r.points)} điểm',
+                      context.l10n.pointsPlus(Formatters.number(r.points)),
                       style: context.soText.metricSm,
                     ),
                     Text(
@@ -200,11 +200,14 @@ class _SuccessCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: SoSpace.s16),
-          _Row(label: 'Mã đơn', value: SoCodeTag(r.orderCode)),
+          _Row(
+            label: context.l10n.claimCodeField,
+            value: SoCodeTag(r.orderCode),
+          ),
           if (r.amountPaid case final paid?) ...[
             const SizedBox(height: SoSpace.s8),
             _Row(
-              label: 'Đã thanh toán',
+              label: context.l10n.claimAmountPaid,
               value: Text(Formatters.vnd(paid), style: context.soText.money),
             ),
           ],
@@ -214,7 +217,7 @@ class _SuccessCard extends StatelessWidget {
           )) ...[
             const SizedBox(height: SoSpace.s8),
             _Row(
-              label: 'Điểm',
+              label: context.l10n.claimPoints,
               value: Text(
                 '${Formatters.number(before)} → ${Formatters.number(after)}',
                 key: const Key('claim_points_change'),
@@ -243,7 +246,10 @@ class _SuccessCard extends StatelessWidget {
                     color: c.muted,
                   ),
                   SoTierBadge(tier: r.tierAfter!),
-                  Text('Bạn đã lên hạng', style: context.textTheme.titleMedium),
+                  Text(
+                    context.l10n.claimTierUp,
+                    style: context.textTheme.titleMedium,
+                  ),
                 ],
               ),
             ),
@@ -254,7 +260,7 @@ class _SuccessCard extends StatelessWidget {
               Expanded(
                 child: SoButton.secondary(
                   key: const Key('claim_another'),
-                  label: 'Claim đơn khác',
+                  label: context.l10n.claimAnother,
                   onPressed: () => context.pop(ClaimNext.another),
                 ),
               ),
@@ -262,7 +268,7 @@ class _SuccessCard extends StatelessWidget {
               Expanded(
                 child: SoButton(
                   key: const Key('claim_view_tier'),
-                  label: 'Xem hạng',
+                  label: context.l10n.claimViewTier,
                   onPressed: () => context.go(Routes.customerLoyalty),
                 ),
               ),

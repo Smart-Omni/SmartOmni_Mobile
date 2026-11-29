@@ -63,7 +63,7 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
         _busy = false;
         _error = e is ApiException
             ? e.message
-            : 'Kiểm tra kết nối mạng rồi thử lại.';
+            : context.l10n.errCheckConnection;
       });
     }
   }
@@ -88,14 +88,14 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
     final changed = picked != null && picked.id != widget.conversation.orderId;
 
     return SoBottomSheet(
-      title: 'Gắn đơn vào hội thoại',
+      title: context.l10n.inboxAttachTitle,
       secondary: SoButton.secondary(
         label: context.l10n.cancel,
         onPressed: _busy ? null : () => Navigator.of(context).pop(),
       ),
       primary: SoButton(
         key: const Key('attach_submit'),
-        label: 'Gắn đơn',
+        label: context.l10n.inboxAttach,
         loading: _busy,
         onPressed: changed ? () => _submit(picked) : null,
       ),
@@ -106,15 +106,17 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
             SoBanner(
               key: const Key('attach_error'),
               tone: SoBannerTone.danger,
-              title: 'Chưa gắn được đơn',
+              title: context.l10n.inboxAttachFailed,
               message: _error,
             ),
             const SizedBox(height: SoSpace.s16),
           ],
           SoTextField(
             key: const Key('attach_code'),
-            label: 'Mã đơn',
-            hint: 'Nhập mã đơn ${widget.conversation.platform.label}',
+            label: context.l10n.claimCodeField,
+            hint: context.l10n.inboxAttachHint(
+              widget.conversation.platform.label,
+            ),
             controller: _code,
             mono: true,
             textInputAction: TextInputAction.search,
@@ -136,8 +138,10 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
                     padding: SoSpace.card,
                     child: Text(
                       candidates.isEmpty
-                          ? 'Chưa có đơn ${widget.conversation.platform.label} nào.'
-                          : 'Không có đơn khớp mã này.',
+                          ? context.l10n.inboxAttachNoOrders(
+                              widget.conversation.platform.label,
+                            )
+                          : context.l10n.inboxAttachNoMatch,
                       key: const Key('attach_empty'),
                       style: context.textTheme.bodyMedium,
                     ),
@@ -169,7 +173,7 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
                     ),
                   ),
                   AsyncError(:final error) => SoEmptyState.error(
-                    title: 'Không tải được danh sách đơn',
+                    title: context.l10n.inboxAttachLoadFailed,
                     message: AsyncValueView.errorMessage(error),
                     onAction: () => ref.invalidate(inboxOrdersProvider),
                   ),

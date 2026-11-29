@@ -1,5 +1,6 @@
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_response.dart';
+import '../../../l10n/l10n.dart';
 
 /// Kỳ M-10 Admin cho chọn. BE (`SalesInsightsService`, `ae83b09`) nhận
 /// 7/30/60/90/180/365/730/1095; app chỉ mở 3 kỳ.
@@ -12,7 +13,7 @@ enum InsightsPeriod {
 
   final int days;
 
-  String get label => '$days ngày';
+  String get label => appL10n.periodDays(days);
 }
 
 /// `GET /api/v1/ai/insights/sales` (record `SalesInsightsResponse`, camelCase).

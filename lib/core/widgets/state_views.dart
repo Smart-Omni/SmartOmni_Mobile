@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../network/api_exception.dart';
+import '../../l10n/l10n.dart';
 
 /// Hiển thị [AsyncValue] theo 3 trạng thái: đang tải / lỗi / có dữ liệu.
 ///
@@ -35,7 +36,7 @@ class AsyncValueView<T> extends StatelessWidget {
   }
 
   static String errorMessage(Object error) =>
-      error is ApiException ? error.message : 'Đã có lỗi xảy ra: $error';
+      error is ApiException ? error.message : appL10n.errGenericDetail(error);
 }
 
 class LoadingView extends StatelessWidget {
@@ -72,7 +73,7 @@ class ErrorView extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Thử lại'),
+                label: Text(context.l10n.retry),
               ),
             ],
           ],
@@ -129,7 +130,7 @@ class MockDataBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              note ?? 'Dữ liệu mẫu - backend chưa có API cho chức năng này.',
+              note ?? context.l10n.mockDataFeatureNote,
               style: TextStyle(color: scheme.onTertiaryContainer, fontSize: 12),
             ),
           ),
