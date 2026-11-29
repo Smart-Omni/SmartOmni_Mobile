@@ -874,5 +874,225 @@
       "date": {},
       "days": {}
     }
-  }
+  },
+  "claimTitle": "Claim đơn",
+  "claimMockHint": "Thử: 240920SHOP01 (Shopee, hợp lệ), 241008SHOP02 (chưa đủ 15 ngày), 241012SHOP03 (chưa hoàn tất).",
+  "claimConditions": "Điều kiện",
+  "claimBuyOnMarketplace": "Mua trên sàn",
+  "claimOrderCode": "Mã đơn hàng",
+  "claimScanSoon": "Quét mã sắp có, hãy nhập mã đơn.",
+  "claimCodeHelp": "Xem ở mục Đơn mua của app sàn.",
+  "claimCodeField": "Mã đơn",
+  "claimScan": "Quét mã đơn",
+  "claimSubmit": "Claim điểm",
+  "claimLockedUntil": "Tạm khóa claim tới {value}.",
+  "@claimLockedUntil": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "claimCond1Prefix": "Đơn đã ",
+  "claimCond1Bold": "hoàn tất",
+  "claimCond1Suffix": " trên sàn (bạn đã nhận hàng).",
+  "claimCond2Prefix": "Đã qua ",
+  "claimCond2Bold": "15 ngày",
+  "claimCond2Suffix": " kể từ ngày hoàn tất.",
+  "claimCond3": "Đơn chưa được claim ở cửa hàng này.",
+  "claimResultTitle": "Kết quả claim",
+  "claimNoResult": "Không có kết quả claim",
+  "claimBack": "Về Claim đơn",
+  "claimEditCode": "Sửa mã đơn",
+  "pointsPlus": "+{value} điểm",
+  "@pointsPlus": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "claimAmountPaid": "Đã thanh toán",
+  "claimPoints": "Điểm",
+  "claimTierUp": "Bạn đã lên hạng",
+  "claimAnother": "Claim đơn khác",
+  "claimViewTier": "Xem hạng",
+  "loyaltyTitle": "Điểm & hạng",
+  "loyaltyMockNote": "Điểm, mốc hạng và lịch sử là dữ liệu mẫu, backend chưa có API.",
+  "loyaltyMilestonesOf": "Mốc của {label}",
+  "@loyaltyMilestonesOf": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "loyaltyHistory": "Lịch sử điểm",
+  "loyaltyLoadFailed": "Không tải được điểm",
+  "loyaltyRule": "Cứ 1.000 ₫ đã thanh toán được 1 điểm, không tính phí ship và thuế. Nhận voucher không trừ điểm.",
+  "loyaltyPoints": "Điểm tích lũy",
+  "loyaltyNoMilestones": "Cửa hàng chưa đặt mốc cho sàn này.",
+  "loyaltyTopTier": "Bạn đã đạt mốc cao nhất ở {label}.",
+  "@loyaltyTopTier": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "loyaltyToNextPrefix": "Còn ",
+  "pointsCountText": "{value} điểm",
+  "@pointsCountText": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyToNextSuffix": " để lên {nextTier} ở {label}.",
+  "@loyaltyToNextSuffix": {
+    "placeholders": {
+      "nextTier": {},
+      "label": {}
+    }
+  },
+  "loyaltyProgressSemantics": "Tiến độ hạng {label}",
+  "@loyaltyProgressSemantics": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "loyaltyProgressValue": "{value} trên {value2} điểm",
+  "@loyaltyProgressValue": {
+    "placeholders": {
+      "value": {},
+      "value2": {}
+    }
+  },
+  "loyaltyPointsLeft": "Còn {value} điểm",
+  "@loyaltyPointsLeft": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyClaimVoucher": "Nhận voucher",
+  "loyaltyCreatingCode": "Đang tạo mã",
+  "loyaltyReceived": "Đã nhận",
+  "loyaltyCodeFailed": "Chưa tạo được mã",
+  "loyaltySoldOut": "Đã hết voucher",
+  "loyaltyMilestoneLine": "{value} điểm · giảm {value2}",
+  "@loyaltyMilestoneLine": {
+    "placeholders": {
+      "value": {},
+      "value2": {}
+    }
+  },
+  "copiedCode": "Đã sao chép {code}",
+  "@copiedCode": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "loyaltyComeBackLater": "Đang tạo mã, vui lòng quay lại sau ít phút.",
+  "reload": "Tải lại",
+  "loyaltyCodeFailedDefault": "Sàn chưa tạo được mã cho mốc này.",
+  "loyaltyReceivedVouchers": "Voucher đã nhận",
+  "collapse": "Thu gọn",
+  "seeAllCount": "Xem tất cả ({length})",
+  "@seeAllCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "processing": "Đang xử lý",
+  "discountOff": "Giảm {value}",
+  "@discountOff": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyClaimedOn": "Claim ngày {value}",
+  "@loyaltyClaimedOn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyNoHistory": "Chưa có lần tích điểm nào.",
+  "milestoneFallback": "Mốc",
+  "orderUnknownCode": "Đơn không rõ mã",
+  "orderInternalId": "Đơn #{orderId}",
+  "@orderInternalId": {
+    "placeholders": {
+      "orderId": {}
+    }
+  },
+  "tiersMockNote": "Mốc hạng và lô mã là dữ liệu mẫu.",
+  "tiersIntro": "Khách tích điểm chung một ví. Mỗi sàn có mốc và % voucher riêng; khách đạt mốc bấm \"Nhận voucher\", mỗi mốc một lần, không trừ điểm.",
+  "tiersNoShopTitle": "Chưa có sàn nào đang kết nối",
+  "tiersNoShopMessage": "Kết nối Shopee hoặc TikTok Shop để đặt mốc hạng.",
+  "tiersLoadFailed": "Không tải được mốc hạng",
+  "tiersSaved": "Đã lưu mốc {label}",
+  "@tiersSaved": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "tiersNoteTiktok": "TikTok không cho tạo mã qua API: mỗi mốc phát mã từ một lô mã đã tạo trên Seller Center. Chọn lô có % giảm đúng bằng % của mốc; số mã và hạn dùng lấy theo lô.",
+  "tiersNoteShopee": "SmartOmni tạo voucher Shopee dùng một lần cho khách, giảm theo % (số nguyên).",
+  "tiersEmpty": "Chưa có mốc. Bấm \"Dùng gợi ý\" để điền Gold 500 / 10%, Platinum 1000 / 20%, Diamond 1500 / 30%.",
+  "tierName": "Tên mốc",
+  "tierRemove": "Bỏ mốc",
+  "tierPercent": "% giảm",
+  "tierPickBatch": "Chọn lô mã",
+  "tierBatch": "Lô mã: {batchTitle}",
+  "@tierBatch": {
+    "placeholders": {
+      "batchTitle": {}
+    }
+  },
+  "tierSaveFailedTitle": "Chưa lưu được",
+  "tiersSuggest": "Dùng gợi ý",
+  "tiersAdd": "Thêm mốc",
+  "tiersSave": "Lưu mốc {label}",
+  "@tiersSave": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "tiersBatchSheet": "Chọn lô mã TikTok",
+  "tiersBatchLoadFailed": "Không tải được lô mã",
+  "tiersNoBatches": "Chưa có lô mã nào đang chạy. Tạo lô mã trên TikTok Seller Center rồi quay lại.",
+  "tiersBatchFixed": "Giảm {value} (không dùng được cho mốc %)",
+  "@tiersBatchFixed": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tiersCodesLeft": "còn {value} mã",
+  "@tiersCodesLeft": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "claimIntro": "Nhập mã đơn đã mua trên sàn để cộng điểm cho {shop}.",
+  "@claimIntro": {
+    "placeholders": {
+      "shop": {}
+    }
+  },
+  "claimIntroShopFallback": "cửa hàng",
+  "loyaltyMilestoneSemantics": "{name} {points} điểm, giảm {percent}",
+  "@loyaltyMilestoneSemantics": {
+    "placeholders": {
+      "name": {},
+      "points": {},
+      "percent": {}
+    }
+  },
+  "loyaltyMilestoneSemanticsReached": "{name} {points} điểm, giảm {percent}, đã đạt",
+  "@loyaltyMilestoneSemanticsReached": {
+    "placeholders": {
+      "name": {},
+      "points": {},
+      "percent": {}
+    }
+  },
+  "claimEligible": "Đơn hợp lệ",
+  "claimNotCompleted": "Đơn chưa được sàn xác nhận hoàn tất",
+  "claimTooEarly": "Đơn chưa đủ 15 ngày kể từ khi hoàn tất",
+  "claimAlreadyClaimed": "Đơn này đã được claim",
+  "claimNotFound": "Không tìm thấy đơn trong shop đã chọn",
+  "claimPlatformRequired": "Cần chọn sàn của đơn",
+  "claimSyncing": "Đơn đang được đồng bộ từ sàn",
+  "claimTooManyAttempts": "Thử sai quá nhiều lần"
 }

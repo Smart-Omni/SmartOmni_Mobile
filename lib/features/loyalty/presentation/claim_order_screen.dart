@@ -19,6 +19,7 @@ import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 import 'claim_result_screen.dart';
 import 'loyalty_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// C-30 Claim đơn (DESIGN.md mục 8b): khách chọn sàn, nhập mã đơn đã mua để
 /// cộng điểm cho cửa hàng đang xem; kết quả ở màn con "Kết quả claim".
@@ -84,7 +85,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
       if (mounted) {
         showSoToast(
           context,
-          e is ApiException ? e.message : 'Kiểm tra kết nối mạng rồi thử lại.',
+          e is ApiException ? e.message : context.l10n.errCheckConnection,
         );
       }
     } finally {
@@ -111,7 +112,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
 
     return SoScaffold(
       appBar: SoAppBar.root(
-        title: 'Claim đơn',
+        title: context.l10n.claimTitle,
         leading: shop == null
             ? null
             : SoShopSwitcher(
@@ -134,24 +135,20 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
                       children: [
                         // BE thật (`POST /loyalty/claims`) thì bỏ banner mock.
                         if (!ref.watch(loyaltyUseRemoteProvider)) ...[
-                          const SoMockBanner(
-                            message:
-                                'Thử: 240920SHOP01 (Shopee, hợp lệ), '
-                                '241008SHOP02 (chưa đủ 15 ngày), 241012SHOP03 '
-                                '(chưa hoàn tất).',
-                          ),
+                          SoMockBanner(message: context.l10n.claimMockHint),
                           const SizedBox(height: SoSpace.s16),
                         ],
                         Text(
-                          'Nhập mã đơn đã mua trên sàn để cộng điểm cho '
-                          '${shop?.name ?? 'cửa hàng'}.',
+                          context.l10n.claimIntro(
+                            shop?.name ?? context.l10n.claimIntroShopFallback,
+                          ),
                           style: context.textTheme.bodyMedium?.copyWith(
                             color: c.ink2,
                           ),
                         ),
                         const SizedBox(height: SoSpace.s16),
                         _formCard(context),
-                        const GroupTitle('Điều kiện'),
+                        GroupTitle(context.l10n.claimConditions),
                         const _Conditions(),
                       ],
                     ),
@@ -172,7 +169,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Mua trên sàn',
+            context.l10n.claimBuyOnMarketplace,
             style: context.textTheme.labelLarge?.copyWith(color: c.ink2),
           ),
           const SizedBox(height: SoSpace.s4),
@@ -188,7 +185,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
           const SizedBox(height: SoSpace.s16),
           SoTextField(
             key: const Key('claim_code'),
-            label: 'Mã đơn hàng',
+            label: context.l10n.claimOrderCode,
             controller: _codeCtrl,
             hint: 'Vd: 240920SHOP01',
             mono: true,
@@ -196,12 +193,13 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
             helper: _scanTapped
-                ? 'Quét mã sắp có, hãy nhập mã đơn.'
-                : 'Xem ở mục Đơn mua của app sàn.',
-            validator: (v) => Validators.required(v, field: 'Mã đơn'),
+                ? context.l10n.claimScanSoon
+                : context.l10n.claimCodeHelp,
+            validator: (v) =>
+                Validators.required(v, field: context.l10n.claimCodeField),
             suffix: IconButton(
               key: const Key('claim_scan'),
-              tooltip: 'Quét mã đơn',
+              tooltip: context.l10n.claimScan,
               icon: Icon(LucideIcons.scanLine, color: c.ink2),
               onPressed: () => setState(() => _scanTapped = true),
             ),
@@ -209,7 +207,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
           const SizedBox(height: SoSpace.s16),
           SoButton(
             key: const Key('claim_submit'),
-            label: 'Claim điểm',
+            label: context.l10n.claimSubmit,
             expand: true,
             loading: _busy,
             onPressed: _locked ? null : _submit,
@@ -217,7 +215,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
           if (_locked && lockedUntil != null) ...[
             const SizedBox(height: SoSpace.s8),
             Text(
-              'Tạm khóa claim tới ${Formatters.time(lockedUntil)}.',
+              context.l10n.claimLockedUntil(Formatters.time(lockedUntil)),
               key: const Key('claim_locked'),
               style: context.textTheme.bodySmall?.copyWith(color: c.danger),
             ),
@@ -232,21 +230,21 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
 class _Conditions extends StatelessWidget {
   const _Conditions();
 
-  static const _steps = [
-    ('Đơn đã ', 'hoàn tất', ' trên sàn (bạn đã nhận hàng).'),
-    ('Đã qua ', '15 ngày', ' kể từ ngày hoàn tất.'),
-    ('Đơn chưa được claim ở cửa hàng này.', '', ''),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
+    final l10n = context.l10n;
+    final steps = [
+      (l10n.claimCond1Prefix, l10n.claimCond1Bold, l10n.claimCond1Suffix),
+      (l10n.claimCond2Prefix, l10n.claimCond2Bold, l10n.claimCond2Suffix),
+      (l10n.claimCond3, '', ''),
+    ];
     return Container(
       padding: SoSpace.card,
       decoration: SoShape.card(c),
       child: Column(
         children: [
-          for (final (i, (before, bold, after)) in _steps.indexed) ...[
+          for (final (i, (before, bold, after)) in steps.indexed) ...[
             if (i > 0) const SizedBox(height: SoSpace.s12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

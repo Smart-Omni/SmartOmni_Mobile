@@ -28,7 +28,7 @@ class LoyaltyTiersScreen extends ConsumerWidget {
     final c = context.soColors;
 
     return SoScaffold(
-      appBar: const SoAppBar(title: 'Mốc hạng theo sàn'),
+      appBar: SoAppBar(title: context.l10n.tiersTitle),
       scrollable: setups != null || async.hasError,
       onRefresh: setups == null
           ? null
@@ -45,15 +45,11 @@ class LoyaltyTiersScreen extends ConsumerWidget {
               ? SliverList.list(
                   children: [
                     if (!remote) ...[
-                      const SoMockBanner(
-                        message: 'Mốc hạng và lô mã là dữ liệu mẫu.',
-                      ),
+                      SoMockBanner(message: context.l10n.tiersMockNote),
                       const SizedBox(height: SoSpace.s16),
                     ],
                     Text(
-                      'Khách tích điểm chung một ví. Mỗi sàn có mốc và % '
-                      'voucher riêng; khách đạt mốc bấm "Nhận voucher", mỗi '
-                      'mốc một lần, không trừ điểm.',
+                      context.l10n.tiersIntro,
                       style: context.textTheme.bodyMedium?.copyWith(
                         color: c.ink2,
                       ),
@@ -62,11 +58,10 @@ class LoyaltyTiersScreen extends ConsumerWidget {
                     if (setups.isEmpty)
                       SoEmptyState(
                         key: const Key('tiers_no_shop'),
-                        title: 'Chưa có sàn nào đang kết nối',
-                        message:
-                            'Kết nối Shopee hoặc TikTok Shop để đặt mốc hạng.',
+                        title: context.l10n.tiersNoShopTitle,
+                        message: context.l10n.tiersNoShopMessage,
                         icon: LucideIcons.link,
-                        actionLabel: 'Kết nối sàn',
+                        actionLabel: context.l10n.connectMarketplace,
                         onAction: () =>
                             context.push(Routes.merchantMarketplace),
                       )
@@ -83,7 +78,7 @@ class LoyaltyTiersScreen extends ConsumerWidget {
               : async.hasError
               ? SliverToBoxAdapter(
                   child: SoEmptyState.error(
-                    title: 'Không tải được mốc hạng',
+                    title: context.l10n.tiersLoadFailed,
                     message: async.error is ApiException
                         ? (async.error! as ApiException).message
                         : null,
@@ -227,7 +222,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
           .save(_setup, v.tiers);
       if (!mounted) return;
       _replaceRows([for (final t in saved.tiers) TierDraft.of(t)]);
-      showSoToast(context, 'Đã lưu mốc ${_setup.platform.label}');
+      showSoToast(context, context.l10n.tiersSaved(_setup.platform.label));
       ref.invalidate(tierSetupsProvider);
     } on TierSaveFailure catch (e) {
       if (!mounted) return;
@@ -288,11 +283,8 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
           const SizedBox(height: SoSpace.s8),
           Text(
             _tiktok
-                ? 'TikTok không cho tạo mã qua API: mỗi mốc phát mã từ một lô '
-                      'mã đã tạo trên Seller Center. Chọn lô có % giảm đúng '
-                      'bằng % của mốc; số mã và hạn dùng lấy theo lô.'
-                : 'SmartOmni tạo voucher Shopee dùng một lần cho khách, giảm '
-                      'theo % (số nguyên).',
+                ? context.l10n.tiersNoteTiktok
+                : context.l10n.tiersNoteShopee,
             key: Key('tiers_note_$_p'),
             style: small?.copyWith(color: c.ink2),
           ),
@@ -307,8 +299,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
           if (_rows.isEmpty) ...[
             const SizedBox(height: SoSpace.s12),
             Text(
-              'Chưa có mốc. Bấm "Dùng gợi ý" để điền Gold 500 / 10%, '
-              'Platinum 1000 / 20%, Diamond 1500 / 30%.',
+              context.l10n.tiersEmpty,
               key: Key('tiers_empty_$_p'),
               style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
             ),
@@ -323,7 +314,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
                 Expanded(
                   child: SoTextField(
                     key: Key('tier_name_${_p}_$i'),
-                    label: 'Tên mốc',
+                    label: context.l10n.tierName,
                     controller: r.name,
                     errorText: _error(i, const {
                       TierIssueKind.name,
@@ -336,7 +327,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
                 ),
                 IconButton(
                   key: Key('tier_remove_${_p}_$i'),
-                  tooltip: 'Bỏ mốc',
+                  tooltip: context.l10n.tierRemove,
                   onPressed: _busy ? null : () => _remove(i),
                   icon: Icon(LucideIcons.trash2, color: c.ink2),
                 ),
@@ -349,7 +340,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
                 Expanded(
                   child: SoTextField(
                     key: Key('tier_points_${_p}_$i'),
-                    label: 'Điểm',
+                    label: context.l10n.claimPoints,
                     controller: r.points,
                     keyboardType: TextInputType.number,
                     mono: true,
@@ -363,7 +354,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
                 Expanded(
                   child: SoTextField(
                     key: Key('tier_percent_${_p}_$i'),
-                    label: '% giảm',
+                    label: context.l10n.tierPercent,
                     controller: r.percent,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -385,8 +376,8 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
                 child: SoButton.secondary(
                   key: Key('tier_batch_${_p}_$i'),
                   label: r.batchTitle == null
-                      ? 'Chọn lô mã'
-                      : 'Lô mã: ${r.batchTitle}',
+                      ? context.l10n.tierPickBatch
+                      : context.l10n.tierBatch(r.batchTitle!),
                   icon: LucideIcons.ticket,
                   size: SoButtonSize.small,
                   onPressed: _busy ? null : () => _pickBatch(i),
@@ -413,7 +404,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
             SoBanner(
               key: Key('tiers_save_error_$_p'),
               tone: SoBannerTone.danger,
-              title: 'Chưa lưu được',
+              title: context.l10n.tierSaveFailedTitle,
               message: _saveError,
             ),
           ],
@@ -424,14 +415,14 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
             children: [
               SoButton.secondary(
                 key: Key('tiers_suggest_$_p'),
-                label: 'Dùng gợi ý',
+                label: context.l10n.tiersSuggest,
                 icon: LucideIcons.wandSparkles,
                 size: SoButtonSize.small,
                 onPressed: _busy ? null : _suggest,
               ),
               SoButton.secondary(
                 key: Key('tiers_add_$_p'),
-                label: 'Thêm mốc',
+                label: context.l10n.tiersAdd,
                 icon: LucideIcons.plus,
                 size: SoButtonSize.small,
                 onPressed: _busy || _rows.length >= maxTiers ? null : _add,
@@ -441,7 +432,7 @@ class _ShopTiersEditorState extends ConsumerState<_ShopTiersEditor> {
           const SizedBox(height: SoSpace.s12),
           SoButton(
             key: Key('tiers_save_$_p'),
-            label: 'Lưu mốc ${_setup.platform.label}',
+            label: context.l10n.tiersSave(_setup.platform.label),
             loading: _busy,
             expand: true,
             onPressed: _save,
@@ -465,16 +456,15 @@ class _BatchSheet extends ConsumerWidget {
     final c = context.soColors;
     return SoBottomSheet(
       key: const Key('batch_sheet'),
-      title: 'Chọn lô mã TikTok',
+      title: context.l10n.tiersBatchSheet,
       child: switch (batches) {
         null when async.hasError => SoEmptyState.error(
-          title: 'Không tải được lô mã',
+          title: context.l10n.tiersBatchLoadFailed,
           onAction: () => ref.invalidate(tiktokBatchesProvider),
         ),
         null => const SoSkeletonList(count: 3),
         [] => Text(
-          'Chưa có lô mã nào đang chạy. Tạo lô mã trên TikTok Seller Center '
-          'rồi quay lại.',
+          context.l10n.tiersNoBatches,
           key: const Key('batch_empty'),
           style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
         ),
@@ -486,10 +476,13 @@ class _BatchSheet extends ConsumerWidget {
                 title: b.title,
                 subtitle: [
                   b.isPercent
-                      ? 'Giảm ${Formatters.percentValue(b.discountValue)}'
-                      : 'Giảm ${Formatters.vnd(b.discountValue)} (không dùng '
-                            'được cho mốc %)',
-                  'còn ${Formatters.number(b.freeCodes)} mã',
+                      ? context.l10n.discountOff(
+                          Formatters.percentValue(b.discountValue),
+                        )
+                      : context.l10n.tiersBatchFixed(
+                          Formatters.vnd(b.discountValue),
+                        ),
+                  context.l10n.tiersCodesLeft(Formatters.number(b.freeCodes)),
                 ].join(' · '),
                 trailing: b.title == selected
                     ? Icon(LucideIcons.check, color: c.brand)

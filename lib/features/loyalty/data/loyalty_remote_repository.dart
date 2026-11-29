@@ -84,7 +84,7 @@ abstract final class LoyaltyJson {
     final code = reward is JsonMap ? _name(reward['code']) : null;
     return LoyaltyMilestone(
       campaignId: Json.asInt(json['campaignId'])!,
-      name: _name(json['name']) ?? 'Mốc',
+      name: _name(json['name']) ?? appL10n.milestoneFallback,
       requiredPoints: Json.asInt(json['requiredPoints']) ?? 0,
       discountPercent: Json.asDouble(json['discountPercent']) ?? 0,
       reached: json['reached'] == true,
@@ -148,7 +148,9 @@ abstract final class LoyaltyJson {
         Json.asInt(json['pointsAwarded']) ??
         (amount == null ? 0 : LoyaltyRules.pointsForAmount(amount));
     return PointEntry(
-      orderCode: orderId == null ? 'Đơn không rõ mã' : 'Đơn #$orderId',
+      orderCode: orderId == null
+          ? appL10n.orderUnknownCode
+          : appL10n.orderInternalId(orderId),
       points: points < 0 ? 0 : points,
       claimedAt: Json.asDate(json['claimedAt']),
       amountPaid: amount,

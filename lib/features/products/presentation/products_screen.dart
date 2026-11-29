@@ -193,15 +193,21 @@ class _StickyBar extends StatelessWidget implements PreferredSizeWidget {
   );
 }
 
-final _mockBanner = Padding(
-  padding: const EdgeInsets.fromLTRB(
-    SoSpace.screen,
-    SoSpace.s8,
-    SoSpace.screen,
-    0,
-  ),
-  child: SoMockBanner(message: appL10n.productsMockNote),
-);
+/// Dải "Dữ liệu mẫu" của M-30 (widget để chữ theo ngôn ngữ đang dùng).
+class _MockBanner extends StatelessWidget {
+  const _MockBanner();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      SoSpace.screen,
+      SoSpace.s8,
+      SoSpace.screen,
+      0,
+    ),
+    child: SoMockBanner(message: context.l10n.productsMockNote),
+  );
+}
 
 class _ProductList extends StatelessWidget {
   const _ProductList({
@@ -225,7 +231,7 @@ class _ProductList extends StatelessWidget {
     if (products.isEmpty) {
       return SliverList.list(
         children: [
-          if (mockBanner) _mockBanner,
+          if (mockBanner) const _MockBanner(),
           if (searching)
             SoEmptyState(
               icon: LucideIcons.searchX,
@@ -250,7 +256,7 @@ class _ProductList extends StatelessWidget {
     }
     return SliverList.list(
       children: [
-        if (mockBanner) _mockBanner,
+        if (mockBanner) const _MockBanner(),
         const SizedBox(height: SoSpace.s12),
         // Một thẻ trắng bo lg cách lề 16; đường chia thụt vào 16 (như M-20).
         Container(

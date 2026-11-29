@@ -9,7 +9,7 @@ import '../../auth/presentation/auth_controller.dart';
 import 'account_providers.dart';
 
 /// Thông báo ở màn đăng nhập sau khi đổi mật khẩu.
-final passwordChangedReason = appL10n.passwordChangedRelogin;
+String get passwordChangedReason => appL10n.passwordChangedRelogin;
 
 /// Mở sheet "Đổi mật khẩu" (dùng chung, hiện ở C-40). Đổi xong thì đăng xuất:
 /// BE thu hồi refresh token khi đổi mật khẩu, nên phiên cũ không gia hạn được.
