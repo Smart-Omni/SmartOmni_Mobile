@@ -467,5 +467,153 @@
   "returnReasonRefused": "Khách từ chối nhận",
   "returnReasonRequest": "Khách yêu cầu trả",
   "returnReasonDamaged": "Hàng lỗi/hư hỏng",
-  "returnReasonWrongItem": "Giao sai hàng"
+  "returnReasonWrongItem": "Giao sai hàng",
+  "productCreated": "Đã tạo sản phẩm",
+  "productDiscardTitle": "Bỏ sản phẩm đang nhập?",
+  "productKeepEditing": "Tiếp tục nhập",
+  "productDiscard": "Bỏ",
+  "productDiscardMessage": "Những gì bạn đã nhập sẽ không được lưu.",
+  "productNewTitle": "Sản phẩm mới",
+  "productSave": "Lưu sản phẩm",
+  "productCreateFailed": "Chưa tạo được sản phẩm",
+  "productNameLabel": "Tên sản phẩm *",
+  "productNameHint": "Vd: Áo thun cổ tròn",
+  "productNameField": "Tên sản phẩm",
+  "productDescription": "Mô tả",
+  "productMoreSkusSoon": "Nhiều SKU, ảnh, link sàn · Sắp có",
+  "productSkuLabel": "Mã SKU *",
+  "productSkuHelp": "Chữ in hoa, số và dấu -, không có dấu cách.",
+  "productSkuField": "Mã SKU",
+  "productVariant": "Phân loại",
+  "productVariantHint": "Vd: Đen / M",
+  "productPriceLabel": "Giá bán *",
+  "productPriceField": "Giá bán",
+  "productDetailTitle": "Chi tiết sản phẩm",
+  "productDetailMockNote": "Sản phẩm và tồn kho đang là dữ liệu mẫu.",
+  "productLoadFailed": "Không tải được sản phẩm",
+  "productSkuTapHint": "Chạm vào SKU để xem dự báo nhu cầu (AI).",
+  "productMarketplaceLinks": "Liên kết sàn",
+  "productActive": "Đang bán",
+  "productHidden": "Đã ẩn",
+  "productPriceFrom": "Giá từ",
+  "productNoSkus": "Sản phẩm chưa có SKU.",
+  "productOpenForecast": "Mở dự báo nhu cầu",
+  "aiForecastTitle": "Dự báo nhu cầu",
+  "productNoLinkData": "Chưa có dữ liệu liên kết",
+  "productCopyLink": "Chép liên kết {label}",
+  "@productCopyLink": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "productLinkCopied": "Đã chép liên kết {label}",
+  "@productLinkCopied": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "productsTitle": "Sản phẩm",
+  "productsSearch": "Tìm sản phẩm",
+  "productsAdd": "Thêm sản phẩm",
+  "productsSearchHint": "Tên sản phẩm hoặc mã SKU",
+  "productsActiveCount": "Đang bán · {activeCount}",
+  "@productsActiveCount": {
+    "placeholders": {
+      "activeCount": {}
+    }
+  },
+  "productsHiddenCount": "Đã ẩn · {value}",
+  "@productsHiddenCount": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "productsMockNote": "Danh sách sản phẩm đang là dữ liệu mẫu.",
+  "productsNoMatch": "Không tìm thấy sản phẩm",
+  "productsNoMatchHint": "Thử tên khác hoặc một phần mã SKU.",
+  "productsNoHidden": "Không có sản phẩm nào đang ẩn",
+  "productsEmpty": "Chưa có sản phẩm",
+  "productsEmptyHint": "Thêm sản phẩm đầu tiên để bán trên các sàn.",
+  "priceFromShort": "từ",
+  "stockSaved": "Đã lưu số tồn {displayCode}: {saved}",
+  "@stockSaved": {
+    "placeholders": {
+      "displayCode": {},
+      "saved": {}
+    }
+  },
+  "inventoryTitle": "Tồn kho",
+  "inventoryLoadFailed": "Không tải được tồn kho",
+  "inventoryMockNote": "Tồn kho đang là dữ liệu mẫu.",
+  "inventoryTotal": "Toàn kho · {length} SKU",
+  "@inventoryTotal": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "inventoryEmpty": "Chưa có SKU nào",
+  "inventoryNoAttention": "Không có SKU nào cần chú ý",
+  "inventoryEmptyHint": "Thêm sản phẩm để bắt đầu theo dõi tồn kho.",
+  "inventoryAllGood": "Mọi SKU đều còn đủ hàng.",
+  "sellable": "có thể bán",
+  "stockBelowReserved": "0 (ít hơn số đang giữ {reservedQuantity})",
+  "@stockBelowReserved": {
+    "placeholders": {
+      "reservedQuantity": {}
+    }
+  },
+  "stockSheetHelp": "Nhập số đếm được trong kho, không phải số cộng thêm. Sau khi lưu: có thể bán {afterText}",
+  "@stockSheetHelp": {
+    "placeholders": {
+      "afterText": {}
+    }
+  },
+  "stockSheetTitle": "Đặt lại số tồn",
+  "stockSave": "Lưu số tồn",
+  "stockCurrent": "Hiện tại",
+  "stockCounted": "Số tồn đếm được",
+  "stockField": "Số tồn",
+  "stockMinus": "Bớt 1",
+  "stockPlus": "Thêm 1",
+  "stockSyncTitle": "Đồng bộ lên sàn",
+  "stockSyncMessage": "Sau khi lưu, số có thể bán được cập nhật lên Shopee và TikTok Shop.",
+  "stockSaveFailed": "Chưa lưu được số tồn",
+  "stockOut": "Hết hàng",
+  "stockLow": "Sắp hết",
+  "aiMockNote": "Dự báo, danh sách SKU và số tồn đang là dữ liệu mẫu.",
+  "aiProOnlyTitle": "Dự báo AI chỉ có ở gói Pro",
+  "aiProOnlyMessage": "Nâng cấp lên gói Pro để xem dự báo nhu cầu.",
+  "aiNoSkuTitle": "Chưa chọn SKU",
+  "aiNoSkuMessage": "Chọn một SKU để xem dự báo 7 ngày tới.",
+  "aiSkuNotFound": "Không tìm thấy thông tin SKU này.",
+  "aiPickSku": "Chọn SKU",
+  "aiChangeSku": "Đổi SKU",
+  "aiNoForecastTitle": "Chưa có dự báo cho SKU này",
+  "aiNoForecastMessage": "Dự báo cần thêm dữ liệu bán hàng. Hãy quay lại sau.",
+  "aiByDay": "Theo ngày",
+  "aiForecastDisclaimer": "Dự báo chỉ để tham khảo.",
+  "aiForecastLoadFailed": "Không tải được dự báo",
+  "aiExpectedSales": "Dự kiến bán {length} ngày",
+  "@aiExpectedSales": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "aiReorder": "Nên nhập thêm",
+  "aiNoReorder": "Chưa cần",
+  "aiSellableNow": "Có thể bán hiện tại",
+  "unitsCount": "{value} cái",
+  "@unitsCount": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "unitsSuffix": " cái",
+  "aiNoSkuHint": "Thêm sản phẩm ở tab Sản phẩm trước.",
+  "aiSkuListFailed": "Không tải được danh sách SKU",
+  "aiViewing": "Đang xem",
+  "productNotFound": "Sản phẩm không tồn tại",
+  "inventoryFilterAll": "Tất cả",
+  "inventoryFilterAttention": "Cần chú ý",
+  "inventoryFilterOut": "Hết hàng"
 }

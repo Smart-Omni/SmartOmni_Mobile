@@ -1,5 +1,6 @@
 import '../../../core/network/api_response.dart';
 import '../../products/domain/product.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mức tồn để hiển thị: Hết hàng (có thể bán ≤ 0), Sắp hết (≤ 5), Còn hàng.
 enum StockLevel { ok, low, out }
@@ -59,13 +60,16 @@ class InventoryItem {
 
 /// Bộ lọc của M-40.
 enum InventoryFilter {
-  all('Tất cả'),
-  attention('Cần chú ý'),
-  out('Hết hàng');
+  all,
+  attention,
+  out;
 
-  const InventoryFilter(this.label);
-
-  final String label;
+  /// Nhãn theo ngôn ngữ đang dùng.
+  String get label => switch (this) {
+    all => appL10n.inventoryFilterAll,
+    attention => appL10n.inventoryFilterAttention,
+    out => appL10n.inventoryFilterOut,
+  };
 
   /// "Cần chú ý" gồm cả sắp hết và hết hàng.
   bool matches(InventoryItem item) => switch (this) {

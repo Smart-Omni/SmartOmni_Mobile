@@ -15,6 +15,7 @@ import '../../inventory/presentation/inventory_providers.dart';
 import '../../inventory/presentation/stock_ui.dart';
 import '../domain/product.dart';
 import 'products_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-31 Chi tiết sản phẩm (Merchant), bố cục theo M-21: thẻ đầu, nhóm SKU
 /// (chạm để xem dự báo AI), nhóm liên kết sàn (ẩn khi dùng BE thật: BE chưa
@@ -38,7 +39,7 @@ class ProductDetailScreen extends ConsumerWidget {
     return SoScaffold(
       scrollable: !productAsync.isLoading || productAsync.hasValue,
       appBar: SoAppBar(
-        title: 'Chi tiết sản phẩm',
+        title: context.l10n.productDetailTitle,
         subtitle: product == null || product.skus.isEmpty
             ? null
             : skuCodePattern([for (final s in product.skus) s.skuCode]),
@@ -52,12 +53,12 @@ class ProductDetailScreen extends ConsumerWidget {
               stock: stock,
               mockNote: productRemote
                   ? null
-                  : 'Sản phẩm và tồn kho đang là dữ liệu mẫu.',
+                  : context.l10n.productDetailMockNote,
               showLinks: !productRemote,
             ),
             AsyncError(:final error) => SliverToBoxAdapter(
               child: SoEmptyState.error(
-                title: 'Không tải được sản phẩm',
+                title: context.l10n.productLoadFailed,
                 // Chỉ hiện lỗi đã dịch từ API, không in exception thô.
                 message: error is ApiException ? error.message : null,
                 onAction: () =>
@@ -101,7 +102,7 @@ class _Body extends StatelessWidget {
         GroupTitle('SKU · ${p.skus.length}'),
         if (p.skus.isNotEmpty) ...[
           Text(
-            'Chạm vào SKU để xem dự báo nhu cầu (AI).',
+            context.l10n.productSkuTapHint,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.soColors.ink2,
             ),
@@ -110,7 +111,7 @@ class _Body extends StatelessWidget {
         ],
         _SkuCard(skus: p.skus, levels: levels),
         if (showLinks) ...[
-          const GroupTitle('Liên kết sàn'),
+          GroupTitle(context.l10n.productMarketplaceLinks),
           _LinksCard(urls: p.marketplaceUrls),
         ],
       ],
@@ -150,7 +151,9 @@ class _HeaderCard extends StatelessWidget {
             children: [
               SoStatusTag(
                 key: const Key('product_status'),
-                label: p.active ? 'Đang bán' : 'Đã ẩn',
+                label: p.active
+                    ? context.l10n.productActive
+                    : context.l10n.productHidden,
                 status: p.active ? SoStatus.success : SoStatus.neutral,
               ),
               for (final platform in Platform.values)
@@ -161,7 +164,7 @@ class _HeaderCard extends StatelessWidget {
           if (p.minPrice != null) ...[
             const SizedBox(height: SoSpace.s12),
             Text(
-              'Giá từ',
+              context.l10n.productPriceFrom,
               style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
             ),
             const SizedBox(height: SoSpace.s4),
@@ -188,7 +191,7 @@ class _SkuCard extends StatelessWidget {
         padding: SoSpace.card,
         decoration: SoShape.card(c),
         child: Text(
-          'Sản phẩm chưa có SKU.',
+          context.l10n.productNoSkus,
           style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
         ),
       );
@@ -223,7 +226,7 @@ class _SkuRow extends StatelessWidget {
         key: Key('sku_${sku.id}'),
         onTap: () => context.push(Routes.merchantAiForecast(sku.id)),
         child: Semantics(
-          hint: 'Mở dự báo nhu cầu',
+          hint: context.l10n.productOpenForecast,
           child: Padding(
             padding: SoSpace.card,
             child: Row(
@@ -270,7 +273,7 @@ class _SkuRow extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
-                                    'Dự báo nhu cầu',
+                                    context.l10n.aiForecastTitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: context.textTheme.bodySmall
@@ -353,7 +356,7 @@ class _LinkRow extends StatelessWidget {
                 SoChannelTag(platform: platform),
                 const SizedBox(height: 2),
                 Text(
-                  url ?? 'Chưa có dữ liệu liên kết',
+                  url ?? context.l10n.productNoLinkData,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.bodySmall?.copyWith(
@@ -366,12 +369,15 @@ class _LinkRow extends StatelessWidget {
           if (url != null)
             IconButton(
               key: Key('copy_link_${platform.name}'),
-              tooltip: 'Chép liên kết ${platform.label}',
+              tooltip: context.l10n.productCopyLink(platform.label),
               icon: const Icon(LucideIcons.copy, size: SoSize.iconSmall),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: url));
                 if (context.mounted) {
-                  showSoToast(context, 'Đã chép liên kết ${platform.label}');
+                  showSoToast(
+                    context,
+                    context.l10n.productLinkCopied(platform.label),
+                  );
                 }
               },
             ),

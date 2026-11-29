@@ -16,6 +16,7 @@ import '../../inventory/presentation/inventory_providers.dart';
 import '../../inventory/presentation/stock_ui.dart';
 import '../data/ai_repositories.dart';
 import '../domain/demand_forecast.dart';
+import '../../../l10n/l10n.dart';
 
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   return ref.watch(forecastUseRemoteProvider)
@@ -109,10 +110,10 @@ class _SkuForecastScreenState extends ConsumerState<SkuForecastScreen> {
     final locked = ref.watch(forecastLockedProvider).value;
 
     return SoScaffold(
-      appBar: const SoAppBar(
-        title: 'Dự báo nhu cầu',
+      appBar: SoAppBar(
+        title: context.l10n.aiForecastTitle,
         actions: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.only(right: SoSpace.s12),
             child: Center(child: SoAiLabel()),
           ),
@@ -124,10 +125,7 @@ class _SkuForecastScreenState extends ConsumerState<SkuForecastScreen> {
           sliver: SliverList.list(
             children: [
               if (mock) ...[
-                const SoMockBanner(
-                  message:
-                      'Dự báo, danh sách SKU và số tồn đang là dữ liệu mẫu.',
-                ),
+                SoMockBanner(message: context.l10n.aiMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
               if (locked ?? false)
@@ -168,8 +166,8 @@ class _ProOnlyState extends StatelessWidget {
     return SoEmptyState(
       key: const Key('forecast_pro_only'),
       icon: LucideIcons.lock,
-      title: 'Dự báo AI chỉ có ở gói Pro',
-      message: message ?? 'Nâng cấp lên gói Pro để xem dự báo nhu cầu.',
+      title: context.l10n.aiProOnlyTitle,
+      message: message ?? context.l10n.aiProOnlyMessage,
     );
   }
 }
@@ -199,9 +197,9 @@ class _SkuCard extends StatelessWidget {
       info = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Chưa chọn SKU', style: context.textTheme.titleMedium),
+          Text(context.l10n.aiNoSkuTitle, style: context.textTheme.titleMedium),
           const SizedBox(height: SoSpace.s4),
-          Text('Chọn một SKU để xem dự báo 7 ngày tới.', style: secondary),
+          Text(context.l10n.aiNoSkuMessage, style: secondary),
         ],
       );
     } else if (item != null) {
@@ -238,7 +236,7 @@ class _SkuCard extends StatelessWidget {
         ],
       );
     } else {
-      info = Text('Không tìm thấy thông tin SKU này.', style: secondary);
+      info = Text(context.l10n.aiSkuNotFound, style: secondary);
     }
 
     return Container(
@@ -252,7 +250,9 @@ class _SkuCard extends StatelessWidget {
           const SizedBox(width: SoSpace.s8),
           SoButton.ghost(
             key: const Key('forecast_change_sku'),
-            label: skuId == null ? 'Chọn SKU' : 'Đổi SKU',
+            label: skuId == null
+                ? context.l10n.aiPickSku
+                : context.l10n.aiChangeSku,
             size: SoButtonSize.small,
             onPressed: onChange,
           ),
@@ -281,9 +281,9 @@ class _ForecastSection extends ConsumerWidget {
       AsyncData(:final value) when value.isEmpty => SoEmptyState(
         key: const Key('forecast_empty'),
         icon: LucideIcons.chartLine,
-        title: 'Chưa có dự báo cho SKU này',
-        message: 'Dự báo cần thêm dữ liệu bán hàng. Hãy quay lại sau.',
-        actionLabel: 'Đổi SKU',
+        title: context.l10n.aiNoForecastTitle,
+        message: context.l10n.aiNoForecastMessage,
+        actionLabel: context.l10n.aiChangeSku,
         onAction: onChangeSku,
       ),
       AsyncData(:final value) => Column(
@@ -291,11 +291,11 @@ class _ForecastSection extends ConsumerWidget {
         children: [
           const SizedBox(height: SoSpace.cardGap),
           _SummaryCard(days: value, available: available),
-          const GroupTitle('Theo ngày'),
+          GroupTitle(context.l10n.aiByDay),
           _DaysCard(days: value),
           const SizedBox(height: SoSpace.s12),
           Text(
-            'Dự báo chỉ để tham khảo.',
+            context.l10n.aiForecastDisclaimer,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.soColors.ink2,
             ),
@@ -306,7 +306,7 @@ class _ForecastSection extends ConsumerWidget {
           when error is ApiException && error.code == featureNotAvailableCode =>
         _ProOnlyState(message: error.message),
       AsyncError(:final error) => SoEmptyState.error(
-        title: 'Không tải được dự báo',
+        title: context.l10n.aiForecastLoadFailed,
         message: error is ApiException ? error.message : null,
         onAction: () => ref.invalidate(skuForecastProvider(skuId)),
       ),
@@ -338,7 +338,7 @@ class _SummaryCard extends StatelessWidget {
               Expanded(
                 child: _Metric(
                   key: const Key('forecast_predicted'),
-                  label: 'Dự kiến bán ${days.length} ngày',
+                  label: context.l10n.aiExpectedSales(days.length),
                   value: s.predicted,
                 ),
               ),
@@ -346,9 +346,9 @@ class _SummaryCard extends StatelessWidget {
               Expanded(
                 child: _Metric(
                   key: const Key('forecast_reorder'),
-                  label: 'Nên nhập thêm',
+                  label: context.l10n.aiReorder,
                   value: s.reorder,
-                  note: s.reorder == 0 ? 'Chưa cần' : null,
+                  note: s.reorder == 0 ? context.l10n.aiNoReorder : null,
                 ),
               ),
             ],
@@ -360,12 +360,14 @@ class _SummaryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Có thể bán hiện tại',
+                  context.l10n.aiSellableNow,
                   style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
                 ),
               ),
               Text(
-                available == null ? '—' : '${Formatters.number(available)} cái',
+                available == null
+                    ? '—'
+                    : context.l10n.unitsCount(Formatters.number(available)),
                 key: const Key('forecast_available'),
                 style: context.soText.money,
               ),
@@ -407,7 +409,7 @@ class _Metric extends StatelessWidget {
                 style: context.soText.metricSm,
               ),
               TextSpan(
-                text: ' cái',
+                text: context.l10n.unitsSuffix,
                 style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
               ),
             ],
@@ -444,7 +446,9 @@ class _DaysCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${Formatters.number(d.predictedQuantity)} cái',
+                  context.l10n.unitsCount(
+                    Formatters.number(d.predictedQuantity),
+                  ),
                   style: context.soText.money,
                 ),
               ],
@@ -493,11 +497,11 @@ class _SkuPickerSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SoBottomSheet(
-      title: 'Chọn SKU',
+      title: context.l10n.aiPickSku,
       child: switch (ref.watch(inventoryListProvider)) {
-        AsyncData(:final value) when value.isEmpty => const SoEmptyState(
-          title: 'Chưa có SKU nào',
-          message: 'Thêm sản phẩm ở tab Sản phẩm trước.',
+        AsyncData(:final value) when value.isEmpty => SoEmptyState(
+          title: context.l10n.inventoryEmpty,
+          message: context.l10n.aiNoSkuHint,
         ),
         AsyncData(:final value) => SoListGroup(
           children: [
@@ -506,7 +510,7 @@ class _SkuPickerSheet extends ConsumerWidget {
           ],
         ),
         AsyncError() => SoEmptyState.error(
-          title: 'Không tải được danh sách SKU',
+          title: context.l10n.aiSkuListFailed,
           onAction: () => reloadInventory(ref),
         ),
         _ => const SoListGroup(children: [SoSkeletonList(count: 3)]),
@@ -565,7 +569,7 @@ class _PickerRow extends StatelessWidget {
                     LucideIcons.check,
                     size: SoSize.iconSmall,
                     color: c.brand,
-                    semanticLabel: 'Đang xem',
+                    semanticLabel: context.l10n.aiViewing,
                   )
                 else
                   Column(
@@ -577,7 +581,10 @@ class _PickerRow extends StatelessWidget {
                           color: item.level.numberColor(c),
                         ),
                       ),
-                      Text('có thể bán', style: context.textTheme.bodySmall),
+                      Text(
+                        context.l10n.sellable,
+                        style: context.textTheme.bodySmall,
+                      ),
                     ],
                   ),
               ],

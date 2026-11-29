@@ -536,7 +536,7 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
       builder: (sheetContext) => SoBottomSheet(
         title: 'Đặt lại số tồn',
         secondary: SoButton.secondary(
-          label: context.l10n.cancel,
+          label: sheetContext.l10n.cancel,
           onPressed: () => Navigator.of(sheetContext).pop(),
         ),
         primary: SoButton(

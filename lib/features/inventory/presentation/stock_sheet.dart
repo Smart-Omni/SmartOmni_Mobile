@@ -82,22 +82,20 @@ class _StockSheetState extends ConsumerState<StockSheet> {
     final title = [item.productName, ?item.variantName].join(' · ');
     final afterText = switch (sellableAfter) {
       null => '—',
-      < 0 => '0 (ít hơn số đang giữ ${item.reservedQuantity})',
+      < 0 => context.l10n.stockBelowReserved(item.reservedQuantity),
       final n => '$n',
     };
-    final helper =
-        'Nhập số đếm được trong kho, không phải số cộng thêm. '
-        'Sau khi lưu: có thể bán $afterText';
+    final helper = context.l10n.stockSheetHelp(afterText);
 
     return SoBottomSheet(
-      title: 'Đặt lại số tồn',
+      title: context.l10n.stockSheetTitle,
       secondary: SoButton.secondary(
         label: context.l10n.cancel,
         onPressed: _busy ? null : () => Navigator.of(context).pop(),
       ),
       primary: SoButton(
         key: const Key('stock_save'),
-        label: 'Lưu số tồn',
+        label: context.l10n.stockSave,
         loading: _busy,
         onPressed: _save,
       ),
@@ -115,7 +113,7 @@ class _StockSheetState extends ConsumerState<StockSheet> {
             Row(children: [Flexible(child: SoCodeTag(item.displayCode))]),
             const SizedBox(height: SoSpace.s16),
             Text(
-              'Hiện tại',
+              context.l10n.stockCurrent,
               style: context.textTheme.bodySmall?.copyWith(
                 color: context.soColors.ink2,
               ),
@@ -128,7 +126,7 @@ class _StockSheetState extends ConsumerState<StockSheet> {
             const SizedBox(height: SoSpace.s16),
             SoTextField(
               key: const Key('stock_input'),
-              label: 'Số tồn đếm được',
+              label: context.l10n.stockCounted,
               controller: _ctrl,
               mono: true,
               textAlign: TextAlign.center,
@@ -136,34 +134,33 @@ class _StockSheetState extends ConsumerState<StockSheet> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _save(),
-              validator: (v) => Validators.nonNegativeInt(v, field: 'Số tồn'),
+              validator: (v) =>
+                  Validators.nonNegativeInt(v, field: context.l10n.stockField),
               helper: helper,
               prefix: IconButton(
                 key: const Key('stock_minus'),
-                tooltip: 'Bớt 1',
+                tooltip: context.l10n.stockMinus,
                 icon: Icon(LucideIcons.minus, color: c.ink2),
                 onPressed: (value ?? 0) > 0 ? () => _step(-1) : null,
               ),
               suffix: IconButton(
                 key: const Key('stock_plus'),
-                tooltip: 'Thêm 1',
+                tooltip: context.l10n.stockPlus,
                 icon: Icon(LucideIcons.plus, color: c.ink2),
                 onPressed: () => _step(1),
               ),
             ),
             const SizedBox(height: SoSpace.s16),
-            const SoBanner(
+            SoBanner(
               tone: SoBannerTone.info,
-              title: 'Đồng bộ lên sàn',
-              message:
-                  'Sau khi lưu, số có thể bán được cập nhật lên Shopee và '
-                  'TikTok Shop.',
+              title: context.l10n.stockSyncTitle,
+              message: context.l10n.stockSyncMessage,
             ),
             if (_error != null) ...[
               const SizedBox(height: SoSpace.s12),
               SoBanner(
                 tone: SoBannerTone.danger,
-                title: 'Chưa lưu được số tồn',
+                title: context.l10n.stockSaveFailed,
                 message: _error,
               ),
             ],
