@@ -14,6 +14,7 @@ import '../../storefront/domain/storefront_repository.dart';
 import '../../storefront/presentation/storefront_screens.dart';
 import '../data/chatbot_mock_repository.dart';
 import '../domain/chatbot.dart';
+import '../../../l10n/l10n.dart';
 
 /// Chỉ có Mock: backend chưa có API chatbot.
 final chatbotRepositoryProvider = Provider<ChatbotRepository>(
@@ -76,10 +77,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
           shop.code.toLowerCase();
       reply = await ref.read(chatbotRepositoryProvider).ask(subdomain, text);
     } catch (_) {
-      reply = const ChatReply(
-        text: 'Trợ lý đang bận, bạn thử lại sau nhé.',
-        fallback: true,
-      );
+      reply = ChatReply(text: appL10n.chatBusy, fallback: true);
     }
     if (!mounted) return;
     setState(() => _entries.last = (question: null, reply: reply));
@@ -95,8 +93,10 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
       controller: _scroll,
       scrollable: shopAsync.hasValue || shopAsync.hasError,
       appBar: SoAppBar(
-        title: shop == null ? 'Trợ lý' : 'Trợ lý ${shop.name}',
-        subtitle: 'Tư vấn sản phẩm · không đặt hàng',
+        title: shop == null
+            ? context.l10n.chatTitle
+            : context.l10n.chatTitleShop(shop.name),
+        subtitle: context.l10n.chatSubtitle,
         subtitleIsCode: false,
         actions: const [
           Center(child: SoAiLabel()),
@@ -108,7 +108,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
           : SoChatComposer(
               controller: _input,
               sending: _waiting,
-              hint: 'Hỏi về sản phẩm',
+              hint: context.l10n.chatInputProduct,
               onSend: () => _ask(shop),
             ),
       slivers: [
@@ -120,17 +120,12 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
             ),
             AsyncData(value: final shop?) => SliverList.list(
               children: [
-                const SoMockBanner(
-                  message: 'Trợ lý trả lời bằng dữ liệu mẫu, chưa nối AI.',
-                ),
+                SoMockBanner(message: context.l10n.chatMockNote),
                 const SizedBox(height: SoSpace.s16),
                 SoChatBubble(
                   key: const Key('chat_greeting'),
                   mine: false,
-                  child: Text(
-                    'Chào bạn, mình là trợ lý của ${shop.name}. Bạn cần tìm '
-                    'sản phẩm gì?',
-                  ),
+                  child: Text(context.l10n.chatGreeting(shop.name)),
                 ),
                 for (final (i, e) in _entries.indexed) ...[
                   const SizedBox(height: SoSpace.s12),
@@ -149,7 +144,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
             ),
             AsyncError(:final error) => SliverToBoxAdapter(
               child: SoEmptyState.error(
-                title: 'Không tải được cửa hàng',
+                title: context.l10n.chatShopLoadFailed,
                 message: AsyncValueView.errorMessage(error),
                 onAction: () => ref.invalidate(myShopsProvider),
               ),
@@ -199,7 +194,7 @@ class _ProductSuggestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.soColors;
     final p = product;
-    final price = 'Từ ${Formatters.vnd(p.minPrice)}';
+    final price = context.l10n.priceFrom(Formatters.vnd(p.minPrice));
     final channels = p.platforms;
     return DecoratedBox(
       decoration: SoShape.card(c),
@@ -275,7 +270,7 @@ class _Typing extends StatelessWidget {
       key: const Key('chat_typing'),
       mine: false,
       child: Semantics(
-        label: 'Trợ lý đang trả lời',
+        label: context.l10n.chatTyping,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

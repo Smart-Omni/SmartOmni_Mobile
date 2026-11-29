@@ -10,6 +10,7 @@ import '../../../core/utils/input_formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../domain/customer_shop.dart';
 import 'customer_shop_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// Ô mã cửa hàng (mono) + nút quét QR + thẻ "Đã tìm thấy". Tra mã khi khách
 /// ngừng gõ 0,5 giây. Dùng ở sheet "Thêm cửa hàng" (C-00) và A-05 Đăng ký.
@@ -80,7 +81,7 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
     final code = normalizeShopCode(_code.text);
     if (code.isEmpty) return;
     if (widget.isJoined?.call(code) ?? false) {
-      setState(() => _error = 'Bạn đã tham gia cửa hàng này.');
+      setState(() => _error = context.l10n.shopAlreadyJoined);
       return;
     }
     setState(() => _looking = true);
@@ -96,7 +97,7 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
       setState(
         () => _error = e is ApiException
             ? e.message
-            : 'Kiểm tra kết nối mạng rồi thử lại.',
+            : context.l10n.errCheckConnection,
       );
     } finally {
       if (mounted) setState(() => _looking = false);
@@ -112,7 +113,7 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
       children: [
         SoTextField(
           key: Key('${p}_code'),
-          label: 'Mã cửa hàng',
+          label: context.l10n.valShopCodeField,
           controller: _code,
           hint: 'Vd: SHOPDEMO',
           mono: true,
@@ -120,14 +121,15 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           onSubmitted: (_) => _lookup(),
-          validator: (v) => Validators.required(v, field: 'Mã cửa hàng'),
+          validator: (v) =>
+              Validators.required(v, field: context.l10n.valShopCodeField),
           errorText: widget.errorText ?? _error,
           errorKey: Key('${p}_error'),
           // Toast trong sheet bị lớp phủ che, nên báo ngay dưới ô.
-          helper: _qrTapped ? 'Quét mã QR sắp có, hãy nhập mã cửa hàng.' : null,
+          helper: _qrTapped ? context.l10n.shopScanSoon : null,
           suffix: IconButton(
             key: Key('${p}_qr'),
-            tooltip: 'Quét mã QR',
+            tooltip: context.l10n.shopScanQr,
             icon: Icon(LucideIcons.scanLine, color: context.soColors.ink2),
             // Dòng lỗi che mất dòng hướng dẫn, nên xóa lỗi cũ để thấy báo.
             onPressed: () => setState(() {
@@ -169,7 +171,7 @@ class _PreviewCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Đã tìm thấy',
+                  context.l10n.shopFound,
                   style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
                 ),
                 Text(

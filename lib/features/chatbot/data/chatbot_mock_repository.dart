@@ -2,6 +2,7 @@ import '../../../core/utils/mock_delay.dart';
 import '../../../core/utils/text_fold.dart';
 import '../../storefront/domain/storefront_repository.dart';
 import '../domain/chatbot.dart';
+import '../../../l10n/l10n.dart';
 
 /// Trợ lý mẫu (BE chưa có API chatbot): gợi ý sản phẩm của cửa hàng đang xem
 /// (cùng nguồn với C-10, kể cả khi C-10 dùng BE thật) có tên chứa từ trong câu
@@ -24,25 +25,12 @@ class ChatbotMockRepository implements ChatbotRepository {
     }
     final found = _match(products, question);
     if (isOrderIntent(question)) {
-      return ChatReply(
-        text:
-            'Mình không đặt hàng được. Bạn chọn sản phẩm rồi mua trên Shopee '
-            'hoặc TikTok Shop nhé.',
-        products: found,
-      );
+      return ChatReply(text: appL10n.chatCantOrder, products: found);
     }
     if (found.isEmpty) {
-      return const ChatReply(
-        text:
-            'Mình chưa trả lời được câu này. Bạn xem thêm ở trang Sản phẩm '
-            'hoặc nhắn shop trên sàn nhé.',
-        fallback: true,
-      );
+      return ChatReply(text: appL10n.chatFallback, fallback: true);
     }
-    return ChatReply(
-      text: 'Mình tìm được ${found.length} sản phẩm phù hợp:',
-      products: found,
-    );
+    return ChatReply(text: appL10n.chatFound(found.length), products: found);
   }
 
   /// Từ có từ 3 chữ cái trở lên trong câu hỏi xuất hiện trong tên sản phẩm.
