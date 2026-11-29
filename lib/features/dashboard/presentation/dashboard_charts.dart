@@ -9,6 +9,7 @@ import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
 import '../../../core/utils/formatters.dart';
 import '../domain/sales_insights.dart';
+import '../../../l10n/l10n.dart';
 
 /// Thẻ đặc (SoShape.card), dùng cho các thẻ số liệu của M-10.
 class DashboardCard extends StatelessWidget {
@@ -87,7 +88,7 @@ class SalesLineChart extends StatelessWidget {
               height: _height,
               child: Center(
                 child: Text(
-                  'Chưa có doanh thu trong kỳ này.',
+                  context.l10n.dashNoRevenue,
                   key: const Key('sales_chart_empty'),
                   style: labelStyle,
                 ),
@@ -97,7 +98,7 @@ class SalesLineChart extends StatelessWidget {
             Text(Formatters.compactVnd(max), style: labelStyle),
             const SizedBox(height: SoSpace.s4),
             Semantics(
-              label: 'Doanh thu theo ngày. $description',
+              label: context.l10n.dashChartSemantics(description),
               excludeSemantics: true,
               child: CustomPaint(
                 key: const Key('sales_chart'),
@@ -282,7 +283,7 @@ class ChannelInsightsCard extends StatelessWidget {
               if (!ch.connected)
                 SoStatusTag(
                   key: Key('channel_disconnected_$name'),
-                  label: 'Chưa kết nối',
+                  label: context.l10n.notConnected,
                   status: SoStatus.neutral,
                 ),
             ],
@@ -299,7 +300,7 @@ class ChannelInsightsCard extends StatelessWidget {
           if (!ch.connected && !ch.hasData) ...[
             const SizedBox(height: SoSpace.s8),
             Text(
-              'Kết nối sàn để xem doanh thu và đơn của ${platform.label}.',
+              context.l10n.dashConnectToSee(platform.label),
               style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
             ),
             if (canConnect)
@@ -308,13 +309,13 @@ class ChannelInsightsCard extends StatelessWidget {
                 child: TextButton(
                   key: Key('channel_connect_$name'),
                   onPressed: () => context.push(Routes.merchantMarketplace),
-                  child: const Text('Kết nối sàn'),
+                  child: Text(context.l10n.connectMarketplace),
                 ),
               ),
           ] else ...[
             const SizedBox(height: SoSpace.s12),
             _Metric(
-              label: 'Doanh thu',
+              label: context.l10n.dashRevenue,
               value: Text(
                 Formatters.vnd(ch.sales),
                 key: Key('channel_sales_$name'),
@@ -322,7 +323,7 @@ class ChannelInsightsCard extends StatelessWidget {
               ),
             ),
             _Metric(
-              label: 'Số đơn',
+              label: context.l10n.dashOrders,
               value: _value(
                 context,
                 Formatters.number(ch.orders),
@@ -330,7 +331,7 @@ class ChannelInsightsCard extends StatelessWidget {
               ),
             ),
             _Metric(
-              label: 'Tỷ lệ hủy',
+              label: context.l10n.dashCancelRate,
               value: _value(
                 context,
                 Formatters.percentValue(ch.cancelRate),
@@ -338,7 +339,7 @@ class ChannelInsightsCard extends StatelessWidget {
               ),
             ),
             _Metric(
-              label: 'So với kỳ trước',
+              label: context.l10n.dashVsPrevious,
               value: _value(
                 context,
                 Formatters.percentValue(trend, signed: true),
@@ -353,8 +354,8 @@ class ChannelInsightsCard extends StatelessWidget {
             _Metric(
               // BE báo phí còn ước tính (hoặc chưa có phí từ sàn).
               label: estimated && received != null
-                  ? 'Dự kiến nhận (ước tính)'
-                  : 'Dự kiến nhận',
+                  ? context.l10n.dashReceivedEstimated
+                  : context.l10n.dashReceived,
               value: _value(
                 context,
                 Formatters.vnd(received),
@@ -418,13 +419,13 @@ class TopProductsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.soColors;
     if (products.isEmpty) {
-      return const SoListGroup(
+      return SoListGroup(
         children: [
           Padding(
             padding: SoSpace.card,
             child: Text(
-              'Chưa có sản phẩm bán ra trong kỳ này.',
-              key: Key('top_products_empty'),
+              context.l10n.dashNoProductsSold,
+              key: const Key('top_products_empty'),
             ),
           ),
         ],
@@ -445,7 +446,7 @@ class TopProductsList extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        p.name ?? p.sku ?? 'Sản phẩm',
+                        p.name ?? p.sku ?? context.l10n.productFallbackName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.textTheme.titleMedium,
@@ -466,11 +467,11 @@ class TopProductsList extends StatelessWidget {
                     else if (!p.mapped)
                       SoStatusTag(
                         key: Key('top_unmapped_$i'),
-                        label: 'chưa liên kết SKU',
+                        label: context.l10n.dashSkuNotLinked,
                         status: SoStatus.warning,
                       ),
                     Text(
-                      '${Formatters.number(p.units)} đã bán',
+                      context.l10n.dashUnitsSold(Formatters.number(p.units)),
                       style: context.textTheme.bodySmall?.copyWith(
                         color: c.ink2,
                       ),

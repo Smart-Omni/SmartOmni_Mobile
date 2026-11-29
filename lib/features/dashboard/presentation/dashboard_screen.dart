@@ -21,6 +21,7 @@ import '../domain/sales_insights.dart';
 import '../domain/today_counts.dart';
 import 'dashboard_charts.dart';
 import 'dashboard_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-10 Tổng quan của Merchant.
 /// - Staff ("Việc hôm nay"): việc cần làm, **không** thấy doanh thu. BE cho
@@ -63,7 +64,9 @@ class DashboardScreen extends ConsumerWidget {
 
     return SoScaffold(
       appBar: SoAppBar.root(
-        title: isAdmin ? 'Tổng quan cửa hàng' : 'Việc hôm nay',
+        title: isAdmin
+            ? context.l10n.dashTitleAdmin
+            : context.l10n.dashTitleStaff,
         subtitle: [?shopName, ?role?.label].join(' · '),
       ),
       onRefresh: refresh,
@@ -73,9 +76,7 @@ class DashboardScreen extends ConsumerWidget {
           sliver: SliverList.list(
             children: [
               if (allMock) ...[
-                const SoMockBanner(
-                  message: 'Số liệu tổng quan và cảnh báo AI là dữ liệu mẫu.',
-                ),
+                SoMockBanner(message: context.l10n.dashMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
               _TodayTiles(isAdmin: isAdmin),
@@ -83,24 +84,23 @@ class DashboardScreen extends ConsumerWidget {
                 const _SalesSection()
               else ...[
                 _GroupHeader(
-                  title: 'Đơn cần xử lý',
-                  actionLabel: 'Xem tất cả',
+                  title: context.l10n.dashOrdersToHandle,
+                  actionLabel: context.l10n.seeAll,
                   actionKey: const Key('pending_see_all'),
                   onAction: () => context.go(Routes.merchantOrders),
                 ),
                 const _PendingOrders(),
               ],
-              const _GroupHeader(title: 'Cảnh báo AI'),
+              _GroupHeader(title: context.l10n.dashAiAlerts),
               if (allMock)
                 const _AiAlerts(alerts: mockAiAlerts)
               else
-                const SoListGroup(
-                  key: Key('ai_alerts_soon'),
+                SoListGroup(
+                  key: const Key('ai_alerts_soon'),
                   children: [
                     SoListRow(
-                      title: 'Cảnh báo AI',
-                      subtitle:
-                          'Sắp hết hàng, giá chênh giữa sàn, nhu cầu tăng',
+                      title: context.l10n.dashAiAlerts,
+                      subtitle: context.l10n.dashAiAlertsSubtitle,
                       icon: LucideIcons.sparkles,
                       comingSoon: true,
                     ),
@@ -134,29 +134,29 @@ class _TodayTiles extends ConsumerWidget {
     final stockFailed = stock.hasError && !stock.isLoading;
     String count(OrderCount? c) => c == null ? '—' : formatCount(c);
     void toOrders() => context.go(Routes.merchantOrders);
-    const failedNote = 'Không tải được';
+    final failedNote = context.l10n.loadFailedShort;
 
     final pending = counts?.pending.value ?? 0;
     return _TileGrid(
       tiles: [
         SoStatTile(
           key: const Key('tile_orders_today'),
-          label: 'Đơn hôm nay',
+          label: context.l10n.dashOrdersToday,
           value: count(counts?.today),
           note: ordersFailed ? failedNote : null,
           onTap: toOrders,
         ),
         SoStatTile(
           key: const Key('tile_pending'),
-          label: 'Chờ xử lý',
+          label: context.l10n.dashPending,
           value: count(counts?.pending),
           note: ordersFailed
               ? failedNote
               : counts == null
               ? null
               : pending > 0
-              ? 'Cần chuẩn bị hàng'
-              : 'Đã xử lý hết',
+              ? context.l10n.dashPendingNote
+              : context.l10n.dashPendingNone,
           attention: pending > 0,
           onTap: toOrders,
         ),
@@ -165,19 +165,19 @@ class _TodayTiles extends ConsumerWidget {
         else
           SoStatTile(
             key: const Key('tile_to_ship'),
-            label: 'Chờ giao',
+            label: context.l10n.dashToShip,
             value: count(counts?.toShip),
             note: ordersFailed ? failedNote : null,
             onTap: toOrders,
           ),
         SoStatTile(
           key: const Key('tile_low_stock'),
-          label: 'SKU sắp hết',
+          label: context.l10n.dashLowStock,
           value: lowStock == null ? '—' : '$lowStock',
           note: stockFailed
               ? failedNote
               : (lowStock ?? 0) > 0
-              ? 'Xem ở Tồn kho'
+              ? context.l10n.dashLowStockNote
               : null,
           attention: (lowStock ?? 0) > 0,
           onTap: () => context.go(Routes.merchantInventory),
@@ -198,12 +198,12 @@ class _TodayRevenueTile extends ConsumerWidget {
     final failed = async.hasError && !async.isLoading;
     return SoStatTile(
       key: const Key('tile_revenue_today'),
-      label: 'Doanh thu hôm nay',
+      label: context.l10n.dashRevenueToday,
       highlighted: true,
       value: failed || !async.hasValue
           ? '—'
           : Formatters.compactVnd(async.value),
-      note: failed ? 'Không tải được' : null,
+      note: failed ? context.l10n.loadFailedShort : null,
       onTap: failed ? () => ref.invalidate(todayRevenueProvider) : null,
     );
   }
@@ -226,7 +226,7 @@ class _SalesSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _GroupHeader(title: 'Doanh thu'),
+        _GroupHeader(title: context.l10n.dashRevenue),
         SoSegmented<InsightsPeriod>(
           key: const Key('insights_period'),
           segments: [
@@ -252,7 +252,7 @@ class _SalesSection extends ConsumerWidget {
             children: [
               SoEmptyState.error(
                 key: const Key('insights_error'),
-                title: 'Không tải được doanh thu',
+                title: context.l10n.dashRevenueLoadFailed,
                 message: AsyncValueView.errorMessage(async.error!),
                 onAction: () => ref.invalidate(salesInsightsProvider),
               ),
@@ -285,29 +285,29 @@ class _SalesBody extends StatelessWidget {
           tiles: [
             SoStatTile(
               key: const Key('tile_revenue'),
-              label: 'Doanh thu',
+              label: context.l10n.dashRevenue,
               value: Formatters.compactVnd(data.totalSales),
             ),
             SoStatTile(
               key: const Key('tile_orders'),
-              label: 'Số đơn',
+              label: context.l10n.dashOrders,
               value: Formatters.number(data.totalOrders),
             ),
             SoStatTile(
               key: const Key('tile_aov'),
-              label: 'Giá trị TB đơn',
+              label: context.l10n.dashAov,
               value: Formatters.compactVnd(data.averageOrderValue),
             ),
             SoStatTile(
               key: const Key('tile_refunds'),
-              label: 'Hoàn tiền',
+              label: context.l10n.dashRefunds,
               value: Formatters.compactVnd(data.totalRefunds),
             ),
           ],
         ),
-        const _GroupHeader(title: 'Doanh thu theo ngày'),
+        _GroupHeader(title: context.l10n.dashDailyRevenue),
         SalesLineChart(points: data.chart),
-        const _GroupHeader(title: 'Theo sàn'),
+        _GroupHeader(title: context.l10n.dashByMarketplace),
         for (final (i, p) in Platform.values.indexed) ...[
           if (i > 0) const SizedBox(height: SoSpace.cardGap),
           ChannelInsightsCard(
@@ -317,7 +317,7 @@ class _SalesBody extends StatelessWidget {
             canConnect: true,
           ),
         ],
-        const _GroupHeader(title: 'Sản phẩm bán chạy'),
+        _GroupHeader(title: context.l10n.dashTopProducts),
         TopProductsList(products: topProducts(data)),
       ],
     );
@@ -440,11 +440,11 @@ class _PendingOrders extends ConsumerWidget {
                 ),
               );
         if (pending.isEmpty) {
-          return const SoListGroup(
+          return SoListGroup(
             children: [
               Padding(
                 padding: SoSpace.card,
-                child: Text('Không có đơn nào đang chờ xử lý.'),
+                child: Text(context.l10n.dashNoPendingOrders),
               ),
             ],
           );
@@ -464,7 +464,7 @@ class _PendingOrders extends ConsumerWidget {
       AsyncError(:final error) => SoListGroup(
         children: [
           SoEmptyState.error(
-            title: 'Không tải được đơn hàng',
+            title: context.l10n.ordersLoadFailed,
             message: AsyncValueView.errorMessage(error),
             onAction: () => ref.invalidate(dashboardOrdersProvider),
           ),
@@ -484,9 +484,12 @@ class _AiAlerts extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.soColors;
     if (alerts.isEmpty) {
-      return const SoListGroup(
+      return SoListGroup(
         children: [
-          Padding(padding: SoSpace.card, child: Text('Chưa có cảnh báo nào.')),
+          Padding(
+            padding: SoSpace.card,
+            child: Text(context.l10n.dashNoAlerts),
+          ),
         ],
       );
     }

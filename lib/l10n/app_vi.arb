@@ -299,5 +299,66 @@
   "registerAgreeRequired": "Hãy đồng ý điều khoản để tạo tài khoản.",
   "registerErrEmailTaken": "Email này đã có tài khoản.",
   "registerErrShopNotFound": "Không tìm thấy cửa hàng với mã này.",
-  "registerErrSessionGone": "Phiên đăng ký đã hết. Hãy đăng ký lại."
+  "registerErrSessionGone": "Phiên đăng ký đã hết. Hãy đăng ký lại.",
+  "dashNoRevenue": "Chưa có doanh thu trong kỳ này.",
+  "dashChartSemantics": "Doanh thu theo ngày. {description}",
+  "@dashChartSemantics": {
+    "placeholders": {
+      "description": {}
+    }
+  },
+  "notConnected": "Chưa kết nối",
+  "dashConnectToSee": "Kết nối sàn để xem doanh thu và đơn của {label}.",
+  "@dashConnectToSee": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "connectMarketplace": "Kết nối sàn",
+  "dashOrders": "Số đơn",
+  "dashCancelRate": "Tỷ lệ hủy",
+  "dashVsPrevious": "So với kỳ trước",
+  "dashReceivedEstimated": "Dự kiến nhận (ước tính)",
+  "dashReceived": "Dự kiến nhận",
+  "dashNoProductsSold": "Chưa có sản phẩm bán ra trong kỳ này.",
+  "productFallbackName": "Sản phẩm",
+  "dashSkuNotLinked": "chưa liên kết SKU",
+  "dashUnitsSold": "{value} đã bán",
+  "@dashUnitsSold": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "dashTitleAdmin": "Tổng quan cửa hàng",
+  "dashTitleStaff": "Việc hôm nay",
+  "dashMockNote": "Số liệu tổng quan và cảnh báo AI là dữ liệu mẫu.",
+  "dashOrdersToHandle": "Đơn cần xử lý",
+  "seeAll": "Xem tất cả",
+  "dashAiAlerts": "Cảnh báo AI",
+  "dashAiAlertsSubtitle": "Sắp hết hàng, giá chênh giữa sàn, nhu cầu tăng",
+  "loadFailedShort": "Không tải được",
+  "dashOrdersToday": "Đơn hôm nay",
+  "dashPending": "Chờ xử lý",
+  "dashPendingNote": "Cần chuẩn bị hàng",
+  "dashPendingNone": "Đã xử lý hết",
+  "dashToShip": "Chờ giao",
+  "dashLowStock": "SKU sắp hết",
+  "dashLowStockNote": "Xem ở Tồn kho",
+  "dashRevenueToday": "Doanh thu hôm nay",
+  "dashRevenueLoadFailed": "Không tải được doanh thu",
+  "dashAov": "Giá trị TB đơn",
+  "dashRefunds": "Hoàn tiền",
+  "dashDailyRevenue": "Doanh thu theo ngày",
+  "dashByMarketplace": "Theo sàn",
+  "dashTopProducts": "Sản phẩm bán chạy",
+  "dashNoPendingOrders": "Không có đơn nào đang chờ xử lý.",
+  "ordersLoadFailed": "Không tải được đơn hàng",
+  "dashNoAlerts": "Chưa có cảnh báo nào.",
+  "periodDays": "{days} ngày",
+  "@periodDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "dashRevenue": "Doanh thu"
 }
