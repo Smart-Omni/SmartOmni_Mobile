@@ -171,9 +171,11 @@ class _PlanCard extends StatelessWidget {
               ),
     };
     final name = s.planName.toUpperCase() == 'FREE' ? 'Free' : s.planName;
-    return SoGlass(
+    // Bản 3: dữ liệu luôn trên thẻ trắng đặc, kính chỉ cho khung.
+    return Container(
       key: const Key('plan_card'),
       padding: SoSpace.card,
+      decoration: SoShape.card(context.soColors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -601,9 +601,11 @@ class _DoneCard extends ConsumerWidget {
     final c = context.soColors;
     final shopName = connection.shopName;
     final shopId = connection.shopId;
-    return SoGlass(
+    // Bản 3: dữ liệu luôn trên thẻ trắng đặc, kính chỉ cho khung.
+    return Container(
       key: const Key('oauth_done'),
       padding: SoSpace.card,
+      decoration: SoShape.card(c),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

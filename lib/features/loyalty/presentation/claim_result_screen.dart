@@ -162,9 +162,11 @@ class _SuccessCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.soColors;
     final r = result;
-    return SoGlass(
+    // Bản 3: dữ liệu luôn trên thẻ trắng đặc, kính chỉ cho khung.
+    return Container(
       key: const Key('claim_success'),
       padding: SoSpace.card,
+      decoration: SoShape.card(c),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

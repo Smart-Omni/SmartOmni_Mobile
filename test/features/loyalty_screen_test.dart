@@ -39,7 +39,12 @@ void main() {
     // Thẻ hạng: khớp số điểm ở C-00; mặc định sàn đầu tiên có mốc (Shopee).
     final tier = find.byKey(const Key('tier_card'));
     expect(tier, findsOneWidget);
-    expect(tester.widget(tier), isA<SoGlass>());
+    // Bản 3: thẻ hạng là thẻ trắng đặc, không phải kính.
+    expect(
+      find.descendant(of: tier, matching: find.byType(SoGlass)),
+      findsNothing,
+    );
+    expect(tester.widget(tier), isA<Container>());
     expect(find.text('620'), findsOneWidget);
     expect(
       tester.widget<SoTierBadge>(find.byType(SoTierBadge)).tier,
