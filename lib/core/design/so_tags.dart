@@ -23,6 +23,7 @@ extension SoStatusColors on SoStatus {
 
 /// Nhãn trạng thái: capsule cao 24 nền `*Tint`, chấm tròn 6px + chữ
 /// `caption` cùng màu trạng thái. Luôn có chữ, không chỉ màu.
+/// Thiếu chỗ thì chữ co lại và cắt "…" (không tràn).
 class SoStatusTag extends StatelessWidget {
   const SoStatusTag({super.key, required this.label, required this.status});
 
@@ -47,10 +48,15 @@ class SoStatusTag extends StatelessWidget {
             child: const SizedBox.square(dimension: 6),
           ),
           const SizedBox(width: 6),
-          Text(
-            label,
-            maxLines: 1,
-            style: context.textTheme.labelSmall?.copyWith(color: fg),
+          // Bị bó bề ngang (màn hẹp, chữ phóng to) thì chữ co lại, cắt "…"
+          // thay vì tràn.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelSmall?.copyWith(color: fg),
+            ),
           ),
         ],
       ),

@@ -82,6 +82,27 @@ class MockData {
   /// Sản phẩm đang ẩn (status HIDDEN).
   static const hiddenProductIds = {5};
 
+  /// Catalog hợp nhất (M-30/M-31): productId -> (danh mục, ảnh asset).
+  /// Mũ (4) không có ảnh để thấy ô giữ chỗ.
+  static const productCatalogInfo = <int, (String, String?)>{
+    1: ('Áo', 'assets/mock/products/ao-thun.png'),
+    2: ('Quần', 'assets/mock/products/quan-jean.png'),
+    3: ('Túi', 'assets/mock/products/tui-tote.png'),
+    4: ('Phụ kiện', null),
+    5: ('Phụ kiện', null),
+  };
+
+  /// Giá vốn đã nhập của một số SKU (skuId -> giá vốn).
+  static const skuCostPrices = <int, double>{
+    101: 82000,
+    102: 82000,
+    201: 210000,
+    301: 64000,
+  };
+
+  /// SKU chưa liên kết TikTok Shop dù sản phẩm có bán trên đó.
+  static const tiktokUnlinkedSkuIds = {103};
+
   /// skuId -> (tồn thực tế, đang giữ chỗ)
   static final inventory = <int, (int, int)>{
     101: (42, 3),

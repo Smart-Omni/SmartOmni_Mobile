@@ -58,19 +58,6 @@ void main() {
       expect(p.minPrice, 150);
       expect(const Product(id: 2, name: 'Y').minPrice, isNull);
     });
-
-    test('CreateProductInput.toJson khớp CreateProductRequest', () {
-      const input = CreateProductInput(
-        name: 'Áo',
-        skus: [CreateSkuInput(skuCode: 'A1', basePrice: 100000)],
-      );
-      expect(input.toJson(), {
-        'name': 'Áo',
-        'skus': [
-          {'skuCode': 'A1', 'basePrice': 100000.0},
-        ],
-      });
-    });
   });
 
   group('InventoryItem', () {

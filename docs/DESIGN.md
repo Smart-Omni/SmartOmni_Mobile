@@ -57,7 +57,7 @@ Màu trạng thái (`info`, `success`, `warning`, `held`, `shopee`, `tiktok`) **
 
 - màu teal, tím, neon, chữ phát sáng;
 - emoji;
-- nút nổi (FAB). Thêm sản phẩm vẫn là icon "+" trên AppBar;
+- nút nổi (FAB). Hành động chính của màn đặt ở AppBar (vd. M-30 "Đồng bộ từ sàn");
 - thẻ có sọc màu ở cạnh trái;
 - gradient trên nút, chữ hay thẻ; nền chỉ có một vệt sáng xám rất nhẹ trong `SoAmbientBackground`;
 - kính cho dữ liệu (thẻ, danh sách, bảng, ô nhập, đoạn văn); kính chồng lên kính;
@@ -266,7 +266,7 @@ Giữ nguyên tên và tham số của bản 1 để màn hình không phải s�
   - Customer: **Sản phẩm · Điểm & hạng · Claim đơn · Tài khoản**
 - **Màn con** không có thanh tab. Nút chính nằm ở **thanh hành động kính** dưới đáy, tối đa 2 nút: phụ 1 phần, chính 2 phần.
 - Thao tác nhanh (hoàn/trả, đặt lại tồn, thêm cửa hàng) dùng **bottom sheet**, không dùng dialog giữa màn.
-- Nút thêm sản phẩm là icon "+" trên AppBar (không dùng FAB).
+- Hành động chính của màn gốc là icon trên AppBar (M-30: "Đồng bộ từ sàn"), không dùng FAB.
 - Mỗi màn có dữ liệu đi theo thứ tự: skeleton → có dữ liệu / rỗng / lỗi + nút "Thử lại".
 
 ## 8. Màn đợt 1 (Merchant): nội dung giữ như bản 1
@@ -284,7 +284,7 @@ Nội dung, thứ tự và chữ của mỗi màn giữ nguyên. Cách vẽ theo
 | M-20 | Tiêu đề lớn "Đơn hàng" + nút tìm. Hàng chip 8 lọc (Tất cả + 7 trạng thái, có số đếm) cuộn ngang, dính dưới AppBar khi cuộn. Danh sách OrderRow chia nhóm theo ngày, mỗi nhóm một thẻ trắng. |
 | M-21 | AppBar con "Chi tiết đơn" + mã đơn mono. Banner warning khi PENDING. Thẻ đầu: kênh, CodeTag, StatusTag, thời gian, tổng tiền `metric`. Thẻ Sản phẩm: ảnh 48, tên, biến thể, CodeTag SKU, số lượng × giá. Thẻ Khách hàng: lưới 2 cột. Thẻ Tiến trình: Timeline; bước do sàn cập nhật ghi "Sàn tự cập nhật". Hàng "In vận đơn" → M-22 (mờ khi PENDING, ẩn khi Hoàn tất / Đã hủy / Trả hàng). Thanh dưới: "Hoàn/trả" + "Chuẩn bị hàng" (chỉ khi PENDING). |
 | M-21 sheet | "Ghi nhận hoàn/trả": kênh + mã + trạng thái; 4 chip lý do (Khách từ chối nhận, Khách yêu cầu trả, Hàng lỗi/hư hỏng, Giao sai hàng); ghi chú bắt buộc; Banner info "Đây là ghi nhận nội bộ…"; nút Hủy / Ghi nhận. Gửi `reason` = "<lý do chip>: <ghi chú>". |
-| M-30 | Tiêu đề + tìm + "+". Dải Dữ liệu mẫu. Segmented "Đang bán · n / Đã ẩn · n". Mỗi hàng: ảnh 56×70 bo `sm`, tên, "n SKU · mã-*", ChannelTag, giá "từ", StatusTag hết/sắp hết. |
+| M-30 | (12/2026, giống trang Sản phẩm trên web) Tiêu đề + tìm (gửi BE, debounce) + nút "Đồng bộ từ sàn" (icon refresh). Dải Dữ liệu mẫu chỉ khi mock. **Không còn segmented Đang bán/Đã ẩn** (API catalog hợp nhất không trả sản phẩm ẩn). Một thẻ trắng, mỗi hàng: ảnh vuông 64 bo `sm` (`SoProductImage`, decode vừa ô; không có / lỗi ảnh: ô `fill` + icon), tên 2 dòng, khoảng giá `money` "159.000 – 169.000 ₫", "Khả dụng n · m SKU" footnote ink2, ChannelTag các sàn đã liên kết + StatusTag hết/sắp hết. Cuộn vô hạn (cuối danh sách: khung xám khi tải thêm, lỗi thì "Thử lại"), kéo để tải lại. Rỗng: "Chưa có sản phẩm" + nút "Đồng bộ từ sàn". |
 | M-40 | Dải Dữ liệu mẫu. Thẻ StockMeter toàn kho. Chip Tất cả / Cần chú ý / Hết hàng. Mỗi hàng: tên · biến thể, CodeTag SKU, thanh mini, số có thể bán (màu theo mức) + StatusTag. |
 | M-40 sheet | "Đặt lại số tồn": tên + CodeTag; StockMeter hiện tại; ô số mono có nút −/+; help "Nhập số đếm được trong kho, không phải số cộng thêm. Sau khi lưu: có thể bán N"; Banner info đồng bộ sàn; nút Hủy / Lưu số tồn. |
 | M-50 | Thẻ hồ sơ (ô chữ cái brand, email, vai trò · cửa hàng, CodeTag tenant). Nhóm "Công cụ". Nhóm "Quản trị cửa hàng" (chỉ Admin): Kết nối sàn (trạng thái 2 sàn) + các mục "Sắp có". Đăng xuất chữ danger. |
@@ -303,8 +303,11 @@ Mockup đầy đủ 41 màn: https://claude.ai/artifact/WE5CeBwvbjgsRvMcrewpCQ (
 | A-03 | Banner info sau khi gửi: "Nếu email tồn tại, hướng dẫn đã được gửi. Mã có hiệu lực 30 phút." (không tiết lộ email có tồn tại). |
 | A-04 | Banner danger mã hết hạn ghi **30 phút**. |
 | M-22 | AppBar con "In vận đơn" + mã đơn. Thẻ trắng xem trước tem PDF do sàn tạo. Thanh dưới: **Chia sẻ PDF** + **In**. Không chọn khổ giấy. |
-| M-31 | Như bản đã code (thẻ đầu, nhóm SKU kèm nhãn tồn và lối vào AI, nhóm liên kết sàn + nút chép). |
-| M-32 | AppBar con "Sản phẩm mới" (nút đóng). Thẻ 1: Tên*, Mô tả. Nhóm "SKU" (nhãn "Nhiều SKU, ảnh, link sàn · Sắp có"): Mã SKU* (mono), Phân loại, Giá bán*. Thanh dưới: Hủy / **Lưu sản phẩm**. **Không** có ảnh, tồn ban đầu, công tắc sàn. |
+| M-31 | (12/2026) Thẻ đầu: ảnh vuông tràn bề ngang thẻ, danh mục footnote, tên, mô tả, khoảng giá `metric`, "Khả dụng n · m SKU", nút viền nhỏ "Mở trên Shopee/TikTok Shop". Nhóm "SKU · n": mỗi SKU một thẻ trắng: tên biến thể, CodeTag + nhãn tồn, 3 cột Giá bán / Giá vốn ("Chưa nhập" muted) / Khả dụng; mỗi sàn một dòng ChannelTag + StatusTag "Đã liên kết" (success, kèm giá sàn · trạng thái sàn · lần đồng bộ, nút mở listing) hoặc "Chưa liên kết" (neutral); nút phụ nhỏ "Sửa giá vốn" và "Dự báo" (SoAiLabel) → M-51. Chạm thẻ SKU = sửa giá vốn. Cuối màn: hàng "Ghép nối SKU trên web" (mở trang web, ghép nối không làm trên mobile). |
+| M-31 sheet giá vốn | "Giá vốn SKU": tên biến thể + CodeTag, "Giá bán: …", ô số mono có dấu chấm nghìn + "₫", help "Để trống để xóa giá vốn."; lỗi BE ở Banner danger. Nút Hủy / Lưu giá vốn; xong toast "Đã cập nhật giá vốn SKU". |
+| M-30 sheet đồng bộ | "Đồng bộ từ sàn": một câu mô tả; thẻ trắng 2 dòng Shopee, TikTok Shop (logo `assets/brand` 36 bo `sm`, tên shop hoặc "Chưa kết nối"/"Cần kết nối lại", nút nhỏ "Đồng bộ"). Sàn chưa kết nối: dòng mờ 50%, nút tắt; Tenant Admin có nút ghost "Kết nối sàn" → T-10. Đang đồng bộ: nút quay, mọi nút đồng bộ tắt. Kết quả dưới dòng: câu số liệu, Banner warning "Đã chạm giới hạn SKU của gói", lỗi: Banner danger với message BE. Cuối sheet: hàng "Lịch sử đồng bộ". Nút Đóng. |
+| Lịch sử đồng bộ | AppBar con. Một thẻ trắng, mỗi hàng: ChannelTag + StatusTag (Đang chạy info, Hoàn tất success, Có lỗi / Chạm giới hạn SKU warning, Thất bại danger), giờ bắt đầu, "x mới · y cập nhật · z lỗi". Rỗng: nút "Đồng bộ ngay". Chi tiết: thẻ thời gian, Banner lỗi của lần đồng bộ, 2 thẻ bộ đếm (Sản phẩm, SKU; số căn phải), "Mục chưa thành công" (CodeTag outcome, message, mã sản phẩm/SKU mono), "và N mục khác". |
+| ~~M-32~~ | Bỏ (12/2026): sản phẩm vào từ sàn qua sheet "Đồng bộ từ sàn" ở M-30, như web. |
 | M-50 | Thẻ hồ sơ. Nhóm "Công cụ": Hộp thư CSKH (số chưa đọc), Dự báo nhu cầu (nhãn AI). Nhóm "Quản trị cửa hàng" (chỉ Admin): Kết nối sàn (trạng thái 2 sàn), Nhân viên, Mốc hạng theo sàn, Gói dịch vụ, Yêu cầu hỗ trợ. Nhóm "Cài đặt": Ngôn ngữ (giá trị hiện tại ink2 + mũi tên; sheet "Chọn ngôn ngữ": Tiếng Việt / English, dấu tích brand). Đăng xuất (chữ danger). |
 | M-51 | AppBar con "Dự báo nhu cầu" + nhãn AI. Thẻ chọn SKU ("Đổi SKU"). Thẻ kính: **Dự kiến bán 7 ngày** và **Nên nhập thêm** (metricSm), "Có thể bán hiện tại". Nhóm "Theo ngày": 7 hàng ngày + số cái. Chú thích "Dự báo chỉ để tham khảo". Không có biểu đồ (để sau). Gói không phải Pro (biết trước qua `planType` của `tenants/me`, hoặc 403 `FEATURE_NOT_AVAILABLE`): trạng thái trống "Dự báo AI chỉ có ở gói Pro" + message BE (hoặc "Nâng cấp lên gói Pro để xem dự báo nhu cầu."), không nút, không mở sheet chọn SKU. |
 | M-60 | Màn con từ M-50 (không có thanh tab). Chip: Tất cả / Khiếu nại / Chưa trả lời / theo sàn. Hàng: chấm chưa đọc, tên khách, giờ, tin cuối (đậm nếu chưa đọc), kênh + nhãn (Khiếu nại danger, Chưa trả lời neutral, Cần kiểm tra warning, Đã giải quyết success). |

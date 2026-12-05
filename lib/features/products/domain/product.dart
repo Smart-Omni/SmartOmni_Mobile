@@ -74,43 +74,6 @@ class Sku {
   );
 }
 
-/// Dữ liệu tạo sản phẩm - khớp `CreateProductRequest` của backend.
-class CreateProductInput {
-  const CreateProductInput({
-    required this.name,
-    this.description,
-    required this.skus,
-  });
-
-  final String name;
-  final String? description;
-  final List<CreateSkuInput> skus;
-
-  JsonMap toJson() => {
-    'name': name,
-    if (description != null) 'description': description,
-    'skus': [for (final s in skus) s.toJson()],
-  };
-}
-
-class CreateSkuInput {
-  const CreateSkuInput({
-    required this.skuCode,
-    required this.basePrice,
-    this.variantName,
-  });
-
-  final String skuCode;
-  final String? variantName;
-  final double basePrice;
-
-  JsonMap toJson() => {
-    'skuCode': skuCode,
-    if (variantName != null) 'variantName': variantName,
-    'basePrice': basePrice,
-  };
-}
-
 /// Mẫu mã SKU của sản phẩm để hiện trên hàng danh sách:
 /// ["AT-BASIC-TRANG-M", "AT-BASIC-DEN-M"] -> "AT-BASIC-*". Một SKU thì giữ nguyên.
 String skuCodePattern(List<String> codes) {

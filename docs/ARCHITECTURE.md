@@ -51,7 +51,7 @@ lib/
 │   ├── auth/                 # đăng nhập, quên mật khẩu, AuthController (phiên)
 │   ├── dashboard/            # Merchant: tổng quan
 │   ├── orders/               # Merchant: đơn hàng
-│   ├── products/             # Merchant: sản phẩm
+│   ├── products/             # Merchant: sản phẩm (catalog hợp nhất, đồng bộ từ sàn)
 │   ├── inventory/            # Merchant: tồn kho
 │   ├── ai_insights/          # Merchant: dự báo AI
 │   ├── marketplace/          # Tenant Admin: kết nối sàn

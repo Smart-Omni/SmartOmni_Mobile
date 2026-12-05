@@ -161,6 +161,19 @@ void main() {
       );
     });
 
+    test('Lịch sử đồng bộ sản phẩm: mọi Merchant, không cho Customer', () {
+      final run = Routes.merchantSyncRun('shopee', 7);
+      expect(run, '/m/product-sync/shopee/7');
+      for (final role in [UserRole.staff, UserRole.tenantAdmin]) {
+        expect(resolveRedirect(_as(role), Routes.merchantSyncHistory), isNull);
+        expect(resolveRedirect(_as(role), run), isNull);
+      }
+      expect(
+        resolveRedirect(_as(UserRole.customer), Routes.merchantSyncHistory),
+        Routes.customerShop,
+      );
+    });
+
     test('route /dev/ chỉ vào được ở bản dev', () {
       const s = Unauthenticated();
       expect(

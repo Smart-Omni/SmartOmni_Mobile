@@ -1,16 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
 import 'package:smartomni_mobile/features/products/data/products_repositories.dart';
-import 'package:smartomni_mobile/features/products/domain/product.dart';
-import 'package:smartomni_mobile/features/products/presentation/product_detail_screen.dart';
-import 'package:smartomni_mobile/features/products/presentation/products_providers.dart';
 
 import '../helpers/fake_backend.dart';
-import '../helpers/test_app.dart';
 
 /// Entity `Product` như BE trả (camelCase).
 Map<String, Object?> _product(
@@ -48,17 +42,15 @@ Map<String, Object?> _page(List<Object?> content) => ok({
   'last': true,
 });
 
-/// BE giả của Catalog Service, có thể thêm sản phẩm qua POST.
+/// BE giả của Catalog Service (danh sách cũ, M-40 dùng để ghép tên SKU).
 class _Catalog {
-  _Catalog({this.failSkus = false, this.postError}) {
+  _Catalog({this.failSkus = false}) {
     backend = FakeBackend(_handle);
   }
 
   /// `GET /products/skus` trả 500.
   final bool failSkus;
 
-  /// Phản hồi lỗi cho POST tạo sản phẩm (null = tạo thành công).
-  final (int, Object?)? postError;
   late final FakeBackend backend;
 
   final products = [
@@ -74,18 +66,6 @@ class _Catalog {
 
   Future<(int, Object?)> _handle(RequestOptions o) async {
     final m = RegExp(r'/api/v1/products/(\d+)(/skus)?$').firstMatch(o.path);
-    if (o.method == 'POST') {
-      if (postError case final error?) return error;
-      final body = o.data as Map;
-      final id = products.length + 1;
-      final created = _product(id, body['name'] as String);
-      products.insert(0, created);
-      skus[id] = [
-        for (final (i, s) in (body['skus'] as List).indexed)
-          _sku(id * 10 + i, id, s['skuCode'] as String, s['basePrice'] as num),
-      ];
-      return (200, ok(created));
-    }
     if (o.path == ApiPaths.productSkusBatch) {
       if (failSkus) return (500, apiError('Lỗi máy chủ'));
       // `@RequestParam List<Long> productIds`: "1,2,3".
@@ -162,151 +142,6 @@ void main() {
         ProductsRemoteRepository(fakeDio(catalog.backend)).listProducts(),
         throwsA(isA<ApiException>()),
       );
-    });
-  });
-
-  test('tạo sản phẩm gửi CreateProductRequest', () async {
-    final catalog = _Catalog();
-    await ProductsRemoteRepository(fakeDio(catalog.backend)).createProduct(
-      const CreateProductInput(
-        name: 'Mũ lưỡi trai',
-        skus: [CreateSkuInput(skuCode: 'MU-01', basePrice: 99000)],
-      ),
-    );
-    final req = catalog.backend.requests.single;
-    expect(req.method, 'POST');
-    expect(req.path, ApiPaths.products);
-    expect(req.data, {
-      'name': 'Mũ lưỡi trai',
-      'skus': [
-        {'skuCode': 'MU-01', 'basePrice': 99000.0},
-      ],
-    });
-  });
-
-  group('M-30/31/32 với BE thật', () {
-    Future<_Catalog> openProducts(
-      WidgetTester tester, {
-      bool failSkus = false,
-      (int, Object?)? postError,
-    }) async {
-      final catalog = _Catalog(failSkus: failSkus, postError: postError);
-      await loginAs(
-        tester,
-        'admin@demo.vn',
-        tallView: true,
-        overrides: [
-          productsUseRemoteProvider.overrideWithValue(true),
-          productsRepositoryProvider.overrideWithValue(
-            ProductsRemoteRepository(fakeDio(catalog.backend)),
-          ),
-        ],
-      );
-      await tester.tap(find.byKey(const Key('nav_products')));
-      await tester.pumpAndSettle();
-      return catalog;
-    }
-
-    testWidgets('M-30: không banner mẫu, không chấm kênh, không nhãn tồn', (
-      tester,
-    ) async {
-      await openProducts(tester);
-
-      expect(find.byType(SoMockBanner), findsNothing);
-      expect(find.text('Áo thun'), findsOneWidget);
-      expect(find.text('Đang bán · 2'), findsOneWidget);
-      expect(find.byType(SoChannelTag), findsNothing);
-      // Tồn kho còn là mẫu: không gắn nhãn hết / sắp hết.
-      expect(find.text('Hết hàng'), findsNothing);
-      expect(find.text('Sắp hết'), findsNothing);
-    });
-
-    testWidgets('M-30: /skus lỗi → báo lỗi + Thử lại', (tester) async {
-      await openProducts(tester, failSkus: true);
-      expect(find.text('Không tải được sản phẩm'), findsOneWidget);
-      expect(find.text('Thử lại'), findsOneWidget);
-    });
-
-    testWidgets('M-31: không banner, không nhóm Liên kết sàn', (tester) async {
-      await openProducts(tester);
-      await tapVisible(tester, find.byKey(const Key('product_1')));
-
-      expect(find.byType(ProductDetailScreen), findsOneWidget);
-      expect(find.byType(SoMockBanner), findsNothing);
-      expect(find.text('Liên kết sàn'), findsNothing);
-      expect(find.text('AT-TRANG-M'), findsOneWidget);
-    });
-
-    testWidgets('M-32: tạo xong mở M-31, quay lại thì M-30 có sản phẩm mới', (
-      tester,
-    ) async {
-      await openProducts(tester);
-      await tapVisible(tester, find.byKey(const Key('products_add')));
-      Finder field(String key) => find.descendant(
-        of: find.byKey(Key(key)),
-        matching: find.byType(EditableText),
-      );
-      await tester.enterText(field('product_name'), 'Mũ lưỡi trai');
-      await tester.enterText(field('sku_code'), 'MU-01');
-      await tester.enterText(field('sku_price'), '99000');
-      await tapVisible(tester, find.byKey(const Key('product_create_submit')));
-
-      expect(find.byType(ProductDetailScreen), findsOneWidget);
-      await tester.tap(find.byKey(const Key('so_app_bar_leading')));
-      await tester.pumpAndSettle();
-      expect(find.text('Mũ lưỡi trai'), findsOneWidget);
-      expect(find.text('Đang bán · 3'), findsOneWidget);
-    });
-
-    /// Mở M-32, điền đủ form rồi bấm Lưu.
-    Future<void> submitNewProduct(WidgetTester tester) async {
-      await tapVisible(tester, find.byKey(const Key('products_add')));
-      Finder field(String key) => find.descendant(
-        of: find.byKey(Key(key)),
-        matching: find.byType(EditableText),
-      );
-      await tester.enterText(field('product_name'), 'Mũ lưỡi trai');
-      await tester.enterText(field('sku_code'), 'MU-01');
-      await tester.enterText(field('sku_price'), '99000');
-      await tapVisible(tester, find.byKey(const Key('product_create_submit')));
-    }
-
-    String? skuFieldError(WidgetTester tester) =>
-        tester.widget<SoTextField>(find.byKey(const Key('sku_code'))).errorText;
-
-    testWidgets('M-32: 400 SKU_LIMIT_EXCEEDED → message BE ở banner, ô Mã '
-        'SKU không báo lỗi', (tester) async {
-      const message = 'Gói Free chỉ hỗ trợ tối đa 100 SKU.';
-      await openProducts(
-        tester,
-        postError: (400, {...apiError(message), 'code': 'SKU_LIMIT_EXCEEDED'}),
-      );
-      await submitNewProduct(tester);
-
-      expect(find.byType(ProductDetailScreen), findsNothing);
-      final banner = find.byKey(const Key('product_create_error'));
-      expect(banner, findsOneWidget);
-      expect(
-        find.descendant(of: banner, matching: find.text(message)),
-        findsOneWidget,
-      );
-      expect(skuFieldError(tester), isNull);
-    });
-
-    testWidgets('M-32: 400 trùng mã SKU → lỗi dưới ô Mã SKU, không banner', (
-      tester,
-    ) async {
-      // BusinessException mặc định của BE: 400 BUSINESS_ERROR.
-      const message = "SKU 'MU-01' da ton tai trong he thong";
-      await openProducts(
-        tester,
-        postError: (400, {...apiError(message), 'code': 'BUSINESS_ERROR'}),
-      );
-      await submitNewProduct(tester);
-
-      expect(find.byType(ProductDetailScreen), findsNothing);
-      expect(find.byKey(const Key('product_create_error')), findsNothing);
-      expect(skuFieldError(tester), message);
     });
   });
 }

@@ -29,8 +29,14 @@ class Routes {
   // Merchant - màn hình con (mở toàn màn hình, che bottom navigation)
   static const merchantOrderDetail = '/m/order-detail';
   static const merchantShippingLabel = '/m/order-detail/label';
-  static const merchantProductCreate = '/m/product-new';
   static String merchantProductDetail(int id) => '/m/product/$id';
+
+  /// Lịch sử đồng bộ sản phẩm từ sàn (mở từ M-30).
+  static const merchantSyncHistory = '/m/product-sync';
+
+  /// Một lần đồng bộ: [platform] là `Platform.name` (`shopee`, `tiktokShop`).
+  static String merchantSyncRun(String platform, int runId) =>
+      '$merchantSyncHistory/$platform/$runId';
   static const merchantAi = '/m/ai';
   static String merchantAiForecast(int skuId) => '/m/ai/$skuId';
   static const merchantMarketplace = '/m/marketplace';

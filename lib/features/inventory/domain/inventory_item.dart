@@ -5,6 +5,13 @@ import '../../../l10n/l10n.dart';
 /// Mức tồn để hiển thị: Hết hàng (có thể bán ≤ 0), Sắp hết (≤ 5), Còn hàng.
 enum StockLevel { ok, low, out }
 
+/// Mức tồn theo số có thể bán [available].
+StockLevel stockLevelOf(int available) => available <= 0
+    ? StockLevel.out
+    : available <= InventoryItem.lowStockThreshold
+    ? StockLevel.low
+    : StockLevel.ok;
+
 /// Tồn kho của một SKU (entity `inventory`).
 class InventoryItem {
   const InventoryItem({
@@ -41,11 +48,7 @@ class InventoryItem {
 
   bool get isLow => !isOutOfStock && available <= lowStockThreshold;
 
-  StockLevel get level => isOutOfStock
-      ? StockLevel.out
-      : isLow
-      ? StockLevel.low
-      : StockLevel.ok;
+  StockLevel get level => stockLevelOf(available);
 
   /// Đổi tồn thì bỏ [availableQuantity] của BE (đã cũ), tự tính lại.
   InventoryItem copyWith({int? quantityOnHand}) => InventoryItem(

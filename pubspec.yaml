@@ -50,3 +50,5 @@ flutter:
     - assets/brand/
     # Tem vận đơn mẫu cho M-22 (backend chưa có API)
     - assets/mock/
+    # Ảnh sản phẩm mẫu cho M-30/M-31 khi chạy mock
+    - assets/mock/products/

@@ -77,6 +77,21 @@ abstract final class ApiPaths {
   /// SKU của nhiều sản phẩm một lần: `?productIds=1,2,3`.
   static const productSkusBatch = '/api/v1/products/skus';
 
+  /// Catalog hợp nhất (M-30/M-31): `?page=&size=&search=` -> `Page<UnifiedProductDto>`.
+  static const productsUnified = '/api/v1/products/unified';
+
+  /// Sửa giá vốn SKU: `{ costPrice }` (TENANT_ADMIN, MANAGER).
+  static String skuCostPrice(int skuId) =>
+      '/api/v1/products/skus/$skuId/cost-price';
+
+  // Đồng bộ sản phẩm từ sàn (integration-service), giống nút trên web.
+  static const shopeeProductImport =
+      '/api/v1/marketplace-connections/shopee/products/import';
+  static const shopeeImportRuns =
+      '/api/v1/marketplace-connections/shopee/products/import-runs';
+  static const tiktokAutoImport = '/api/v1/tiktok/catalog/auto-import';
+  static const tiktokImportRuns = '/api/v1/tiktok/products/import-runs';
+
   // Storefront công khai (C-10, C-11; catalog-service, không cần đăng nhập).
   static String storefrontProducts(String subdomain) =>
       '/api/v1/products/public/by-subdomain/${Uri.encodeComponent(subdomain)}';

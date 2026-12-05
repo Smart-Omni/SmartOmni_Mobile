@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/models/platform.dart';
 import '../../features/loyalty_tiers/presentation/loyalty_tiers_screen.dart';
 import '../../features/account/presentation/customer_account_screen.dart';
 import '../../features/ai_insights/presentation/ai_screens.dart';
@@ -28,7 +29,7 @@ import '../../features/orders/domain/order.dart';
 import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/orders/presentation/orders_screen.dart';
 import '../../features/orders/presentation/shipping_label_screen.dart';
-import '../../features/products/presentation/product_create_screen.dart';
+import '../../features/products/presentation/import_runs_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
@@ -108,13 +109,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             state.extra is Order ? null : Routes.merchantOrders,
       ),
       GoRoute(
-        path: Routes.merchantProductCreate,
-        builder: (_, _) => const ProductCreateScreen(),
-      ),
-      GoRoute(
         path: '/m/product/:id',
         builder: (_, state) =>
             ProductDetailScreen(productId: _intParam(state, 'id')),
+      ),
+      GoRoute(
+        path: Routes.merchantSyncHistory,
+        builder: (_, _) => const ImportRunsScreen(),
+      ),
+      GoRoute(
+        path: '${Routes.merchantSyncHistory}/:platform/:runId',
+        builder: (_, state) => ImportRunDetailScreen(
+          platform: Platform.values
+              .where((p) => p.name == state.pathParameters['platform'])
+              .firstOrNull,
+          runId: _intParam(state, 'runId'),
+        ),
       ),
       GoRoute(
         path: Routes.merchantAi,

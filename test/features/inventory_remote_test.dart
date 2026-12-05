@@ -280,12 +280,5 @@ void main() {
       expect(find.text('Không tải được tồn kho'), findsNothing);
       expect(find.byKey(const Key('stock_21')), findsOneWidget);
     });
-
-    testWidgets('M-30 hiện lại nhãn tồn khi tồn kho là thật', (tester) async {
-      await open(tester, 'nav_products');
-      // AT-DEN-M còn 4 có thể bán -> Áo thun "Sắp hết"; Mũ len chưa có tồn.
-      expect(find.text('Sắp hết'), findsOneWidget);
-      expect(find.text('Hết hàng'), findsOneWidget);
-    });
   });
 }
