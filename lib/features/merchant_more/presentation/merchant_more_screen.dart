@@ -14,15 +14,17 @@ import '../../inbox/presentation/inbox_providers.dart';
 import '../../marketplace/domain/marketplace_connection.dart';
 import '../../marketplace/presentation/marketplace_providers.dart';
 import '../../marketplace/presentation/marketplace_screen.dart';
+import '../domain/more_menu.dart';
 
-/// M-50 tab "Thêm" của Merchant: hồ sơ, Công cụ, Quản trị cửa hàng (chỉ
-/// Tenant Admin), Đăng xuất.
+/// M-50 tab "Thêm" của Merchant, chia nhóm như menu web portal: thẻ hồ sơ
+/// (bấm mở A-40), Phân tích, Chăm sóc khách, Cửa hàng (chỉ Tenant Admin),
+/// Khác. Ai thấy mục nào: `moreMenuFor` (domain/more_menu.dart).
 class MerchantMoreScreen extends ConsumerWidget {
   const MerchantMoreScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isAdmin = ref.watch(currentRoleProvider) == UserRole.tenantAdmin;
+    final role = ref.watch(currentRoleProvider) ?? UserRole.staff;
     return SoScaffold(
       appBar: SoAppBar.root(title: context.l10n.moreTitle),
       slivers: [
@@ -31,68 +33,114 @@ class MerchantMoreScreen extends ConsumerWidget {
           sliver: SliverList.list(
             children: [
               const ProfileCard(),
-              GroupTitle(context.l10n.moreTools),
-              SoListGroup(
-                children: [
-                  SoListRow(
-                    key: const Key('menu_ai'),
-                    icon: LucideIcons.chartLine,
-                    title: context.l10n.aiForecastTitle,
-                    subtitle: context.l10n.moreForecastSubtitle,
-                    trailing: const SoAiLabel(),
-                    onTap: () => context.push(Routes.merchantAi),
-                  ),
-                  const _InboxRow(),
-                  // T-50: BE cho cả Tenant Admin và Manager.
-                  SoListRow(
-                    key: const Key('menu_support'),
-                    icon: LucideIcons.lifeBuoy,
-                    title: context.l10n.moreSupport,
-                    onTap: () => context.push(Routes.merchantSupport),
-                  ),
-                  SoListRow(
-                    icon: LucideIcons.undo2,
-                    title: context.l10n.moreReturnsList,
-                    comingSoon: true,
-                  ),
-                ],
-              ),
-              if (isAdmin) ...[
-                GroupTitle(context.l10n.moreStoreAdmin),
+              for (final (group, items) in moreMenuFor(role)) ...[
+                GroupTitle(_groupTitle(context, group)),
                 SoListGroup(
+                  key: Key('more_group_${group.name}'),
                   children: [
-                    const _MarketplaceRow(),
-                    SoListRow(
-                      key: const Key('menu_staff'),
-                      icon: LucideIcons.users,
-                      title: context.l10n.moreStaff,
-                      onTap: () => context.push(Routes.merchantStaff),
-                    ),
-                    SoListRow(
-                      key: const Key('menu_loyalty_tiers'),
-                      icon: LucideIcons.ticket,
-                      title: context.l10n.tiersTitle,
-                      subtitle: context.l10n.moreTiersSubtitle,
-                      onTap: () => context.push(Routes.merchantLoyaltyTiers),
-                    ),
-                    SoListRow(
-                      key: const Key('menu_subscription'),
-                      icon: LucideIcons.badgeCheck,
-                      title: context.l10n.moreSubscription,
-                      onTap: () => context.push(Routes.merchantSubscription),
-                    ),
+                    for (final item in items)
+                      if (item != MoreItem.logout) ?_row(context, item),
                   ],
                 ),
+                if (items.contains(MoreItem.logout)) ...[
+                  const SizedBox(height: SoSpace.group),
+                  const SoListGroup(children: [LogoutRow()]),
+                ],
               ],
-              GroupTitle(context.l10n.settingsGroup),
-              const SoListGroup(children: [LanguageRow()]),
-              const SizedBox(height: SoSpace.group),
-              const SoListGroup(children: [LogoutRow()]),
             ],
           ),
         ),
       ],
     );
+  }
+
+  static String _groupTitle(BuildContext context, MoreGroup group) {
+    final l10n = context.l10n;
+    return switch (group) {
+      MoreGroup.analytics => l10n.moreGroupAnalytics,
+      MoreGroup.customerCare => l10n.moreGroupCustomerCare,
+      MoreGroup.store => l10n.moreGroupStore,
+      MoreGroup.other => l10n.moreGroupOther,
+    };
+  }
+
+  /// Hàng của [item]; `null` với mục chưa có màn (cờ tắt nên không tới đây).
+  static Widget? _row(BuildContext context, MoreItem item) {
+    final l10n = context.l10n;
+    SoListRow link(
+      String key,
+      IconData icon,
+      String title,
+      String route, {
+      String? subtitle,
+      Widget? trailing,
+    }) => SoListRow(
+      key: Key(key),
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      trailing: trailing,
+      onTap: () => context.push(route),
+    );
+    return switch (item) {
+      // Doanh thu nằm ở M-10 bản Admin (doanh thu theo kỳ, theo sàn, top SP).
+      MoreItem.revenue => SoListRow(
+        key: const Key('menu_revenue'),
+        icon: LucideIcons.chartColumn,
+        title: l10n.moreRevenue,
+        subtitle: l10n.moreRevenueSubtitle,
+        onTap: () => context.go(Routes.merchantDashboard),
+      ),
+      MoreItem.aiForecast => link(
+        'menu_ai',
+        LucideIcons.chartLine,
+        l10n.aiForecastTitle,
+        Routes.merchantAi,
+        subtitle: l10n.moreForecastSubtitle,
+        trailing: const SoAiLabel(),
+      ),
+      MoreItem.inbox => const _InboxRow(),
+      MoreItem.loyaltyTiers => link(
+        'menu_loyalty_tiers',
+        LucideIcons.ticket,
+        l10n.tiersTitle,
+        Routes.merchantLoyaltyTiers,
+        subtitle: l10n.moreTiersSubtitle,
+      ),
+      MoreItem.storeProfile => link(
+        'menu_store_profile',
+        LucideIcons.store,
+        l10n.storeProfileTitle,
+        Routes.merchantStoreProfile,
+      ),
+      MoreItem.marketplace => const _MarketplaceRow(),
+      MoreItem.staff => link(
+        'menu_staff',
+        LucideIcons.users,
+        l10n.moreStaff,
+        Routes.merchantStaff,
+      ),
+      MoreItem.subscription => link(
+        'menu_subscription',
+        LucideIcons.badgeCheck,
+        l10n.moreSubscription,
+        Routes.merchantSubscription,
+      ),
+      // T-50: BE cho cả Tenant Admin và Manager.
+      MoreItem.support => link(
+        'menu_support',
+        LucideIcons.lifeBuoy,
+        l10n.moreSupport,
+        Routes.merchantSupport,
+      ),
+      MoreItem.language => const LanguageRow(),
+      MoreItem.storeHealth ||
+      MoreItem.salesCalendar ||
+      MoreItem.platformVouchers ||
+      MoreItem.voucherRequests ||
+      MoreItem.tiktokReconciliation ||
+      MoreItem.logout => null,
+    };
   }
 }
 

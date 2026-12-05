@@ -1,3 +1,4 @@
+import '../../store_profile/domain/store_profile.dart';
 import '../domain/registration.dart';
 
 /// Tài khoản khách đăng ký ở chế độ mock.
@@ -35,7 +36,29 @@ class MockAccountStore {
   /// Mật khẩu đã đổi (Đổi mật khẩu ở C-40), áp cho cả tài khoản demo.
   final _changedPasswords = <String, String>{};
 
+  /// Hồ sơ đã sửa ở màn "Hồ sơ cá nhân" (email -> dữ liệu đã lưu).
+  final _profiles =
+      <String, ({String fullName, String phone, String avatar})>{};
+
+  /// Gian hàng đã sửa ở "Hồ sơ cửa hàng" (tenantId -> cấu hình). Thẻ hồ sơ
+  /// M-50 đọc tên cửa hàng từ đây.
+  final storefronts = <int, StorefrontConfig>{};
+
   static String _key(String email) => email.trim().toLowerCase();
+
+  ({String fullName, String phone, String avatar})? profileOf(String email) =>
+      _profiles[_key(email)];
+
+  void saveProfile(
+    String email, {
+    required String fullName,
+    required String phone,
+    required String avatar,
+  }) => _profiles[_key(email)] = (
+    fullName: fullName,
+    phone: phone,
+    avatar: avatar,
+  );
 
   MockCustomerAccount? find(String? email) =>
       email == null ? null : _accounts[_key(email)];

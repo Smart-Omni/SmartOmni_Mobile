@@ -11,6 +11,9 @@ import '../../customer_shop/data/customer_shop_mock_repository.dart';
 import '../domain/account_repository.dart';
 import '../../../l10n/l10n.dart';
 
+/// Chuỗi rỗng / toàn khoảng trắng coi như chưa có.
+String? _nonBlank(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+
 /// `users/me` trả `UserProfileResponse` (snake_case: `full_name`, `tenant_id`);
 /// `tenants/me` trả `TenantProfileResponse` (camelCase: `companyName`,
 /// `storefront.storeName`, `planType`).
@@ -32,8 +35,9 @@ class AccountRemoteRepository implements AccountRepository {
     final tenant = hasTenant ? await _tenant() : null;
     return AccountProfile(
       email: user['email'] as String? ?? '',
-      fullName: user['full_name'] as String?,
-      phone: user['phone'] as String?,
+      fullName: _nonBlank(user['full_name']),
+      phone: _nonBlank(user['phone']),
+      avatar: _nonBlank(user['avatar']),
       storeName: tenant?.$1,
       planType: tenant?.$2,
     );
@@ -62,6 +66,19 @@ class AccountRemoteRepository implements AccountRepository {
     } on TypeError {
       // Body sai định dạng (vd. `storefront` không phải object).
       return null;
+    }
+  }
+
+  @override
+  Future<void> updateProfile(ProfileUpdate update) async {
+    try {
+      final res = await _dio.put<Object?>(
+        ApiPaths.usersMe,
+        data: update.toJson(),
+      );
+      unwrapResponse(res.data, (_) {});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -106,16 +123,32 @@ class AccountMockRepository implements AccountRepository {
     final registered = store.find(email);
     final tenantId = session?.tenantId;
     final isMerchant = session?.role.isMerchant ?? false;
+    final edited = store.profileOf(email);
     return AccountProfile(
       email: email,
-      fullName: registered?.request.fullName ?? _demoNames[email],
-      phone: registered?.request.phone,
+      fullName: _nonBlank(
+        edited?.fullName ?? registered?.request.fullName ?? _demoNames[email],
+      ),
+      phone: _nonBlank(edited?.phone ?? registered?.request.phone),
+      avatar: _nonBlank(edited?.avatar),
       storeName: isMerchant && tenantId != null
-          ? CustomerShopMockRepository.all
-                .where((s) => s.tenantId == tenantId)
-                .firstOrNull
-                ?.name
+          ? store.storefronts[tenantId]?.storeName ??
+                CustomerShopMockRepository.all
+                    .where((s) => s.tenantId == tenantId)
+                    .firstOrNull
+                    ?.name
           : null,
+    );
+  }
+
+  @override
+  Future<void> updateProfile(ProfileUpdate update) async {
+    await MockDelay.short();
+    store.saveProfile(
+      session?.email ?? '',
+      fullName: update.fullName,
+      phone: update.phone,
+      avatar: update.avatar,
     );
   }
 

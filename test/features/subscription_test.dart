@@ -131,6 +131,9 @@ class _CountingAccount implements AccountRepository {
   }
 
   @override
+  Future<void> updateProfile(ProfileUpdate update) async {}
+
+  @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

@@ -44,16 +44,18 @@ void main() {
             .comingSoon,
         isFalse,
       );
-      for (final title in [
-        'Sửa thông tin cá nhân',
-        'Điều khoản & quyền riêng tư',
-      ]) {
-        final row = find.ancestor(
-          of: find.text(title),
-          matching: find.byType(SoListRow),
-        );
-        expect(tester.widget<SoListRow>(row).comingSoon, isTrue, reason: title);
-      }
+      // A-40 đã có: "Sửa thông tin cá nhân" không còn "Sắp có".
+      expect(
+        tester
+            .widget<SoListRow>(find.byKey(const Key('account_edit_profile')))
+            .comingSoon,
+        isFalse,
+      );
+      final terms = find.ancestor(
+        of: find.text('Điều khoản & quyền riêng tư'),
+        matching: find.byType(SoListRow),
+      );
+      expect(tester.widget<SoListRow>(terms).comingSoon, isTrue);
       expect(find.text('Thông báo voucher'), findsNothing);
       expect(find.byKey(const Key('logout_tile')), findsOneWidget);
 

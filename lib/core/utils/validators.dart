@@ -92,4 +92,28 @@ class Validators {
     }
     return null;
   }
+
+  /// Không quá [max] ký tự (sau khi trim). Rỗng thì hợp lệ.
+  static String? maxLength(String? value, int max) {
+    if ((value ?? '').trim().length > max) return appL10n.valMaxLength(max);
+    return null;
+  }
+
+  /// Link ảnh không bắt buộc: rỗng hợp lệ; có thì phải `http(s)://…` và
+  /// không quá [max] ký tự.
+  static String? optionalHttpUrl(String? value, {int? max}) {
+    final v = (value ?? '').trim();
+    if (v.isEmpty) return null;
+    if (max != null && v.length > max) return appL10n.valMaxLength(max);
+    if (!isHttpUrl(v)) return appL10n.valUrlInvalid;
+    return null;
+  }
+
+  /// `true` khi [value] là link `http`/`https` có tên miền.
+  static bool isHttpUrl(String? value) {
+    final uri = Uri.tryParse((value ?? '').trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+  }
 }

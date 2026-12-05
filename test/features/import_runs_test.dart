@@ -140,4 +140,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('M-30: header có nút Đồng bộ + Lịch sử đồng bộ (icon + nhãn)', (
+    tester,
+  ) async {
+    await loginAs(tester, 'staff@demo.vn', tallView: true);
+    await tester.tap(find.byKey(const Key('nav_products')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('products_sync')),
+        matching: find.text('Đồng bộ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('products_history')),
+        matching: find.text('Lịch sử đồng bộ'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('products_history')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ImportRunsScreen), findsOneWidget);
+  });
+
+  testWidgets('M-30 header vừa 360dp chữ 1.3; tiêu đề thu gọn vẫn căn giữa', (
+    tester,
+  ) async {
+    useNarrowPhone(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await loginAs(tester, 'admin@demo.vn');
+    await tester.tap(find.byKey(const Key('nav_products')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // Tiêu đề nhỏ trên thanh (bỏ nhãn "Sản phẩm" của thanh tab dưới).
+    final titles = find
+        .text('Sản phẩm')
+        .hitTestable()
+        .evaluate()
+        .map((e) => tester.getCenter(find.byElementPredicate((x) => x == e)))
+        .where((p) => p.dy < 100)
+        .toList();
+    expect(titles, hasLength(1));
+    expect(titles.single.dx, closeTo(180, 1));
+    // Hai nút dính lại dưới thanh khi cuộn.
+    expect(
+      find.byKey(const Key('products_history')).hitTestable(),
+      findsOneWidget,
+    );
+  });
 }

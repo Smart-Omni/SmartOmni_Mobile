@@ -3,14 +3,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../../app/locale/locale_controller.dart';
+import '../../../app/router/routes.dart';
+import '../../../core/utils/validators.dart';
 import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/presentation/auth_controller.dart';
 import 'account_providers.dart';
 
-/// Thẻ hồ sơ M-50: ô chữ cái brand, họ tên, email, "vai trò · tên cửa hàng",
-/// mã cửa hàng (subdomain) kèm nút sao chép. Hồ sơ chưa tải xong (hoặc lỗi) thì dùng tạm dữ liệu trong phiên.
+/// Thẻ hồ sơ M-50: ảnh đại diện (hoặc chữ cái đầu), họ tên, email, "vai trò
+/// · tên cửa hàng", mã cửa hàng (subdomain) kèm nút sao chép. Bấm thẻ mở
+/// A-40 Hồ sơ cá nhân. Hồ sơ chưa tải xong (hoặc lỗi) thì dùng tạm dữ liệu
+/// trong phiên.
 class ProfileCard extends ConsumerWidget {
   const ProfileCard({super.key});
 
@@ -25,71 +31,97 @@ class ProfileCard extends ConsumerWidget {
         context.l10n.accountUserFallback(session?.userId ?? '');
     final name = profile?.fullName ?? session?.fullName;
     final title = name ?? email;
-    final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
     final tenantId = session?.tenantId;
     final storeName = profile?.storeName;
     final storeCode = session?.subdomain;
 
     return Container(
-      key: const Key('profile_card'),
-      padding: const EdgeInsets.all(SoSpace.s16),
       decoration: SoShape.card(c),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.brand,
-              borderRadius: SoRadius.mdAll,
-            ),
-            child: Text(
-              initial,
-              style: context.textTheme.titleMedium?.copyWith(color: c.onBrand),
-            ),
-          ),
-          const SizedBox(width: SoSpace.s12),
-          Expanded(
-            child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const Key('profile_card'),
+          onTap: () => context.push(Routes.merchantProfile),
+          child: Padding(
+            padding: const EdgeInsets.all(SoSpace.s16),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  key: const Key('profile_name'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleMedium,
-                ),
-                if (name != null)
-                  Text(
-                    email,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.bodySmall,
+                ProfileAvatar(name: title, url: profile?.avatar, size: 48),
+                const SizedBox(width: SoSpace.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        key: const Key('profile_name'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleMedium,
+                      ),
+                      if (name != null)
+                        Text(
+                          email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textTheme.bodySmall,
+                        ),
+                      Text(
+                        [
+                          ?session?.role.label,
+                          if (storeName != null)
+                            storeName
+                          else if (tenantId != null)
+                            context.l10n.accountStoreFallback(tenantId),
+                        ].join(' · '),
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: c.ink2,
+                        ),
+                      ),
+                      if (storeCode != null) ...[
+                        const SizedBox(height: SoSpace.s8),
+                        _StoreCodeRow(code: storeCode),
+                      ],
+                    ],
                   ),
-                Text(
-                  [
-                    ?session?.role.label,
-                    if (storeName != null)
-                      storeName
-                    else if (tenantId != null)
-                      context.l10n.accountStoreFallback(tenantId),
-                  ].join(' · '),
-                  style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
                 ),
-                if (storeCode != null) ...[
-                  const SizedBox(height: SoSpace.s8),
-                  _StoreCodeRow(code: storeCode),
-                ],
+                const SizedBox(width: SoSpace.s8),
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: SoSize.iconSmall,
+                  color: c.muted,
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// Ảnh đại diện tròn từ [url]; không có link, link không phải http(s) hoặc
+/// tải lỗi thì hiện chữ cái đầu của [name].
+class ProfileAvatar extends StatelessWidget {
+  const ProfileAvatar({
+    super.key,
+    required this.name,
+    this.url,
+    this.size = 48,
+  });
+
+  final String name;
+  final String? url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SoShopLogo(
+    name: name,
+    logoUrl: Validators.isHttpUrl(url) ? url!.trim() : null,
+    size: size,
+  );
 }
 
 /// "Mã cửa hàng: `subdomain`" + nút sao chép vào clipboard.
@@ -104,10 +136,14 @@ class _StoreCodeRow extends StatelessWidget {
     return Row(
       key: const Key('profile_store_code'),
       children: [
-        Text(
-          l10n.accountStoreCode,
-          style: context.textTheme.bodySmall?.copyWith(
-            color: context.soColors.ink2,
+        Flexible(
+          child: Text(
+            l10n.accountStoreCode,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.soColors.ink2,
+            ),
           ),
         ),
         const SizedBox(width: SoSpace.s8),

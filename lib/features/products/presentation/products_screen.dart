@@ -100,12 +100,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
             onPressed: _toggleSearch,
           ),
-          IconButton(
-            key: const Key('products_sync'),
-            tooltip: context.l10n.productsSync,
-            icon: const Icon(LucideIcons.refreshCw),
-            onPressed: () => showSyncSheet(context),
-          ),
         ],
         bottom: _searching
             ? _SearchBar(
@@ -135,7 +129,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   ),
                 ),
               )
-            : null,
+            : const _HeaderActions(),
       ),
       slivers: [
         if (mock)
@@ -192,6 +186,53 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
 }
 
 /// Ô tìm dính dưới AppBar (chung tấm kính).
+/// Hai nút rõ ràng dưới tiêu đề (dính lại khi cuộn): "Đồng bộ" mở sheet
+/// đồng bộ, "Lịch sử đồng bộ" mở danh sách các lần đồng bộ. Đặt ở đây thay
+/// vì cạnh tiêu đề để tiêu đề thu gọn vẫn căn giữa.
+class _HeaderActions extends StatelessWidget implements PreferredSizeWidget {
+  const _HeaderActions();
+
+  @override
+  Size get preferredSize =>
+      const Size.fromHeight(SoSpace.s8 + SoSize.controlSmall + SoSpace.s12);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SoSpace.screen,
+        SoSpace.s8,
+        SoSpace.screen,
+        SoSpace.s12,
+      ),
+      child: Row(
+        children: [
+          Flexible(
+            child: SoButton.secondary(
+              key: const Key('products_sync'),
+              label: l10n.syncAction,
+              icon: LucideIcons.refreshCw,
+              size: SoButtonSize.small,
+              onPressed: () => showSyncSheet(context),
+            ),
+          ),
+          const SizedBox(width: SoSpace.s8),
+          Flexible(
+            child: SoButton.secondary(
+              key: const Key('products_history'),
+              label: l10n.productsHistory,
+              icon: LucideIcons.history,
+              size: SoButtonSize.small,
+              onPressed: () => context.push(Routes.merchantSyncHistory),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SearchBar extends StatelessWidget implements PreferredSizeWidget {
   const _SearchBar({required this.child});
 

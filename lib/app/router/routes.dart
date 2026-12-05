@@ -43,9 +43,15 @@ class Routes {
   static const merchantStaff = '/m/staff';
   static const merchantLoyaltyTiers = '/m/loyalty-tiers';
   static const merchantSubscription = '/m/subscription';
+
+  /// T-60 Hồ sơ cửa hàng (chỉ Tenant Admin).
+  static const merchantStoreProfile = '/m/store-profile';
   static const merchantSupport = '/m/support';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
+
+  /// A-40 Hồ sơ cá nhân (mọi role Merchant), mở từ thẻ hồ sơ M-50.
+  static const merchantProfile = '/m/profile';
   static String merchantConversation(int id) => '/m/inbox/$id';
 
   // Customer - các tab
@@ -58,6 +64,9 @@ class Routes {
   static String customerProduct(int id) => '/c/product/$id';
   static const customerShops = '/c/shops';
   static const customerChat = '/c/chat';
+
+  /// A-40 Hồ sơ cá nhân của khách, mở từ C-40.
+  static const customerProfile = '/c/profile';
 
   /// C-12 mở từ C-11: hỏi về sản phẩm (và biến thể) đang xem.
   static String customerChatAbout(int productId, {int? variantId}) => Uri(
@@ -79,6 +88,7 @@ class Routes {
     merchantStaff,
     merchantLoyaltyTiers,
     merchantSubscription,
+    merchantStoreProfile,
   ];
 
   /// Trang chủ theo role sau khi đăng nhập.

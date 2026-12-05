@@ -40,6 +40,9 @@ enum ApiFeature {
   /// T-50 yêu cầu hỗ trợ (`/support-tickets`): xem, lọc, tạo.
   support,
 
+  /// Hồ sơ cửa hàng của Tenant Admin (`tenants/me`, `tenants/storefront`).
+  storeProfile,
+
   /// C-12 chatbot cửa hàng (ai-service `/ai/public/storefront/{sub}/chat`).
   chatbot,
 }
@@ -65,6 +68,7 @@ const connectedFeatures = {
   ApiFeature.customerShops,
   ApiFeature.support,
   ApiFeature.chatbot,
+  ApiFeature.storeProfile,
 };
 
 extension ApiAvailability on AppConfig {

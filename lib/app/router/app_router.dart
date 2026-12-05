@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/models/platform.dart';
+import '../../features/account/presentation/personal_profile_screen.dart';
 import '../../features/loyalty_tiers/presentation/loyalty_tiers_screen.dart';
 import '../../features/account/presentation/customer_account_screen.dart';
 import '../../features/ai_insights/presentation/ai_screens.dart';
@@ -32,6 +33,7 @@ import '../../features/orders/presentation/shipping_label_screen.dart';
 import '../../features/products/presentation/import_runs_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
+import '../../features/store_profile/presentation/store_profile_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/storefront/presentation/storefront_screens.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
@@ -164,6 +166,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: Routes.merchantStoreProfile,
+        builder: (_, _) => const StoreProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantProfile,
+        builder: (_, _) => const PersonalProfileScreen(),
+      ),
+      GoRoute(
         path: Routes.merchantInbox,
         builder: (_, _) => const InboxScreen(),
       ),
@@ -191,6 +201,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.customerShops,
         builder: (_, _) => const CustomerShopsScreen(),
+      ),
+      GoRoute(
+        path: Routes.customerProfile,
+        builder: (_, _) => const PersonalProfileScreen(),
       ),
       GoRoute(
         path: Routes.customerChat,
