@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/inventory/domain/inventory_item.dart';
 import 'package:smartomni_mobile/features/products/domain/product.dart';
-import 'package:smartomni_mobile/features/products/domain/product_stock.dart';
 import 'package:smartomni_mobile/features/products/presentation/product_create_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -16,15 +15,6 @@ InventoryItem _stock(int skuId, int onHand, [int reserved = 0]) =>
       quantityOnHand: onHand,
       reservedQuantity: reserved,
     );
-
-const _product = Product(
-  id: 1,
-  name: 'P',
-  skus: [
-    Sku(id: 1, skuCode: 'A', basePrice: 1),
-    Sku(id: 2, skuCode: 'B', basePrice: 1),
-  ],
-);
 
 String _chipCount(WidgetTester tester, String key) =>
     '${tester.widget<SoFilterChip>(find.byKey(Key(key))).count}';
@@ -66,22 +56,6 @@ void main() {
       expect(_stock(1, 3, 3).level, StockLevel.out);
       expect(_stock(1, 8, 3).level, StockLevel.low);
       expect(_stock(1, 9, 3).level, StockLevel.ok);
-    });
-
-    test('productStockLevel gộp từ các SKU', () {
-      expect(
-        productStockLevel(_product, [_stock(1, 0), _stock(2, 0)]),
-        StockLevel.out,
-      );
-      expect(
-        productStockLevel(_product, [_stock(1, 0), _stock(2, 50)]),
-        StockLevel.low,
-      );
-      expect(
-        productStockLevel(_product, [_stock(1, 50), _stock(2, 50)]),
-        StockLevel.ok,
-      );
-      expect(productStockLevel(_product, [_stock(9, 0)]), isNull);
     });
 
     test('InventoryFilter và inventoryTotals', () {

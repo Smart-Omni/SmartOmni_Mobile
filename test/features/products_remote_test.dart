@@ -207,16 +207,6 @@ void main() {
       return catalog;
     }
 
-    testWidgets('M-31: không banner, không nhóm Liên kết sàn', (tester) async {
-      await openProducts(tester);
-      await tapVisible(tester, find.byKey(const Key('product_1')));
-
-      expect(find.byType(ProductDetailScreen), findsOneWidget);
-      expect(find.byType(SoMockBanner), findsNothing);
-      expect(find.text('Liên kết sàn'), findsNothing);
-      expect(find.text('AT-TRANG-M'), findsOneWidget);
-    });
-
     testWidgets('M-32: tạo xong mở M-31', (tester) async {
       await openProducts(tester);
       await tapVisible(tester, find.byKey(const Key('products_add')));
@@ -230,7 +220,6 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('product_create_submit')));
 
       expect(find.byType(ProductDetailScreen), findsOneWidget);
-      expect(find.text('Mũ lưỡi trai'), findsOneWidget);
     });
 
     /// Mở M-32, điền đủ form rồi bấm Lưu.

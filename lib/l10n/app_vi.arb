@@ -525,27 +525,9 @@
   "productDetailTitle": "Chi tiết sản phẩm",
   "productDetailMockNote": "Sản phẩm và tồn kho đang là dữ liệu mẫu.",
   "productLoadFailed": "Không tải được sản phẩm",
-  "productSkuTapHint": "Chạm vào SKU để xem dự báo nhu cầu (AI).",
-  "productMarketplaceLinks": "Liên kết sàn",
-  "productActive": "Đang bán",
-  "productHidden": "Đã ẩn",
-  "productPriceFrom": "Giá từ",
+  "productSkuTapHint": "Chạm vào SKU để sửa giá vốn.",
   "productNoSkus": "Sản phẩm chưa có SKU.",
-  "productOpenForecast": "Mở dự báo nhu cầu",
   "aiForecastTitle": "Dự báo nhu cầu",
-  "productNoLinkData": "Chưa có dữ liệu liên kết",
-  "productCopyLink": "Chép liên kết {label}",
-  "@productCopyLink": {
-    "placeholders": {
-      "label": {}
-    }
-  },
-  "productLinkCopied": "Đã chép liên kết {label}",
-  "@productLinkCopied": {
-    "placeholders": {
-      "label": {}
-    }
-  },
   "productsTitle": "Sản phẩm",
   "productsSearch": "Tìm sản phẩm",
   "productsAdd": "Thêm sản phẩm",
@@ -1414,5 +1396,45 @@
       "skuCount": {}
     }
   },
-  "productsLoadMoreFailed": "Không tải thêm được sản phẩm"
+  "productsLoadMoreFailed": "Không tải thêm được sản phẩm",
+  "productBindOnWeb": "Ghép nối SKU trên web",
+  "productBindOnWebHint": "Liên kết SKU với sản phẩm trên sàn ở trang quản lý web.",
+  "productOpenOn": "Mở trên {platform}",
+  "@productOpenOn": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "skuSellingPrice": "Giá bán",
+  "skuCostPrice": "Giá vốn",
+  "skuCostPriceEmpty": "Chưa nhập",
+  "skuAvailable": "Khả dụng",
+  "skuEditCost": "Sửa giá vốn",
+  "skuForecast": "Dự báo",
+  "mappingLinked": "Đã liên kết",
+  "mappingNotLinked": "Chưa liên kết",
+  "mappingPlatformPrice": "Giá sàn {price}",
+  "@mappingPlatformPrice": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "mappingLastSynced": "Đồng bộ {time}",
+  "@mappingLastSynced": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "costPriceSheetTitle": "Giá vốn SKU",
+  "costPriceSave": "Lưu giá vốn",
+  "costPriceSellingPrice": "Giá bán: {price}",
+  "@costPriceSellingPrice": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "costPriceLabel": "Giá vốn",
+  "costPriceHelp": "Để trống để xóa giá vốn.",
+  "costPriceSaveFailed": "Chưa lưu được giá vốn",
+  "costPriceUpdated": "Đã cập nhật giá vốn SKU"
 }

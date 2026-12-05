@@ -8,7 +8,6 @@ import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../domain/product.dart';
 import '../domain/products_repository.dart';
-import '../../../l10n/l10n.dart';
 
 /// Gọi API thật của Catalog Service. BE trả thẳng entity (camelCase):
 /// `Product { id, name, description, status }`, SKU lấy riêng: một sản phẩm ở
@@ -55,31 +54,6 @@ class ProductsRemoteRepository implements ProductsRepository {
       return [
         for (final p in products) p.copyWith(skus: byProduct[p.id] ?? const []),
       ];
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
-
-  Future<List<Sku>> _skus(int productId) async {
-    final res = await _dio.get<Object?>(ApiPaths.productSkus(productId));
-    return unwrapResponse<List<Sku>>(
-      res.data,
-      (data) => [
-        for (final s in (data as List<dynamic>? ?? const []))
-          Sku.fromJson(s as JsonMap),
-      ],
-    );
-  }
-
-  @override
-  Future<Product> getProduct(int id) async {
-    try {
-      final productRes = await _dio.get<Object?>(ApiPaths.product(id));
-      final skus = await _skus(id);
-      return unwrapResponse<Product>(
-        productRes.data,
-        (data) => Product.fromJson(data! as JsonMap, skus: skus),
-      );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
@@ -134,18 +108,6 @@ class ProductsMockRepository implements ProductsRepository {
   Future<List<Product>> listProducts() async {
     await MockDelay.short();
     return List.unmodifiable(_products);
-  }
-
-  @override
-  Future<Product> getProduct(int id) async {
-    await MockDelay.short();
-    return _products.firstWhere(
-      (p) => p.id == id,
-      orElse: () => throw ApiException(
-        type: ApiErrorType.notFound,
-        message: appL10n.productNotFound,
-      ),
-    );
   }
 
   @override

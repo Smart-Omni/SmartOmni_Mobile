@@ -1,18 +1,35 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:smartomni_mobile/app/router/routes.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
-import 'package:smartomni_mobile/features/products/data/products_repositories.dart';
-import 'package:smartomni_mobile/features/products/domain/product.dart';
-import 'package:smartomni_mobile/features/products/presentation/products_providers.dart';
+import 'package:smartomni_mobile/core/network/api_response.dart';
+import 'package:smartomni_mobile/features/products/data/catalog_repositories.dart';
+import 'package:smartomni_mobile/features/products/domain/catalog.dart';
+import 'package:smartomni_mobile/features/products/presentation/catalog_providers.dart';
 
 import '../helpers/test_app.dart';
 
-/// Danh sách bình thường, chi tiết sản phẩm luôn lỗi.
-class _DetailFails extends ProductsMockRepository {
+/// Chi tiết sản phẩm (không có trong danh sách) luôn lỗi.
+class _DetailFails extends CatalogMockRepository {
   var detailCalls = 0;
 
   @override
-  Future<Product> getProduct(int id) async {
+  Future<PageResult<UnifiedProduct>> listUnified({
+    int page = 0,
+    int size = 20,
+    String? search,
+  }) async => const PageResult(
+    items: [],
+    page: 0,
+    size: 20,
+    totalElements: 0,
+    totalPages: 0,
+  );
+
+  @override
+  Future<UnifiedProduct> getUnified(int id) async {
     detailCalls++;
     throw Exception('mất mạng');
   }
@@ -21,17 +38,20 @@ class _DetailFails extends ProductsMockRepository {
 void main() {
   // Mặc định Riverpod 3 tự thử lại provider lỗi ~38 giây (màn vẫn skeleton).
   // App tắt việc này ở ProviderScope: lỗi hiện ngay, gọi đúng một lần.
-  testWidgets('màn cũ (M-31) hiện lỗi ngay, không tự thử lại', (tester) async {
+  testWidgets('M-31 hiện lỗi ngay, không tự thử lại', (tester) async {
     final repo = _DetailFails();
     await loginAs(
       tester,
       'staff@demo.vn',
       tallView: true,
-      overrides: [productsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [catalogRepositoryProvider.overrideWithValue(repo)],
     );
-    await tester.tap(find.byKey(const Key('nav_products')));
+    unawaited(
+      GoRouter.of(
+        tester.element(find.byType(SoBottomNav)),
+      ).push(Routes.merchantProductDetail(1)),
+    );
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.byKey(const Key('product_1')));
 
     expect(find.text('Không tải được sản phẩm'), findsOneWidget);
     expect(find.byType(SoSkeleton), findsNothing);

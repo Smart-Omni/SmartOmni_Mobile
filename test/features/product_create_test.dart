@@ -96,7 +96,6 @@ void main() {
 
     expect(find.byType(ProductCreateScreen), findsNothing);
     expect(find.byType(ProductDetailScreen), findsOneWidget);
-    expect(find.text('Mũ lưỡi trai kaki'), findsOneWidget);
     expect(find.text('Đã tạo sản phẩm'), findsOneWidget);
   });
 
