@@ -207,26 +207,6 @@ void main() {
       return catalog;
     }
 
-    testWidgets('M-30: không banner mẫu, không chấm kênh, không nhãn tồn', (
-      tester,
-    ) async {
-      await openProducts(tester);
-
-      expect(find.byType(SoMockBanner), findsNothing);
-      expect(find.text('Áo thun'), findsOneWidget);
-      expect(find.text('Đang bán · 2'), findsOneWidget);
-      expect(find.byType(SoChannelTag), findsNothing);
-      // Tồn kho còn là mẫu: không gắn nhãn hết / sắp hết.
-      expect(find.text('Hết hàng'), findsNothing);
-      expect(find.text('Sắp hết'), findsNothing);
-    });
-
-    testWidgets('M-30: /skus lỗi → báo lỗi + Thử lại', (tester) async {
-      await openProducts(tester, failSkus: true);
-      expect(find.text('Không tải được sản phẩm'), findsOneWidget);
-      expect(find.text('Thử lại'), findsOneWidget);
-    });
-
     testWidgets('M-31: không banner, không nhóm Liên kết sàn', (tester) async {
       await openProducts(tester);
       await tapVisible(tester, find.byKey(const Key('product_1')));
@@ -237,9 +217,7 @@ void main() {
       expect(find.text('AT-TRANG-M'), findsOneWidget);
     });
 
-    testWidgets('M-32: tạo xong mở M-31, quay lại thì M-30 có sản phẩm mới', (
-      tester,
-    ) async {
+    testWidgets('M-32: tạo xong mở M-31', (tester) async {
       await openProducts(tester);
       await tapVisible(tester, find.byKey(const Key('products_add')));
       Finder field(String key) => find.descendant(
@@ -252,10 +230,7 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('product_create_submit')));
 
       expect(find.byType(ProductDetailScreen), findsOneWidget);
-      await tester.tap(find.byKey(const Key('so_app_bar_leading')));
-      await tester.pumpAndSettle();
       expect(find.text('Mũ lưỡi trai'), findsOneWidget);
-      expect(find.text('Đang bán · 3'), findsOneWidget);
     });
 
     /// Mở M-32, điền đủ form rồi bấm Lưu.

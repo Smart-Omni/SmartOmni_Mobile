@@ -20,6 +20,14 @@ class Formatters {
   static String vnd(num? amount) =>
       amount == null ? '—' : '${_vnd.format(amount.round())} ₫';
 
+  /// Khoảng giá: "159.000 – 169.000 ₫"; hai đầu bằng nhau thì một giá.
+  static String vndRange(num? min, num? max) {
+    if (min == null || max == null || min.round() == max.round()) {
+      return vnd(min ?? max);
+    }
+    return '${_vnd.format(min.round())} – ${vnd(max)}';
+  }
+
   /// 1250 -> "1.250"
   static String number(num? value) => value == null ? '—' : _vnd.format(value);
 

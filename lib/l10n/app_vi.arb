@@ -550,25 +550,11 @@
   "productsSearch": "Tìm sản phẩm",
   "productsAdd": "Thêm sản phẩm",
   "productsSearchHint": "Tên sản phẩm hoặc mã SKU",
-  "productsActiveCount": "Đang bán · {activeCount}",
-  "@productsActiveCount": {
-    "placeholders": {
-      "activeCount": {}
-    }
-  },
-  "productsHiddenCount": "Đã ẩn · {value}",
-  "@productsHiddenCount": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "productsMockNote": "Danh sách sản phẩm đang là dữ liệu mẫu.",
   "productsNoMatch": "Không tìm thấy sản phẩm",
   "productsNoMatchHint": "Thử tên khác hoặc một phần mã SKU.",
-  "productsNoHidden": "Không có sản phẩm nào đang ẩn",
   "productsEmpty": "Chưa có sản phẩm",
   "productsEmptyHint": "Thêm sản phẩm đầu tiên để bán trên các sàn.",
-  "priceFromShort": "từ",
   "stockSaved": "Đã lưu số tồn {displayCode}: {saved}",
   "@stockSaved": {
     "placeholders": {
@@ -1420,5 +1406,13 @@
     }
   },
   "done": "Xong",
-  "labelPrint": "In"
+  "labelPrint": "In",
+  "productsRowMeta": "Khả dụng {available} · {skuCount} SKU",
+  "@productsRowMeta": {
+    "placeholders": {
+      "available": {},
+      "skuCount": {}
+    }
+  },
+  "productsLoadMoreFailed": "Không tải thêm được sản phẩm"
 }

@@ -370,15 +370,11 @@
   "productsSearch": "Search products",
   "productsAdd": "Add product",
   "productsSearchHint": "Product name or SKU code",
-  "productsActiveCount": "On sale · {activeCount}",
-  "productsHiddenCount": "Hidden · {value}",
   "productsMockNote": "The product list is sample data.",
   "productsNoMatch": "No products found",
   "productsNoMatchHint": "Try another name or part of a SKU code.",
-  "productsNoHidden": "No hidden products",
   "productsEmpty": "No products yet",
   "productsEmptyHint": "Add your first product to sell on the marketplaces.",
-  "priceFromShort": "from",
   "stockSaved": "Stock for {displayCode} saved: {saved}",
   "inventoryTitle": "Inventory",
   "inventoryLoadFailed": "Couldn't load inventory",
@@ -793,5 +789,7 @@
   "mockPeriodLabel": "Sample data · {period}",
   "exampleHint": "e.g. {value}",
   "done": "Done",
-  "labelPrint": "Print"
+  "labelPrint": "Print",
+  "productsRowMeta": "{available} available · {skuCount} SKU",
+  "productsLoadMoreFailed": "Couldn't load more products"
 }
