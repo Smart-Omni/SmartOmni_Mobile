@@ -1291,34 +1291,9 @@
   "passwordHide": "Ẩn mật khẩu",
   "staffSendCredentials": "Gửi thông tin đăng nhập",
   "staffSendCredentialsHelp": "Gửi email và mật khẩu tạm cho nhân viên để họ đăng nhập.",
-  "supportSent": "Đã gửi yêu cầu {code}",
-  "@supportSent": {
-    "placeholders": {
-      "code": {}
-    }
-  },
   "supportCreate": "Tạo yêu cầu",
-  "supportMockNote": "Yêu cầu là dữ liệu mẫu, chưa gửi tới đội hỗ trợ.",
-  "supportOpen": "Chưa xong",
-  "supportOpenCount": "Chưa xong · {length}",
-  "@supportOpenCount": {
-    "placeholders": {
-      "length": {}
-    }
-  },
-  "supportResolvedCount": "Đã giải quyết · {length}",
-  "@supportResolvedCount": {
-    "placeholders": {
-      "length": {}
-    }
-  },
   "supportLoadFailed": "Không tải được yêu cầu hỗ trợ",
-  "supportNoResolved": "Chưa có yêu cầu nào được giải quyết",
-  "supportNoOpen": "Không có yêu cầu nào đang chờ",
   "supportEmptyHint": "Gặp vấn đề thì bấm Tạo yêu cầu.",
-  "supportNoReply": "Chưa có trả lời",
-  "supportReplyPrefix": "Hỗ trợ: ",
-  "youPrefix": "Bạn: ",
   "supportCreateTitle": "Tạo yêu cầu hỗ trợ",
   "supportSend": "Gửi yêu cầu",
   "supportSendFailed": "Chưa gửi được yêu cầu",
@@ -1355,7 +1330,7 @@
   },
   "ticketStatusOpen": "Mở",
   "ticketStatusInProgress": "Đang xử lý",
-  "ticketStatusResolved": "Đã giải quyết",
+  "ticketStatusResolved": "Đã xong",
   "mockPeriodLabel": "Dữ liệu mẫu · {period}",
   "@mockPeriodLabel": {
     "placeholders": {
@@ -1504,5 +1479,45 @@
   "syncStillRunningMessage": "Danh sách sẽ cập nhật sau ít phút; xem kết quả trong Lịch sử đồng bộ.",
   "syncLocked": "Đang đồng bộ…",
   "importRunsTiktokNote": "Lần đồng bộ TikTok Shop từ nút Đồng bộ chưa được ghi vào lịch sử; kết quả hiện ngay sau khi chạy.",
-  "importRunsJustNow": "vừa xong"
+  "importRunsJustNow": "vừa xong",
+  "supportSent": "Đã gửi yêu cầu hỗ trợ",
+  "supportMockNote": "Yêu cầu là dữ liệu mẫu, chưa gửi tới đội hỗ trợ.",
+  "supportFilterAll": "Tất cả",
+  "supportFilterResolved": "Đã xong",
+  "supportEmpty": "Chưa có yêu cầu hỗ trợ",
+  "supportEmptyFiltered": "Không có yêu cầu nào ở trạng thái này",
+  "supportLoadMoreFailed": "Không tải thêm được yêu cầu.",
+  "supportOverdue": "Quá hạn",
+  "supportOverdueValue": "{value} · Quá hạn",
+  "@supportOverdueValue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "supportSecurityTag": "Bảo mật",
+  "supportRowMeta": "{code} · Ưu tiên {priority} · {created}",
+  "@supportRowMeta": {
+    "placeholders": {
+      "code": {},
+      "priority": {},
+      "created": {}
+    }
+  },
+  "supportDetailTitle": "Yêu cầu hỗ trợ",
+  "supportNotFound": "Không tìm thấy yêu cầu này",
+  "supportPriority": "Độ ưu tiên",
+  "supportPriorityHint": "Cao và Khẩn cấp được xử lý trong 24 giờ, còn lại 48 giờ.",
+  "supportSlaDue": "Hạn xử lý",
+  "supportCreatedAt": "Ngày tạo",
+  "supportResolvedAt": "Xong lúc",
+  "supportSecurityField": "Liên quan bảo mật",
+  "supportSecurityHint": "Vd. đăng nhập lạ, lộ mật khẩu",
+  "supportResolutionNote": "Ghi chú xử lý",
+  "supportNoResolution": "Đội hỗ trợ chưa ghi chú. Trạng thái sẽ cập nhật khi yêu cầu được xử lý.",
+  "ticketStatusUnknown": "Không rõ",
+  "ticketPriorityLow": "Thấp",
+  "ticketPriorityMedium": "Trung bình",
+  "ticketPriorityHigh": "Cao",
+  "ticketPriorityCritical": "Khẩn cấp",
+  "yes": "Có"
 }

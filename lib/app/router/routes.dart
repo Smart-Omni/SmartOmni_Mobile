@@ -44,6 +44,7 @@ class Routes {
   static const merchantLoyaltyTiers = '/m/loyalty-tiers';
   static const merchantSubscription = '/m/subscription';
   static const merchantSupport = '/m/support';
+  static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
   static String merchantConversation(int id) => '/m/inbox/$id';
 
@@ -69,7 +70,6 @@ class Routes {
     merchantStaff,
     merchantLoyaltyTiers,
     merchantSubscription,
-    merchantSupport,
   ];
 
   /// Trang chủ theo role sau khi đăng nhập.

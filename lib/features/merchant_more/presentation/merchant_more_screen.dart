@@ -43,6 +43,13 @@ class MerchantMoreScreen extends ConsumerWidget {
                     onTap: () => context.push(Routes.merchantAi),
                   ),
                   const _InboxRow(),
+                  // T-50: BE cho cả Tenant Admin và Manager.
+                  SoListRow(
+                    key: const Key('menu_support'),
+                    icon: LucideIcons.lifeBuoy,
+                    title: context.l10n.moreSupport,
+                    onTap: () => context.push(Routes.merchantSupport),
+                  ),
                   SoListRow(
                     icon: LucideIcons.undo2,
                     title: context.l10n.moreReturnsList,
@@ -73,12 +80,6 @@ class MerchantMoreScreen extends ConsumerWidget {
                       icon: LucideIcons.badgeCheck,
                       title: context.l10n.moreSubscription,
                       onTap: () => context.push(Routes.merchantSubscription),
-                    ),
-                    SoListRow(
-                      key: const Key('menu_support'),
-                      icon: LucideIcons.lifeBuoy,
-                      title: context.l10n.moreSupport,
-                      onTap: () => context.push(Routes.merchantSupport),
                     ),
                   ],
                 ),

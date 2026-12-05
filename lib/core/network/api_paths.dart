@@ -38,6 +38,10 @@ abstract final class ApiPaths {
   static bool isPublic(String path) =>
       public.any(path.endsWith) || publicPrefixes.any(path.startsWith);
 
+  // Yêu cầu hỗ trợ (T-50, tenant-service): `?status=&page=&size=` →
+  // `Page<SupportTicketResponse>`; POST tạo ticket.
+  static const supportTickets = '/api/v1/support-tickets';
+
   // Tài khoản
   static const usersMe = '/api/v1/users/me';
   static const tenantsMe = '/api/v1/tenants/me';
