@@ -1,0 +1,78 @@
+import '../../../core/network/api_response.dart';
+import '../../order_hub/data/hub_order_json.dart' show epochSeconds;
+import '../domain/shopee_return.dart';
+
+String? _text(Object? v) {
+  final s = v?.toString().trim();
+  return s == null || s.isEmpty ? null : s;
+}
+
+List<String> _strings(Object? v) =>
+    v is List ? [for (final x in v) ?_text(x)] : const [];
+
+/// `ReturnItem` (camelCase) như web `normalizeShopeeReturn`.
+ShopeeReturnItem returnItemFromJson(JsonMap j) {
+  final sku = _text(j['variationSku']);
+  final model = Json.asInt(j['modelId']);
+  final item = Json.asInt(j['itemId']);
+  return ShopeeReturnItem(
+    name: _text(j['name']) ?? '',
+    sku:
+        sku ??
+        [
+          model,
+          item,
+        ].whereType<int>().where((x) => x > 0).firstOrNull?.toString() ??
+        '—',
+    variant: sku == null && model != null && model > 0 ? '#$model' : null,
+    quantity: Json.asInt(j['quantity']) ?? 1,
+    price: Json.asDouble(j['itemPrice']) ?? 0,
+    refundAmount: Json.asDouble(j['refundAmount']) ?? 0,
+  );
+}
+
+/// `EnrichedShopeeReturn` / `ShopeeReturnDetail` → [ShopeeReturn]. Thời gian
+/// là giây epoch.
+ShopeeReturn shopeeReturnFromJson(JsonMap j) {
+  final created = epochSeconds(j['createTime']) ?? DateTime.now();
+  return ShopeeReturn(
+    returnSn: _text(j['returnSn']) ?? '',
+    orderSn: _text(j['orderSn']) ?? '',
+    rawStatus: _text(j['status']) ?? 'REQUESTED',
+    createdAt: created,
+    updatedAt: epochSeconds(j['updateTime']),
+    needsLogistics: j['needsLogistics'] != false,
+    buyerUsername: _text(j['buyerUsername']),
+    reason: _text(j['reason']) ?? '',
+    textReason: _text(j['textReason']) ?? '',
+    refundAmount: Json.asDouble(j['refundAmount']) ?? 0,
+    reverseShippingFee: Json.asDouble(j['reverseShippingFee']) ?? 0,
+    trackingNumber: _text(j['trackingNumber']),
+    compensationStatus: _text(j['compensationStatus']),
+    negotiationStatus: _text(j['negotiationStatus']),
+    offerAmount: Json.asDouble(j['offerAmount']),
+    offerReason: _text(j['offerReason']),
+    isNfrExempt: j['isNfrExempt'] == true,
+    dueDate: epochSeconds(j['dueDate']),
+    disputeDueDate: epochSeconds(j['disputeDueDate']),
+    expectedReturnDate: epochSeconds(j['expectedReturnDate']),
+    reverseDeliveredAt: epochSeconds(j['reverseDeliveredAt']),
+    buyerProofImages: _strings(j['buyerProofImages']),
+    sellerProofImages: _strings(j['sellerProofImages']),
+    rulingNotes: _text(j['rulingNotes']),
+    items: [
+      if (j['items'] case final List<Object?> items)
+        for (final i in items.whereType<JsonMap>()) returnItemFromJson(i),
+    ],
+  );
+}
+
+/// `EnrichedReturnListResult { returnList, more, total }`.
+ReturnPage returnPageFromJson(JsonMap j) => ReturnPage(
+  returns: [
+    if (j['returnList'] case final List<Object?> list)
+      for (final r in list.whereType<JsonMap>()) shopeeReturnFromJson(r),
+  ],
+  more: j['more'] == true,
+  total: Json.asInt(j['total']),
+);

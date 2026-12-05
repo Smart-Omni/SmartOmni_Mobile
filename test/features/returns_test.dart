@@ -1,0 +1,409 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/core/design/design.dart';
+import 'package:smartomni_mobile/core/network/api_paths.dart';
+import 'package:smartomni_mobile/core/utils/clock.dart';
+import 'package:smartomni_mobile/features/returns/data/return_json.dart';
+import 'package:smartomni_mobile/features/returns/data/returns_repositories.dart';
+import 'package:smartomni_mobile/features/returns/domain/shopee_return.dart';
+import 'package:smartomni_mobile/features/returns/presentation/returns_providers.dart';
+import 'package:smartomni_mobile/features/returns/presentation/returns_ui.dart';
+
+import '../helpers/fake_backend.dart';
+import '../helpers/test_app.dart';
+
+final _now = DateTime(2026, 12, 6, 14);
+
+ShopeeReturn _r(
+  String status, {
+  bool logistics = true,
+  String reason = 'DAMAGED',
+  Duration? dueIn,
+  Duration? disputeIn,
+  Duration? expectedIn,
+  Duration? deliveredAgo,
+  String? negotiation,
+  String? compensation,
+  Duration age = const Duration(hours: 1),
+}) => ShopeeReturn(
+  returnSn: 'R-$status',
+  orderSn: 'O1',
+  rawStatus: status,
+  createdAt: _now.subtract(age),
+  needsLogistics: logistics,
+  reason: reason,
+  negotiationStatus: negotiation,
+  compensationStatus: compensation,
+  refundAmount: 200000,
+  dueDate: dueIn == null ? null : _now.add(dueIn),
+  disputeDueDate: disputeIn == null ? null : _now.add(disputeIn),
+  expectedReturnDate: expectedIn == null ? null : _now.add(expectedIn),
+  reverseDeliveredAt: deliveredAgo == null ? null : _now.subtract(deliveredAgo),
+);
+
+Future<ReturnsMockRepository> _openReturns(WidgetTester tester) async {
+  final repo = ReturnsMockRepository(clock: () => _now);
+  await loginAs(
+    tester,
+    'staff@demo.vn',
+    tallView: true,
+    overrides: [
+      clockProvider.overrideWithValue(() => _now),
+      returnsRepositoryProvider.overrideWithValue(repo),
+    ],
+  );
+  await tester.tap(find.byKey(const Key('nav_orders')));
+  await tester.pumpAndSettle();
+  await tapVisible(tester, find.text('Trả hàng & hoàn tiền'));
+  return repo;
+}
+
+int? _count(WidgetTester tester, ReturnStage s) =>
+    tester.widget<SoFilterChip>(find.byKey(Key('ret_stage_${s.name}'))).count;
+
+List<String> _rows(WidgetTester tester) => tester
+    .widgetList<ReturnRow>(find.byType(ReturnRow))
+    .map((r) => r.item.returnSn)
+    .toList();
+
+void main() {
+  group('ReturnRules (như web getReturnMeta / getDueBadge)', () {
+    test('REQUESTED: cần xử lý, được chấp nhận / đề xuất / khiếu nại', () {
+      final m = ReturnRules.meta(_r('REQUESTED'), _now);
+      expect(m.stage, ReturnStage.needAction);
+      expect([m.canConfirm, m.canOffer, m.canDispute], [true, true, true]);
+    });
+
+    test('đổi ý (CHANGE_OF_MIND): chỉ khiếu nại; đã đề xuất thì hết Đề '
+        'xuất', () {
+      final m = ReturnRules.meta(
+        _r('REQUESTED', reason: 'CHANGE_OF_MIND'),
+        _now,
+      );
+      expect([m.canConfirm, m.canOffer, m.canDispute], [false, false, true]);
+      final offered = ReturnRules.meta(
+        _r('REQUESTED', negotiation: 'PENDING_BUYER_RESPOND'),
+        _now,
+      );
+      expect(offered.canOffer, isFalse);
+      expect(offered.canConfirm, isTrue);
+    });
+
+    test('PROCESSING: đang hoàn về → chưa thao tác; đã về → khiếu nại trong '
+        'hạn', () {
+      final transit = ReturnRules.meta(
+        _r('PROCESSING', expectedIn: const Duration(days: 1)),
+        _now,
+      );
+      expect(transit.stage, ReturnStage.inTransit);
+      expect(transit.inTransit, isTrue);
+      expect([transit.canConfirm, transit.canDispute], [false, false]);
+      expect(
+        ReturnRules.due(
+          _r('PROCESSING', expectedIn: const Duration(days: 1)),
+          _now,
+        ),
+        isNull,
+      );
+
+      final arrived = _r(
+        'PROCESSING',
+        deliveredAgo: const Duration(hours: 2),
+        disputeIn: const Duration(hours: 30),
+      );
+      final m = ReturnRules.meta(arrived, _now);
+      expect(m.stage, ReturnStage.needAction);
+      expect([m.canConfirm, m.canDispute, m.canOffer], [true, true, true]);
+      final due = ReturnRules.due(arrived, _now)!;
+      expect([due.dispute, due.urgent, due.hours], [true, true, 30]);
+
+      // Quá hạn khiếu nại: hết Khiếu nại.
+      final late = _r(
+        'PROCESSING',
+        deliveredAgo: const Duration(days: 3),
+        disputeIn: const Duration(hours: -1),
+      );
+      expect(ReturnRules.meta(late, _now).canDispute, isFalse);
+      expect(ReturnRules.due(late, _now)!.overdue, isTrue);
+    });
+
+    test('ACCEPTED chỉ hoàn tiền: Shopee hoàn ngay, còn khiếu nại được', () {
+      final m = ReturnRules.meta(
+        _r('ACCEPTED', logistics: false, disputeIn: const Duration(days: 2)),
+        _now,
+      );
+      expect(m.label, ReturnStatusLabel.instantRefund);
+      expect(m.stage, ReturnStage.needAction);
+      expect([m.canDispute, m.canConfirm], [true, false]);
+      // Đang đòi bồi thường thì vào nhóm khiếu nại.
+      expect(
+        ReturnRules.meta(
+          _r(
+            'ACCEPTED',
+            logistics: false,
+            compensation: 'COMPENSATION_REQUESTED',
+          ),
+          _now,
+        ).stage,
+        ReturnStage.dispute,
+      );
+    });
+
+    test('JUDGING / SELLER_DISPUTE → khiếu nại; ACCEPTED / CLOSED → hoàn '
+        'tất; mã lạ → hiện nguyên mã', () {
+      expect(ReturnRules.meta(_r('JUDGING'), _now).stage, ReturnStage.dispute);
+      expect(
+        ReturnRules.meta(_r('SELLER_DISPUTE'), _now).stage,
+        ReturnStage.dispute,
+      );
+      expect(
+        ReturnRules.meta(_r('ACCEPTED'), _now).label,
+        ReturnStatusLabel.refundAccepted,
+      );
+      expect(
+        ReturnRules.meta(_r('CANCELLED'), _now).stage,
+        ReturnStage.completed,
+      );
+      expect(ReturnRules.meta(_r('ODD'), _now).label, ReturnStatusLabel.raw);
+    });
+
+    test('hạn: ≤ 48 giờ hoặc quá hạn là gấp; > 48 giờ thì không', () {
+      expect(
+        ReturnRules.due(
+          _r('REQUESTED', dueIn: const Duration(hours: 48)),
+          _now,
+        )!.urgent,
+        isTrue,
+      );
+      final far = ReturnRules.due(
+        _r('REQUESTED', dueIn: const Duration(hours: 49)),
+        _now,
+      )!;
+      expect([far.urgent, far.dispute, far.hours], [false, false, 49]);
+      final over = ReturnRules.due(
+        _r('REQUESTED', dueIn: const Duration(minutes: -5)),
+        _now,
+      )!;
+      expect([over.overdue, over.urgent], [true, true]);
+      // Còn vài phút: tối thiểu 1 giờ (như web).
+      expect(
+        ReturnRules.due(
+          _r('REQUESTED', dueIn: const Duration(minutes: 10)),
+          _now,
+        )!.hours,
+        1,
+      );
+    });
+
+    test('visible: lọc chip + từ khóa, hạn gần nhất trước, không hạn sau '
+        'cùng', () {
+      final a = _r('REQUESTED', dueIn: const Duration(hours: 40));
+      final b = ShopeeReturn(
+        returnSn: 'B',
+        orderSn: 'O2',
+        rawStatus: 'REQUESTED',
+        createdAt: _now,
+        dueDate: _now.add(const Duration(hours: 5)),
+        items: const [ShopeeReturnItem(name: 'Kem', sku: 'KCN-50')],
+      );
+      final c = ShopeeReturn(
+        returnSn: 'C',
+        orderSn: 'O3',
+        rawStatus: 'REQUESTED',
+        createdAt: _now,
+      );
+      final list = [a, c, b];
+      expect(
+        ReturnRules.visible(
+          list,
+          stage: ReturnStage.needAction,
+          now: _now,
+        ).map((r) => r.returnSn),
+        ['B', 'R-REQUESTED', 'C'],
+      );
+      expect(
+        ReturnRules.visible(
+          list,
+          stage: ReturnStage.all,
+          now: _now,
+          query: 'kcn',
+        ).map((r) => r.returnSn),
+        ['B'],
+      );
+    });
+
+    test('đề xuất: > 0 và ≤ số tiền hoàn; gợi ý một nửa', () {
+      expect(ReturnRules.validateOffer(null, 100), OfferError.invalid);
+      expect(ReturnRules.validateOffer(0, 100), OfferError.invalid);
+      expect(ReturnRules.validateOffer(101, 100), OfferError.outOfRange);
+      expect(ReturnRules.validateOffer(100, 100), isNull);
+      expect(ReturnRules.suggestedOffer(289000), 144500);
+      expect(ReturnRules.suggestedOffer(1), 1);
+    });
+  });
+
+  group('JSON + ReturnsRemoteRepository', () {
+    test(
+      'returns/enriched: tham số trang, trạng thái; đọc returnList',
+      () async {
+        final backend = FakeBackend(
+          (o) async => (
+            200,
+            ok({
+              'returnList': [
+                {
+                  'returnSn': 'RS1',
+                  'orderSn': 'OS1',
+                  'status': 'REQUESTED',
+                  'refundAmount': 150000.0,
+                  'reason': 'DAMAGED',
+                  'textReason': 'Móp hộp',
+                  'createTime': 1764990000,
+                  'dueDate': 1765000000,
+                  'needsLogistics': false,
+                  'buyerProofImages': ['https://a/1', ''],
+                  'items': [
+                    {
+                      'itemId': 11,
+                      'modelId': 22,
+                      'name': 'Serum',
+                      'quantity': 2,
+                      'itemPrice': 75000,
+                      'refundAmount': 150000,
+                      'variationSku': '',
+                    },
+                  ],
+                },
+              ],
+              'more': true,
+              'total': 31,
+            }),
+          ),
+        );
+        final page = await ReturnsRemoteRepository(
+          fakeDio(backend),
+        ).fetchPage(page: 2, status: 'REQUESTED');
+        final req = backend.requests.single;
+        expect(req.path, ApiPaths.shopeeReturnsEnriched);
+        expect(req.queryParameters, {
+          'pageNo': 2,
+          'pageSize': ReturnsRemoteRepository.pageSize,
+          'status': 'REQUESTED',
+        });
+        expect([page.more, page.total], [true, 31]);
+        final r = page.returns.single;
+        expect([r.returnSn, r.orderSn, r.refundOnly], ['RS1', 'OS1', true]);
+        expect(r.dueDate, DateTime.fromMillisecondsSinceEpoch(1765000000000));
+        expect(r.buyerProofImages, ['https://a/1']);
+        expect([r.items.single.sku, r.items.single.variant], ['22', '#22']);
+      },
+    );
+
+    test(
+      'chi tiết: mã mã hóa trong đường dẫn; giữ hạn của danh sách',
+      () async {
+        final backend = FakeBackend(
+          (o) async => (
+            200,
+            ok({'returnSn': 'A/B', 'orderSn': 'O', 'status': 'PROCESSING'}),
+          ),
+        );
+        final d = await ReturnsRemoteRepository(fakeDio(backend)).detail('A/B');
+        expect(backend.requests.single.path, ApiPaths.shopeeReturn('A/B'));
+        expect(ApiPaths.shopeeReturn('A/B'), endsWith('/returns/A%2FB'));
+        final listed = shopeeReturnFromJson(const {
+          'returnSn': 'A/B',
+          'status': 'REQUESTED',
+          'dueDate': 1765000000,
+        });
+        final merged = listed.refreshedWith(d);
+        expect(merged.rawStatus, 'PROCESSING');
+        expect(merged.dueDate, listed.dueDate);
+      },
+    );
+  });
+
+  group('M-20 tab Trả hàng (mock)', () {
+    testWidgets('chip giai đoạn có số đếm, mặc định Cần xử lý, hạn gần nhất '
+        'trước, hạn gấp tô đỏ', (tester) async {
+      await _openReturns(tester);
+      expect(find.byKey(const Key('ret_mock_banner')), findsOneWidget);
+      // 10 yêu cầu mẫu, trang đầu 8 (mới nhất trước).
+      expect(_count(tester, ReturnStage.all), 8);
+      expect(_count(tester, ReturnStage.needAction), 5);
+      expect(_count(tester, ReturnStage.inTransit), 1);
+      expect(_count(tester, ReturnStage.dispute), 2);
+      expect(_count(tester, ReturnStage.completed), 0);
+      expect(_rows(tester), [
+        '2612040000124',
+        '2612050000123',
+        '2612010000127',
+        '2612020000128',
+        '2612060000125',
+      ]);
+
+      final overdue = tester.widget<ReturnDueTag>(
+        find.byKey(const Key('return_due_2612040000124')),
+      );
+      expect(overdue.due.urgent, isTrue);
+      expect(find.text('Quá hạn phản hồi'), findsOneWidget);
+      expect(find.text('Còn 18 giờ để phản hồi'), findsOneWidget);
+      expect(find.text('Còn 38 giờ để khiếu nại'), findsOneWidget);
+      final far = find.descendant(
+        of: find.byKey(const Key('return_due_2612060000125')),
+        matching: find.byType(SoStatusTag),
+      );
+      expect(tester.widget<SoStatusTag>(far).status, SoStatus.neutral);
+      expect(find.text('Còn 92 giờ'), findsOneWidget);
+      expect(find.text('Lý do: Giao sai màu'), findsOneWidget);
+
+      // Tải thêm: đủ 10, có 2 yêu cầu hoàn tất.
+      await tapVisible(tester, find.byKey(const Key('ret_load_more')));
+      expect(_count(tester, ReturnStage.completed), 2);
+      expect(find.text('Đã tải 10 yêu cầu'), findsOneWidget);
+    });
+
+    testWidgets('lọc trạng thái ở máy chủ: chip về Tất cả; tìm theo SKU', (
+      tester,
+    ) async {
+      await _openReturns(tester);
+      await tapVisible(tester, find.byKey(const Key('ret_status_filter')));
+      await tapVisible(tester, find.byKey(const Key('ret_status_CLOSED')));
+      expect(_rows(tester), ['2611150000132']);
+      expect(
+        tester
+            .widget<SoFilterChip>(find.byKey(const Key('ret_stage_all')))
+            .selected,
+        isTrue,
+      );
+
+      // Bỏ lọc: về Cần xử lý.
+      await tapVisible(tester, find.byKey(const Key('ret_status_filter')));
+      await tapVisible(tester, find.byKey(const Key('ret_status_all')));
+      expect(_rows(tester), hasLength(5));
+
+      await tapVisible(tester, find.byKey(const Key('orders_search')));
+      await tester.enterText(
+        find.byKey(const Key('orders_search_field')),
+        'KCN-50',
+      );
+      await tester.pumpAndSettle();
+      expect(_rows(tester), ['2612040000124']);
+    });
+
+    testWidgets('M-23: mở chi tiết, hiện trạng thái, hạn, sản phẩm, bằng '
+        'chứng, lịch sử', (tester) async {
+      await _openReturns(tester);
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612050000123')));
+      expect(
+        tester.widget<SoStatusTag>(find.byKey(const Key('ret_status'))).label,
+        'Chờ shop xử lý',
+      );
+      expect(find.byKey(const Key('ret_due')), findsOneWidget);
+      expect(find.text('Serum Vitamin C 30ml'), findsOneWidget);
+      expect(find.text('Trả hàng & hoàn tiền'), findsOneWidget);
+      expect(find.byKey(const Key('ret_buyer_proof_1')), findsOneWidget);
+      expect(find.text('Lịch sử xử lý'), findsOneWidget);
+    });
+  });
+}

@@ -54,10 +54,9 @@ void main() {
     expect(find.text('11 đơn'), findsOneWidget);
     expect(find.byType(SoOrderRow), findsNWidgets(8));
 
-    // Trả hàng & hoàn tiền: PR 6.
+    // Trả hàng & hoàn tiền (chi tiết ở returns_test.dart).
     await _tap(tester, find.text('Trả hàng & hoàn tiền'));
-    expect(find.byKey(const Key('hub_returns_soon')), findsOneWidget);
-    expect(find.text('Sắp có trong bản tới'), findsOneWidget);
+    expect(find.byKey(const Key('ret_list')), findsOneWidget);
     expect(find.byType(SoOrderRow), findsNothing);
   });
 

@@ -1582,8 +1582,6 @@
   "moreRevenueSubtitle": "Doanh thu theo kỳ, theo sàn ở trang Tổng quan",
   "hubTabOrders": "Đơn hàng",
   "hubTabReturns": "Trả hàng & hoàn tiền",
-  "hubReturnsSoon": "Sắp có trong bản tới",
-  "hubReturnsSoonHint": "Danh sách yêu cầu trả hàng, hoàn tiền của Shopee và TikTok Shop sẽ có ở đây.",
   "hubStageAll": "Tất cả",
   "hubStageToPrepare": "Chờ chuẩn bị",
   "hubStageReadyPickup": "Chờ lấy hàng",
@@ -1853,5 +1851,197 @@
   "hubEscrowReturnShipping": "Phí vận chuyển trả hàng",
   "hubEscrowReturnRefund": "Hoàn tiền trả hàng",
   "hubEscrowPayout": "Doanh thu dự kiến",
-  "hubDetailStale": "Chưa tải được chi tiết mới nhất từ sàn"
+  "hubDetailStale": "Chưa tải được chi tiết mới nhất từ sàn",
+  "retStageNeedAction": "Cần xử lý",
+  "retStageInTransit": "Đang hoàn về",
+  "retStageDispute": "Đang khiếu nại",
+  "retStageCompleted": "Hoàn tất / Đã đóng",
+  "retStageAll": "Tất cả",
+  "retStatusAwaitingSeller": "Chờ shop xử lý",
+  "retStatusReturningToShop": "Đang hoàn về shop",
+  "retStatusDeliveredAwaitingConfirm": "Hàng hoàn đã về · Chờ xác nhận",
+  "retStatusInstantRefund": "Shopee hoàn tiền ngay (không trả hàng)",
+  "retStatusUnderReview": "Shopee đang xem xét",
+  "retStatusInDispute": "Đang khiếu nại (Shopee 3–5 ngày)",
+  "retStatusRefundAccepted": "Đã chấp nhận hoàn tiền",
+  "retStatusRequestCancelled": "Yêu cầu đã hủy",
+  "retStatusClosed": "Đã đóng",
+  "retFilterStatus": "Trạng thái",
+  "retFilterTitle": "Lọc theo trạng thái Shopee",
+  "retFilterAll": "Tất cả trạng thái",
+  "retRawREQUESTED": "Mới yêu cầu",
+  "retRawJUDGING": "Shopee đang xem xét",
+  "retRawPROCESSING": "Đang xử lý",
+  "retRawACCEPTED": "Đã chấp nhận",
+  "retRawSELLER_DISPUTE": "Shop đang khiếu nại",
+  "retRawCLOSED": "Đã đóng",
+  "retRawCANCELLED": "Đã hủy",
+  "retCount": "{n} yêu cầu",
+  "@retCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retShopeeOnly": "Yêu cầu trả hàng của Shopee. TikTok Shop xem trên web.",
+  "retSearchHint": "Mã hoàn, đơn hàng, người mua hoặc SKU",
+  "retEmpty": "Chưa có yêu cầu trả hàng",
+  "retEmptyHint": "Yêu cầu trả hàng, hoàn tiền từ Shopee sẽ hiện ở đây.",
+  "retNoMatch": "Không có yêu cầu nào khớp bộ lọc",
+  "retLoadFailed": "Không tải được yêu cầu trả hàng",
+  "retLoaded": "Đã tải {n} yêu cầu",
+  "@retLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retMockNote": "Dữ liệu mẫu: yêu cầu trả hàng chưa lấy từ Shopee.",
+  "retReasonLine": "Lý do: {reason}",
+  "@retReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "retDueDisputeOverdue": "Quá hạn khiếu nại",
+  "retDueResponseOverdue": "Quá hạn phản hồi",
+  "retDueDisputeLeft": "Còn {hours} giờ để khiếu nại",
+  "@retDueDisputeLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "retDueRespondLeft": "Còn {hours} giờ để phản hồi",
+  "@retDueRespondLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "retDueLeft": "Còn {hours} giờ",
+  "@retDueLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "retDetailTitle": "Yêu cầu trả hàng",
+  "retRefundOnly": "Chỉ hoàn tiền",
+  "retReturnRefund": "Trả hàng & hoàn tiền",
+  "retOrderLine": "Đơn hàng {orderSn}",
+  "@retOrderLine": {
+    "placeholders": {
+      "orderSn": {
+        "type": "String"
+      }
+    }
+  },
+  "retCreatedAt": "Tạo lúc {time}",
+  "@retCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "retDueAt": "Hạn chót: {time}",
+  "@retDueAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "retRefundAmount": "Số tiền hoàn",
+  "retReturnShipping": "Phí vận chuyển hoàn: {amount}",
+  "@retReturnShipping": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retBuyerLine": "Người mua: {buyer}",
+  "@retBuyerLine": {
+    "placeholders": {
+      "buyer": {
+        "type": "String"
+      }
+    }
+  },
+  "retTrackingLine": "Mã vận đơn hoàn: {tracking}",
+  "@retTrackingLine": {
+    "placeholders": {
+      "tracking": {
+        "type": "String"
+      }
+    }
+  },
+  "retReasonTitle": "Lý do trả hàng",
+  "retNfrExempt": "Miễn tính NFR",
+  "retItems": "Sản phẩm hoàn",
+  "retRefundShort": "Hoàn {amount}",
+  "@retRefundShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferPending": "Đề xuất {amount} đang chờ người mua phản hồi",
+  "@retOfferPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retRuling": "Ghi chú của Shopee",
+  "retBuyerEvidence": "Bằng chứng từ người mua",
+  "retSellerEvidence": "Bằng chứng từ người bán",
+  "retNoBuyerProof": "Người mua không cung cấp ảnh bằng chứng.",
+  "retProofImage": "Ảnh bằng chứng {i}",
+  "@retProofImage": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      }
+    }
+  },
+  "retHistory": "Lịch sử xử lý",
+  "retTimelineOpenedRefund": "Người mua tạo yêu cầu chỉ hoàn tiền ({reason})",
+  "@retTimelineOpenedRefund": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "retTimelineOpenedReturn": "Người mua tạo yêu cầu trả hàng & hoàn tiền ({reason})",
+  "@retTimelineOpenedReturn": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "retTimelineDelivered": "Hàng hoàn đã về shop. Cửa sổ khiếu nại 2 ngày đã mở",
+  "retTimelineOffer": "Shop đề xuất hoàn một phần {amount}",
+  "@retTimelineOffer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retTimelineDispute": "Shop đã gửi khiếu nại lên Shopee",
+  "retOpenLinkFailed": "Không mở được liên kết."
 }

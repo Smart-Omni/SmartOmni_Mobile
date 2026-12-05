@@ -1,0 +1,402 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/design/design.dart';
+import '../../../core/utils/clock.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/state_views.dart';
+import '../../../l10n/l10n.dart';
+import '../../order_hub/presentation/hub_ui.dart' show HubToneStatus;
+import '../domain/shopee_return.dart';
+import 'returns_providers.dart';
+import 'returns_ui.dart';
+
+/// M-23 Chi tiết yêu cầu trả hàng Shopee (web: hộp thoại chi tiết của
+/// `ReturnHubDemo`). Yêu cầu truyền từ danh sách; màn đọc lại
+/// `GET returns/{returnSn}` để có bản mới nhất, lỗi thì vẫn hiện dữ liệu từ
+/// danh sách kèm banner + Thử lại.
+class ReturnDetailScreen extends ConsumerStatefulWidget {
+  const ReturnDetailScreen({super.key, required this.item});
+
+  final ShopeeReturn item;
+
+  @override
+  ConsumerState<ReturnDetailScreen> createState() => _ReturnDetailScreenState();
+}
+
+class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
+  ShopeeReturn _current(AsyncValue<ShopeeReturn> fresh) {
+    final listed =
+        ref
+            .watch(returnsListProvider)
+            .returns
+            .where((r) => r.returnSn == widget.item.returnSn)
+            .firstOrNull ??
+        widget.item;
+    return switch (fresh) {
+      AsyncData(:final value) => listed.refreshedWith(value),
+      _ => listed,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final sn = widget.item.returnSn;
+    final fresh = ref.watch(returnDetailProvider(sn));
+    final r = _current(fresh);
+    final now = ref.watch(clockProvider)();
+    final mock = !ref.watch(returnsUseRemoteProvider);
+    return SoScaffold(
+      appBar: SoAppBar(title: l10n.retDetailTitle, subtitle: sn),
+      onRefresh: () async => ref.invalidate(returnDetailProvider(sn)),
+      slivers: [
+        SliverPadding(
+          padding: SoSpace.page,
+          sliver: SliverList.list(
+            children: [
+              if (mock) ...[
+                SoMockBanner(message: l10n.retMockNote),
+                const SizedBox(height: SoSpace.s16),
+              ],
+              if (fresh case AsyncError(:final error)) ...[
+                SoBanner(
+                  key: const Key('ret_detail_error'),
+                  tone: SoBannerTone.warning,
+                  title: l10n.hubDetailStale,
+                  message: AsyncValueView.errorMessage(error),
+                  actionLabel: l10n.retry,
+                  onAction: () => ref.invalidate(returnDetailProvider(sn)),
+                ),
+                const SizedBox(height: SoSpace.s16),
+              ],
+              ReturnHeaderCard(item: r, now: now),
+              _GroupTitle(l10n.retReasonTitle),
+              _ReasonCard(item: r),
+              _GroupTitle(l10n.retItems),
+              _ItemsCard(item: r),
+              _GroupTitle(l10n.retBuyerEvidence),
+              _Evidence(
+                urls: r.buyerProofImages,
+                empty: l10n.retNoBuyerProof,
+                keyPrefix: 'ret_buyer_proof',
+              ),
+              if (r.sellerProofImages.isNotEmpty) ...[
+                _GroupTitle(l10n.retSellerEvidence),
+                _Evidence(
+                  urls: r.sellerProofImages,
+                  keyPrefix: 'ret_seller_proof',
+                ),
+              ],
+              _GroupTitle(l10n.retHistory),
+              _Card(child: SoTimeline(steps: returnTimeline(l10n, r))),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Lịch sử dựng từ các mốc của yêu cầu (web `buildReturnTimeline`).
+List<SoTimelineStep> returnTimeline(AppLocalizations l10n, ShopeeReturn r) {
+  final reason = r.reason.isEmpty ? 'RETURN' : r.reason;
+  final at = Formatters.dateTime(r.updatedAt ?? r.createdAt);
+  final steps = <SoTimelineStep>[
+    SoTimelineStep(
+      title: r.refundOnly
+          ? l10n.retTimelineOpenedRefund(reason)
+          : l10n.retTimelineOpenedReturn(reason),
+      subtitle: Formatters.dateTime(r.createdAt),
+      state: SoStepState.done,
+    ),
+    if (r.trackingNumber != null && !r.refundOnly)
+      SoTimelineStep(
+        title: l10n.retTrackingLine(r.trackingNumber!),
+        subtitle: at,
+        state: SoStepState.done,
+      ),
+    if (r.reverseDeliveredAt != null)
+      SoTimelineStep(
+        title: l10n.retTimelineDelivered,
+        subtitle: Formatters.dateTime(r.reverseDeliveredAt),
+        state: SoStepState.done,
+      ),
+    if (r.offerPending && r.offerAmount != null)
+      SoTimelineStep(
+        title: l10n.retTimelineOffer(Formatters.vnd(r.offerAmount)),
+        subtitle: at,
+        state: SoStepState.done,
+      ),
+    if (r.rawStatus == 'SELLER_DISPUTE' ||
+        r.compensationStatus == 'COMPENSATION_REQUESTED')
+      SoTimelineStep(
+        title: l10n.retTimelineDispute,
+        subtitle: at,
+        state: SoStepState.done,
+      ),
+    if (r.rulingNotes case final notes?)
+      SoTimelineStep(title: notes, subtitle: at, state: SoStepState.done),
+  ];
+  // Mốc cuối là trạng thái hiện tại.
+  return [
+    for (final (i, s) in steps.indexed)
+      i == steps.length - 1
+          ? SoTimelineStep(
+              title: s.title,
+              subtitle: s.subtitle,
+              state: SoStepState.current,
+            )
+          : s,
+  ];
+}
+
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: SoSpace.group, bottom: SoSpace.s8),
+    child: Text(title, style: context.soText.title3),
+  );
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: SoSpace.card,
+    decoration: SoShape.card(context.soColors),
+    child: child,
+  );
+}
+
+/// Mã hoàn, trạng thái, hạn, loại, đơn, người mua, số tiền hoàn.
+class ReturnHeaderCard extends StatelessWidget {
+  const ReturnHeaderCard({super.key, required this.item, required this.now});
+
+  final ShopeeReturn item;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final r = item;
+    final meta = ReturnRules.meta(r, now);
+    final due = ReturnRules.due(r, now);
+    final small = context.textTheme.bodySmall;
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: SoSpace.s8,
+            runSpacing: SoSpace.s8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SoCodeTag(r.returnSn),
+              SoStatusTag(
+                key: const Key('ret_status'),
+                label: returnStatusLabel(l10n, r, now),
+                status: meta.tone.soStatus,
+              ),
+              if (due != null)
+                ReturnDueTag(key: const Key('ret_due'), due: due),
+            ],
+          ),
+          const SizedBox(height: SoSpace.s12),
+          Text(
+            r.refundOnly ? l10n.retRefundOnly : l10n.retReturnRefund,
+            style: context.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: SoSpace.s4),
+          Text(l10n.retOrderLine(r.orderSn), style: small),
+          if (r.buyerUsername case final buyer?)
+            Text(l10n.retBuyerLine(buyer), style: small),
+          Text(
+            l10n.retCreatedAt(Formatters.dateTime(r.createdAt)),
+            style: small,
+          ),
+          if (due != null)
+            Text(
+              l10n.retDueAt(Formatters.dateTime(due.deadline)),
+              style: small,
+            ),
+          if (r.trackingNumber != null && !r.refundOnly)
+            Text(l10n.retTrackingLine(r.trackingNumber!), style: small),
+          const SizedBox(height: SoSpace.s12),
+          Text(
+            l10n.retRefundAmount,
+            style: small?.copyWith(color: context.soColors.ink2),
+          ),
+          const SizedBox(height: SoSpace.s4),
+          Text(
+            Formatters.vnd(r.refundAmount),
+            key: const Key('ret_refund_amount'),
+            style: context.soText.metric,
+          ),
+          if (r.reverseShippingFee > 0) ...[
+            const SizedBox(height: SoSpace.s4),
+            Text(
+              l10n.retReturnShipping(Formatters.vnd(r.reverseShippingFee)),
+              style: small,
+            ),
+          ],
+          if (r.offerPending && r.offerAmount != null) ...[
+            const SizedBox(height: SoSpace.s12),
+            SoBanner(
+              key: const Key('ret_offer_pending'),
+              tone: SoBannerTone.info,
+              title: l10n.retOfferPending(Formatters.vnd(r.offerAmount)),
+              message: r.offerReason,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReasonCard extends StatelessWidget {
+  const _ReasonCard({required this.item});
+
+  final ShopeeReturn item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final r = item;
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(returnReasonText(r), style: context.textTheme.bodyMedium),
+          if (r.textReason.isNotEmpty && r.reason.isNotEmpty) ...[
+            const SizedBox(height: SoSpace.s4),
+            Text(
+              [r.reason, if (r.isNfrExempt) l10n.retNfrExempt].join(' · '),
+              style: context.textTheme.bodySmall,
+            ),
+          ],
+          if (r.rulingNotes case final notes?) ...[
+            const SizedBox(height: SoSpace.s12),
+            Text(l10n.retRuling, style: context.textTheme.bodySmall),
+            const SizedBox(height: 2),
+            Text(notes, style: context.textTheme.bodyMedium),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemsCard extends StatelessWidget {
+  const _ItemsCard({required this.item});
+
+  final ShopeeReturn item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = item.items;
+    if (items.isEmpty) {
+      return _Card(
+        child: Text(l10n.hubNoItems, style: context.textTheme.bodySmall),
+      );
+    }
+    return Container(
+      decoration: SoShape.card(context.soColors),
+      child: Column(
+        children: [
+          for (final (i, it) in items.indexed) ...[
+            if (i > 0) const Divider(indent: SoSpace.s16),
+            Padding(
+              padding: SoSpace.card,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(it.name, style: context.textTheme.bodyMedium),
+                        const SizedBox(height: SoSpace.s4),
+                        Text(
+                          [?it.variant, it.sku].join(' · '),
+                          style: context.textTheme.bodySmall,
+                        ),
+                        Text(
+                          '${it.quantity} × ${Formatters.vnd(it.price)}',
+                          style: context.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: SoSpace.s12),
+                  Text(
+                    l10n.retRefundShort(Formatters.vnd(it.refundAmount)),
+                    style: context.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Ảnh bằng chứng: mỗi ảnh một dòng, chạm để mở (như web: liên kết).
+class _Evidence extends StatelessWidget {
+  const _Evidence({required this.urls, required this.keyPrefix, this.empty});
+
+  final List<String> urls;
+  final String keyPrefix;
+  final String? empty;
+
+  Future<void> _open(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    final ok =
+        uri != null &&
+        await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        ).catchError((_) => false);
+    if (!ok && context.mounted) {
+      showSoToast(context, context.l10n.retOpenLinkFailed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (urls.isEmpty) {
+      return _Card(
+        child: Text(empty ?? '', style: context.textTheme.bodySmall),
+      );
+    }
+    return SoListGroup(
+      children: [
+        for (final (i, url) in urls.indexed)
+          SoListRow(
+            key: Key('${keyPrefix}_$i'),
+            icon: LucideIcons.image,
+            title: context.l10n.retProofImage(i + 1),
+            trailing: const Icon(
+              LucideIcons.externalLink,
+              size: SoSize.iconSmall,
+            ),
+            onTap: () => _open(context, url),
+          ),
+      ],
+    );
+  }
+}

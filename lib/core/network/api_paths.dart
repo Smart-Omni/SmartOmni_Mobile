@@ -173,6 +173,15 @@ abstract final class ApiPaths {
   static String shopeeOrder(String orderSn) =>
       '$_shopeeOrders/${Uri.encodeComponent(orderSn)}';
 
+  // Trả hàng & hoàn tiền Shopee (như web `ReturnHubDemo`).
+  static const _shopeeReturns =
+      '/api/v1/marketplace-connections/shopee/returns';
+
+  /// `?pageNo=&pageSize=&status=` → `{ returnList, more, total }`.
+  static const shopeeReturnsEnriched = '$_shopeeReturns/enriched';
+  static String shopeeReturn(String returnSn) =>
+      '$_shopeeReturns/${Uri.encodeComponent(returnSn)}';
+
   /// `?pageSize=&pageToken=` → `{ orders, next_page_token, total_count }`.
   static const tiktokOrders = '/api/v1/tiktok/orders';
   static const tiktokOrdersSync = '$tiktokOrders/sync';

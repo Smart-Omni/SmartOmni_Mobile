@@ -1,0 +1,257 @@
+import 'package:dio/dio.dart';
+
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/api_paths.dart';
+import '../../../core/network/api_response.dart';
+import '../../../core/utils/mock_delay.dart';
+import '../domain/returns_repository.dart';
+import '../domain/shopee_return.dart';
+import 'return_json.dart';
+
+/// Gọi integration-service. Mọi API bọc `ApiResponse`.
+class ReturnsRemoteRepository implements ReturnsRepository {
+  ReturnsRemoteRepository(this._dio);
+
+  final Dio _dio;
+
+  /// `returns/enriched` gọi thêm chi tiết từng yêu cầu ở BE nên trang nhỏ
+  /// hơn web (50) cho nhanh trên điện thoại.
+  static const pageSize = 20;
+
+  Future<T> _guard<T>(Future<T> Function() body) async {
+    try {
+      return await body();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<ReturnPage> fetchPage({int page = 1, String? status}) =>
+      _guard(() async {
+        final res = await _dio.get<Object?>(
+          ApiPaths.shopeeReturnsEnriched,
+          queryParameters: {
+            'pageNo': page,
+            'pageSize': pageSize,
+            if (status != null && status.isNotEmpty) 'status': status,
+          },
+        );
+        return unwrapResponse(
+          res.data,
+          (d) => returnPageFromJson(d is JsonMap ? d : const {}),
+        );
+      });
+
+  @override
+  Future<ShopeeReturn> detail(String returnSn) => _guard(() async {
+    final res = await _dio.get<Object?>(ApiPaths.shopeeReturn(returnSn));
+    return unwrapResponse(
+      res.data,
+      (d) => shopeeReturnFromJson(d is JsonMap ? d : const {}),
+    );
+  });
+}
+
+/// Yêu cầu mẫu đủ các giai đoạn. Thao tác đổi trạng thái trong bộ nhớ.
+class ReturnsMockRepository implements ReturnsRepository {
+  ReturnsMockRepository({DateTime Function()? clock})
+    : _now = clock ?? DateTime.now {
+    _returns = _seed(_now());
+  }
+
+  final DateTime Function() _now;
+  late List<ShopeeReturn> _returns;
+
+  /// Cỡ trang nhỏ để thấy "Tải thêm".
+  static const pageSize = 8;
+
+  List<ShopeeReturn> get returns => List.unmodifiable(_returns);
+
+  ShopeeReturn find(String returnSn) =>
+      _returns.firstWhere((r) => r.returnSn == returnSn);
+
+  void replace(ShopeeReturn next) => _returns = [
+    for (final r in _returns) r.returnSn == next.returnSn ? next : r,
+  ];
+
+  @override
+  Future<ReturnPage> fetchPage({int page = 1, String? status}) async {
+    await MockDelay.short();
+    final all = [
+      for (final r in _returns)
+        if (status == null || status.isEmpty || r.rawStatus == status) r,
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final start = ((page < 1 ? 1 : page) - 1) * pageSize;
+    final end = (start + pageSize).clamp(0, all.length);
+    return ReturnPage(
+      returns: all.sublist(start.clamp(0, all.length), end),
+      more: end < all.length,
+      total: all.length,
+    );
+  }
+
+  @override
+  Future<ShopeeReturn> detail(String returnSn) async {
+    await MockDelay.short();
+    return find(returnSn);
+  }
+
+  static List<ShopeeReturn> _seed(DateTime now) {
+    const serum = ShopeeReturnItem(
+      name: 'Serum Vitamin C 30ml',
+      sku: 'SRM-VC-30',
+      variant: '30ml',
+      price: 289000,
+      refundAmount: 289000,
+    );
+    const cream = ShopeeReturnItem(
+      name: 'Kem chống nắng SPF50',
+      sku: 'KCN-50',
+      variant: '50ml',
+      quantity: 2,
+      price: 159000,
+      refundAmount: 318000,
+    );
+    const toner = ShopeeReturnItem(
+      name: 'Toner hoa hồng',
+      sku: 'TNR-HH-150',
+      price: 129000,
+      refundAmount: 129000,
+    );
+
+    ShopeeReturn r(
+      String sn,
+      String status, {
+      required Duration age,
+      required List<ShopeeReturnItem> items,
+      bool logistics = true,
+      String reason = 'DAMAGED',
+      String text = 'Sản phẩm bị móp hộp khi nhận',
+      Duration? dueIn,
+      Duration? disputeIn,
+      Duration? expectedIn,
+      Duration? deliveredAgo,
+      String? tracking,
+      String? compensation,
+      String buyer = 'nguyenvanan',
+      String? ruling,
+    }) => ShopeeReturn(
+      returnSn: sn,
+      orderSn: '2611${sn.substring(sn.length - 6)}SPE',
+      rawStatus: status,
+      createdAt: now.subtract(age),
+      updatedAt: now.subtract(age ~/ 2),
+      needsLogistics: logistics,
+      buyerUsername: buyer,
+      reason: reason,
+      textReason: text,
+      refundAmount: items.fold(0, (s, i) => s + i.refundAmount),
+      reverseShippingFee: logistics ? 22000 : 0,
+      trackingNumber: tracking,
+      compensationStatus: compensation,
+      dueDate: dueIn == null ? null : now.add(dueIn),
+      disputeDueDate: disputeIn == null ? null : now.add(disputeIn),
+      expectedReturnDate: expectedIn == null ? null : now.add(expectedIn),
+      reverseDeliveredAt: deliveredAgo == null
+          ? null
+          : now.subtract(deliveredAgo),
+      buyerProofImages: const [
+        'https://cf.shopee.vn/file/mock-proof-1',
+        'https://cf.shopee.vn/file/mock-proof-2',
+      ],
+      rulingNotes: ruling,
+      items: items,
+    );
+
+    return [
+      r(
+        '2612050000123',
+        'REQUESTED',
+        age: const Duration(hours: 30),
+        dueIn: const Duration(hours: 18),
+        items: const [serum],
+      ),
+      r(
+        '2612040000124',
+        'REQUESTED',
+        age: const Duration(days: 2),
+        dueIn: const Duration(hours: -3),
+        reason: 'WRONG_ITEM',
+        text: 'Giao sai màu',
+        items: const [cream],
+        buyer: 'lethicuc',
+      ),
+      r(
+        '2612060000125',
+        'REQUESTED',
+        age: const Duration(hours: 4),
+        dueIn: const Duration(hours: 92),
+        reason: 'CHANGE_OF_MIND',
+        text: 'Không muốn mua nữa',
+        items: const [toner],
+        buyer: 'phamminhduc',
+      ),
+      r(
+        '2612030000126',
+        'PROCESSING',
+        age: const Duration(days: 3),
+        expectedIn: const Duration(days: 2),
+        tracking: 'SPXVN0987654321',
+        items: const [cream, toner],
+      ),
+      r(
+        '2612010000127',
+        'PROCESSING',
+        age: const Duration(days: 5),
+        deliveredAgo: const Duration(hours: 10),
+        disputeIn: const Duration(hours: 38),
+        tracking: 'SPXVN0987654322',
+        items: const [serum],
+        buyer: 'vothanhha',
+      ),
+      r(
+        '2612020000128',
+        'ACCEPTED',
+        age: const Duration(days: 4),
+        logistics: false,
+        disputeIn: const Duration(hours: 60),
+        reason: 'NOT_RECEIPT',
+        text: 'Không nhận được hàng',
+        items: const [toner],
+        buyer: 'dothutrang',
+      ),
+      r(
+        '2611280000129',
+        'SELLER_DISPUTE',
+        age: const Duration(days: 8),
+        compensation: 'COMPENSATION_REQUESTED',
+        tracking: 'SPXVN0987654323',
+        items: const [cream],
+      ),
+      r(
+        '2611270000130',
+        'JUDGING',
+        age: const Duration(days: 9),
+        tracking: 'SPXVN0987654324',
+        items: const [serum],
+        buyer: 'lethicuc',
+      ),
+      r(
+        '2611200000131',
+        'ACCEPTED',
+        age: const Duration(days: 16),
+        tracking: 'SPXVN0987654325',
+        items: const [toner],
+        ruling: 'Shopee đã hoàn tiền cho người mua.',
+      ),
+      r(
+        '2611150000132',
+        'CLOSED',
+        age: const Duration(days: 21),
+        items: const [cream],
+        buyer: 'phamminhduc',
+      ),
+    ];
+  }
+}
