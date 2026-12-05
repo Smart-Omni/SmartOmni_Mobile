@@ -189,4 +189,17 @@ void main() {
     await _scrollToBottom(tester);
     expect(tester.takeException(), isNull);
   });
+
+  for (final email in ['staff@demo.vn', 'admin@demo.vn']) {
+    testWidgets('M-10 ($email) vừa 360dp khi chữ phóng 1.3: nhãn trạng '
+        'thái co lại, không tràn', (tester) async {
+      _useNarrowPhone(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _loginAs(tester, email);
+      expect(tester.takeException(), isNull);
+      await _scrollToBottom(tester);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
