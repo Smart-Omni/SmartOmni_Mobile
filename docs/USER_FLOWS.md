@@ -33,6 +33,7 @@ flowchart TD
 | A-03 | Quên mật khẩu (gửi email) | Tất cả | ✅ |
 | A-04 | Đặt lại mật khẩu (mã + mật khẩu mới) | Tất cả | ✅ |
 | A-05 | Đăng ký tài khoản khách (+ OTP email) | Customer | ✅ (mock) |
+| A-40 | Hồ sơ cá nhân (họ tên, SĐT, link ảnh đại diện, đổi mật khẩu) | Tất cả | ✅ |
 | C-00 | Chọn cửa hàng / thêm cửa hàng (1 khách nhiều cửa hàng) | Customer | ✅ (mock) |
 | C-10 | Storefront - danh sách sản phẩm | Customer | ✅ |
 | C-11 | Chi tiết sản phẩm + nút mua trên sàn | Customer | ✅ |
@@ -48,7 +49,7 @@ flowchart TD
 | M-31 | Chi tiết sản phẩm + SKU (liên kết sàn, giá vốn) | Staff, Admin | ✅ |
 | ~~M-32~~ | ~~Tạo sản phẩm tay~~: bỏ 12/2026, sản phẩm vào từ sàn qua "Đồng bộ từ sàn" (như web) | | ⛔ |
 | M-40 | Tồn kho + đặt lại số lượng | Staff, Admin | ✅ (mock list) |
-| M-50 | Thêm (menu) | Staff, Admin | ✅ |
+| M-50 | Thêm (menu chia nhóm như web portal) | Staff, Admin | ✅ |
 | M-51 | AI: chọn SKU → dự báo nhu cầu | Staff, Admin | ✅ |
 | M-60 | Hộp thư CSKH | Staff, Admin | ✅ (mock) |
 | M-61 | Chi tiết hội thoại | Staff, Admin | ✅ (mock) |
@@ -57,6 +58,7 @@ flowchart TD
 | T-30 | Mốc hạng theo sàn | Admin | ✅ |
 | T-40 | Gói dịch vụ SaaS | Admin | ✅ (hạn mức mock) |
 | T-50 | Yêu cầu hỗ trợ (danh sách, lọc, chi tiết, tạo) | Admin, Staff | ✅ |
+| T-60 | Hồ sơ cửa hàng (gói, mã cửa hàng, link gian hàng, sửa gian hàng) | Admin | ✅ |
 
 ---
 
@@ -168,7 +170,13 @@ Quy tắc hiển thị: điểm = `floor(tiền hàng thực trả / 1.000₫)`,
 6. **Lịch sử tích điểm**: mã đơn, sàn, ngày claim, +điểm.
 
 ### F-C5. Tài khoản
-C-40: thông tin (email, SĐT), đổi mật khẩu ⚪, sửa thông tin ⚪, đăng xuất ✅.
+C-40: thẻ hồ sơ (ảnh đại diện, họ tên, email), cửa hàng đã tham gia, đổi mật khẩu ✅, **Sửa thông tin cá nhân** → A-40 ✅ (chạm thẻ hồ sơ cũng mở A-40), ngôn ngữ, đăng xuất ✅.
+
+### F-A5. Hồ sơ cá nhân (A-40, mọi role)
+Mở từ C-40 (khách) hoặc chạm thẻ hồ sơ đầu M-50 (Manager, Tenant Admin).
+1. Email (chỉ đọc), họ tên (≤ 100 ký tự), SĐT (≤ 50), link ảnh đại diện (http/https, ≤ 500). BE không có API tải ảnh lên nên ảnh là link; ô xem trước đổi theo link đang gõ, link sai / ảnh lỗi thì hiện chữ cái đầu.
+2. **Lưu** → `PUT /api/v1/users/me` → báo "Đã lưu hồ sơ", thẻ hồ sơ M-50 / C-40 cập nhật tên, ảnh. Ô để trống gửi chuỗi rỗng (xóa giá trị cũ).
+3. Mục **Bảo mật → Đổi mật khẩu**: dùng sheet có sẵn (đổi xong đăng xuất, đăng nhập lại).
 
 ### F-C6. Đăng ký tài khoản khách ⚪
 A-02 → "Chưa có tài khoản? Đăng ký" → A-05: họ tên, email, SĐT, mật khẩu, mã cửa hàng (nhập hoặc quét QR; **đã chốt: 1 khách dùng nhiều cửa hàng**, thêm cửa hàng khác sau ở C-00) → xác minh OTP qua email (6 số, gửi lại sau 45 giây) → vào C-10 của cửa hàng vừa tham gia.
@@ -213,7 +221,7 @@ Trạng thái lỗi: mất mạng, đơn đã được người khác xử lý (
 | Bước | Màn hình | Nội dung / thao tác | API |
 |---|---|---|---|
 | 1 | M-30 | Danh sách như web: ảnh, tên, khoảng giá, tổng tồn khả dụng, nhãn Shopee / TikTok Shop đã liên kết. Tìm (gửi BE), cuộn vô hạn, kéo để tải lại. Không có sản phẩm ẩn (BE lọc) | ✅ `GET /products/unified` |
-| 2 | M-30 sheet | **Đồng bộ từ sàn** (nút trên AppBar, thay "+ Thêm sản phẩm"): Shopee, TikTok Shop; sàn chưa kết nối thì mờ (Tenant Admin có lối sang T-10). Xong: số mới/cập nhật/lỗi hoặc nhập/liên kết/bỏ qua, cảnh báo giới hạn SKU, tải lại danh sách | ✅ `POST …/shopee/products/import`, `POST /tiktok/catalog/auto-import` |
+| 2 | M-30 sheet | **Đồng bộ** (nút icon + nhãn ở hàng dưới tiêu đề, dính lại khi cuộn; cạnh nút **Lịch sử đồng bộ** mở danh sách các lần đồng bộ; trong sheet vẫn có link Lịch sử): Shopee, TikTok Shop; sàn chưa kết nối thì mờ (Tenant Admin có lối sang T-10). Xong: số mới/cập nhật/lỗi hoặc nhập/liên kết/bỏ qua, cảnh báo giới hạn SKU, tải lại danh sách | ✅ `POST …/shopee/products/import`, `POST /tiktok/catalog/auto-import` |
 | 3 | M-31 | Chi tiết: ảnh lớn, mô tả, danh mục, nút mở trên sàn. Mỗi SKU: mã, phân loại, giá bán, giá vốn, tồn khả dụng, liên kết từng sàn (giá sàn, trạng thái, lần đồng bộ). Nút **Dự báo** → M-51 | ✅ |
 | 4 | M-31 sheet | Chạm SKU → **Giá vốn SKU** (số ≥ 0, để trống = xóa) | ✅ `PATCH /products/skus/{id}/cost-price` |
 | 5 | — | Ghép nối SKU với sàn (bind / reconcile), ẩn/hiện, sửa giá theo kênh: **làm trên web** (M-31 có dòng "Ghép nối SKU trên web") | ⛔ mobile |
@@ -246,7 +254,16 @@ flowchart LR
 - Nhiều Staff cùng mở được; mỗi tin ghi người gửi + thời gian.
 
 ### F-S7. Tài khoản (tab Thêm - M-50)
-Hồ sơ (email, role, cửa hàng, môi trường), AI dự báo, Hộp thư ⚪, Danh sách hoàn/trả ⚪, Đăng xuất.
+Thẻ hồ sơ ở đầu (ảnh, họ tên, email, "vai trò · cửa hàng", mã cửa hàng có nút sao chép), chạm → A-40. Các nhóm theo menu web portal (quy tắc ở `lib/features/merchant_more/domain/more_menu.dart`):
+
+| Nhóm | Mục | Manager | Tenant Admin |
+|---|---|---|---|
+| Phân tích | Doanh thu (→ M-10 bản Admin), Dự báo AI (M-51) | Chỉ Dự báo AI (không thấy số tiền) | Cả hai |
+| Chăm sóc khách | Hộp thư CSKH (M-60), Mốc hạng theo sàn (T-30) | Chỉ Hộp thư | Cả hai |
+| Cửa hàng | Hồ sơ cửa hàng (T-60), Kết nối sàn (T-10), Nhân viên (T-20), Gói dịch vụ (T-40) | Không thấy nhóm | Đủ |
+| Khác | Hỗ trợ (T-50), Ngôn ngữ, Đăng xuất | Đủ | Đủ |
+
+Mục của PR sau nằm sau cờ `MoreMenuFlags` (tắt thì **không hiện**, không để "Sắp có"): Sức khỏe gian hàng, Lịch bán hàng & sự kiện (PR 7, nhóm Phân tích); Voucher sàn, Yêu cầu voucher (PR 8, nhóm Chăm sóc khách); Đối soát TikTok (PR 8, nhóm Cửa hàng). Đã bỏ "Danh sách hoàn/trả · Sắp có" (PR 6 đưa vào tab Đơn hàng).
 
 ---
 
@@ -289,6 +306,13 @@ Gói hiện tại, giới hạn (số SKU, số kết nối, dung lượng) và 
 
 ### F-T6. Yêu cầu hỗ trợ (T-50) ✅
 M-50 → **Yêu cầu hỗ trợ** (Tenant Admin và Manager) → danh sách ticket của cửa hàng, lọc Tất cả / Mở / Đang xử lý / Đã xong, cuộn vô hạn, kéo để tải lại → chạm ticket → chi tiết (mô tả, độ ưu tiên, hạn xử lý, ghi chú xử lý; chỉ xem). **Tạo yêu cầu** → tiêu đề, mô tả, độ ưu tiên (Thấp / Trung bình / Cao / Khẩn cấp), công tắc "Liên quan bảo mật" → gửi → về "Tất cả", báo "Đã gửi yêu cầu hỗ trợ". Super Admin nhận và xử lý trên web.
+
+### F-T8. Hồ sơ cửa hàng (T-60) ✅
+M-50 → nhóm **Cửa hàng → Hồ sơ cửa hàng** (chỉ Tenant Admin; Manager mở link thẳng thì về M-50).
+1. Đầu màn: logo (xem trước theo link đang gõ), tên cửa hàng, tên công ty, nhãn gói.
+2. **Thông tin chung**: Gói dịch vụ (`features.planName`, không có thì `planType`), Mã cửa hàng (subdomain, nút sao chép), **Mở gian hàng** `https://<subdomain>.smartomni.ap.vn` (mở trình duyệt).
+3. Form **Gian hàng**: tên cửa hàng (bắt buộc, ≤ 100), SĐT hỗ trợ (≤ 40), địa chỉ (≤ 1.000). **Thương hiệu**: link logo, link ảnh bìa (http/https, có xem trước; lỗi ảnh thì ô xám), màu chính (5 màu gợi ý + ô mã `#RRGGBB`).
+4. **Lưu** → `PUT /api/v1/tenants/storefront` → "Đã cập nhật hồ sơ cửa hàng"; tên mới hiện ở thẻ hồ sơ M-50.
 
 ### F-T7. Đăng ký cửa hàng mới
 Chỉ làm trên web portal, không làm trên mobile (chốt 22/10/2026). A-02 không có nút "Mở cửa hàng".

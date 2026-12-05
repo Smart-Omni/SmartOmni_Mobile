@@ -135,6 +135,39 @@ void main() {
       );
     });
 
+    test('T-60 Hồ sơ cửa hàng: chỉ Tenant Admin', () {
+      expect(
+        resolveRedirect(_as(UserRole.staff), Routes.merchantStoreProfile),
+        Routes.merchantMore,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.customer), Routes.merchantStoreProfile),
+        Routes.customerShop,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.tenantAdmin), Routes.merchantStoreProfile),
+        isNull,
+      );
+    });
+
+    test('A-40 Hồ sơ cá nhân: mỗi role ở khu của mình', () {
+      for (final role in [UserRole.staff, UserRole.tenantAdmin]) {
+        expect(resolveRedirect(_as(role), Routes.merchantProfile), isNull);
+        expect(
+          resolveRedirect(_as(role), Routes.customerProfile),
+          Routes.merchantDashboard,
+        );
+      }
+      expect(
+        resolveRedirect(_as(UserRole.customer), Routes.customerProfile),
+        isNull,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.customer), Routes.merchantProfile),
+        Routes.customerShop,
+      );
+    });
+
     test('T-30 Mốc hạng theo sàn: chỉ Tenant Admin', () {
       expect(
         resolveRedirect(_as(UserRole.staff), Routes.merchantLoyaltyTiers),
