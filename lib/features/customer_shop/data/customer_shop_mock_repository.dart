@@ -3,7 +3,7 @@ import '../../../core/utils/mock_delay.dart';
 import '../domain/customer_shop.dart';
 import '../../../l10n/l10n.dart';
 
-/// Mock: khách demo đã tham gia 2 cửa hàng; còn 1 mã ("BEPXINH") để thử
+/// Mock: khách demo đã tham gia 2 cửa hàng; còn 1 mã ("bepxinh") để thử
 /// tham gia thêm. Tài khoản đăng ký mới ([joinedCodes]) chỉ có cửa hàng đã
 /// chọn khi đăng ký, 0 điểm.
 class CustomerShopMockRepository implements CustomerShopRepository {
@@ -24,10 +24,10 @@ class CustomerShopMockRepository implements CustomerShopRepository {
   final List<CustomerShop> _joined;
 
   static const _demoJoined = [
-    CustomerShop(tenantId: 1, code: 'SHOPDEMO', name: 'Shop Demo', points: 620),
+    CustomerShop(tenantId: 1, code: 'shopdemo', name: 'Shop Demo', points: 620),
     CustomerShop(
       tenantId: 2,
-      code: 'HOAMOC',
+      code: 'hoamoc',
       name: 'Hoa Mộc Cosmetics',
       points: 120,
     ),
@@ -35,9 +35,9 @@ class CustomerShopMockRepository implements CustomerShopRepository {
 
   /// Mọi cửa hàng có trên hệ thống (xem trước được bằng mã).
   static const all = [
-    ShopPreview(tenantId: 1, code: 'SHOPDEMO', name: 'Shop Demo'),
-    ShopPreview(tenantId: 2, code: 'HOAMOC', name: 'Hoa Mộc Cosmetics'),
-    ShopPreview(tenantId: 3, code: 'BEPXINH', name: 'Bếp Xinh'),
+    ShopPreview(tenantId: 1, code: 'shopdemo', name: 'Shop Demo'),
+    ShopPreview(tenantId: 2, code: 'hoamoc', name: 'Hoa Mộc Cosmetics'),
+    ShopPreview(tenantId: 3, code: 'bepxinh', name: 'Bếp Xinh'),
   ];
 
   @override

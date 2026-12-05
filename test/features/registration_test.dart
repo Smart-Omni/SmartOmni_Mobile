@@ -142,7 +142,7 @@ void main() {
 
   test('tài khoản mới: chỉ cửa hàng đã chọn, 0 điểm, chưa có mốc', () async {
     final shops = await CustomerShopMockRepository(
-      joinedCodes: const ['BEPXINH'],
+      joinedCodes: const ['bepxinh'],
     ).listMyShops();
     expect(shops.map((s) => s.name), ['Bếp Xinh']);
     expect(shops.single.points, 0);

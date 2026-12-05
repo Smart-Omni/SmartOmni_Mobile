@@ -13,7 +13,7 @@ class CustomerShop {
 
   final int tenantId;
 
-  /// Mã cửa hàng khách nhập để tham gia, vd. "SHOPDEMO".
+  /// Mã cửa hàng = subdomain (chữ thường), vd. "shopdemo".
   final String code;
   final String name;
   final String? logoUrl;
@@ -39,9 +39,10 @@ class ShopPreview {
   final String? logoUrl;
 }
 
-/// Chuẩn hóa mã cửa hàng khách nhập: bỏ dấu cách, viết hoa.
+/// Chuẩn hóa mã cửa hàng khách nhập: bỏ dấu cách, viết thường (mã cửa hàng
+/// là subdomain của BE, `^[a-z0-9-]{3,30}$`).
 String normalizeShopCode(String input) =>
-    input.replaceAll(RegExp(r'\s'), '').toUpperCase();
+    input.replaceAll(RegExp(r'\s'), '').toLowerCase();
 
 /// Khách đã tham gia cửa hàng có mã [code] chưa.
 bool hasJoined(Iterable<CustomerShop> shops, String code) {

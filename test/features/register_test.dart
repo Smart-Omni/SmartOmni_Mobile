@@ -31,7 +31,7 @@ Finder _field(String key) => find.descendant(
 
 Future<void> _fill(
   WidgetTester tester, {
-  String shop = 'SHOPDEMO',
+  String shop = 'shopdemo',
   String email = 'moi@khach.vn',
 }) async {
   await tester.enterText(_field('register_shop_code'), shop);
@@ -46,7 +46,7 @@ Future<void> _fill(
 /// Đăng ký Bếp Xinh với moi@khach.vn, dừng ở màn OTP.
 Future<void> _toOtp(WidgetTester tester) async {
   await _openRegister(tester);
-  await _fill(tester, shop: 'BEPXINH');
+  await _fill(tester, shop: 'bepxinh');
   await tapVisible(tester, find.byKey(const Key('register_terms')));
   await tapVisible(tester, find.byKey(const Key('register_submit')));
   expect(find.byType(RegisterOtpScreen), findsOneWidget);

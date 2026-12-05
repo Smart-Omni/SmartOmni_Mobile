@@ -174,7 +174,7 @@
   "registerTitle": "Create customer account",
   "registerSubmit": "Create account",
   "registerHaveAccount": "Already have an account? Sign in",
-  "registerMockHint": "Try SHOPDEMO, HOAMOC or BEPXINH. Demo emails (e.g. customer@demo.vn) already have accounts.",
+  "registerMockHint": "Try shopdemo, hoamoc or bepxinh. Demo emails (e.g. customer@demo.vn) already have accounts.",
   "registerShopCodeHelp": "Enter the code of the store you buy from. Add other stores after signing up.",
   "registerFullName": "Full name",
   "registerFullNameHint": "e.g. Nguyen Van An",

@@ -291,7 +291,7 @@
   "registerTitle": "Tạo tài khoản khách",
   "registerSubmit": "Tạo tài khoản",
   "registerHaveAccount": "Đã có tài khoản? Đăng nhập",
-  "registerMockHint": "Thử mã SHOPDEMO, HOAMOC hoặc BEPXINH. Email demo (vd. customer@demo.vn) đã có tài khoản.",
+  "registerMockHint": "Thử mã shopdemo, hoamoc hoặc bepxinh. Email demo (vd. customer@demo.vn) đã có tài khoản.",
   "registerShopCodeHelp": "Nhập mã của cửa hàng bạn mua. Cửa hàng khác thêm sau khi đã có tài khoản.",
   "registerFullName": "Họ tên",
   "registerFullNameHint": "Vd: Nguyễn Văn An",

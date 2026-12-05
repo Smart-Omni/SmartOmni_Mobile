@@ -115,7 +115,7 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
           key: Key('${p}_code'),
           label: context.l10n.valShopCodeField,
           controller: _code,
-          hint: context.l10n.exampleHint('SHOPDEMO'),
+          hint: context.l10n.exampleHint('shopdemo'),
           mono: true,
           inputFormatters: shopCodeFormatters,
           textInputAction: TextInputAction.search,

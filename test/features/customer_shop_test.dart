@@ -31,17 +31,17 @@ void main() {
   setUp(() => MockDelay.enabled = false);
 
   group('mã cửa hàng', () {
-    test('normalizeShopCode: bỏ dấu cách, viết hoa', () {
-      expect(normalizeShopCode(' shop demo '), 'SHOPDEMO');
-      expect(normalizeShopCode('hoamoc'), 'HOAMOC');
+    test('normalizeShopCode: bỏ dấu cách, viết thường', () {
+      expect(normalizeShopCode(' Shop Demo '), 'shopdemo');
+      expect(normalizeShopCode('HOAMOC'), 'hoamoc');
     });
 
     test('hasJoined so theo mã đã chuẩn hóa', () {
       const shops = [
-        CustomerShop(tenantId: 1, code: 'SHOPDEMO', name: 'A', points: 0),
+        CustomerShop(tenantId: 1, code: 'shopdemo', name: 'A', points: 0),
       ];
       expect(hasJoined(shops, 'shop demo'), isTrue);
-      expect(hasJoined(shops, 'BEPXINH'), isFalse);
+      expect(hasJoined(shops, 'bepxinh'), isFalse);
     });
 
     test('hạng theo điểm của từng cửa hàng', () {
@@ -53,7 +53,7 @@ void main() {
   group('CustomerShopMockRepository', () {
     test('có sẵn 2 cửa hàng', () async {
       final shops = await CustomerShopMockRepository().listMyShops();
-      expect(shops.map((s) => s.code), ['SHOPDEMO', 'HOAMOC']);
+      expect(shops.map((s) => s.code), ['shopdemo', 'hoamoc']);
     });
 
     test('xem trước: có mã thì trả cửa hàng, sai mã thì notFound', () async {
@@ -72,7 +72,7 @@ void main() {
       expect(joined.points, 0);
       expect(
         (await repo.listMyShops()).map((s) => s.code),
-        contains('BEPXINH'),
+        contains('bepxinh'),
       );
 
       expect(
