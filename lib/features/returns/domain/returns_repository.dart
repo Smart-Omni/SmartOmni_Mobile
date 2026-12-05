@@ -8,6 +8,18 @@ abstract interface class ReturnsRepository {
 
   /// `GET …/shopee/returns/{returnSn}`.
   Future<ShopeeReturn> detail(String returnSn);
+
+  /// `POST …/returns/{returnSn}/confirm` → `{ returnSn, confirmed }`:
+  /// chấp nhận hoàn tiền.
+  Future<void> confirm(String returnSn);
+
+  /// `POST …/returns/{returnSn}/offer` `{ offerAmount, offerReason }` →
+  /// `{ returnSn, offered }`: đề xuất hoàn một phần, không cần trả hàng.
+  Future<void> offer(
+    String returnSn, {
+    required int amount,
+    required String reason,
+  });
 }
 
 /// Sàn trả cờ `false` (`confirmed`, `offered`, `disputed`…): không chấp

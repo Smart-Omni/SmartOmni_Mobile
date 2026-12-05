@@ -51,6 +51,35 @@ class ReturnsRemoteRepository implements ReturnsRepository {
       (d) => shopeeReturnFromJson(d is JsonMap ? d : const {}),
     );
   });
+
+  /// POST [path]; trường [flag] của kết quả là `false` → ném
+  /// `ReturnActionRejected` (web kiểm tra y như vậy).
+  Future<void> _postChecked(String path, Object? body, String flag) =>
+      _guard(() async {
+        final res = await _dio.post<Object?>(path, data: body);
+        final ok = unwrapResponse(
+          res.data,
+          (d) => d is JsonMap ? d[flag] != false : true,
+        );
+        if (!ok) throw const ReturnActionRejected();
+      });
+
+  @override
+  Future<void> confirm(String returnSn) => _postChecked(
+    '${ApiPaths.shopeeReturn(returnSn)}/confirm',
+    null,
+    'confirmed',
+  );
+
+  @override
+  Future<void> offer(
+    String returnSn, {
+    required int amount,
+    required String reason,
+  }) => _postChecked('${ApiPaths.shopeeReturn(returnSn)}/offer', {
+    'offerAmount': amount,
+    'offerReason': reason,
+  }, 'offered');
 }
 
 /// Yêu cầu mẫu đủ các giai đoạn. Thao tác đổi trạng thái trong bộ nhớ.
@@ -95,6 +124,29 @@ class ReturnsMockRepository implements ReturnsRepository {
   Future<ShopeeReturn> detail(String returnSn) async {
     await MockDelay.short();
     return find(returnSn);
+  }
+
+  @override
+  Future<void> confirm(String returnSn) async {
+    await MockDelay.short();
+    replace(find(returnSn).copyWith(rawStatus: 'ACCEPTED', updatedAt: _now()));
+  }
+
+  @override
+  Future<void> offer(
+    String returnSn, {
+    required int amount,
+    required String reason,
+  }) async {
+    await MockDelay.short();
+    replace(
+      find(returnSn).copyWith(
+        negotiationStatus: 'PENDING_BUYER_RESPOND',
+        offerAmount: amount.toDouble(),
+        offerReason: reason,
+        updatedAt: _now(),
+      ),
+    );
   }
 
   static List<ShopeeReturn> _seed(DateTime now) {

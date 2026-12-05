@@ -5,6 +5,7 @@ import 'package:smartomni_mobile/core/network/api_paths.dart';
 import 'package:smartomni_mobile/core/utils/clock.dart';
 import 'package:smartomni_mobile/features/returns/data/return_json.dart';
 import 'package:smartomni_mobile/features/returns/data/returns_repositories.dart';
+import 'package:smartomni_mobile/features/returns/domain/returns_repository.dart';
 import 'package:smartomni_mobile/features/returns/domain/shopee_return.dart';
 import 'package:smartomni_mobile/features/returns/presentation/returns_providers.dart';
 import 'package:smartomni_mobile/features/returns/presentation/returns_ui.dart';
@@ -404,6 +405,91 @@ void main() {
       expect(find.text('Trả hàng & hoàn tiền'), findsOneWidget);
       expect(find.byKey(const Key('ret_buyer_proof_1')), findsOneWidget);
       expect(find.text('Lịch sử xử lý'), findsOneWidget);
+    });
+  });
+
+  group('Chấp nhận / đề xuất hoàn một phần', () {
+    test('remote: confirm, offer gửi đúng đường dẫn + body; cờ false → '
+        'ReturnActionRejected', () async {
+      var flag = true;
+      final backend = FakeBackend((o) async {
+        if (o.path.endsWith('/confirm')) {
+          return (200, ok({'returnSn': 'R1', 'confirmed': flag}));
+        }
+        return (200, ok({'returnSn': 'R1', 'offered': flag}));
+      });
+      final repo = ReturnsRemoteRepository(fakeDio(backend));
+      await repo.confirm('R1');
+      await repo.offer('R1', amount: 144500, reason: 'Lý do');
+      expect(backend.requests.map((r) => r.path), [
+        '${ApiPaths.shopeeReturn('R1')}/confirm',
+        '${ApiPaths.shopeeReturn('R1')}/offer',
+      ]);
+      expect(backend.requests.last.data, {
+        'offerAmount': 144500,
+        'offerReason': 'Lý do',
+      });
+      flag = false;
+      await expectLater(
+        repo.confirm('R1'),
+        throwsA(isA<ReturnActionRejected>()),
+      );
+      await expectLater(
+        repo.offer('R1', amount: 1, reason: 'x'),
+        throwsA(isA<ReturnActionRejected>()),
+      );
+    });
+
+    testWidgets('chấp nhận hoàn tiền: hỏi lại → Đã chấp nhận, hết nút', (
+      tester,
+    ) async {
+      await _openReturns(tester);
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612050000123')));
+      await tapVisible(tester, find.byKey(const Key('ret_accept')));
+      expect(find.textContaining('Chấp nhận yêu cầu hoàn'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('hub_confirm_ok')));
+
+      expect(
+        find.text('Đã chấp nhận hoàn tiền cho yêu cầu 2612050000123.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<SoStatusTag>(find.byKey(const Key('ret_status'))).label,
+        'Đã chấp nhận hoàn tiền',
+      );
+      expect(find.byKey(const Key('ret_accept')), findsNothing);
+      expect(find.byKey(const Key('ret_offer')), findsNothing);
+    });
+
+    testWidgets('đề xuất: gợi ý một nửa, vượt số tiền hoàn thì báo lỗi, hợp '
+        'lệ thì gửi và chờ người mua', (tester) async {
+      final repo = await _openReturns(tester);
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612050000123')));
+      await tapVisible(tester, find.byKey(const Key('ret_offer')));
+      expect(find.text('144.500'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('offer_amount')), '300000');
+      await tapVisible(tester, find.byKey(const Key('offer_submit')));
+      expect(find.byKey(const Key('offer_amount_error')), findsOneWidget);
+      expect(repo.find('2612050000123').offerPending, isFalse);
+
+      await tester.enterText(find.byKey(const Key('offer_amount')), '100000');
+      await tapVisible(tester, find.byKey(const Key('offer_submit')));
+      final r = repo.find('2612050000123');
+      expect([r.offerPending, r.offerAmount], [true, 100000]);
+      expect(r.offerReason, isNotEmpty);
+      expect(find.textContaining('Đã gửi đề xuất hoàn'), findsOneWidget);
+      expect(find.byKey(const Key('ret_offer_pending')), findsOneWidget);
+      // Đang chờ người mua: hết Đề xuất, vẫn Chấp nhận được.
+      expect(find.byKey(const Key('ret_offer')), findsNothing);
+      expect(find.byKey(const Key('ret_accept')), findsOneWidget);
+    });
+
+    testWidgets('đổi ý: không có Chấp nhận / Đề xuất', (tester) async {
+      await _openReturns(tester);
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612060000125')));
+      expect(find.byKey(const Key('ret_accept')), findsNothing);
+      expect(find.byKey(const Key('ret_offer')), findsNothing);
     });
   });
 }

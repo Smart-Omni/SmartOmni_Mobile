@@ -8,8 +8,10 @@ import '../../../core/utils/clock.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/l10n.dart';
+import '../../order_hub/presentation/hub_actions.dart' show confirmHubAction;
 import '../../order_hub/presentation/hub_ui.dart' show HubToneStatus;
 import '../domain/shopee_return.dart';
+import 'return_actions.dart';
 import 'returns_providers.dart';
 import 'returns_ui.dart';
 
@@ -17,6 +19,9 @@ import 'returns_ui.dart';
 /// `ReturnHubDemo`). Yêu cầu truyền từ danh sách; màn đọc lại
 /// `GET returns/{returnSn}` để có bản mới nhất, lỗi thì vẫn hiện dữ liệu từ
 /// danh sách kèm banner + Thử lại.
+///
+/// Thao tác theo trạng thái như web: Chấp nhận hoàn tiền, Đề xuất hoàn một
+/// phần. Mỗi lúc một thao tác; xong thì báo và tải lại danh sách + chi tiết.
 class ReturnDetailScreen extends ConsumerStatefulWidget {
   const ReturnDetailScreen({super.key, required this.item});
 
@@ -26,7 +31,83 @@ class ReturnDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<ReturnDetailScreen> createState() => _ReturnDetailScreenState();
 }
 
+enum _Action { accept, offer }
+
 class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
+  _Action? _busy;
+
+  /// Sheet đang mở: khóa nút, không quay loading.
+  bool _asking = false;
+
+  bool get _locked => _busy != null || _asking;
+
+  Future<void> _reload() async {
+    ref.invalidate(returnDetailProvider(widget.item.returnSn));
+    await ref.read(returnsListProvider.notifier).refresh();
+  }
+
+  Future<T> _ask<T>(Future<T> Function() open) async {
+    setState(() => _asking = true);
+    try {
+      return await open();
+    } finally {
+      if (mounted) setState(() => _asking = false);
+    }
+  }
+
+  /// Chạy [body] (đã xác nhận), báo kết quả hoặc lỗi, rồi tải lại.
+  Future<void> _run(
+    _Action action,
+    Future<String> Function() body, {
+    required String rejected,
+  }) async {
+    if (_busy != null) return;
+    setState(() => _busy = action);
+    try {
+      final message = await body();
+      if (mounted) showSoToast(context, message);
+      await _reload();
+    } catch (e) {
+      if (mounted) showSoToast(context, returnActionError(e, rejected));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _accept(ShopeeReturn r) async {
+    if (_locked) return;
+    final l10n = context.l10n;
+    final ok = await _ask(
+      () => confirmHubAction(
+        context,
+        title: l10n.retAccept,
+        message: l10n.retAcceptMessage(
+          r.returnSn,
+          Formatters.vnd(r.refundAmount),
+        ),
+        confirmLabel: l10n.retAccept,
+      ),
+    );
+    if (!ok || !mounted) return;
+    await _run(_Action.accept, () async {
+      await ref.read(returnsRepositoryProvider).confirm(r.returnSn);
+      return l10n.retAccepted(r.returnSn);
+    }, rejected: l10n.retActionRejected);
+  }
+
+  /// Sheet tự gửi và báo lỗi tại chỗ; xong thì báo + tải lại.
+  Future<void> _offer(ShopeeReturn r) async {
+    if (_locked) return;
+    final l10n = context.l10n;
+    final amount = await _ask(() => showOfferSheet(context, r));
+    if (amount == null || !mounted) return;
+    await _run(
+      _Action.offer,
+      () async => l10n.retOfferSent(Formatters.vnd(amount), r.returnSn),
+      rejected: l10n.retOfferRejected,
+    );
+  }
+
   ShopeeReturn _current(AsyncValue<ShopeeReturn> fresh) {
     final listed =
         ref
@@ -52,6 +133,7 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
     return SoScaffold(
       appBar: SoAppBar(title: l10n.retDetailTitle, subtitle: sn),
       onRefresh: () async => ref.invalidate(returnDetailProvider(sn)),
+      bottomBar: _actionBar(context, r, now),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
@@ -96,6 +178,34 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Chấp nhận hoàn tiền (chính) + Đề xuất hoàn một phần (phụ).
+  Widget? _actionBar(BuildContext context, ShopeeReturn r, DateTime now) {
+    final l10n = context.l10n;
+    final meta = ReturnRules.meta(r, now);
+    final accept = meta.canConfirm
+        ? SoButton(
+            key: const Key('ret_accept'),
+            label: l10n.retAccept,
+            loading: _busy == _Action.accept,
+            onPressed: _locked ? null : () => _accept(r),
+          )
+        : null;
+    final offer = meta.canOffer
+        ? SoButton.secondary(
+            key: const Key('ret_offer'),
+            label: l10n.retOffer,
+            loading: _busy == _Action.offer,
+            onPressed: _locked ? null : () => _offer(r),
+          )
+        : null;
+    if (accept == null && offer == null) return null;
+    return SoActionBar(
+      stacked: accept != null && offer != null,
+      primary: accept ?? offer,
+      secondary: accept != null ? offer : null,
     );
   }
 }

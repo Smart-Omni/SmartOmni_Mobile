@@ -2043,5 +2043,67 @@
     }
   },
   "retTimelineDispute": "Shop đã gửi khiếu nại lên Shopee",
-  "retOpenLinkFailed": "Không mở được liên kết."
+  "retOpenLinkFailed": "Không mở được liên kết.",
+  "retAccept": "Chấp nhận hoàn tiền",
+  "retAcceptMessage": "Chấp nhận yêu cầu hoàn {id} với số tiền hoàn {amount}?",
+  "@retAcceptMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retAccepted": "Đã chấp nhận hoàn tiền cho yêu cầu {id}.",
+  "@retAccepted": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retOffer": "Đề xuất hoàn một phần",
+  "retOfferTitle": "Đề xuất hoàn tiền một phần",
+  "retOfferHint": "Yêu cầu {id} · Tối đa {max}. Người mua không cần trả hàng.",
+  "@retOfferHint": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferAmount": "Số tiền đề xuất",
+  "retOfferReason": "Lý do đề xuất (không bắt buộc)",
+  "retOfferReasonHint": "Đề xuất hoàn một phần mà không cần trả hàng…",
+  "retOfferDefaultReason": "Người bán đề xuất hoàn tiền một phần mà không cần trả hàng",
+  "retOfferInvalid": "Nhập số tiền lớn hơn 0.",
+  "retOfferOutOfRange": "Số tiền đề xuất không vượt quá {max}.",
+  "@retOfferOutOfRange": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferSubmit": "Gửi đề xuất",
+  "retOfferSent": "Đã gửi đề xuất hoàn {amount} cho yêu cầu {id}.",
+  "@retOfferSent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferFailed": "Chưa gửi được đề xuất",
+  "retActionRejected": "Shopee không chấp nhận yêu cầu này.",
+  "retOfferRejected": "Shopee không chấp nhận đề xuất thương lượng này.",
+  "retMoreActions": "Thao tác khác"
 }
