@@ -177,3 +177,16 @@ ShippingParameter shippingParameterFromJson(JsonMap j) => ShippingParameter(
         ),
   ],
 );
+
+/// `EscrowDetail` → [EscrowDetail].
+EscrowDetail escrowFromJson(JsonMap j) => EscrowDetail(
+  orderOriginalPrice: Json.asDouble(j['orderOriginalPrice']),
+  buyerTotalAmount: Json.asDouble(j['buyerTotalAmount']),
+  shopeeShippingRebate: Json.asDouble(j['shopeeShippingRebate']),
+  commissionFee: Json.asDouble(j['commissionFee']),
+  sellerTransactionFee: Json.asDouble(j['sellerTransactionFee']),
+  serviceFee: Json.asDouble(j['serviceFee']),
+  reverseShippingFee: Json.asDouble(j['reverseShippingFee']),
+  sellerReturnRefund: Json.asDouble(j['sellerReturnRefund']),
+  escrowAmount: Json.asDouble(j['escrowAmount']),
+);

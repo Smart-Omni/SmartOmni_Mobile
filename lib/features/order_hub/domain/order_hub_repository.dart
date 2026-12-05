@@ -30,4 +30,17 @@ abstract class OrderHubRepository {
   /// `POST handover`: đã giao gói hàng cho đơn vị vận chuyển. Sàn trả
   /// `handedOver: false` → ném `HubActionRejected`.
   Future<void> handover(String orderSn);
+
+  /// `POST cancel` `{ cancelReason }`; `canceled: false` → `HubActionRejected`.
+  Future<void> cancel(String orderSn, ShopeeCancelReason reason);
+
+  /// `POST handle-cancellation` `{ operation: ACCEPT | REJECT }`;
+  /// `success: false` → `HubActionRejected`.
+  Future<void> handleBuyerCancellation(String orderSn, {required bool accept});
+
+  /// `GET escrow`: tiền về của đơn.
+  Future<EscrowDetail> escrow(String orderSn);
+
+  /// TikTok `GET /tiktok/orders/{orderId}` (BE trả danh sách, lấy đơn đầu).
+  Future<HubOrder> tiktokOrder(String orderId);
 }

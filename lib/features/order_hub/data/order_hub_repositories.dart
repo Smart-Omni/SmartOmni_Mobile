@@ -9,6 +9,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
+import '../../../l10n/l10n.dart';
 import '../../products/domain/catalog.dart' show SyncStillRunning;
 import '../domain/fulfilment.dart';
 import '../domain/hub_order.dart';
@@ -174,6 +175,66 @@ class OrderHubRemoteRepository implements OrderHubRepository {
     );
     if (!done) throw const HubActionRejected();
   });
+
+  /// POST [path] với [body]; trường [flag] của kết quả là `false` → ném
+  /// `HubActionRejected` (web kiểm tra y như vậy).
+  Future<void> _postChecked(
+    String path,
+    Map<String, Object?> body,
+    String flag,
+  ) => _guard(() async {
+    final res = await _dio.post<Object?>(path, data: body);
+    final ok = unwrapResponse(
+      res.data,
+      (d) => d is JsonMap ? d[flag] != false : true,
+    );
+    if (!ok) throw const HubActionRejected();
+  });
+
+  @override
+  Future<void> cancel(String orderSn, ShopeeCancelReason reason) =>
+      _postChecked('${ApiPaths.shopeeOrder(orderSn)}/cancel', {
+        'cancelReason': reason.code,
+      }, 'canceled');
+
+  @override
+  Future<void> handleBuyerCancellation(
+    String orderSn, {
+    required bool accept,
+  }) => _postChecked('${ApiPaths.shopeeOrder(orderSn)}/handle-cancellation', {
+    'operation': accept ? 'ACCEPT' : 'REJECT',
+  }, 'success');
+
+  @override
+  Future<EscrowDetail> escrow(String orderSn) => _guard(() async {
+    final res = await _dio.get<Object?>(
+      '${ApiPaths.shopeeOrder(orderSn)}/escrow',
+    );
+    return unwrapResponse(
+      res.data,
+      (d) => escrowFromJson(d is JsonMap ? d : const {}),
+    );
+  });
+
+  @override
+  Future<HubOrder> tiktokOrder(String orderId) => _guard(() async {
+    final res = await _dio.get<Object?>(ApiPaths.tiktokOrder(orderId));
+    return unwrapResponse(res.data, (d) {
+      final first = switch (d) {
+        final List<Object?> l => l.whereType<JsonMap>().firstOrNull,
+        final JsonMap m => m,
+        _ => null,
+      };
+      if (first == null) {
+        throw ApiException(
+          type: ApiErrorType.notFound,
+          message: appL10n.hubOrderNotFound,
+          statusCode: 404,
+        );
+      }
+      return tiktokOrderFromJson(first);
+    });
+  });
 }
 
 /// Đơn mẫu của cả hai sàn, đủ các nhóm. Thao tác (PR này) đổi trạng thái
@@ -286,6 +347,58 @@ class OrderHubMockRepository implements OrderHubRepository {
         handoverAt: now,
       ),
     );
+  }
+
+  @override
+  Future<void> cancel(String orderSn, ShopeeCancelReason reason) async {
+    await MockDelay.short();
+    _replace(
+      _find(orderSn).copyWith(
+        rawStatus: 'CANCELLED',
+        cancelReason: reason.code,
+        updatedAt: _now(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> handleBuyerCancellation(
+    String orderSn, {
+    required bool accept,
+  }) async {
+    await MockDelay.short();
+    _replace(
+      _find(orderSn).copyWith(
+        rawStatus: accept ? 'CANCELLED' : 'READY_TO_SHIP',
+        updatedAt: _now(),
+      ),
+    );
+  }
+
+  @override
+  Future<EscrowDetail> escrow(String orderSn) async {
+    await MockDelay.short();
+    final total = _find(orderSn).totalAmount;
+    final commission = (total * 0.04).roundToDouble();
+    final transaction = (total * 0.05).roundToDouble();
+    final service = (total * 0.03).roundToDouble();
+    return EscrowDetail(
+      orderOriginalPrice: total,
+      buyerTotalAmount: total + 15000,
+      shopeeShippingRebate: 15000,
+      commissionFee: commission,
+      sellerTransactionFee: transaction,
+      serviceFee: service,
+      reverseShippingFee: 0,
+      sellerReturnRefund: 0,
+      escrowAmount: total - commission - transaction - service,
+    );
+  }
+
+  @override
+  Future<HubOrder> tiktokOrder(String orderId) async {
+    await MockDelay.short();
+    return _find(orderId);
   }
 
   static List<HubOrder> _seed(DateTime now) {

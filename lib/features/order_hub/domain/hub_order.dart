@@ -203,6 +203,7 @@ class HubOrder {
     String? trackingNumber,
     DateTime? updatedAt,
     DateTime? handoverAt,
+    String? cancelReason,
   }) => HubOrder(
     id: id,
     platform: platform,
@@ -217,7 +218,7 @@ class HubOrder {
     updatedAt: updatedAt ?? this.updatedAt,
     shipBy: shipBy,
     cancelRespondBy: cancelRespondBy,
-    cancelReason: cancelReason,
+    cancelReason: cancelReason ?? this.cancelReason,
     paymentCod: paymentCod,
     handoverAt: handoverAt ?? this.handoverAt,
     totalAmount: totalAmount,

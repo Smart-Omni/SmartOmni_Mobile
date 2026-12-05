@@ -32,7 +32,7 @@ class HubOrderDetailScreen extends ConsumerStatefulWidget {
       _HubOrderDetailScreenState();
 }
 
-enum _Action { prepare, handover }
+enum _Action { prepare, handover, accept, reject, cancel, sync }
 
 class _HubOrderDetailScreenState extends ConsumerState<HubOrderDetailScreen> {
   _Action? _busy;
@@ -51,16 +51,29 @@ class _HubOrderDetailScreenState extends ConsumerState<HubOrderDetailScreen> {
   Future<void> _reload() =>
       ref.read(hubListProvider(widget.order.platform).notifier).refresh();
 
-  /// Chạy [body] (đã xác nhận), báo [done] hoặc lỗi, rồi tải lại.
-  Future<void> _run(_Action action, Future<String> Function() body) async {
+  /// Chạy [body] (đã xác nhận), báo kết quả hoặc lỗi, rồi tải lại. Sàn từ
+  /// chối (`HubActionRejected`) thì báo [rejected].
+  Future<void> _run(
+    _Action action,
+    Future<String> Function() body, {
+    String? rejected,
+  }) async {
     if (_busy != null) return;
     setState(() => _busy = action);
     try {
       final message = await body();
       if (mounted) showSoToast(context, message);
       await _reload();
+      if (widget.order.platform == Platform.tiktokShop) {
+        ref.invalidate(hubTiktokOrderProvider(widget.order.id));
+      }
     } catch (e) {
-      if (mounted) showSoToast(context, AsyncValueView.errorMessage(e));
+      if (mounted) {
+        showSoToast(
+          context,
+          hubActionError(e, rejected ?? context.l10n.hubActionRejected),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -114,19 +127,77 @@ class _HubOrderDetailScreenState extends ConsumerState<HubOrderDetailScreen> {
     });
   }
 
+  /// Yêu cầu hủy của người mua: Chấp nhận (đơn bị hủy) / Từ chối (giữ đơn).
+  Future<void> _review({required bool accept}) async {
+    if (_busy != null || _asking) return;
+    final l10n = context.l10n;
+    final sn = _current.id;
+    final ok = await _ask(
+      () => confirmHubAction(
+        context,
+        title: accept ? l10n.hubAcceptCancelTitle : l10n.hubRejectCancelTitle,
+        message: accept
+            ? l10n.hubAcceptCancelMessage(sn)
+            : l10n.hubRejectCancelMessage(sn),
+        confirmLabel: accept ? l10n.hubAcceptCancel : l10n.hubRejectCancel,
+        danger: accept,
+      ),
+    );
+    if (!ok || !mounted) return;
+    await _run(accept ? _Action.accept : _Action.reject, () async {
+      await ref
+          .read(orderHubRepositoryProvider)
+          .handleBuyerCancellation(sn, accept: accept);
+      return l10n.hubBuyerCancelProcessed;
+    });
+  }
+
+  Future<void> _cancel() async {
+    if (_busy != null || _asking) return;
+    final l10n = context.l10n;
+    final sn = _current.id;
+    final done = await _ask(() => showCancelSheet(context, sn));
+    if (!done || !mounted) return;
+    await _run(_Action.cancel, () async => l10n.hubOrderCancelled(sn));
+  }
+
+  Future<void> _escrow() async {
+    if (_busy != null || _asking) return;
+    await _ask(() => showEscrowSheet(context, _current.id));
+  }
+
+  /// TikTok: đồng bộ đơn từ sàn rồi đọc lại chi tiết.
+  Future<void> _syncTiktok() async {
+    final l10n = context.l10n;
+    await _run(_Action.sync, () async {
+      final s = await ref
+          .read(hubSyncProvider.notifier)
+          .sync(Platform.tiktokShop);
+      if (s?.error case final e?) throw e;
+      return switch (s?.result) {
+        TiktokOrdersSynced(:final enqueued, :final totalFetched) =>
+          l10n.hubSyncTiktokDone(enqueued, totalFetched),
+        _ => l10n.hubSyncStillRunning,
+      };
+    });
+  }
+
   void _print() => context.push(Routes.merchantHubLabel, extra: _current.id);
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final order = widget.order;
-    final o =
+    final listed =
         ref.watch(
           hubListProvider(
             order.platform,
           ).select((s) => s.orders.where((x) => x.id == order.id).firstOrNull),
         ) ??
         order;
+    final tiktok = order.platform == Platform.tiktokShop;
+    final fresh = tiktok ? ref.watch(hubTiktokOrderProvider(order.id)) : null;
+    final o = fresh?.value ?? listed;
     final now = ref.watch(clockProvider)();
     final mock = !ref.watch(orderHubUseRemoteProvider);
     return SoScaffold(
@@ -141,12 +212,47 @@ class _HubOrderDetailScreenState extends ConsumerState<HubOrderDetailScreen> {
                 SoMockBanner(message: l10n.ordersMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
+              if (fresh case AsyncError(:final error)) ...[
+                SoBanner(
+                  key: const Key('hub_detail_error'),
+                  tone: SoBannerTone.warning,
+                  title: l10n.hubDetailStale,
+                  message: AsyncValueView.errorMessage(error),
+                  actionLabel: l10n.retry,
+                  onAction: () =>
+                      ref.invalidate(hubTiktokOrderProvider(order.id)),
+                ),
+                const SizedBox(height: SoSpace.s16),
+              ],
               ..._banners(context, o, now),
               HubHeaderCard(order: o, now: now),
               _GroupTitle(l10n.orderProducts),
               HubItemsCard(order: o),
               _GroupTitle(l10n.hubDelivery),
               HubDeliveryCard(order: o),
+              if (!tiktok) ...[
+                _GroupTitle(l10n.hubMoreActions),
+                SoListGroup(
+                  children: [
+                    SoListRow(
+                      key: const Key('hub_escrow'),
+                      icon: LucideIcons.wallet,
+                      title: l10n.hubEscrow,
+                      subtitle: l10n.hubEscrowHint,
+                      onTap: _escrow,
+                    ),
+                    if (o.meta.canCancel)
+                      SoListRow(
+                        key: const Key('hub_cancel'),
+                        icon: LucideIcons.circleX,
+                        title: l10n.hubCancelOrder,
+                        destructive: true,
+                        enabled: _busy == null,
+                        onTap: _cancel,
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -156,10 +262,36 @@ class _HubOrderDetailScreenState extends ConsumerState<HubOrderDetailScreen> {
 
   /// Nút chính theo trạng thái; "In vận đơn" là nút phụ khi đã có nút chính.
   Widget? _actionBar(BuildContext context, HubOrder o) {
-    if (o.platform != Platform.shopee) return null;
     final l10n = context.l10n;
     final meta = o.meta;
     final locked = _busy != null || _asking;
+    if (o.platform == Platform.tiktokShop) {
+      return SoActionBar(
+        primary: SoButton.secondary(
+          key: const Key('hub_tiktok_sync'),
+          label: l10n.hubSync,
+          icon: LucideIcons.refreshCw,
+          loading: _busy == _Action.sync,
+          onPressed: locked ? null : _syncTiktok,
+        ),
+      );
+    }
+    if (meta.isCancelRequest) {
+      return SoActionBar(
+        secondary: SoButton.secondary(
+          key: const Key('hub_reject_cancel'),
+          label: l10n.hubRejectCancel,
+          loading: _busy == _Action.reject,
+          onPressed: locked ? null : () => _review(accept: false),
+        ),
+        primary: SoButton.danger(
+          key: const Key('hub_accept_cancel'),
+          label: l10n.hubAcceptCancel,
+          loading: _busy == _Action.accept,
+          onPressed: locked ? null : () => _review(accept: true),
+        ),
+      );
+    }
     final SoButton? main = meta.canPrepare
         ? SoButton(
             key: const Key('hub_prepare'),

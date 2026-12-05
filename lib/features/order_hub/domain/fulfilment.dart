@@ -107,3 +107,45 @@ class ShipResult {
 class HubActionRejected implements Exception {
   const HubActionRejected();
 }
+
+/// Lý do shop hủy đơn Shopee (web `CancelOrderDialog`).
+enum ShopeeCancelReason {
+  outOfStock('OUT_OF_STOCK'),
+  undeliverableArea('UNDELIVERABLE_AREA'),
+  customerRequest('CUSTOMER_REQUEST');
+
+  const ShopeeCancelReason(this.code);
+
+  final String code;
+}
+
+/// `EscrowDetail` (`GET …/orders/{orderSn}/escrow`): các khoản đối soát.
+class EscrowDetail {
+  const EscrowDetail({
+    this.orderOriginalPrice,
+    this.buyerTotalAmount,
+    this.shopeeShippingRebate,
+    this.commissionFee,
+    this.sellerTransactionFee,
+    this.serviceFee,
+    this.reverseShippingFee,
+    this.sellerReturnRefund,
+    this.escrowAmount,
+  });
+
+  final double? orderOriginalPrice;
+  final double? buyerTotalAmount;
+  final double? shopeeShippingRebate;
+  final double? commissionFee;
+  final double? sellerTransactionFee;
+  final double? serviceFee;
+  final double? reverseShippingFee;
+  final double? sellerReturnRefund;
+  final double? escrowAmount;
+
+  /// "Doanh thu dự kiến" như web: không âm.
+  double get expectedPayout {
+    final v = escrowAmount ?? 0;
+    return v < 0 ? 0 : v;
+  }
+}

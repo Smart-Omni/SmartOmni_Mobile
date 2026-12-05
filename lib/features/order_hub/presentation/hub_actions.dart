@@ -262,3 +262,200 @@ class _ShipSheetState extends ConsumerState<_ShipSheet> {
     );
   }
 }
+
+/// Thông điệp lỗi của một thao tác; sàn từ chối (`HubActionRejected`) thì
+/// dùng [rejected].
+String hubActionError(Object e, String rejected) =>
+    e is HubActionRejected ? rejected : AsyncValueView.errorMessage(e);
+
+/// "Hủy đơn" của shop (web `CancelOrderDialog`, Shopee): chọn lý do rồi
+/// "Xác nhận hủy đơn". Trả `true` khi đã hủy.
+Future<bool> showCancelSheet(BuildContext context, String orderSn) async =>
+    await showSoBottomSheet<bool>(
+      context: context,
+      builder: (_) => _CancelSheet(orderSn: orderSn),
+    ) ??
+    false;
+
+class _CancelSheet extends ConsumerStatefulWidget {
+  const _CancelSheet({required this.orderSn});
+
+  final String orderSn;
+
+  @override
+  ConsumerState<_CancelSheet> createState() => _CancelSheetState();
+}
+
+class _CancelSheetState extends ConsumerState<_CancelSheet> {
+  ShopeeCancelReason _reason = ShopeeCancelReason.outOfStock;
+  bool _busy = false;
+  Object? _error;
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(orderHubRepositoryProvider)
+          .cancel(widget.orderSn, _reason);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String label(ShopeeCancelReason r) => switch (r) {
+      ShopeeCancelReason.outOfStock => l10n.hubReasonOutOfStock,
+      ShopeeCancelReason.undeliverableArea => l10n.hubReasonUndeliverable,
+      ShopeeCancelReason.customerRequest => l10n.hubReasonBuyerRequest,
+    };
+    return SoBottomSheet(
+      title: l10n.hubCancelTitle,
+      secondary: SoButton.secondary(
+        key: const Key('cancel_close'),
+        label: l10n.close,
+        onPressed: _busy ? null : () => Navigator.pop(context, false),
+      ),
+      primary: SoButton.danger(
+        key: const Key('cancel_submit'),
+        label: l10n.hubConfirmCancel,
+        loading: _busy,
+        onPressed: _busy ? null : _submit,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.hubShopeeOrder(widget.orderSn),
+            style: context.textTheme.bodySmall,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: SoSpace.s16,
+              bottom: SoSpace.s8,
+            ),
+            child: Text(l10n.hubCancelReason, style: context.soText.title3),
+          ),
+          SoListGroup(
+            children: [
+              for (final r in ShopeeCancelReason.values)
+                SoListRow(
+                  key: Key('cancel_reason_${r.code}'),
+                  title: label(r),
+                  trailing: Icon(
+                    r == _reason ? LucideIcons.circleCheck : LucideIcons.circle,
+                    size: SoSize.iconSmall,
+                    color: r == _reason
+                        ? context.soColors.brand
+                        : context.soColors.muted,
+                  ),
+                  onTap: _busy ? null : () => setState(() => _reason = r),
+                ),
+            ],
+          ),
+          if (_error case final e?) ...[
+            const SizedBox(height: SoSpace.s12),
+            SoBanner(
+              key: const Key('cancel_error'),
+              tone: SoBannerTone.danger,
+              title: l10n.hubCancelFailed,
+              message: hubActionError(e, l10n.hubCancelRejected),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Tiền về" (web `EscrowDialog`): giá, phí, thực nhận của đơn Shopee.
+Future<void> showEscrowSheet(BuildContext context, String orderSn) =>
+    showSoBottomSheet<void>(
+      context: context,
+      builder: (_) => _EscrowSheet(orderSn: orderSn),
+    );
+
+class _EscrowSheet extends ConsumerWidget {
+  const _EscrowSheet({required this.orderSn});
+
+  final String orderSn;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final escrow = ref.watch(hubEscrowProvider(orderSn));
+    Widget row(String label, num? value, {Key? key, bool total = false}) {
+      final style = total
+          ? context.soText.title3
+          : context.textTheme.bodyMedium;
+      return Padding(
+        key: key,
+        padding: const EdgeInsets.symmetric(vertical: SoSpace.s8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(label, style: style)),
+            const SizedBox(width: SoSpace.s12),
+            Text(Formatters.vnd(value ?? 0), style: style),
+          ],
+        ),
+      );
+    }
+
+    return SoBottomSheet(
+      title: l10n.hubEscrowTitle,
+      primary: SoButton.secondary(
+        key: const Key('escrow_close'),
+        label: l10n.close,
+        onPressed: () => Navigator.pop(context),
+      ),
+      child: switch (escrow) {
+        AsyncData(value: final e) => Column(
+          key: const Key('escrow_table'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.hubShopeeOrder(orderSn),
+              style: context.textTheme.bodySmall,
+            ),
+            const SizedBox(height: SoSpace.s8),
+            row(l10n.hubEscrowOriginal, e.orderOriginalPrice),
+            row(l10n.hubEscrowBuyerPaid, e.buyerTotalAmount),
+            row(l10n.hubEscrowShippingRebate, e.shopeeShippingRebate),
+            row(l10n.hubEscrowCommission, e.commissionFee),
+            row(l10n.hubEscrowTransaction, e.sellerTransactionFee),
+            row(l10n.hubEscrowService, e.serviceFee),
+            row(l10n.hubEscrowReturnShipping, e.reverseShippingFee),
+            row(l10n.hubEscrowReturnRefund, e.sellerReturnRefund),
+            const Divider(),
+            row(
+              l10n.hubEscrowPayout,
+              e.expectedPayout,
+              key: const Key('escrow_payout'),
+              total: true,
+            ),
+          ],
+        ),
+        AsyncError(:final error) => SoEmptyState.error(
+          key: const Key('escrow_error'),
+          title: l10n.hubEscrowFailed,
+          message: AsyncValueView.errorMessage(error),
+          actionLabel: l10n.retry,
+          onAction: () => ref.invalidate(hubEscrowProvider(orderSn)),
+        ),
+        _ => const SoSkeletonList(count: 4),
+      },
+    );
+  }
+}

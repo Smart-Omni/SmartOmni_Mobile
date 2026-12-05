@@ -1801,5 +1801,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hubOrderNotFound": "Không tìm thấy đơn trên sàn.",
+  "hubActionRejected": "Shopee không chấp nhận thao tác này.",
+  "hubCancelTitle": "Hủy đơn Shopee",
+  "hubCancelReason": "Lý do hủy đơn",
+  "hubConfirmCancel": "Xác nhận hủy đơn",
+  "hubCancelFailed": "Chưa hủy được đơn",
+  "hubCancelRejected": "Shopee không chấp nhận yêu cầu hủy đơn này.",
+  "hubOrderCancelled": "Đã hủy đơn hàng {id}.",
+  "@hubOrderCancelled": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubCancelOrder": "Hủy đơn",
+  "hubAcceptCancel": "Chấp nhận hủy",
+  "hubRejectCancel": "Từ chối",
+  "hubAcceptCancelTitle": "Chấp nhận yêu cầu hủy?",
+  "hubAcceptCancelMessage": "Đơn {id} sẽ bị hủy trên Shopee. Không hoàn tác được.",
+  "@hubAcceptCancelMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubRejectCancelTitle": "Từ chối yêu cầu hủy?",
+  "hubRejectCancelMessage": "Đơn {id} được giữ lại, bạn tiếp tục chuẩn bị hàng như bình thường.",
+  "@hubRejectCancelMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubBuyerCancelProcessed": "Đã xử lý yêu cầu hủy đơn của người mua.",
+  "hubMoreActions": "Thao tác khác",
+  "hubEscrow": "Tiền về",
+  "hubEscrowHint": "Giá, phí sàn và doanh thu thực nhận",
+  "hubEscrowTitle": "Chi tiết doanh thu đối soát",
+  "hubEscrowFailed": "Không tải được tiền về",
+  "hubEscrowOriginal": "Tổng tiền hàng gốc",
+  "hubEscrowBuyerPaid": "Người mua thanh toán",
+  "hubEscrowShippingRebate": "Trợ giá vận chuyển Shopee",
+  "hubEscrowCommission": "Phí hoa hồng",
+  "hubEscrowTransaction": "Phí giao dịch",
+  "hubEscrowService": "Phí dịch vụ",
+  "hubEscrowReturnShipping": "Phí vận chuyển trả hàng",
+  "hubEscrowReturnRefund": "Hoàn tiền trả hàng",
+  "hubEscrowPayout": "Doanh thu dự kiến",
+  "hubDetailStale": "Chưa tải được chi tiết mới nhất từ sàn"
 }

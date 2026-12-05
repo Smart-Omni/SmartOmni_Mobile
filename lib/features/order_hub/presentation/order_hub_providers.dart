@@ -211,8 +211,9 @@ class HubSyncNotifier extends Notifier<Map<Platform, HubSyncState>> {
   void _reload(Platform platform) =>
       unawaited(ref.read(hubListProvider(platform).notifier).refresh());
 
-  Future<void> sync(Platform platform) async {
-    if (busy || (state[platform]?.locked ?? false)) return;
+  /// Trả kết quả (`null` khi đang có lần đồng bộ khác hoặc nút đang khóa).
+  Future<HubSyncState?> sync(Platform platform) async {
+    if (busy || (state[platform]?.locked ?? false)) return null;
     final keep = ref.keepAlive();
     state = {...state, platform: const HubSyncState(running: true)};
     HubSyncState result;
@@ -234,6 +235,7 @@ class HubSyncNotifier extends Notifier<Map<Platform, HubSyncState>> {
       }
     }
     keep.close();
+    return result;
   }
 
   /// Ẩn kết quả đã xem.
@@ -285,3 +287,16 @@ final hubLabelProvider = FutureProvider.autoDispose
       final pages = await ref.watch(pdfToolsProvider).rasterize(pdf);
       return ShippingLabel(pdf: pdf, pages: pages);
     });
+
+/// Chi tiết đơn TikTok mới nhất từ sàn (`/tiktok/orders/{id}`).
+final hubTiktokOrderProvider = FutureProvider.autoDispose
+    .family<HubOrder, String>(
+      (ref, orderId) =>
+          ref.watch(orderHubRepositoryProvider).tiktokOrder(orderId),
+    );
+
+/// "Tiền về" của một đơn Shopee.
+final hubEscrowProvider = FutureProvider.autoDispose
+    .family<EscrowDetail, String>(
+      (ref, orderSn) => ref.watch(orderHubRepositoryProvider).escrow(orderSn),
+    );
