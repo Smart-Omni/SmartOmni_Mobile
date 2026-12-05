@@ -35,9 +35,10 @@ class CustomerAccountScreen extends StatelessWidget {
               SoListGroup(
                 children: [
                   SoListRow(
+                    key: const Key('account_edit_profile'),
                     icon: LucideIcons.pencil,
                     title: context.l10n.accountEditProfile,
-                    comingSoon: true,
+                    onTap: () => context.push(Routes.customerProfile),
                   ),
                   const _ChangePasswordRow(),
                   const LanguageRow(),
@@ -83,49 +84,51 @@ class _CustomerProfileCard extends ConsumerWidget {
     final email = profile?.email ?? session?.email ?? '';
     final name = profile?.fullName ?? session?.fullName;
     final title = name ?? email;
-    final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
     return Container(
-      key: const Key('customer_profile'),
-      padding: SoSpace.card,
       decoration: SoShape.card(c),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.brandTint,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              initial,
-              style: context.textTheme.titleLarge?.copyWith(color: c.brand),
-            ),
-          ),
-          const SizedBox(width: SoSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const Key('customer_profile'),
+          onTap: () => context.push(Routes.customerProfile),
+          child: Padding(
+            padding: SoSpace.card,
+            child: Row(
               children: [
-                Text(
-                  title,
-                  key: const Key('customer_profile_name'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleMedium,
-                ),
-                if (name != null)
-                  Text(
-                    email,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.bodySmall,
+                ProfileAvatar(name: title, url: profile?.avatar, size: 56),
+                const SizedBox(width: SoSpace.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        key: const Key('customer_profile_name'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.titleMedium,
+                      ),
+                      if (name != null)
+                        Text(
+                          email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textTheme.bodySmall,
+                        ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: SoSpace.s8),
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: SoSize.iconSmall,
+                  color: c.muted,
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

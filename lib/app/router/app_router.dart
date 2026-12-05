@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/models/platform.dart';
+import '../../features/account/presentation/personal_profile_screen.dart';
 import '../../features/loyalty_tiers/presentation/loyalty_tiers_screen.dart';
 import '../../features/account/presentation/customer_account_screen.dart';
 import '../../features/ai_insights/presentation/ai_screens.dart';
@@ -164,6 +165,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: Routes.merchantProfile,
+        builder: (_, _) => const PersonalProfileScreen(),
+      ),
+      GoRoute(
         path: Routes.merchantInbox,
         builder: (_, _) => const InboxScreen(),
       ),
@@ -191,6 +196,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.customerShops,
         builder: (_, _) => const CustomerShopsScreen(),
+      ),
+      GoRoute(
+        path: Routes.customerProfile,
+        builder: (_, _) => const PersonalProfileScreen(),
       ),
       GoRoute(
         path: Routes.customerChat,

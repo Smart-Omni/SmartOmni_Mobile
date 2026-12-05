@@ -1540,5 +1540,24 @@
       "name": {}
     }
   },
-  "askAiAboutProduct": "Hỏi AI về sản phẩm"
+  "askAiAboutProduct": "Hỏi AI về sản phẩm",
+  "save": "Lưu",
+  "profileTitle": "Hồ sơ cá nhân",
+  "profileSaved": "Đã lưu hồ sơ",
+  "profileLoadFailed": "Không tải được hồ sơ",
+  "profileFullName": "Họ và tên",
+  "profilePhone": "Số điện thoại",
+  "profileAvatarUrl": "Link ảnh đại diện",
+  "profileAvatarHint": "Dán link ảnh (http/https) vào ô bên dưới. Ứng dụng chưa hỗ trợ tải ảnh lên.",
+  "profileEmailReadOnly": "Email dùng để đăng nhập, không đổi được.",
+  "profileSecurity": "Bảo mật",
+  "valMaxLength": "Tối đa {max} ký tự",
+  "@valMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "valUrlInvalid": "Link phải bắt đầu bằng http:// hoặc https://"
 }

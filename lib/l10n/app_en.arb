@@ -859,5 +859,17 @@
   "chatTooLong": "Questions can be at most {max} characters",
   "chatGreetingProduct": "What would you like to know about {name}?",
   "chatAboutProduct": "{name} is available in the store. See each marketplace's price on the product page.",
-  "askAiAboutProduct": "Ask AI about this product"
+  "askAiAboutProduct": "Ask AI about this product",
+  "save": "Save",
+  "profileTitle": "Personal profile",
+  "profileSaved": "Profile saved",
+  "profileLoadFailed": "Couldn't load your profile",
+  "profileFullName": "Full name",
+  "profilePhone": "Phone number",
+  "profileAvatarUrl": "Avatar image link",
+  "profileAvatarHint": "Paste an image link (http/https) below. Uploading images isn't supported yet.",
+  "profileEmailReadOnly": "Your sign-in email can't be changed.",
+  "profileSecurity": "Security",
+  "valMaxLength": "At most {max} characters",
+  "valUrlInvalid": "The link must start with http:// or https://"
 }
