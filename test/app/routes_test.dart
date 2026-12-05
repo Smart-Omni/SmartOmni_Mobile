@@ -168,6 +168,21 @@ void main() {
       );
     });
 
+    test('Trung tâm đơn hàng: Staff và Tenant Admin mở chi tiết đơn sàn, '
+        'tem vận đơn; khách bị chặn', () {
+      for (final role in [UserRole.staff, UserRole.tenantAdmin]) {
+        for (final path in [Routes.merchantHubOrder, Routes.merchantHubLabel]) {
+          expect(resolveRedirect(_as(role), path), isNull, reason: '$role');
+        }
+      }
+      for (final path in [Routes.merchantHubOrder, Routes.merchantHubLabel]) {
+        expect(
+          resolveRedirect(_as(UserRole.customer), path),
+          Routes.customerShop,
+        );
+      }
+    });
+
     test('T-30 Mốc hạng theo sàn: chỉ Tenant Admin', () {
       expect(
         resolveRedirect(_as(UserRole.staff), Routes.merchantLoyaltyTiers),
