@@ -399,10 +399,7 @@
   "inventoryFilterAttention": "Needs attention",
   "inventoryFilterOut": "Out of stock",
   "moreTitle": "More",
-  "moreTools": "Tools",
   "moreForecastSubtitle": "Expected sales for the next 7 days by SKU",
-  "moreReturnsList": "Returns list",
-  "moreStoreAdmin": "Store admin",
   "moreStaff": "Manage staff",
   "tiersTitle": "Tier milestones by marketplace",
   "moreTiersSubtitle": "Points and voucher % for each marketplace",
@@ -888,5 +885,11 @@
   "storeProfileBannerUrl": "Banner image link",
   "storeProfilePrimaryColor": "Primary color",
   "storeProfileColorHex": "Color code",
-  "storeProfileColorInvalid": "Use #RRGGBB, e.g. #171717"
+  "storeProfileColorInvalid": "Use #RRGGBB, e.g. #171717",
+  "moreGroupAnalytics": "Analytics",
+  "moreGroupCustomerCare": "Customer care",
+  "moreGroupStore": "Store",
+  "moreGroupOther": "Other",
+  "moreRevenue": "Revenue",
+  "moreRevenueSubtitle": "Revenue by period and channel on the Overview tab"
 }

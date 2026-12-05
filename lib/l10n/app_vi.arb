@@ -600,10 +600,7 @@
   "inventoryFilterAttention": "Cần chú ý",
   "inventoryFilterOut": "Hết hàng",
   "moreTitle": "Thêm",
-  "moreTools": "Công cụ",
   "moreForecastSubtitle": "Dự kiến bán 7 ngày tới theo SKU",
-  "moreReturnsList": "Danh sách hoàn/trả",
-  "moreStoreAdmin": "Quản trị cửa hàng",
   "moreStaff": "Quản lý nhân viên",
   "tiersTitle": "Mốc hạng theo sàn",
   "moreTiersSubtitle": "Điểm và % voucher cho từng sàn",
@@ -1576,5 +1573,11 @@
   "storeProfileBannerUrl": "Link ảnh bìa",
   "storeProfilePrimaryColor": "Màu chính",
   "storeProfileColorHex": "Mã màu",
-  "storeProfileColorInvalid": "Mã màu dạng #RRGGBB, vd. #171717"
+  "storeProfileColorInvalid": "Mã màu dạng #RRGGBB, vd. #171717",
+  "moreGroupAnalytics": "Phân tích",
+  "moreGroupCustomerCare": "Chăm sóc khách",
+  "moreGroupStore": "Cửa hàng",
+  "moreGroupOther": "Khác",
+  "moreRevenue": "Doanh thu",
+  "moreRevenueSubtitle": "Doanh thu theo kỳ, theo sàn ở trang Tổng quan"
 }

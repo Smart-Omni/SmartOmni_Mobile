@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/core/auth/user_role.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
+import 'package:smartomni_mobile/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:smartomni_mobile/features/merchant_more/domain/more_menu.dart';
 import 'package:smartomni_mobile/features/ai_insights/presentation/ai_screens.dart';
 import 'package:smartomni_mobile/features/marketplace/domain/marketplace_connection.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_screen.dart';
@@ -21,13 +24,82 @@ String _tag(WidgetTester tester, String key) =>
     tester.widget<SoStatusTag>(find.byKey(Key(key))).label;
 
 void main() {
+  group('moreMenuFor (phân quyền nhóm menu)', () {
+    Map<MoreGroup, List<MoreItem>> menu(
+      UserRole role, [
+      MoreMenuFlags flags = moreMenuFlags,
+    ]) => {for (final (g, items) in moreMenuFor(role, flags: flags)) g: items};
+
+    test('Tenant Admin: đủ 4 nhóm, mục PR 7/8 đang ẩn', () {
+      final m = menu(UserRole.tenantAdmin);
+      expect(m.keys, [
+        MoreGroup.analytics,
+        MoreGroup.customerCare,
+        MoreGroup.store,
+        MoreGroup.other,
+      ]);
+      expect(m[MoreGroup.analytics], [MoreItem.revenue, MoreItem.aiForecast]);
+      expect(m[MoreGroup.customerCare], [
+        MoreItem.inbox,
+        MoreItem.loyaltyTiers,
+      ]);
+      expect(m[MoreGroup.store], [
+        MoreItem.storeProfile,
+        MoreItem.marketplace,
+        MoreItem.staff,
+        MoreItem.subscription,
+      ]);
+      expect(m[MoreGroup.other], [
+        MoreItem.support,
+        MoreItem.language,
+        MoreItem.logout,
+      ]);
+    });
+
+    test('Manager: không có nhóm Cửa hàng, Mốc hạng, Doanh thu', () {
+      final m = menu(UserRole.staff);
+      expect(m.keys, [
+        MoreGroup.analytics,
+        MoreGroup.customerCare,
+        MoreGroup.other,
+      ]);
+      expect(m[MoreGroup.analytics], [MoreItem.aiForecast]);
+      expect(m[MoreGroup.customerCare], [MoreItem.inbox]);
+    });
+
+    test('bật cờ thì mục PR sau hiện đúng chỗ, vẫn theo role', () {
+      const all = MoreMenuFlags(
+        storeHealth: true,
+        salesCalendar: true,
+        platformVouchers: true,
+        voucherRequests: true,
+        tiktokReconciliation: true,
+      );
+      final admin = menu(UserRole.tenantAdmin, all);
+      expect(admin[MoreGroup.analytics], [
+        MoreItem.revenue,
+        MoreItem.storeHealth,
+        MoreItem.aiForecast,
+        MoreItem.salesCalendar,
+      ]);
+      expect(admin[MoreGroup.store], contains(MoreItem.tiktokReconciliation));
+      final staff = menu(UserRole.staff, all);
+      expect(staff.containsKey(MoreGroup.store), isFalse);
+      expect(staff[MoreGroup.customerCare], [
+        MoreItem.inbox,
+        MoreItem.platformVouchers,
+        MoreItem.voucherRequests,
+      ]);
+    });
+  });
+
   test('nhãn trạng thái kết nối sàn', () {
     expect(ConnectionStatus.connected.tag, ('Đã kết nối', SoStatus.success));
     expect(ConnectionStatus.error.tag, ('Lỗi kết nối', SoStatus.danger));
     expect(null.tag, ('Chưa kết nối', SoStatus.neutral));
   });
 
-  testWidgets('Staff: hồ sơ + Công cụ, không có Quản trị cửa hàng', (
+  testWidgets('Staff: hồ sơ + Phân tích, không có nhóm Cửa hàng', (
     tester,
   ) async {
     await _openMore(tester, 'staff@demo.vn');
@@ -46,9 +118,16 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Công cụ'), findsOneWidget);
-    expect(find.text('Quản trị cửa hàng'), findsNothing);
+    expect(find.text('Phân tích'), findsOneWidget);
+    expect(find.text('Chăm sóc khách'), findsOneWidget);
+    expect(find.text('Khác'), findsOneWidget);
+    expect(find.byKey(const Key('more_group_store')), findsNothing);
     expect(find.byKey(const Key('menu_marketplace')), findsNothing);
+    // Manager không thấy số tiền, Mốc hạng; không còn mục "Sắp có".
+    expect(find.byKey(const Key('menu_revenue')), findsNothing);
+    expect(find.byKey(const Key('menu_loyalty_tiers')), findsNothing);
+    expect(find.text('Danh sách hoàn/trả'), findsNothing);
+    expect(find.text('Sắp có'), findsNothing);
 
     await tapVisible(tester, find.byKey(const Key('menu_ai')));
     expect(find.byType(SkuForecastScreen), findsOneWidget);
@@ -60,7 +139,7 @@ void main() {
   ) async {
     await _openMore(tester, 'admin@demo.vn');
 
-    expect(find.text('Quản trị cửa hàng'), findsOneWidget);
+    expect(find.byKey(const Key('more_group_store')), findsOneWidget);
     expect(_tag(tester, 'connection_shopee'), 'Đã kết nối');
     expect(_tag(tester, 'connection_tiktokShop'), 'Lỗi kết nối');
 
@@ -120,5 +199,27 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('profile_store_code_copy')));
     expect(copied, 'shopdemo');
     expect(find.text('Đã sao chép'), findsOneWidget);
+  });
+
+  testWidgets('Admin: Doanh thu mở M-10; Hồ sơ cửa hàng ở nhóm Cửa hàng', (
+    tester,
+  ) async {
+    await _openMore(tester, 'admin@demo.vn');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('more_group_store')),
+        matching: find.byKey(const Key('menu_store_profile')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('more_group_customerCare')),
+        matching: find.byKey(const Key('menu_loyalty_tiers')),
+      ),
+      findsOneWidget,
+    );
+    await tapVisible(tester, find.byKey(const Key('menu_revenue')));
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 }
