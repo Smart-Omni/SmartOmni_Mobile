@@ -8,6 +8,8 @@ import 'package:smartomni_mobile/features/customer_shop/domain/customer_shop.dar
 import 'package:smartomni_mobile/features/customer_shop/presentation/customer_shop_providers.dart';
 import 'package:smartomni_mobile/features/customer_shop/presentation/customer_shops_screen.dart';
 
+import 'package:smartomni_mobile/features/auth/presentation/welcome_screen.dart';
+
 import '../helpers/test_app.dart';
 
 Future<void> _openShops(
@@ -131,6 +133,9 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('logout_tile')));
     await tester.tap(find.byKey(const Key('logout_confirm')));
     await tester.pumpAndSettle();
+    // Tự đăng xuất -> A-00 Giới thiệu -> Đăng nhập.
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    await openLogin(tester);
 
     await tester.enterText(
       find.byKey(const Key('login_email')),

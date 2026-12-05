@@ -10,6 +10,9 @@ class Routes {
 
   // Chung
   static const splash = '/splash';
+
+  /// A-00 Giới thiệu: màn đầu khi chưa đăng nhập.
+  static const welcome = '/welcome';
   static const login = '/login';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
@@ -73,7 +76,9 @@ class Routes {
 /// lại redirect).
 Object? routeKeyOf(AuthState auth) => switch (auth) {
   AuthUnknown() => #unknown,
-  Unauthenticated() => #signedOut,
+  // Có lý do thì về A-02, không có thì về A-00: hai khóa khác nhau.
+  Unauthenticated(:final reason) =>
+    reason == null ? #signedOut : #signedOutWithReason,
   Authenticated(:final session) => session.role,
 };
 
@@ -90,6 +95,7 @@ String? resolveRedirect(
   bool allowDevRoutes = false,
 }) {
   const publicRoutes = [
+    Routes.welcome,
     Routes.login,
     Routes.forgotPassword,
     Routes.resetPassword,
@@ -102,7 +108,7 @@ String? resolveRedirect(
     return switch (auth) {
       Authenticated(:final session) => Routes.homeFor(session.role),
       AuthUnknown() => Routes.splash,
-      Unauthenticated() => Routes.login,
+      Unauthenticated() => Routes.welcome,
     };
   }
 
@@ -110,8 +116,12 @@ String? resolveRedirect(
     case AuthUnknown():
       return location == Routes.splash ? null : Routes.splash;
 
-    case Unauthenticated():
-      return publicRoutes.contains(location) ? null : Routes.login;
+    case Unauthenticated(:final reason):
+      if (publicRoutes.contains(location)) return null;
+      // Bị đăng xuất giữa chừng có lý do (phiên hết hạn, đổi mật khẩu…):
+      // về thẳng A-02 để thấy lý do. Còn lại (mở app chưa đăng nhập, tự đăng
+      // xuất): A-00 Giới thiệu.
+      return reason != null ? Routes.login : Routes.welcome;
 
     case Authenticated(:final session):
       final role = session.role;

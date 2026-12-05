@@ -12,6 +12,7 @@ import '../helpers/test_app.dart';
 
 Future<void> _loginAs(WidgetTester tester, String email) async {
   await pumpSmartOmniApp(tester);
+  await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), email);
   await tester.enterText(
     find.byKey(const Key('login_password')),
@@ -172,6 +173,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout_confirm')));
     await tester.pumpAndSettle();
+    await openLogin(tester);
 
     await tester.enterText(
       find.byKey(const Key('login_email')),

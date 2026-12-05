@@ -69,7 +69,7 @@ flowchart TD
 4. Không có token / hết hạn / role không hỗ trợ → xóa token → **A-00**.
 
 ### F-A0. Giới thiệu (A-00)
-Màn đầu tiên khi **chưa đăng nhập** (`/welcome`), nội dung theo trang chủ web https://smartomni.ap.vn. Đã đăng nhập thì không bao giờ thấy màn này. `/login`, `/register`, `/forgot-password`, `/reset-password` vẫn vào thẳng được khi chưa đăng nhập.
+Màn đầu tiên khi **chưa đăng nhập** (`/welcome`), nội dung theo trang chủ web https://smartomni.ap.vn. Đã đăng nhập thì không bao giờ thấy màn này. `/login`, `/register`, `/forgot-password`, `/reset-password` vẫn vào thẳng được khi chưa đăng nhập. Ngoại lệ: bị đăng xuất giữa chừng **có lý do** (phiên hết hạn, bị thu hồi, vừa đổi mật khẩu) thì về thẳng A-02 để thấy lý do; tự bấm Đăng xuất thì về A-00.
 
 Nội dung (cuộn dọc, nền ambient, thẻ trắng):
 1. Header: logo + nút **Đăng nhập** → A-02.

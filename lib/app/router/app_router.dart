@@ -12,6 +12,7 @@ import '../../features/auth/presentation/register_otp_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/chatbot/presentation/chatbot_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/dev_gallery/presentation/design_gallery_screen.dart';
@@ -64,6 +65,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         resolveRedirect(auth, state.matchedLocation, allowDevRoutes: isDev),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: Routes.forgotPassword,

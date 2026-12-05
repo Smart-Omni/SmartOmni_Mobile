@@ -103,6 +103,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(800, 2000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpSmartOmniApp(tester, localeStorage: storage);
+      await openLogin(tester);
       await tester.enterText(find.byKey(const Key('login_email')), email);
       await tester.enterText(
         find.byKey(const Key('login_password')),
@@ -144,6 +145,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 2000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await tester.enterText(
       find.byKey(const Key('login_email')),
       'admin@demo.vn',

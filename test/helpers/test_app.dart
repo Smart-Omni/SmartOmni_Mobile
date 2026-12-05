@@ -71,6 +71,7 @@ Future<InMemoryTokenStorage> loginAs(
     addTearDown(tester.view.reset);
   }
   final storage = await pumpSmartOmniApp(tester, overrides: overrides);
+  await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), email);
   await tester.enterText(
     find.byKey(const Key('login_password')),
@@ -79,6 +80,13 @@ Future<InMemoryTokenStorage> loginAs(
   await tester.tap(find.byKey(const Key('login_submit')));
   await tester.pumpAndSettle();
   return storage;
+}
+
+/// Từ A-00 Giới thiệu (màn đầu khi chưa đăng nhập) bấm "Đăng nhập" ở header
+/// để sang A-02.
+Future<void> openLogin(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('welcome_login')));
+  await tester.pumpAndSettle();
 }
 
 /// Cuộn [finder] vào giữa vùng cuộn. Nội dung chạy dưới AppBar kính và thanh

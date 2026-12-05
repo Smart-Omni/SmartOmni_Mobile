@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/ai_insights/presentation/ai_screens.dart';
-import 'package:smartomni_mobile/features/auth/presentation/login_screen.dart';
 import 'package:smartomni_mobile/features/marketplace/domain/marketplace_connection.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_screen.dart';
 import 'package:smartomni_mobile/features/merchant_more/presentation/merchant_more_screen.dart';
+
+import 'package:smartomni_mobile/features/auth/presentation/welcome_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -56,7 +57,7 @@ void main() {
     expect(find.byType(MarketplaceScreen), findsOneWidget);
   });
 
-  testWidgets('Đăng xuất: hủy thì ở lại, xác nhận thì về login', (
+  testWidgets('Đăng xuất: hủy thì ở lại, xác nhận thì về A-00 Giới thiệu', (
     tester,
   ) async {
     await _openMore(tester, 'admin@demo.vn');
@@ -68,7 +69,7 @@ void main() {
 
     await tapVisible(tester, find.byKey(const Key('logout_tile')));
     await tapVisible(tester, find.byKey(const Key('logout_confirm')));
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 
   testWidgets('M-50 bản Admin vừa bề rộng 360dp', (tester) async {
