@@ -197,6 +197,40 @@ class HubOrder {
 
   bool get handedOver => logisticsStatus == 'LOGISTICS_HANDED_OVER';
 
+  HubOrder copyWith({
+    String? rawStatus,
+    String? logisticsStatus,
+    String? trackingNumber,
+    DateTime? updatedAt,
+    DateTime? handoverAt,
+  }) => HubOrder(
+    id: id,
+    platform: platform,
+    rawStatus: rawStatus ?? this.rawStatus,
+    logisticsStatus: logisticsStatus ?? this.logisticsStatus,
+    buyerName: buyerName,
+    buyerPhone: buyerPhone,
+    shippingAddress: shippingAddress,
+    carrier: carrier,
+    trackingNumber: trackingNumber ?? this.trackingNumber,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    shipBy: shipBy,
+    cancelRespondBy: cancelRespondBy,
+    cancelReason: cancelReason,
+    paymentCod: paymentCod,
+    handoverAt: handoverAt ?? this.handoverAt,
+    totalAmount: totalAmount,
+    items: items,
+  );
+
+  /// Đã bấm "Bàn giao" trong phiên (lúc [at]) nhưng sàn chưa trả
+  /// `LOGISTICS_HANDED_OVER` (web lưu `handoverMap` ở localStorage).
+  HubOrder withLocalHandover(DateTime at) =>
+      handedOver || rawStatus != 'PROCESSED'
+      ? this
+      : copyWith(logisticsStatus: 'LOGISTICS_HANDED_OVER', handoverAt: at);
+
   HubStatusMeta get meta => platform == Platform.shopee
       ? HubStatusMeta.shopee(rawStatus, handedOver: handedOver)
       : HubStatusMeta.tiktok(rawStatus);

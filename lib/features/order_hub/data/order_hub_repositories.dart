@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
@@ -6,6 +10,7 @@ import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../../products/domain/catalog.dart' show SyncStillRunning;
+import '../domain/fulfilment.dart';
 import '../domain/hub_order.dart';
 import '../domain/order_hub_repository.dart';
 import 'hub_order_json.dart';
@@ -103,6 +108,72 @@ class OrderHubRemoteRepository implements OrderHubRepository {
       throw ApiException.fromDio(e);
     }
   }
+
+  @override
+  Future<ShippingParameter> shippingParameter(String orderSn) =>
+      _guard(() async {
+        final res = await _dio.get<Object?>(
+          '${ApiPaths.shopeeOrder(orderSn)}/shipping-parameter',
+        );
+        return unwrapResponse(
+          res.data,
+          (d) => shippingParameterFromJson(d is JsonMap ? d : const {}),
+        );
+      });
+
+  @override
+  Future<ShipResult> ship(String orderSn, ShipRequest request) =>
+      _guard(() async {
+        final res = await _dio.post<Object?>(
+          '${ApiPaths.shopeeOrder(orderSn)}/ship',
+          data: request.toJson(),
+        );
+        return unwrapResponse(res.data, (d) {
+          final j = d is JsonMap ? d : const <String, Object?>{};
+          final tracking = j['trackingNumber']?.toString().trim();
+          return ShipResult(
+            trackingNumber: tracking == null || tracking.isEmpty
+                ? null
+                : tracking,
+          );
+        });
+      });
+
+  @override
+  Future<Uint8List> shippingDocument(String orderSn) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        '${ApiPaths.shopeeOrder(orderSn)}/shipping-document',
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': 'application/pdf, application/json'},
+        ),
+      );
+      return Uint8List.fromList(res.data ?? const []);
+    } on DioException catch (e) {
+      // Lỗi trả JSON `ApiResponse` nhưng đã nhận dạng byte: đọc lại để lấy
+      // thông điệp của BE.
+      final data = e.response?.data;
+      if (data is List<int>) {
+        try {
+          e.response!.data = jsonDecode(utf8.decode(data));
+        } catch (_) {}
+      }
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<void> handover(String orderSn) => _guard(() async {
+    final res = await _dio.post<Object?>(
+      '${ApiPaths.shopeeOrder(orderSn)}/handover',
+    );
+    final done = unwrapResponse(
+      res.data,
+      (d) => d is JsonMap ? d['handedOver'] != false : true,
+    );
+    if (!done) throw const HubActionRejected();
+  });
 }
 
 /// Đơn mẫu của cả hai sàn, đủ các nhóm. Thao tác (PR này) đổi trạng thái
@@ -158,6 +229,63 @@ class OrderHubMockRepository implements OrderHubRepository {
         failed: 0,
       ),
     };
+  }
+
+  HubOrder _find(String orderSn) => _orders.firstWhere((o) => o.id == orderSn);
+
+  void _replace(HubOrder next) =>
+      _orders = [for (final o in _orders) o.id == next.id ? next : o];
+
+  @override
+  Future<ShippingParameter> shippingParameter(String orderSn) async {
+    await MockDelay.short();
+    final day = DateTime(_now().year, _now().month, _now().day + 1);
+    return ShippingParameter(
+      pickupAddresses: [
+        PickupAddress(
+          id: 101,
+          address: '12 Lê Lợi, Quận 1, TP. Hồ Chí Minh',
+          slots: [
+            PickupTimeSlot(id: 'slot-am', date: day, text: '08:00 - 12:00'),
+            PickupTimeSlot(id: 'slot-pm', date: day, text: '13:00 - 17:00'),
+          ],
+        ),
+        const PickupAddress(id: 102, address: 'Kho Thủ Đức, TP. Hồ Chí Minh'),
+      ],
+      dropoffBranches: const [
+        DropoffBranch(id: 201, address: 'SPX Bưu cục Quận 1'),
+        DropoffBranch(id: 202, address: 'SPX Bưu cục Quận 3'),
+      ],
+    );
+  }
+
+  @override
+  Future<ShipResult> ship(String orderSn, ShipRequest request) async {
+    await MockDelay.short();
+    final o = _find(orderSn);
+    final tracking = 'SPXVN${orderSn.hashCode.abs() % 10000000000}';
+    _replace(o.copyWith(rawStatus: 'PROCESSED', trackingNumber: tracking));
+    return ShipResult(trackingNumber: tracking);
+  }
+
+  @override
+  Future<Uint8List> shippingDocument(String orderSn) async {
+    await MockDelay.short();
+    final data = await rootBundle.load('assets/mock/shipping_label_sample.pdf');
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  }
+
+  @override
+  Future<void> handover(String orderSn) async {
+    await MockDelay.short();
+    final now = _now();
+    _replace(
+      _find(orderSn).copyWith(
+        logisticsStatus: 'LOGISTICS_HANDED_OVER',
+        updatedAt: now,
+        handoverAt: now,
+      ),
+    );
   }
 
   static List<HubOrder> _seed(DateTime now) {

@@ -1,5 +1,6 @@
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_response.dart';
+import '../domain/fulfilment.dart';
 import '../domain/hub_order.dart';
 
 /// Giây epoch (Shopee, TikTok) → giờ máy; 0 / thiếu → `null`.
@@ -138,3 +139,41 @@ HubPage tiktokPageFromJson(JsonMap j) {
     totalCount: Json.asInt(j['total_count']),
   );
 }
+
+String _joinAddress(JsonMap j) {
+  final parts = <String>[];
+  for (final k in ['address', 'district', 'city', 'state']) {
+    final v = _text(j[k]);
+    if (v != null && !parts.contains(v)) parts.add(v);
+  }
+  return parts.join(', ');
+}
+
+/// `ShippingParameter` → [ShippingParameter].
+ShippingParameter shippingParameterFromJson(JsonMap j) => ShippingParameter(
+  pickupAddresses: [
+    for (final a in _list(j['pickupAddresses']))
+      if (Json.asInt(a['addressId']) case final id?)
+        PickupAddress(
+          id: id,
+          address: _joinAddress(a).isEmpty ? '#$id' : _joinAddress(a),
+          slots: [
+            for (final t in _list(a['timeSlots']))
+              if (_text(t['pickupTimeId']) case final tid?)
+                PickupTimeSlot(
+                  id: tid,
+                  date: epochSeconds(t['date']),
+                  text: _text(t['timeText']) ?? '',
+                ),
+          ],
+        ),
+  ],
+  dropoffBranches: [
+    for (final b in _list(j['dropoffBranches']))
+      if (Json.asInt(b['branchId']) case final id?)
+        DropoffBranch(
+          id: id,
+          address: _joinAddress(b).isEmpty ? '#$id' : _joinAddress(b),
+        ),
+  ],
+);

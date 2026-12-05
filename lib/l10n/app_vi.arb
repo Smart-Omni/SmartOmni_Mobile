@@ -1753,5 +1753,53 @@
         "type": "String"
       }
     }
+  },
+  "hubPrepare": "Chuẩn bị hàng",
+  "hubConfirmShipment": "Xác nhận giao hàng",
+  "hubShopeeOrder": "Đơn Shopee {id}",
+  "@hubShopeeOrder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubHandoverMethod": "Cách giao cho vận chuyển",
+  "hubModeDropoff": "Gửi tại bưu cục",
+  "hubModePickup": "Đến lấy hàng",
+  "hubPickupAddress": "Địa chỉ lấy hàng",
+  "hubPickupSlot": "Khung giờ lấy hàng",
+  "hubDropoffBranch": "Bưu cục",
+  "hubNoPickupAddress": "Sàn chưa trả địa chỉ lấy hàng. Bạn có thể chọn gửi tại bưu cục.",
+  "hubNoPickupSlot": "Địa chỉ này chưa có khung giờ lấy hàng khả dụng. Hãy chọn địa chỉ khác hoặc gửi tại bưu cục.",
+  "hubNoBranchRequired": "Shopee không yêu cầu chọn bưu cục cụ thể cho đơn hàng này.",
+  "hubShipParamsFailed": "Không tải được thông tin giao hàng",
+  "hubShipFailed": "Chưa xác nhận được giao hàng",
+  "hubShipConfirmedTracking": "Đã xác nhận giao hàng. Mã vận đơn: {tracking}",
+  "@hubShipConfirmedTracking": {
+    "placeholders": {
+      "tracking": {
+        "type": "String"
+      }
+    }
+  },
+  "hubShipArranged": "Đã chuẩn bị giao hàng trên Shopee.",
+  "hubHandover": "Bàn giao",
+  "hubHandoverTitle": "Bàn giao cho đơn vị vận chuyển?",
+  "hubHandoverMessage": "Xác nhận đã giao gói hàng của đơn {id} cho đơn vị vận chuyển. Sau khi bàn giao không hủy đơn được nữa.",
+  "@hubHandoverMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubHandoverDone": "Đơn hàng {id} đã được bàn giao cho đơn vị vận chuyển. Đơn sẽ chuyển sang \"Đang giao\" khi shipper lấy hàng.",
+  "@hubHandoverDone": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
   }
 }

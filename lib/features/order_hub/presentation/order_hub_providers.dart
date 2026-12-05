@@ -7,8 +7,11 @@ import '../../../app/config/app_config.dart';
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/clock.dart';
+import '../../../core/utils/pdf_tools.dart';
+import '../../orders/presentation/orders_providers.dart' show ShippingLabel;
 import '../../products/domain/catalog.dart' show SyncStillRunning;
 import '../data/order_hub_repositories.dart';
+import '../domain/fulfilment.dart';
 import '../domain/hub_order.dart';
 import '../domain/order_hub_repository.dart';
 
@@ -23,6 +26,20 @@ final orderHubRepositoryProvider = Provider<OrderHubRepository>((ref) {
       ? OrderHubRemoteRepository(ref.watch(dioProvider))
       : OrderHubMockRepository(clock: ref.watch(clockProvider));
 });
+
+/// Đơn Shopee đã bấm "Bàn giao" trong phiên: mã đơn → lúc bấm. Áp lên danh
+/// sách để hết nút Bàn giao / Hủy ngay cả khi sàn chưa cập nhật.
+class HubHandoverNotifier extends Notifier<Map<String, DateTime>> {
+  @override
+  Map<String, DateTime> build() => const {};
+
+  void mark(String orderSn, DateTime at) => state = {...state, orderSn: at};
+}
+
+final hubHandoverProvider =
+    NotifierProvider<HubHandoverNotifier, Map<String, DateTime>>(
+      HubHandoverNotifier.new,
+    );
 
 /// Các trang đơn đã tải của một sàn.
 class HubListState {
@@ -84,13 +101,27 @@ class HubListNotifier extends Notifier<HubListState> {
 
   OrderHubRepository get _repo => ref.read(orderHubRepositoryProvider);
 
+  List<HubOrder> _apply(List<HubOrder> orders) {
+    final handed = ref.read(hubHandoverProvider);
+    if (handed.isEmpty) return orders;
+    return [
+      for (final o in orders)
+        if (handed[o.id] case final at?) o.withLocalHandover(at) else o,
+    ];
+  }
+
+  /// Sau khi bấm Bàn giao: cập nhật ngay đơn trong danh sách.
+  void applyHandovers() {
+    state = state.copyWith(orders: _apply(state.orders));
+  }
+
   Future<void> _loadFirst() async {
     final gen = ++_generation;
     try {
       final page = await _repo.fetchPage(platform);
       if (!ref.mounted || gen != _generation) return;
       state = HubListState(
-        orders: page.orders,
+        orders: _apply(page.orders),
         loading: false,
         nextCursor: page.nextCursor,
         totalCount: page.totalCount,
@@ -117,7 +148,7 @@ class HubListNotifier extends Notifier<HubListState> {
       state = state.copyWith(
         orders: [
           ...state.orders,
-          for (final o in page.orders)
+          for (final o in _apply(page.orders))
             if (!seen.contains(o.id)) o,
         ],
         loadingMore: false,
@@ -237,3 +268,20 @@ final hubSyncProvider =
     NotifierProvider.autoDispose<HubSyncNotifier, Map<Platform, HubSyncState>>(
       HubSyncNotifier.new,
     );
+
+/// Địa chỉ / khung giờ lấy hàng, bưu cục cho sheet "Chuẩn bị hàng".
+final hubShippingParameterProvider = FutureProvider.autoDispose
+    .family<ShippingParameter, String>(
+      (ref, orderSn) =>
+          ref.watch(orderHubRepositoryProvider).shippingParameter(orderSn),
+    );
+
+/// Tem vận đơn Shopee (`shipping-document`): PDF + ảnh từng trang.
+final hubLabelProvider = FutureProvider.autoDispose
+    .family<ShippingLabel, String>((ref, orderSn) async {
+      final pdf = await ref
+          .watch(orderHubRepositoryProvider)
+          .shippingDocument(orderSn);
+      final pages = await ref.watch(pdfToolsProvider).rasterize(pdf);
+      return ShippingLabel(pdf: pdf, pages: pages);
+    });

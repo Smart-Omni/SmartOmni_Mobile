@@ -32,6 +32,9 @@ class Routes {
 
   /// Chi tiết đơn của Trung tâm đơn hàng (đơn sàn, `extra: HubOrder`).
   static const merchantHubOrder = '/m/hub-order';
+
+  /// Tem vận đơn Shopee (`extra`: mã đơn).
+  static const merchantHubLabel = '/m/hub-order/label';
   static String merchantProductDetail(int id) => '/m/product/$id';
 
   /// Lịch sử đồng bộ sản phẩm từ sàn (mở từ M-30).
