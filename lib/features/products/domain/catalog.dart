@@ -376,6 +376,18 @@ class ImportRun {
   );
 }
 
+/// Gateway cắt kết nối trước khi BE đồng bộ xong (Nginx production
+/// `proxy_read_timeout` 60s → 504/502, hoặc app hết thời gian chờ). BE vẫn
+/// chạy tiếp: không phải lỗi, kết quả xem sau ở Lịch sử đồng bộ.
+class SyncStillRunning implements Exception {
+  const SyncStillRunning(this.platform);
+
+  final Platform platform;
+
+  @override
+  String toString() => 'SyncStillRunning(${platform.name})';
+}
+
 /// Kết quả "đồng bộ TikTok" (`TiktokAutoImportReportDto`).
 class TiktokAutoImportReport {
   const TiktokAutoImportReport({

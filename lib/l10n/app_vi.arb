@@ -1499,5 +1499,8 @@
     "placeholders": {
       "id": {}
     }
-  }
+  },
+  "syncStillRunningTitle": "Máy chủ vẫn đang đồng bộ.",
+  "syncStillRunningMessage": "Danh sách sẽ cập nhật sau ít phút; xem kết quả trong Lịch sử đồng bộ.",
+  "syncLocked": "Đang đồng bộ…"
 }

@@ -232,6 +232,47 @@ void main() {
     expect(find.text('Shopee đang bảo trì'), findsOneWidget);
   });
 
+  testWidgets('gateway cắt (504/timeout): báo trung tính, tải lại sau 10s, '
+      'khóa nút sàn đó 2 phút', (tester) async {
+    final repo = _Repo(shopeeError: const SyncStillRunning(Platform.shopee));
+    await _openSheet(
+      tester,
+      repo: repo,
+      connections: [
+        _conn(Platform.shopee, ConnectionStatus.connected),
+        _conn(Platform.tiktokShop, ConnectionStatus.connected),
+      ],
+    );
+    final listBefore = repo.listCalls;
+
+    await tester.tap(find.byKey(const Key('sync_shopee')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('sync_still_running')), findsOneWidget);
+    expect(find.text('Máy chủ vẫn đang đồng bộ.'), findsOneWidget);
+    expect(find.text('Đồng bộ chưa thành công'), findsNothing);
+    expect(_syncButton(tester, Platform.shopee).label, 'Đang đồng bộ…');
+    expect(_syncButton(tester, Platform.shopee).onPressed, isNull);
+    // Sàn kia vẫn đồng bộ được.
+    expect(_syncButton(tester, Platform.tiktokShop).onPressed, isNotNull);
+    expect(repo.listCalls, listBefore);
+
+    // Đóng sheet: khóa vẫn giữ (provider sống tới hết 2 phút).
+    await tester.tap(find.byKey(const Key('sync_close')));
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(repo.listCalls, greaterThan(listBefore));
+    await tester.tap(find.byKey(const Key('products_sync')));
+    await tester.pumpAndSettle();
+    expect(_syncButton(tester, Platform.shopee).onPressed, isNull);
+
+    await tester.pump(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    expect(_syncButton(tester, Platform.shopee).onPressed, isNotNull);
+    expect(_syncButton(tester, Platform.shopee).label, 'Đồng bộ');
+    expect(repo.shopeeCalls, 1);
+  });
+
   testWidgets('run trả failed kèm errorMessage', (tester) async {
     await _openSheet(
       tester,

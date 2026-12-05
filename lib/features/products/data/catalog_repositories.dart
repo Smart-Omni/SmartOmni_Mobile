@@ -19,9 +19,25 @@ class CatalogRemoteRepository implements CatalogRepository {
 
   final Dio _dio;
 
-  /// Đồng bộ chạy xong mới trả kết quả, có thể lâu hơn timeout mặc định khi
-  /// shop nhiều sản phẩm.
-  static const syncTimeout = Duration(minutes: 5);
+  /// Đồng bộ chạy xong mới trả kết quả. Nginx production cắt ở 60s
+  /// (`proxy_read_timeout`), chờ dư một chút để nhận được 504 của nó.
+  static const syncTimeout = Duration(seconds: 70);
+
+  /// Gọi đồng bộ: 502/504 hoặc hết thời gian chờ phản hồi nghĩa là gateway
+  /// bỏ cuộc trong khi BE vẫn chạy → [SyncStillRunning].
+  Future<T> _sync<T>(Platform platform, Future<T> Function() body) async {
+    try {
+      return await body();
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (e.type == DioExceptionType.receiveTimeout ||
+          status == 502 ||
+          status == 504) {
+        throw SyncStillRunning(platform);
+      }
+      throw ApiException.fromDio(e);
+    }
+  }
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -85,7 +101,7 @@ class CatalogRemoteRepository implements CatalogRepository {
       });
 
   @override
-  Future<ImportRun> syncShopee() => _guard(() async {
+  Future<ImportRun> syncShopee() => _sync(Platform.shopee, () async {
     final res = await _dio.post<Object?>(
       ApiPaths.shopeeProductImport,
       options: Options(receiveTimeout: syncTimeout),
@@ -100,18 +116,19 @@ class CatalogRemoteRepository implements CatalogRepository {
   });
 
   @override
-  Future<TiktokAutoImportReport> syncTiktok() => _guard(() async {
-    final res = await _dio.post<Object?>(
-      ApiPaths.tiktokAutoImport,
-      options: Options(receiveTimeout: syncTimeout),
-    );
-    return unwrapResponse(
-      res.data,
-      (data) => TiktokAutoImportReport.fromJson(
-        data as Map<String, dynamic>? ?? const {},
-      ),
-    );
-  });
+  Future<TiktokAutoImportReport> syncTiktok() =>
+      _sync(Platform.tiktokShop, () async {
+        final res = await _dio.post<Object?>(
+          ApiPaths.tiktokAutoImport,
+          options: Options(receiveTimeout: syncTimeout),
+        );
+        return unwrapResponse(
+          res.data,
+          (data) => TiktokAutoImportReport.fromJson(
+            data as Map<String, dynamic>? ?? const {},
+          ),
+        );
+      });
 
   Future<List<ImportRun>> _runs(String path, Platform p, int limit) =>
       _guard(() async {

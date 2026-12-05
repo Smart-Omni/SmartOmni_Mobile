@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
@@ -309,6 +310,49 @@ void main() {
       expect(report.linkedExistingCount, 3);
       expect(backend.requests.last.path, ApiPaths.tiktokAutoImport);
       expect(backend.requests.last.method, 'POST');
+    });
+
+    test('đồng bộ: 504/502/hết giờ chờ → SyncStillRunning, lỗi khác vẫn '
+        'là ApiException; chờ tối đa 70s', () async {
+      Object? reply;
+      final backend = FakeBackend((o) async {
+        expect(o.receiveTimeout, const Duration(seconds: 70));
+        if (reply == 'timeout') {
+          throw DioException(
+            requestOptions: o,
+            type: DioExceptionType.receiveTimeout,
+          );
+        }
+        return reply! as (int, Object?);
+      });
+      final repo = CatalogRemoteRepository(fakeDio(backend));
+
+      reply = (504, '<html>504 Gateway Time-out</html>');
+      await expectLater(
+        repo.syncShopee(),
+        throwsA(
+          isA<SyncStillRunning>().having(
+            (e) => e.platform,
+            'platform',
+            Platform.shopee,
+          ),
+        ),
+      );
+      reply = (502, '<html>502 Bad Gateway</html>');
+      await expectLater(
+        repo.syncTiktok(),
+        throwsA(
+          isA<SyncStillRunning>().having(
+            (e) => e.platform,
+            'platform',
+            Platform.tiktokShop,
+          ),
+        ),
+      );
+      reply = 'timeout';
+      await expectLater(repo.syncShopee(), throwsA(isA<SyncStillRunning>()));
+      reply = (500, apiError('Lỗi máy chủ'));
+      await expectLater(repo.syncShopee(), throwsA(isA<ApiException>()));
     });
 
     test('importRuns gộp 2 sàn, một sàn lỗi vẫn trả sàn kia', () async {

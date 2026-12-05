@@ -183,12 +183,21 @@ final catalogProductProvider = FutureProvider.autoDispose
 class PlatformSyncState {
   const PlatformSyncState({
     this.running = false,
+    this.stillRunning = false,
+    this.locked = false,
     this.shopeeRun,
     this.tiktokReport,
     this.error,
   });
 
+  /// Đang chờ phản hồi của lần đồng bộ.
   final bool running;
+
+  /// Gateway cắt kết nối (504/timeout) nhưng BE vẫn chạy: báo trung tính.
+  final bool stillRunning;
+
+  /// Tạm khóa nút sau [stillRunning] để không chạy trùng.
+  final bool locked;
 
   /// Kết quả gần nhất (Shopee) — kể cả lần BE trả `failed` trong ImportReport.
   final ImportRun? shopeeRun;
@@ -196,19 +205,44 @@ class PlatformSyncState {
 
   /// Lỗi gọi API (message của BE).
   final Object? error;
+
+  PlatformSyncState unlocked() =>
+      PlatformSyncState(stillRunning: stillRunning, shopeeRun: shopeeRun);
 }
 
 /// Đồng bộ sản phẩm từ sàn, mỗi lúc một sàn (không bấm lặp). Xong thì tải
 /// lại M-30 và lịch sử đồng bộ. Giữ sống tới khi đồng bộ xong dù sheet đã
 /// đóng.
+///
+/// Nginx production cắt request sau 60s ([SyncStillRunning]) trong khi BE
+/// vẫn đồng bộ: báo trung tính, tải lại danh sách sau [reloadDelay], khóa nút
+/// của sàn đó trong [lockDuration].
 class CatalogSyncNotifier extends Notifier<Map<Platform, PlatformSyncState>> {
+  static const reloadDelay = Duration(seconds: 10);
+  static const lockDuration = Duration(minutes: 2);
+
+  final _timers = <Timer>[];
+
   @override
-  Map<Platform, PlatformSyncState> build() => const {};
+  Map<Platform, PlatformSyncState> build() {
+    ref.onDispose(() {
+      for (final t in _timers) {
+        t.cancel();
+      }
+    });
+    return const {};
+  }
 
   bool get busy => state.values.any((s) => s.running);
 
+  void _reload() {
+    ref.invalidate(importRunsProvider);
+    // Giữ từ khóa đang tìm, danh sách cũ hiện tới khi có dữ liệu mới.
+    unawaited(ref.read(catalogListProvider.notifier).refresh());
+  }
+
   Future<void> sync(Platform platform) async {
-    if (busy) return;
+    if (busy || (state[platform]?.locked ?? false)) return;
     final keep = ref.keepAlive();
     state = {...state, platform: const PlatformSyncState(running: true)};
     final repo = ref.read(catalogRepositoryProvider);
@@ -222,18 +256,40 @@ class CatalogSyncNotifier extends Notifier<Map<Platform, PlatformSyncState>> {
           tiktokReport: await repo.syncTiktok(),
         ),
       };
+    } on SyncStillRunning {
+      result = const PlatformSyncState(stillRunning: true, locked: true);
     } catch (e) {
       result = PlatformSyncState(error: e);
     }
     if (ref.mounted) {
       state = {...state, platform: result};
-      if (result.error == null) {
-        ref.invalidate(importRunsProvider);
-        // Giữ từ khóa đang tìm, danh sách cũ hiện tới khi có dữ liệu mới.
-        unawaited(ref.read(catalogListProvider.notifier).refresh());
+      if (result.stillRunning) {
+        _scheduleAfterTimeout(platform);
+      } else if (result.error == null) {
+        _reload();
       }
     }
     keep.close();
+  }
+
+  void _scheduleAfterTimeout(Platform platform) {
+    final lock = ref.keepAlive();
+    _timers
+      ..add(
+        Timer(reloadDelay, () {
+          if (ref.mounted) _reload();
+        }),
+      )
+      ..add(
+        Timer(lockDuration, () {
+          if (ref.mounted) {
+            final s = state[platform];
+            if (s != null) state = {...state, platform: s.unlocked()};
+            _reload();
+          }
+          lock.close();
+        }),
+      );
   }
 }
 

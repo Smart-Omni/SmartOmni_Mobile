@@ -830,5 +830,8 @@
   "importItemsOmitted": "and {count} more",
   "importRunNotFound": "Sync run not found",
   "importItemProduct": "Product {id}",
-  "importItemSku": "SKU {id}"
+  "importItemSku": "SKU {id}",
+  "syncStillRunningTitle": "The server is still syncing.",
+  "syncStillRunningMessage": "The list will update in a few minutes; see the result in Sync history.",
+  "syncLocked": "Syncing…"
 }

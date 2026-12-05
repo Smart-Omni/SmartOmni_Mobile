@@ -123,6 +123,7 @@ class _PlatformRow extends ConsumerWidget {
     final connected =
         !known || connection?.status == ConnectionStatus.connected;
     final running = state?.running ?? false;
+    final locked = state?.locked ?? false;
     final statusText = !known
         ? null
         : switch (connection?.status) {
@@ -179,10 +180,12 @@ class _PlatformRow extends ConsumerWidget {
                   key: Key('sync_${platform.name}'),
                   label: running
                       ? context.l10n.syncRunning
+                      : locked
+                      ? context.l10n.syncLocked
                       : context.l10n.syncAction,
                   size: SoButtonSize.small,
                   loading: running,
-                  onPressed: connected && !busy
+                  onPressed: connected && !busy && !locked
                       ? () => ref
                             .read(catalogSyncProvider.notifier)
                             .sync(platform)
@@ -248,7 +251,15 @@ class _Result extends StatelessWidget {
     return Padding(
       key: const Key('sync_result'),
       padding: const EdgeInsets.only(top: SoSpace.s12),
-      child: failure != null
+      child: state.stillRunning
+          // Gateway cắt kết nối nhưng BE vẫn chạy: không phải lỗi.
+          ? SoBanner(
+              key: const Key('sync_still_running'),
+              tone: SoBannerTone.info,
+              title: l10n.syncStillRunningTitle,
+              message: l10n.syncStillRunningMessage,
+            )
+          : failure != null
           ? SoBanner(
               tone: SoBannerTone.danger,
               title: l10n.syncFailed,
