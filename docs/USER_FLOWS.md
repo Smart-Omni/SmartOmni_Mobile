@@ -9,7 +9,10 @@
 flowchart TD
     Open([Mở app]) --> Splash["A-01 Splash<br/>đọc token đã lưu"]
     Splash -->|token còn hạn| Role{Role?}
-    Splash -->|không có / hết hạn| Login["A-02 Đăng nhập chung"]
+    Splash -->|không có / hết hạn| Welcome["A-00 Giới thiệu"]
+    Welcome -->|Đăng nhập| Login["A-02 Đăng nhập chung"]
+    Welcome -->|Đăng ký khách hàng| Register["A-05 Đăng ký khách"]
+    Welcome -->|Dùng thử miễn phí| Web["Web smartomni.ap.vn/auth/register<br/>(trình duyệt ngoài)"]
     Login -->|đúng| Role
     Login -->|Quên mật khẩu| Forgot["A-03 Quên mật khẩu"]
     Role -->|CUSTOMER| CHome["Khu Customer<br/>tab: Sản phẩm · Điểm & hạng · Claim đơn · Tài khoản"]
@@ -24,6 +27,7 @@ flowchart TD
 
 | Mã | Màn hình | Role | Trạng thái code |
 |---|---|---|---|
+| A-00 | Giới thiệu (màn đầu khi chưa đăng nhập, theo trang chủ web) | Chưa đăng nhập | ✅ |
 | A-01 | Splash | Tất cả | ✅ |
 | A-02 | Đăng nhập chung | Tất cả | ✅ |
 | A-03 | Quên mật khẩu (gửi email) | Tất cả | ✅ |
@@ -62,7 +66,20 @@ flowchart TD
 1. **A-01 Splash** hiển thị logo + vòng tải.
 2. App đọc JWT trong bộ nhớ an toàn.
 3. Token còn hạn và role hợp lệ → vào trang chủ của role (bỏ qua đăng nhập).
-4. Không có token / hết hạn / role không hỗ trợ → xóa token → **A-02**.
+4. Không có token / hết hạn / role không hỗ trợ → xóa token → **A-00**.
+
+### F-A0. Giới thiệu (A-00)
+Màn đầu tiên khi **chưa đăng nhập** (`/welcome`), nội dung theo trang chủ web https://smartomni.ap.vn. Đã đăng nhập thì không bao giờ thấy màn này. `/login`, `/register`, `/forgot-password`, `/reset-password` vẫn vào thẳng được khi chưa đăng nhập.
+
+Nội dung (cuộn dọc, nền ambient, thẻ trắng):
+1. Header: logo + nút **Đăng nhập** → A-02.
+2. Hero: nhãn nhỏ, tiêu đề, mô tả, dòng "Dành cho nhà bán hàng trên [Shopee] và [TikTok Shop]" (logo sàn bo góc); nút **Đăng nhập** (chính) và **Dùng thử miễn phí** (viền) → mở `https://smartomni.ap.vn/auth/register` bằng trình duyệt ngoài.
+3. "Bạn muốn mua sắm?" + nút **Đăng ký khách hàng** → A-05.
+4. Tính năng cốt lõi: 4 thẻ (Danh mục & SKU, Đơn hàng, Tồn kho, Quản lý & Phân quyền).
+5. Cách hoạt động: 5 bước đánh số.
+6. Cuối trang: nút **Đăng nhập** lớn + nút đổi ngôn ngữ VI/EN.
+
+Không gọi API.
 
 ### F-A2. Đăng nhập
 | Bước | Người dùng | Hệ thống |
@@ -75,7 +92,9 @@ flowchart TD
 | 3d | | Tài khoản bị vô hiệu / tenant bị khóa → thông báo tương ứng |
 | 3e | | Super Admin → "Tài khoản này không dùng được trên app mobile…" |
 
-Cần thiết kế: logo, ô nhập có icon hiện/ẩn mật khẩu, link "Quên mật khẩu?", vùng thông báo lỗi, (sau này) link "Đăng ký tài khoản khách".
+Cần thiết kế: logo, ô nhập có icon hiện/ẩn mật khẩu, link "Quên mật khẩu?", vùng thông báo lỗi, link "Đăng ký tài khoản khách".
+
+**Nút Google** (bản 3, giống web): dưới nút Đăng nhập là đường chia có chữ "hoặc tiếp tục với", rồi nút viền **Tiếp tục với Google** (logo Google 4 màu). BE chưa có đăng nhập Google ⚪: bấm nút **không gọi API**, chỉ hiện thông báo "Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập."
 
 ### F-A3. Quên / đặt lại mật khẩu
 1. **A-03**: nhập email → `POST /api/auth/forgot-password` ✅ → luôn báo "Nếu email tồn tại, hướng dẫn đã được gửi" (không tiết lộ email có tồn tại).
