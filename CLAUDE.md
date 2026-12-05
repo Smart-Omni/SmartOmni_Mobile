@@ -42,6 +42,7 @@ Chạy đủ 3 lệnh format/analyze/test trước mỗi commit.
 - Không push thẳng `main` hay `develop`. Mỗi việc một nhánh `feature/<khu-vuc>-<mo-ta>` từ `develop`, mở PR vào `develop`, chờ CI xanh.
 - Commit theo Conventional Commits: `feat(ui): add SoColors and theme`.
 - PR nhỏ, một nhóm màn mỗi PR.
+- Làm theo phase; xong mỗi phase chạy dart format lib test, flutter analyze, flutter test rồi commit ngay (Conventional Commits), không dồn nhiều phase vào một commit.
 
 ## Kế hoạch đợt 1 (theo thứ tự)
 
