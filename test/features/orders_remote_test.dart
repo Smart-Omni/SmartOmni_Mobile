@@ -222,7 +222,7 @@ void main() {
     });
   });
 
-  group('M-20/M-21 với BE thật', () {
+  group('M-21 với BE thật', () {
     Future<FakeBackend> openOrders(
       WidgetTester tester,
       List<Map<String, Object?>> orders, {
@@ -246,18 +246,8 @@ void main() {
           ),
         ],
       );
-      await tester.tap(find.byKey(const Key('nav_orders')));
-      await tester.pumpAndSettle();
       return backend;
     }
-
-    testWidgets('M-20 rỗng: trạng thái trống, không banner mẫu', (
-      tester,
-    ) async {
-      await openOrders(tester, []);
-      expect(find.byKey(const Key('orders_mock_banner')), findsNothing);
-      expect(find.text('Chưa có đơn nào'), findsOneWidget);
-    });
 
     testWidgets('M-21: sản phẩm từ GET /orders/{id}', (tester) async {
       final backend = await openOrders(
@@ -270,7 +260,7 @@ void main() {
           ],
         },
       );
-      await tapVisible(tester, find.byKey(const Key('order_1')));
+      await openLegacyOrder(tester, 1);
 
       expect(backend.calls(ApiPaths.order(1)), 1);
       expect(find.text('SKU #10'), findsOneWidget);
@@ -293,7 +283,7 @@ void main() {
         },
         detailError: 500,
       );
-      await tapVisible(tester, find.byKey(const Key('order_1')));
+      await openLegacyOrder(tester, 1);
 
       expect(find.byKey(const Key('order_items_error')), findsOneWidget);
       expect(find.text('Khách 1'), findsWidgets);
@@ -308,7 +298,7 @@ void main() {
       tester,
     ) async {
       final backend = await openOrders(tester, [_order(1, 'PENDING')]);
-      await tapVisible(tester, find.byKey(const Key('order_1')));
+      await openLegacyOrder(tester, 1);
 
       expect(find.byType(OrderDetailScreen), findsOneWidget);
       expect(find.byKey(const Key('order_mock_banner')), findsNothing);
@@ -329,14 +319,14 @@ void main() {
 
     testWidgets('M-21 Tạm giữ: không có Chuẩn bị hàng', (tester) async {
       await openOrders(tester, [_order(5, 'ON_HOLD')]);
-      await tapVisible(tester, find.byKey(const Key('order_5')));
+      await openLegacyOrder(tester, 5);
       expect(find.byKey(const Key('order_prepare')), findsNothing);
       expect(find.byKey(const Key('order_on_hold_banner')), findsOneWidget);
     });
 
     testWidgets('sheet hoàn/trả: không banner mẫu, gửi lên BE', (tester) async {
       final backend = await openOrders(tester, [_order(2, 'DELIVERING')]);
-      await tapVisible(tester, find.byKey(const Key('order_2')));
+      await openLegacyOrder(tester, 2);
       await tapVisible(tester, find.byKey(const Key('order_return')));
 
       expect(find.byKey(const Key('return_mock_banner')), findsNothing);

@@ -67,10 +67,22 @@ void main() {
       await _openTab(tester, 'admin@demo.vn', tab);
 
       // Chỉ chữ trong AppBar (nhãn thanh tab cũng có thể trùng chữ).
-      Finder inBar() => find.descendant(
-        of: find.byType(SoAppBar),
-        matching: find.text(title),
-      );
+      // Tab Đơn hàng: nút segmented "Đơn hàng" cũng nằm trong thanh, bỏ qua.
+      Finder inBar() {
+        final texts = find.descendant(
+          of: find.byType(SoAppBar),
+          matching: find.text(title),
+        );
+        final inSegment = find.descendant(
+          of: find.byWidgetPredicate((w) => w is SoSegmented),
+          matching: find.text(title),
+        );
+        return find.byElementPredicate(
+          (e) =>
+              texts.evaluate().contains(e) && !inSegment.evaluate().contains(e),
+        );
+      }
+
       final large = inBar();
       // Vùng cuộn của chính màn này. Đặt vị trí trực tiếp: kéo 20px bằng
       // tester.drag bị ngưỡng nhận kéo nuốt mất.

@@ -74,9 +74,7 @@ Future<_FakePdfTools> _openOrder(
       pdfToolsProvider.overrideWithValue(pdf),
     ],
   );
-  await tester.tap(find.byKey(const Key('nav_orders')));
-  await tester.pumpAndSettle();
-  await tapVisible(tester, find.byKey(Key('order_$orderId')));
+  await openLegacyOrder(tester, orderId);
   return pdf;
 }
 

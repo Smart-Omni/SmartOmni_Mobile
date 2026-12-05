@@ -29,6 +29,9 @@ class Routes {
   // Merchant - màn hình con (mở toàn màn hình, che bottom navigation)
   static const merchantOrderDetail = '/m/order-detail';
   static const merchantShippingLabel = '/m/order-detail/label';
+
+  /// Chi tiết đơn của Trung tâm đơn hàng (đơn sàn, `extra: HubOrder`).
+  static const merchantHubOrder = '/m/hub-order';
   static String merchantProductDetail(int id) => '/m/product/$id';
 
   /// Lịch sử đồng bộ sản phẩm từ sàn (mở từ M-30).

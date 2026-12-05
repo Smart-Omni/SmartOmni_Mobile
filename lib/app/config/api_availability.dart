@@ -40,6 +40,10 @@ enum ApiFeature {
   /// T-50 yêu cầu hỗ trợ (`/support-tickets`): xem, lọc, tạo.
   support,
 
+  /// M-20 Trung tâm đơn hàng: đơn đọc thẳng từ sàn (Shopee `orders/page`,
+  /// TikTok `/tiktok/orders`), đồng bộ, thao tác giao hàng (như web).
+  orderHub,
+
   /// Hồ sơ cửa hàng của Tenant Admin (`tenants/me`, `tenants/storefront`).
   storeProfile,
 
@@ -69,6 +73,7 @@ const connectedFeatures = {
   ApiFeature.support,
   ApiFeature.chatbot,
   ApiFeature.storeProfile,
+  ApiFeature.orderHub,
 };
 
 extension ApiAvailability on AppConfig {

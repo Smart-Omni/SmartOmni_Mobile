@@ -163,6 +163,22 @@ abstract final class ApiPaths {
   static const shopeeSettings =
       '/api/v1/marketplace-connections/shopee/settings';
 
+  // Trung tâm đơn hàng (integration-service, như web `OrderHubDemo`).
+  static const _shopeeOrders = '/api/v1/marketplace-connections/shopee/orders';
+
+  /// `?pageSize=&cursor=` → `{ orders, more, nextCursor, totalCount,
+  /// statusCounts }` (2 trường cuối chỉ ở trang đầu).
+  static const shopeeOrdersPage = '$_shopeeOrders/page';
+  static const shopeeOrdersBatchSync = '$_shopeeOrders/batch-sync';
+  static String shopeeOrder(String orderSn) =>
+      '$_shopeeOrders/${Uri.encodeComponent(orderSn)}';
+
+  /// `?pageSize=&pageToken=` → `{ orders, next_page_token, total_count }`.
+  static const tiktokOrders = '/api/v1/tiktok/orders';
+  static const tiktokOrdersSync = '$tiktokOrders/sync';
+  static String tiktokOrder(String orderId) =>
+      '$tiktokOrders/${Uri.encodeComponent(orderId)}';
+
   static String _slug(Platform p) => switch (p) {
     Platform.shopee => 'shopee',
     Platform.tiktokShop => 'tiktok-shop',

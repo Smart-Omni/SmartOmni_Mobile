@@ -1579,5 +1579,179 @@
   "moreGroupStore": "Cửa hàng",
   "moreGroupOther": "Khác",
   "moreRevenue": "Doanh thu",
-  "moreRevenueSubtitle": "Doanh thu theo kỳ, theo sàn ở trang Tổng quan"
+  "moreRevenueSubtitle": "Doanh thu theo kỳ, theo sàn ở trang Tổng quan",
+  "hubTabOrders": "Đơn hàng",
+  "hubTabReturns": "Trả hàng & hoàn tiền",
+  "hubReturnsSoon": "Sắp có trong bản tới",
+  "hubReturnsSoonHint": "Danh sách yêu cầu trả hàng, hoàn tiền của Shopee và TikTok Shop sẽ có ở đây.",
+  "hubStageAll": "Tất cả",
+  "hubStageToPrepare": "Chờ chuẩn bị",
+  "hubStageReadyPickup": "Chờ lấy hàng",
+  "hubStageStuck": "Tồn đọng / Nghi thất lạc",
+  "hubStageCancelRequest": "Yêu cầu hủy",
+  "hubStageShipping": "Đang giao",
+  "hubStageCompleted": "Hoàn thành",
+  "hubStageCancelled": "Đã hủy",
+  "hubStageReturned": "Trả hàng / Hoàn tiền",
+  "hubStatusUnpaid": "Chờ thanh toán",
+  "hubStatusOnHold": "Đang tạm giữ",
+  "hubStatusReadyToShip": "Chờ chuẩn bị",
+  "hubStatusProcessed": "Đã chuẩn bị · Chờ bàn giao",
+  "hubStatusHandedOver": "Đã bàn giao (chờ lấy hàng)",
+  "hubStatusAwaitingCollection": "Đã chuẩn bị · Chờ lấy hàng",
+  "hubStatusInCancel": "Yêu cầu hủy",
+  "hubStatusShipped": "Đang giao",
+  "hubStatusPartiallyShipping": "Đang giao một phần",
+  "hubStatusDelivered": "Đã giao hàng",
+  "hubStatusToConfirmReceive": "Chờ xác nhận nhận hàng",
+  "hubStatusCompleted": "Hoàn thành",
+  "hubStatusCancelled": "Đã hủy",
+  "hubStatusToReturn": "Trả hàng / Hoàn tiền",
+  "hubSlaOverdueHm": "Quá hạn {h}g {m}p",
+  "@hubSlaOverdueHm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaOverdueM": "Quá hạn {m}p",
+  "@hubSlaOverdueM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaLeftHm": "Còn {h}g {m}p",
+  "@hubSlaLeftHm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaLeftM": "Còn {m}p",
+  "@hubSlaLeftM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaLeftH": "Còn {h}g",
+  "@hubSlaLeftH": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStuckPickup": "Chờ lấy hàng {h} giờ",
+  "@hubStuckPickup": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStuckTransit": "Đứng đơn {h} giờ · Nghi thất lạc",
+  "@hubStuckTransit": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStuckHint": "Liên hệ đơn vị vận chuyển hoặc gửi yêu cầu hỗ trợ cho sàn.",
+  "hubReasonOutOfStock": "Hết hàng",
+  "hubReasonUndeliverable": "Khu vực không giao được",
+  "hubReasonBuyerRequest": "Người mua yêu cầu",
+  "hubItemCount": "{n} sản phẩm",
+  "@hubItemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSearchHint": "Mã đơn, người mua, mã vận đơn, SKU",
+  "hubEmptyHint": "Bấm \"Đồng bộ đơn\" để lấy đơn mới từ sàn.",
+  "hubResetFilters": "Bỏ lọc",
+  "hubOrderTotal": "{n} đơn",
+  "@hubOrderTotal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSync": "Đồng bộ đơn",
+  "hubSyncStillRunning": "Đơn sẽ cập nhật sau ít phút. Kéo xuống để tải lại.",
+  "hubSyncShopeeDone": "Đã gửi yêu cầu đồng bộ {n} đơn Shopee.",
+  "@hubSyncShopeeDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSyncTiktokDone": "Đã đưa {enqueued}/{total} đơn TikTok vào hàng đợi đồng bộ.",
+  "@hubSyncTiktokDone": {
+    "placeholders": {
+      "enqueued": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSyncFailedPart": "Lỗi: {n} đơn",
+  "@hubSyncFailedPart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubLoadMore": "Tải thêm",
+  "hubLoaded": "Đã tải {n} đơn",
+  "@hubLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubDelivery": "Giao hàng",
+  "hubCarrier": "Vận chuyển",
+  "hubTracking": "Mã vận đơn",
+  "hubPayment": "Thanh toán",
+  "hubPaymentCod": "Thanh toán khi nhận hàng",
+  "hubPaymentPrepaid": "Đã thanh toán",
+  "hubShipBy": "Hạn giao {value}",
+  "@hubShipBy": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hubNoItems": "Đơn chưa có thông tin sản phẩm.",
+  "hubCancelRequestTitle": "Người mua yêu cầu hủy đơn",
+  "hubCancelReasonLine": "Lý do: {reason}",
+  "@hubCancelReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

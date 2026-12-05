@@ -89,7 +89,11 @@ class SoOrderRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: SoSpace.s12),
-                    SoStatusTag(label: statusLabel, status: status),
+                    // Nhãn dài của sàn ("Đã chuẩn bị · Chờ bàn giao") co lại
+                    // tối đa nửa hàng, cắt "…" thay vì tràn.
+                    Flexible(
+                      child: SoStatusTag(label: statusLabel, status: status),
+                    ),
                   ],
                 ),
                 if (meta != null) ...[
