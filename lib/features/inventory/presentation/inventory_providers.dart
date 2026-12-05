@@ -19,8 +19,8 @@ final inventoryUseRemoteProvider = Provider<bool>(
   (ref) => ref.watch(appConfigProvider).usesRemote(ApiFeature.inventory),
 );
 
-/// Tồn từng SKU. BE thật: dùng chung danh sách sản phẩm của M-30 (không tải
-/// lại) để ghép mã SKU, tên sản phẩm.
+/// Tồn từng SKU. BE thật: ghép mã SKU, tên sản phẩm từ danh sách sản
+/// phẩm kiểu cũ ([productsListProvider]).
 final inventoryListProvider = FutureProvider.autoDispose<List<InventoryItem>>((
   ref,
 ) async {

@@ -13,7 +13,11 @@ final productsRepositoryProvider = Provider<ProductsRepository>((ref) {
       : ProductsMockRepository();
 });
 
-/// `false`: M-30/31/32 là dữ liệu mẫu, màn hiện `SoMockBanner`.
+/// Danh sách sản phẩm kiểu cũ (`/products` + `/products/skus`), M-40 dùng để
+/// ghép tên sản phẩm, biến thể vào tồn kho. M-30/M-31 dùng
+/// `catalog_providers.dart`.
+///
+/// `false`: dữ liệu mẫu.
 final productsUseRemoteProvider = Provider<bool>(
   (ref) => ref.watch(appConfigProvider).usesRemote(ApiFeature.products),
 );
