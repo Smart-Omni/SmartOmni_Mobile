@@ -16,6 +16,9 @@ class SoAmbientBackground extends StatelessWidget {
   final Color? accent;
   final Widget child;
 
+  /// Key của lớp màu `ground` đặc (để test tìm được).
+  static const groundKey = Key('so_ambient_ground');
+
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
@@ -23,17 +26,23 @@ class SoAmbientBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
+        // Lớp dưới: màu `ground` đặc. Không gộp vào BoxDecoration cùng
+        // gradient: khi có gradient, Flutter bỏ qua `color` và nền thành
+        // trong suốt (màn có Scaffold trong suốt sẽ thấy nền đen).
         RepaintBoundary(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.ground,
-              gradient: RadialGradient(
-                center: const Alignment(0.9, -1.0),
-                radius: 1.1,
-                colors: [
-                  glow.withValues(alpha: 0.6),
-                  glow.withValues(alpha: 0),
-                ],
+          child: ColoredBox(
+            key: groundKey,
+            color: c.ground,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.9, -1.0),
+                  radius: 1.1,
+                  colors: [
+                    glow.withValues(alpha: 0.6),
+                    glow.withValues(alpha: 0),
+                  ],
+                ),
               ),
             ),
           ),
