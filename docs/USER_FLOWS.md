@@ -44,9 +44,9 @@ flowchart TD
 | M-20 | Danh sách đơn | Staff, Admin | ✅ |
 | M-21 | Chi tiết đơn | Staff, Admin | ✅ |
 | M-22 | In vận đơn | Staff, Admin | 🟡 |
-| M-30 | Danh sách sản phẩm | Staff, Admin | ✅ (mock list) |
-| M-31 | Chi tiết sản phẩm + SKU | Staff, Admin | ✅ |
-| M-32 | Tạo / sửa sản phẩm | Staff, Admin | ✅ tạo (1 SKU) |
+| M-30 | Danh sách sản phẩm (catalog hợp nhất, như web) + sheet Đồng bộ từ sàn | Staff, Admin | ✅ |
+| M-31 | Chi tiết sản phẩm + SKU (liên kết sàn, giá vốn) | Staff, Admin | ✅ |
+| ~~M-32~~ | ~~Tạo sản phẩm tay~~: bỏ 12/2026, sản phẩm vào từ sàn qua "Đồng bộ từ sàn" (như web) | | ⛔ |
 | M-40 | Tồn kho + đặt lại số lượng | Staff, Admin | ✅ (mock list) |
 | M-50 | Thêm (menu) | Staff, Admin | ✅ |
 | M-51 | AI: chọn SKU → dự báo nhu cầu | Staff, Admin | ✅ |
@@ -212,10 +212,11 @@ Trạng thái lỗi: mất mạng, đơn đã được người khác xử lý (
 ### F-S3. Quản lý sản phẩm
 | Bước | Màn hình | Nội dung / thao tác | API |
 |---|---|---|---|
-| 1 | M-30 | Danh sách: tên, số SKU, giá từ, trạng thái Ẩn. Nút **+ Thêm sản phẩm** | 🟡 list |
-| 2 | M-31 | Chi tiết: mô tả, danh sách SKU (biến thể, mã, giá), liên kết sàn. Bấm SKU → dự báo AI (M-51) | ✅ |
-| 3 | M-32 | Tạo: tên*, mô tả, SKU đầu tiên (mã*, biến thể, giá*) → Lưu | ✅ `POST /api/products` |
-| 4 | M-32 (sau) | Nhiều SKU, upload ảnh, dán URL sản phẩm Shopee/TikTok, ẩn/hiện, sửa giá theo kênh | ⚪ |
+| 1 | M-30 | Danh sách như web: ảnh, tên, khoảng giá, tổng tồn khả dụng, nhãn Shopee / TikTok Shop đã liên kết. Tìm (gửi BE), cuộn vô hạn, kéo để tải lại. Không có sản phẩm ẩn (BE lọc) | ✅ `GET /products/unified` |
+| 2 | M-30 sheet | **Đồng bộ từ sàn** (nút trên AppBar, thay "+ Thêm sản phẩm"): Shopee, TikTok Shop; sàn chưa kết nối thì mờ (Tenant Admin có lối sang T-10). Xong: số mới/cập nhật/lỗi hoặc nhập/liên kết/bỏ qua, cảnh báo giới hạn SKU, tải lại danh sách | ✅ `POST …/shopee/products/import`, `POST /tiktok/catalog/auto-import` |
+| 3 | M-31 | Chi tiết: ảnh lớn, mô tả, danh mục, nút mở trên sàn. Mỗi SKU: mã, phân loại, giá bán, giá vốn, tồn khả dụng, liên kết từng sàn (giá sàn, trạng thái, lần đồng bộ). Nút **Dự báo** → M-51 | ✅ |
+| 4 | M-31 sheet | Chạm SKU → **Giá vốn SKU** (số ≥ 0, để trống = xóa) | ✅ `PATCH /products/skus/{id}/cost-price` |
+| 5 | — | Ghép nối SKU với sàn (bind / reconcile), ẩn/hiện, sửa giá theo kênh: **làm trên web** (M-31 có dòng "Ghép nối SKU trên web") | ⛔ mobile |
 
 ### F-S4. Tồn kho
 | Bước | Màn hình | Nội dung / thao tác | API |

@@ -12,11 +12,13 @@ import '../../../core/widgets/state_views.dart';
 import '../../inventory/presentation/stock_ui.dart';
 import '../domain/catalog.dart';
 import 'catalog_providers.dart';
+import 'sync_sheet.dart';
 import '../../../l10n/l10n.dart';
 
 /// M-30 Sản phẩm (giống trang Sản phẩm trên web): catalog hợp nhất có ảnh,
 /// khoảng giá, tồn khả dụng, sàn đã liên kết. Tìm trên BE (debounce), cuộn
-/// vô hạn, kéo để tải lại.
+/// vô hạn, kéo để tải lại. Sản phẩm vào từ sàn qua "Đồng bộ từ sàn" (không
+/// tạo tay).
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
 
@@ -99,10 +101,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             onPressed: _toggleSearch,
           ),
           IconButton(
-            key: const Key('products_add'),
-            tooltip: context.l10n.productsAdd,
-            icon: const Icon(LucideIcons.plus),
-            onPressed: () => context.push(Routes.merchantProductCreate),
+            key: const Key('products_sync'),
+            tooltip: context.l10n.productsSync,
+            icon: const Icon(LucideIcons.refreshCw),
+            onPressed: () => showSyncSheet(context),
           ),
         ],
         bottom: _searching
@@ -175,6 +177,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     icon: LucideIcons.box,
                     title: context.l10n.productsEmpty,
                     message: context.l10n.productsEmptyHint,
+                    actionLabel: context.l10n.productsSync,
+                    onAction: () => showSyncSheet(context),
                   ),
           )
         else ...[

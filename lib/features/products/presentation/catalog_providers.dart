@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/config/api_availability.dart';
 import '../../../app/config/app_config.dart';
+import '../../../core/models/platform.dart';
 import '../../../core/network/api_client.dart';
 import '../data/catalog_repositories.dart';
 import '../domain/catalog.dart';
@@ -175,3 +178,72 @@ final catalogProductProvider = FutureProvider.autoDispose
       if (cached != null) return cached;
       return ref.watch(catalogRepositoryProvider).getUnified(id);
     });
+
+/// Trạng thái đồng bộ của một sàn trong sheet "Đồng bộ từ sàn".
+class PlatformSyncState {
+  const PlatformSyncState({
+    this.running = false,
+    this.shopeeRun,
+    this.tiktokReport,
+    this.error,
+  });
+
+  final bool running;
+
+  /// Kết quả gần nhất (Shopee) — kể cả lần BE trả `failed` trong ImportReport.
+  final ImportRun? shopeeRun;
+  final TiktokAutoImportReport? tiktokReport;
+
+  /// Lỗi gọi API (message của BE).
+  final Object? error;
+}
+
+/// Đồng bộ sản phẩm từ sàn, mỗi lúc một sàn (không bấm lặp). Xong thì tải
+/// lại M-30 và lịch sử đồng bộ. Giữ sống tới khi đồng bộ xong dù sheet đã
+/// đóng.
+class CatalogSyncNotifier extends Notifier<Map<Platform, PlatformSyncState>> {
+  @override
+  Map<Platform, PlatformSyncState> build() => const {};
+
+  bool get busy => state.values.any((s) => s.running);
+
+  Future<void> sync(Platform platform) async {
+    if (busy) return;
+    final keep = ref.keepAlive();
+    state = {...state, platform: const PlatformSyncState(running: true)};
+    final repo = ref.read(catalogRepositoryProvider);
+    PlatformSyncState result;
+    try {
+      result = switch (platform) {
+        Platform.shopee => PlatformSyncState(
+          shopeeRun: await repo.syncShopee(),
+        ),
+        Platform.tiktokShop => PlatformSyncState(
+          tiktokReport: await repo.syncTiktok(),
+        ),
+      };
+    } catch (e) {
+      result = PlatformSyncState(error: e);
+    }
+    if (ref.mounted) {
+      state = {...state, platform: result};
+      if (result.error == null) {
+        ref.invalidate(importRunsProvider);
+        // Giữ từ khóa đang tìm, danh sách cũ hiện tới khi có dữ liệu mới.
+        unawaited(ref.read(catalogListProvider.notifier).refresh());
+      }
+    }
+    keep.close();
+  }
+}
+
+final catalogSyncProvider =
+    NotifierProvider.autoDispose<
+      CatalogSyncNotifier,
+      Map<Platform, PlatformSyncState>
+    >(CatalogSyncNotifier.new);
+
+/// Lịch sử đồng bộ của cả hai sàn, mới nhất trước.
+final importRunsProvider = FutureProvider.autoDispose<List<ImportRun>>(
+  (ref) => ref.watch(catalogRepositoryProvider).importRuns(),
+);

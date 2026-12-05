@@ -58,22 +58,6 @@ class ProductsRemoteRepository implements ProductsRepository {
       throw ApiException.fromDio(e);
     }
   }
-
-  @override
-  Future<Product> createProduct(CreateProductInput input) async {
-    try {
-      final res = await _dio.post<Object?>(
-        ApiPaths.products,
-        data: input.toJson(),
-      );
-      return unwrapResponse<Product>(
-        res.data,
-        (data) => Product.fromJson(data! as JsonMap),
-      );
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
 }
 
 class ProductsMockRepository implements ProductsRepository {
@@ -108,27 +92,5 @@ class ProductsMockRepository implements ProductsRepository {
   Future<List<Product>> listProducts() async {
     await MockDelay.short();
     return List.unmodifiable(_products);
-  }
-
-  @override
-  Future<Product> createProduct(CreateProductInput input) async {
-    await MockDelay.short();
-    final id = _products.fold<int>(0, (m, p) => p.id > m ? p.id : m) + 1;
-    final product = Product(
-      id: id,
-      name: input.name,
-      description: input.description,
-      skus: [
-        for (final (i, s) in input.skus.indexed)
-          Sku(
-            id: id * 100 + i + 1,
-            skuCode: s.skuCode,
-            variantName: s.variantName,
-            basePrice: s.basePrice,
-          ),
-      ],
-    );
-    _products.add(product);
-    return product;
   }
 }

@@ -21,4 +21,3 @@ final productsUseRemoteProvider = Provider<bool>(
 final productsListProvider = FutureProvider.autoDispose<List<Product>>(
   (ref) => ref.watch(productsRepositoryProvider).listProducts(),
 );
-

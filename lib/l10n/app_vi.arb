@@ -502,26 +502,8 @@
   "returnReasonRequest": "Khách yêu cầu trả",
   "returnReasonDamaged": "Hàng lỗi/hư hỏng",
   "returnReasonWrongItem": "Giao sai hàng",
-  "productCreated": "Đã tạo sản phẩm",
-  "productDiscardTitle": "Bỏ sản phẩm đang nhập?",
-  "productKeepEditing": "Tiếp tục nhập",
-  "productDiscard": "Bỏ",
-  "productDiscardMessage": "Những gì bạn đã nhập sẽ không được lưu.",
-  "productNewTitle": "Sản phẩm mới",
-  "productSave": "Lưu sản phẩm",
-  "productCreateFailed": "Chưa tạo được sản phẩm",
-  "productNameLabel": "Tên sản phẩm *",
-  "productNameHint": "Vd: Áo thun cổ tròn",
-  "productNameField": "Tên sản phẩm",
   "productDescription": "Mô tả",
-  "productMoreSkusSoon": "Nhiều SKU, ảnh, link sàn · Sắp có",
-  "productSkuLabel": "Mã SKU *",
-  "productSkuHelp": "Chữ in hoa, số và dấu -, không có dấu cách.",
-  "productSkuField": "Mã SKU",
   "productVariant": "Phân loại",
-  "productVariantHint": "Vd: Đen / M",
-  "productPriceLabel": "Giá bán *",
-  "productPriceField": "Giá bán",
   "productDetailTitle": "Chi tiết sản phẩm",
   "productDetailMockNote": "Sản phẩm và tồn kho đang là dữ liệu mẫu.",
   "productLoadFailed": "Không tải được sản phẩm",
@@ -530,13 +512,12 @@
   "aiForecastTitle": "Dự báo nhu cầu",
   "productsTitle": "Sản phẩm",
   "productsSearch": "Tìm sản phẩm",
-  "productsAdd": "Thêm sản phẩm",
   "productsSearchHint": "Tên sản phẩm hoặc mã SKU",
   "productsMockNote": "Danh sách sản phẩm đang là dữ liệu mẫu.",
   "productsNoMatch": "Không tìm thấy sản phẩm",
   "productsNoMatchHint": "Thử tên khác hoặc một phần mã SKU.",
   "productsEmpty": "Chưa có sản phẩm",
-  "productsEmptyHint": "Thêm sản phẩm đầu tiên để bán trên các sàn.",
+  "productsEmptyHint": "Đồng bộ sản phẩm từ Shopee hoặc TikTok Shop để bắt đầu.",
   "stockSaved": "Đã lưu số tồn {displayCode}: {saved}",
   "@stockSaved": {
     "placeholders": {
@@ -1436,5 +1417,32 @@
   "costPriceLabel": "Giá vốn",
   "costPriceHelp": "Để trống để xóa giá vốn.",
   "costPriceSaveFailed": "Chưa lưu được giá vốn",
-  "costPriceUpdated": "Đã cập nhật giá vốn SKU"
+  "costPriceUpdated": "Đã cập nhật giá vốn SKU",
+  "productsSync": "Đồng bộ từ sàn",
+  "syncSheetTitle": "Đồng bộ từ sàn",
+  "syncSheetIntro": "Lấy sản phẩm và liên kết SKU từ shop đã kết nối. Có thể mất vài phút.",
+  "syncConnected": "Đã kết nối",
+  "syncNotConnected": "Chưa kết nối",
+  "syncNeedsReconnect": "Cần kết nối lại",
+  "syncAction": "Đồng bộ",
+  "syncRunning": "Đang đồng bộ",
+  "syncOpenConnections": "Kết nối sàn",
+  "syncFailed": "Đồng bộ chưa thành công",
+  "syncShopeeResult": "Đã đồng bộ: {created} sản phẩm mới, {updated} cập nhật, {failed} lỗi",
+  "@syncShopeeResult": {
+    "placeholders": {
+      "created": {},
+      "updated": {},
+      "failed": {}
+    }
+  },
+  "syncTiktokResult": "Đã nhập {imported}, liên kết {linked}, bỏ qua {skipped}",
+  "@syncTiktokResult": {
+    "placeholders": {
+      "imported": {},
+      "linked": {},
+      "skipped": {}
+    }
+  },
+  "syncSkuLimit": "Đã chạm giới hạn SKU của gói"
 }

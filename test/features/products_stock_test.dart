@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/inventory/domain/inventory_item.dart';
 import 'package:smartomni_mobile/features/products/domain/product.dart';
-import 'package:smartomni_mobile/features/products/presentation/product_create_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -114,9 +113,6 @@ void main() {
     // Đóng ô tìm: danh sách đầy đủ trở lại.
     await tapVisible(tester, find.byKey(const Key('products_search')));
     expect(find.byKey(const Key('product_1')), findsOneWidget);
-
-    await tapVisible(tester, find.byKey(const Key('products_add')));
-    expect(find.byType(ProductCreateScreen), findsOneWidget);
   });
 
   testWidgets('M-40: tổng kho, chip đếm, lọc hết hàng', (tester) async {

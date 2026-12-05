@@ -28,7 +28,6 @@ import '../../features/orders/domain/order.dart';
 import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/orders/presentation/orders_screen.dart';
 import '../../features/orders/presentation/shipping_label_screen.dart';
-import '../../features/products/presentation/product_create_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
@@ -106,10 +105,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ShippingLabelScreen(order: state.extra! as Order),
         redirect: (_, state) =>
             state.extra is Order ? null : Routes.merchantOrders,
-      ),
-      GoRoute(
-        path: Routes.merchantProductCreate,
-        builder: (_, _) => const ProductCreateScreen(),
       ),
       GoRoute(
         path: '/m/product/:id',
