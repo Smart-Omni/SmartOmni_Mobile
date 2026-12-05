@@ -36,6 +36,12 @@ enum ApiFeature {
 
   /// T-40: trạng thái gói, hóa đơn, thanh toán VietQR. Hạn mức chưa có API (P3): "Sắp có".
   subscription,
+
+  /// T-50 yêu cầu hỗ trợ (`/support-tickets`): xem, lọc, tạo.
+  support,
+
+  /// C-12 chatbot cửa hàng (ai-service `/ai/public/storefront/{sub}/chat`).
+  chatbot,
 }
 
 /// Chức năng đã nối được với BE `develop` @ `f9495df` (docs/API_CONTRACT.md
@@ -57,6 +63,8 @@ const connectedFeatures = {
   ApiFeature.storefront,
   ApiFeature.subscription,
   ApiFeature.customerShops,
+  ApiFeature.support,
+  ApiFeature.chatbot,
 };
 
 extension ApiAvailability on AppConfig {

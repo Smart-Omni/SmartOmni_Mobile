@@ -28,15 +28,20 @@ abstract final class ApiPaths {
   ];
 
   /// Tiền tố của API công khai (không gắn token): catalog storefront, xem
-  /// trước cửa hàng theo mã.
+  /// trước cửa hàng theo mã, chatbot cửa hàng.
   static const publicPrefixes = [
     '/api/v1/products/public/',
     '/api/v1/tenants/public/',
+    '/api/v1/ai/public/',
   ];
 
   /// Không gắn token, không refresh khi 401.
   static bool isPublic(String path) =>
       public.any(path.endsWith) || publicPrefixes.any(path.startsWith);
+
+  // Yêu cầu hỗ trợ (T-50, tenant-service): `?status=&page=&size=` →
+  // `Page<SupportTicketResponse>`; POST tạo ticket.
+  static const supportTickets = '/api/v1/support-tickets';
 
   // Tài khoản
   static const usersMe = '/api/v1/users/me';
@@ -91,6 +96,11 @@ abstract final class ApiPaths {
       '/api/v1/marketplace-connections/shopee/products/import-runs';
   static const tiktokAutoImport = '/api/v1/tiktok/catalog/auto-import';
   static const tiktokImportRuns = '/api/v1/tiktok/products/import-runs';
+
+  /// C-12 chatbot cửa hàng (ai-service, công khai): `{ message, productId?,
+  /// variantId? }` → `{ reply, inScope, productName }`; 429 khi hỏi quá nhanh.
+  static String storefrontChat(String subdomain) =>
+      '/api/v1/ai/public/storefront/${Uri.encodeComponent(subdomain)}/chat';
 
   // Storefront công khai (C-10, C-11; catalog-service, không cần đăng nhập).
   static String storefrontProducts(String subdomain) =>

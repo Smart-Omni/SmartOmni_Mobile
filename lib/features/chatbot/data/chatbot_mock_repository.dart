@@ -4,16 +4,21 @@ import '../../storefront/domain/storefront_repository.dart';
 import '../domain/chatbot.dart';
 import '../../../l10n/l10n.dart';
 
-/// Trợ lý mẫu (BE chưa có API chatbot): gợi ý sản phẩm của cửa hàng đang xem
-/// (cùng nguồn với C-10, kể cả khi C-10 dùng BE thật) có tên chứa từ trong câu
-/// hỏi; không khớp thì trả lời dự phòng.
+/// Trợ lý mẫu (`USE_MOCK=true`): gợi ý sản phẩm của cửa hàng đang xem (cùng
+/// nguồn với C-10) có tên chứa từ trong câu hỏi; không khớp thì coi như ngoài
+/// phạm vi. Hỏi kèm [productId] thì trả lời về sản phẩm đó.
 class ChatbotMockRepository implements ChatbotRepository {
   ChatbotMockRepository(this._storefront);
 
   final StorefrontRepository _storefront;
 
   @override
-  Future<ChatReply> ask(String subdomain, String question) async {
+  Future<ChatReply> ask(
+    String subdomain,
+    String question, {
+    int? productId,
+    int? variantId,
+  }) async {
     await MockDelay.short();
     // Gợi ý lấy từ trang đầu của catalog C-10 (BE thật thì là sản phẩm thật).
     // Catalog lỗi: không gợi ý gì, tuyệt đối không thay bằng sản phẩm mẫu.
@@ -23,12 +28,21 @@ class ChatbotMockRepository implements ChatbotRepository {
     } on Object {
       products = const [];
     }
+    if (productId != null) {
+      final product = products.where((p) => p.id == productId).firstOrNull;
+      if (product != null) {
+        return ChatReply(
+          text: appL10n.chatAboutProduct(product.name),
+          productName: product.name,
+        );
+      }
+    }
     final found = _match(products, question);
     if (isOrderIntent(question)) {
       return ChatReply(text: appL10n.chatCantOrder, products: found);
     }
     if (found.isEmpty) {
-      return ChatReply(text: appL10n.chatFallback, fallback: true);
+      return ChatReply(text: appL10n.chatFallback, inScope: false);
     }
     return ChatReply(text: appL10n.chatFound(found.length), products: found);
   }

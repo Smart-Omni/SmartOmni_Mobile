@@ -101,10 +101,14 @@ void main() {
       );
     });
 
-    test('T-50 Yêu cầu hỗ trợ: chỉ Tenant Admin', () {
+    test('T-50 Yêu cầu hỗ trợ: Tenant Admin và Manager (BE cho cả hai)', () {
       expect(
         resolveRedirect(_as(UserRole.staff), Routes.merchantSupport),
-        Routes.merchantMore,
+        isNull,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.staff), Routes.merchantSupportTicket(7)),
+        isNull,
       );
       expect(
         resolveRedirect(_as(UserRole.customer), Routes.merchantSupport),

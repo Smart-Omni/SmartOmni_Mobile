@@ -543,6 +543,12 @@ class _StorefrontProductScreenState
                         variant: variant,
                         shopName: shopName,
                         onVariant: (v) => setState(() => _variantId = v.id),
+                        onAskAi: () => context.push(
+                          Routes.customerChatAbout(
+                            product.id,
+                            variantId: variant?.id,
+                          ),
+                        ),
                       ),
                     ),
                   )
@@ -644,12 +650,16 @@ class _Details extends StatelessWidget {
     required this.variant,
     required this.shopName,
     required this.onVariant,
+    required this.onAskAi,
   });
 
   final StorefrontProduct product;
   final StorefrontVariant? variant;
   final String? shopName;
   final ValueChanged<StorefrontVariant> onVariant;
+
+  /// Mở C-12 hỏi về sản phẩm (và biến thể) đang xem.
+  final VoidCallback onAskAi;
 
   @override
   Widget build(BuildContext context) {
@@ -770,6 +780,17 @@ class _Details extends StatelessWidget {
             style: small?.copyWith(color: c.ink2),
           ),
         ],
+        const SizedBox(height: SoSpace.s16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: SoButton.secondary(
+            key: const Key('product_ask_ai'),
+            label: context.l10n.askAiAboutProduct,
+            icon: LucideIcons.messageCircle,
+            size: SoButtonSize.small,
+            onPressed: onAskAi,
+          ),
+        ),
         if (p.description case final description?) ...[
           const SizedBox(height: SoSpace.s20),
           // Mô tả dạng chữ thường (không hiểu HTML).

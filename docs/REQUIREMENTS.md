@@ -72,7 +72,7 @@ Quyết định cho mobile:
 | ADM-4 | Quản lý tài khoản Staff |
 | ADM-5 | Đặt **mốc hạng theo sàn** (tên, điểm, % voucher; TikTok gắn lô mã Seller Center). Đã bỏ việc admin phát voucher thủ công |
 | ADM-6 | Quản lý gói SaaS: xem gói, nâng/hạ cấp, thanh toán, hóa đơn |
-| ADM-7 | Gửi yêu cầu hỗ trợ (support ticket) cho Super Admin |
+| ADM-7 | Gửi yêu cầu hỗ trợ (support ticket) cho Super Admin. BE cho cả Tenant Admin và Manager tạo / xem |
 
 ## 4. Yêu cầu phi chức năng cho app
 

@@ -35,6 +35,7 @@ import '../../features/products/presentation/products_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/storefront/presentation/storefront_screens.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
+import '../../features/support/domain/support.dart';
 import '../../features/support/presentation/support_screen.dart';
 import '../../features/customer_shop/presentation/customer_shops_screen.dart';
 import '../config/app_config.dart';
@@ -156,6 +157,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SupportScreen(),
       ),
       GoRoute(
+        path: '/m/support/:id',
+        builder: (_, state) => SupportTicketScreen(
+          id: _intParam(state, 'id'),
+          ticket: state.extra as SupportTicket?,
+        ),
+      ),
+      GoRoute(
         path: Routes.merchantInbox,
         builder: (_, _) => const InboxScreen(),
       ),
@@ -186,7 +194,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.customerChat,
-        builder: (_, _) => const ChatbotScreen(),
+        builder: (_, state) => ChatbotScreen(
+          productId: int.tryParse(state.uri.queryParameters['productId'] ?? ''),
+          variantId: int.tryParse(state.uri.queryParameters['variantId'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/c/product/:id',
