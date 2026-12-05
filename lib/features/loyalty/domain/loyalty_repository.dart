@@ -159,12 +159,11 @@ class ClaimFailure implements Exception {
 
 /// Điểm, voucher, claim của khách, tính riêng theo từng cửa hàng.
 ///
-/// `tenantId` là cửa hàng đang xem ở C-00, chỉ bản mock dùng để tách dữ liệu
-/// mẫu giữa các cửa hàng. BE (`/api/v1/loyalty/*`) lấy tenant và khách từ
-/// JWT (`TenantContext`), nên bản Remote bỏ qua tham số này và không gửi
-/// header `X-Tenant-Id` (Nginx cũng xóa header đó). Muốn xem cửa hàng khác
-/// thì phải có JWT của cửa hàng đó: đổi cửa hàng ở C-00 (còn mock) không
-/// đổi dữ liệu Remote (lỗi L6, docs/API_CONTRACT.md mục 0).
+/// `tenantId` là cửa hàng đang xem (= tenant của phiên). BE lấy tenant từ
+/// JWT: bản Remote bỏ qua tham số này và không gửi header `X-Tenant-Id`
+/// (Nginx cũng xóa header đó). Giữ tham số để bản mock tách dữ liệu mẫu
+/// giữa các cửa hàng. Xem cửa hàng khác = đổi token bằng switch-shop
+/// (`AuthController.switchShop`), các provider đọc theo phiên tự tải lại.
 ///
 /// Đã nối BE (`LoyaltyRemoteRepository`): [getSummary] (kèm mốc theo sàn),
 /// [requestReward], [getVouchers], [claimOrder] (`POST /loyalty/claims` bằng mã đơn trên

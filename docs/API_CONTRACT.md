@@ -46,7 +46,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | T-40 Gói dịch vụ (`subscription_screen`, đầu màn) | `subscription` | Có | Banner chỉ khi mock (đã đúng) |
 | T-40 Mức đã dùng (`subscription_screen`, `_Body`) | `subscription` | Có, thiếu hạn mức (P3) | **Bỏ banner riêng phần** khi BE thật; ẩn thẻ số mẫu, thay bằng dòng tắt "Hạn mức gói" + chip "Sắp có" |
 | T-50 Hỗ trợ (`support_screen`) | không có | Không | Giữ banner |
-| C-00 Cửa hàng của bạn (`customer_shops_screen`) | không có | Không | Giữ banner |
+| C-00 Cửa hàng của bạn (`customer_shops_screen`) | `customerShops` | Có (nhánh `feature/customer-global-account`) | Banner chỉ khi mock |
 | C-10 / C-11 Storefront (`storefront_screens`) | `storefront` | Có (nhánh `feature/api-storefront`) | Banner chỉ khi mock |
 | C-12 Trợ lý (`chatbot_screen`) | không có | Không | Giữ banner |
 | C-20 Điểm & hạng (`loyalty_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
@@ -62,7 +62,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | A-03 Quên mật khẩu | `POST /api/v1/auth/forgot-password` | |
 | A-04 Đặt lại mật khẩu | `POST /api/v1/auth/reset-password` | Gửi thêm ô nhập lại mật khẩu |
 | Tự gia hạn phiên | `POST /api/v1/auth/refresh` | Không bị đá ra khi token hết hạn |
-| A-05 Đăng ký khách | `POST /api/v1/auth/register` | Bỏ OTP khi dùng BE thật; mã cửa hàng gửi làm `subdomain`, BE gắn khách vào cửa hàng đó. Sai mã: 404 `STORE_NOT_FOUND` → "Không tìm thấy cửa hàng" dưới ô mã |
+| A-05 Đăng ký khách | `POST /api/v1/auth/register` | Bỏ OTP khi dùng BE thật; mã cửa hàng **không bắt buộc**, có nhập thì gửi làm `subdomain` và BE gắn khách vào cửa hàng đó. Sai mã: 404 `STORE_NOT_FOUND` → "Không tìm thấy cửa hàng" dưới ô mã. Email đã có: "Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài khoản dùng được cho mọi cửa hàng." |
 | M-50 Thông tin tài khoản | `GET /api/v1/users/me`, `GET /api/v1/tenants/me` | Tên, email, tên cửa hàng thật |
 | Đổi mật khẩu (C-40, M-50 đang ghi "Sắp có") | `POST /api/v1/auth/change-password` | Bật lên được vì API đã có |
 | M-30, M-31, M-32 Sản phẩm | `GET /api/v1/products`, `GET /api/v1/products/skus?productIds=…`, `GET /api/v1/products/{id}`, `GET /api/v1/products/{id}/skus`, `POST /api/v1/products` | SKU của cả danh sách lấy một lần ở `/products/skus?productIds=1,2,3` (danh sách rỗng thì không gọi). BE không trả link sàn: ẩn chấm kênh ở M-30, ẩn nhóm "Liên kết sàn" ở M-31. Nhãn tồn kho ẩn tới khi nối tồn kho. Gói Free quá 100 SKU: 400 `SKU_LIMIT_EXCEEDED`, hiện ở banner |
@@ -70,6 +70,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | T-10 Kết nối sàn | `GET /api/v1/marketplace-connections/{shopee,tiktok-shop}`, `POST …/authorization`, `POST …/callback`, `POST …/disconnect`, `PATCH …/shopee/settings` | Kết nối qua OAuth (xem "Cách thử OAuth T-10"), ngắt kết nối, công tắc tự nhập Shopee. TikTok chưa có API settings: thay công tắc bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (BE tự nhập ngay sau khi kết nối). Staff không thấy nút Kết nối / Ngắt kết nối |
 | M-10 Tổng quan (Admin: doanh thu; Staff: ô việc) | `GET /api/v1/ai/insights/sales?periodDays=7\|30\|90` và `?from=&to=` (ô Doanh thu hôm nay) (BE `ae83b09`, ai-service, `TENANT_ADMIN` và `MANAGER`), `GET /api/v1/orders?size=100`, `GET /api/v1/inventory` | Xem "M-10 doanh thu (BE `ae83b09`)" bên dưới |
 | C-10 / C-11 Storefront (khách) | `GET /api/v1/products/public/by-subdomain/{subdomain}`, `…/{subdomain}/{productId}` (catalog-service, không cần đăng nhập) | Xem "Storefront công khai (BE `ae83b09`)" bên dưới |
+| C-00 Cửa hàng của bạn (khách dùng chung mọi cửa hàng) | `GET /api/v1/loyalty/me/shops`, `GET /api/v1/tenants/public/by-subdomain/{subdomain}`, `POST /api/v1/auth/switch-shop` | Xem "Khách dùng chung mọi cửa hàng (V37)" bên dưới |
 | M-51 Dự báo AI | `GET /api/v1/ai/forecast/{skuId}?from=<hôm nay>&days=14` | BE lọc và sắp xếp; app vẫn sắp xếp, chỉ lấy từ hôm nay, tối đa 7 ngày; dòng không đọc được ngày bị bỏ. Danh sách SKU để chọn lấy từ tồn kho (M-40). Chỉ gói Pro (403 `FEATURE_NOT_AVAILABLE`) |
 | M-40 Tồn kho | `GET /api/v1/inventory`, `POST /api/v1/inventory/{skuId}/adjust` | Đọc thẳng `InventoryItemDto` (mã SKU, tên sản phẩm, `availableQuantity`, đủ SKU kể cả tồn 0), giữ thứ tự BE. Tên biến thể ghép từ danh sách sản phẩm (dùng chung M-30). Dòng tồn không khớp SKU: BE trả `SKU-<id>` / "Unknown Product". Nhãn tồn ở M-30, M-31 hiện lại |
 | T-20 Nhân viên | `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{id}/status` | Danh sách (chủ cửa hàng và role `MANAGER`, giữ `STAFF` cũ), thêm (họ tên + email + mật khẩu tạm, role `MANAGER`), khóa / mở khóa. App chặn chủ cửa hàng tự khóa (BE không chặn) |
@@ -173,7 +174,7 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 - BE chỉ trả sản phẩm `active` có ít nhất một offer (link có giá, shop `connected`, listing đang bán). Sản phẩm hết hàng **vẫn trả**: app ghi "Hết hàng" ở C-10, C-11 tắt nút mua.
 - C-11: nút "Mua trên Shopee / TikTok Shop" theo biến thể đang chọn, mở `offer.url` bằng `url_launcher` (`LaunchMode.externalApplication`); tắt khi `available = false` hoặc `url = null`.
 - **Không gắn token** (`ApiPaths.isPublic`, tiền tố `/api/v1/products/public/`): `JwtAuthenticationFilter` vẫn từ chối token hết hạn kể cả ở path `permitAll`. 401 ở path này không làm app refresh / đăng xuất.
-- `subdomain`: khi dùng BE thật lấy từ phiên của khách (`user_info.subdomain`, thiếu thì claim `subdomain` của JWT). Chế độ mock lấy mã cửa hàng đang chọn ở C-00. **Cùng gốc với lỗi L6:** BE gắn khách với một tenant trong JWT (loyalty đọc `TenantContext` từ JWT, storefront app lấy `subdomain` từ JWT), nên khách chỉ xem được C-10 / C-20 của cửa hàng trong JWT; đổi cửa hàng ở C-00 (còn mock) không đổi C-10. Sửa L6 (BE có API cửa hàng của khách / cấp JWT theo cửa hàng) thì C-10 dùng subdomain của cửa hàng đang chọn.
+- `subdomain`: khi dùng BE thật lấy từ phiên của khách (`user_info.subdomain`, thiếu thì claim `subdomain` của JWT). Đổi cửa hàng ở C-00 là đổi token (switch-shop), nên `subdomain` của phiên luôn là cửa hàng đang xem (L6 đã sửa ở V37). Phiên chưa có cửa hàng thì C-10 hiện `NoShopState`, không gọi API.
 - 404 (subdomain sai / không có, cửa hàng không `active`, sản phẩm ẩn / của cửa hàng khác / hết offer) → câu tiếng Việt (arb `storefrontErrStoreNotFound`, `storefrontErrProductNotFound`).
 - C-12 Trợ lý (vẫn mock, chưa có API chatbot) lấy gợi ý từ trang đầu của cùng `StorefrontRepository` với C-10: khi dùng BE thật gợi ý là sản phẩm thật, bấm mở đúng C-11. Catalog lỗi thì không gợi ý (không thay bằng sản phẩm mẫu).
 
@@ -195,6 +196,18 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 - TikTok (`2fdc516`): mỗi mốc phải gửi `tiktokBatchTitle` = **tiêu đề đúng** của một lô mã đang chạy trên Seller Center (không còn so tên mốc với tiêu đề lô như spec cũ); không hai mốc dùng chung lô; lô phải `PERCENT_OFF` đúng bằng % của mốc; mốc mới cần lô còn mã (`freeCodes ≥ 1`). Số lượng và hạn của mốc lấy theo lô. Danh sách lô: `GET /api/v1/tiktok/vouchers/batches` (integration-service, `TENANT_ADMIN` / `MANAGER`) → `[{ title, discountType, discountValue, maxDiscountAmount, minOrderAmount, startTime, endTime, ongoingCodes, freeCodes }]`.
 - Lỗi lưu: 400 `INVALID_TIERS` (message tiếng Anh; câu có "TikTok" → arb `tierSaveErrBatch`, khác → `tierSaveErrGeneric`), 400 `CONNECTION_NOT_CONNECTED` → `tierSaveErrNotConnected`.
 
+### Khách dùng chung mọi cửa hàng (V37, nhánh `feature/customer-global-account`)
+
+Spec: `docs/specs/customer-global-account-mobile.md`. Một tài khoản khách cho mọi cửa hàng; **access token mang tenant của cửa hàng đang dùng**. Mọi `/api/v1/loyalty/*` (trừ `/me/shops`) đọc tenant từ JWT; app không gửi `X-Tenant-Id`.
+
+- **C-00 danh sách:** `GET /api/v1/loyalty/me/shops` (order-service, camelCase) → `[{ tenantId, subdomain, name, logoUrl, tier, points, locked, joinedAt }]`. Gọi được khi token chưa có tenant. `tier` là tên mốc cửa hàng tự cấu hình, `null` → "Chưa có hạng". `locked = true` → nhãn "Đang tạm khóa", chạm thì báo lỗi, không gọi switch-shop.
+- **Xem trước theo mã:** `GET /api/v1/tenants/public/by-subdomain/{subdomain}` (công khai, không gắn token) → `{ subdomain, storeName, logoUrl, status, ... }`. 404 → "Không tìm thấy cửa hàng với mã này."; cửa hàng khóa BE trả 400 (hoặc `status` ≠ `ACTIVE`) → "Cửa hàng này hiện không hoạt động."
+- **Tham gia / chuyển cửa hàng:** `POST /api/v1/auth/switch-shop` `{ subdomain }` → `AuthResponse` (token mới mang tenant đó, BE tạo membership nếu chưa có). App ghi cả access và refresh token; các provider đọc theo phiên tự tải lại. Lỗi: `STORE_NOT_FOUND` (404), `TENANT_LOCKED` (403) → giữ cửa hàng cũ. Không còn lỗi "đã tham gia".
+- **Mã cửa hàng = subdomain, chữ thường** (`normalizeShopCode`). Giao diện hiện `name`, không hiện mã.
+- **Đăng nhập:** `POST /api/v1/auth/login` `{ email, password, subdomain? }`. App lưu `last_shop_subdomain` = `{ email, subdomain }` khi phiên khách có cửa hàng (đăng nhập, switch-shop), xóa khi đăng xuất; chỉ gửi `subdomain` khi email đang nhập trùng email đã lưu (tài khoản chủ cửa hàng / nhân viên trên cùng máy không bị gửi nhầm, BE sẽ trả `INVALID_TENANT`). `STORE_NOT_FOUND` / `TENANT_LOCKED` cho cửa hàng đã lưu → xóa key, đăng nhập lại không kèm `subdomain`.
+- **Token chưa có tenant** (khách đăng ký không nhập mã, máy mới, nhiều cửa hàng): `CustomerShopGate` gọi `/me/shops`: một cửa hàng → tự switch-shop; nhiều → mở C-00; không có → `NoShopState` (tham gia theo mã). Trong lúc này app **không** gọi API loyalty / storefront (BE trả 403 khi thiếu tenant).
+- **Gia hạn:** `POST /api/v1/auth/refresh` giữ nguyên cửa hàng của phiên.
+
 ### Loyalty (BE `361e8b5`): L1–L6
 
 Đọc code BE (`LoyaltyController`, `LoyaltyCustomerService`, `LoyaltyRewardService`, `LoyaltyTierCalculator`, `dto/loyalty`), chưa chạy với BE thật. JSON camelCase như DTO Java (order-service không cấu hình snake_case), `Instant` là chuỗi ISO-8601, `BigDecimal` là số. Mọi endpoint lấy tenant và khách từ JWT (`TenantContext`), không đọc header `X-Tenant-Id`; thiếu thì 403 `TENANT_MISSING` / `TENANT_OR_USER_MISSING`.
@@ -211,7 +224,7 @@ DTO app đọc:
 | L3 | C-20 Lịch sử điểm | `GET /api/v1/loyalty/me/claims` | Không có mã đơn trên sàn và sàn | App tạm hiện "Đơn #<orderId>" (id nội bộ), ẩn nhãn sàn. Đề xuất thêm `platformOrderCode`, `platform` |
 | L4 | C-20 Voucher đã nhận | `GET /api/v1/loyalty/me/vouchers` | Không có sàn dùng voucher và hạn dùng | App ẩn nhãn sàn và hạn dùng. Đề xuất thêm `platform`, `expiresAt` |
 | L5 ✅ Đã rõ | C-20 Thẻ hạng | `GET /api/v1/loyalty/me` | Không phải lỗi. Câu hỏi: hạng thấp nhất BE trả `null` hay tên khác "Standard"? | `LoyaltyTierCalculator` luôn trả `"Standard"` (kể cả khách chưa có tài khoản điểm: 0 điểm), không trả `null`. App map về `LoyaltyTier.standard`; phòng hờ `tier` thiếu / lạ thì tự tính theo `totalPoints` |
-| L6 | C-00 đổi cửa hàng → C-20, C-10 / C-11 | mọi `/api/v1/loyalty/me*`; storefront dùng `subdomain` trong JWT | Tenant lấy từ JWT nên chỉ xem được cửa hàng đã đăng ký; khách không có cách xem điểm ở cửa hàng khác | C-00 còn mock: đổi cửa hàng ở C-00 không đổi dữ liệu C-20 khi dùng BE thật. Cần quyết định: một tài khoản mỗi cửa hàng (bỏ C-00) hay tách khách khỏi tenant (mục 4.5 ý 7) |
+| L6 | C-00 đổi cửa hàng → C-20, C-10 / C-11 | mọi `/api/v1/loyalty/me*`; storefront dùng `subdomain` trong JWT | ✅ Đã sửa (V37): tài khoản khách dùng chung mọi cửa hàng, đổi cửa hàng = `POST /auth/switch-shop` cấp token mới | Xem "Khách dùng chung mọi cửa hàng (V37)" ở trên |
 
 ### Gói dịch vụ (BE `f9495df`): P1–P7
 
@@ -237,7 +250,7 @@ DTO app đọc:
 
 | Màn trong app | API | Lỗi | Nguyên nhân |
 |---|---|---|---|
-| M-10 Cảnh báo AI, M-60/61, T-50, C-00, C-12 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`) |
+| M-10 Cảnh báo AI, M-60/61, T-50, C-12 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`) |
 | Mọi màn cần đăng nhập | `POST /api/v1/auth/refresh` | Không phân biệt phiên bị thu hồi với hết hạn | API refresh nên trả mã riêng (vd. `TOKEN_REVOKED`) khi refresh token bị thu hồi do khóa/đổi quyền, để app phân biệt với hết hạn thường. Hiện trả 401 `INVALID_TOKEN` cho cả hai |
 | M-21 Chi tiết đơn | `GET /api/v1/orders/{id}` | Sản phẩm không có mã SKU, tên | `OrderItemDto` khai báo `skuCode`, `productName` nhưng `OrderService.getOrderDetail` không điền (entity `OrderItem` chỉ có `skuId`), nên luôn `null`. App tạm hiện "SKU #<skuId>". Đề xuất điền từ `product_skus` + `products` |
 | T-10 Công tắc tự nhập (TikTok) | `GET /api/v1/marketplace-connections/tiktok-shop` | Không có `autoImportProducts` | `3eb89ec` chỉ thêm cho Shopee (`ShopeeConnectionDto` + `PATCH …/shopee/settings`); `TiktokConnectionDto` chưa có. BE thật: app thay công tắc TikTok bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (mục 0.1); chế độ mock giữ công tắc mẫu |
@@ -265,12 +278,13 @@ Thử deep link bằng tay (chỉ có tác dụng khi vừa bấm Kết nối, l
 
 | Màn hình | Method & Path | Body / Query | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| Đăng nhập | `POST /api/v1/auth/login` | `{ email, password }` → `AuthResponse` (dưới bảng) | ✅ | Role: `SUPER_ADMIN` (app từ chối), `ADMIN`, `TENANT_ADMIN`, `MANAGER` (nhân viên; `tenant_id` null thì app từ chối, xem `MANAGER_NO_TENANT`), `CUSTOMER`. `STAFF` là tên cũ trước V29 (`e808fca`), app vẫn coi là nhân viên |
+| Đăng nhập | `POST /api/v1/auth/login` | `{ email, password, subdomain? }` → `AuthResponse` (dưới bảng) | ✅ | Role: `SUPER_ADMIN` (app từ chối), `ADMIN`, `TENANT_ADMIN`, `MANAGER` (nhân viên; `tenant_id` null thì app từ chối, xem `MANAGER_NO_TENANT`), `CUSTOMER`. `STAFF` là tên cũ trước V29 (`e808fca`), app vẫn coi là nhân viên |
 | Gia hạn phiên | `POST /api/v1/auth/refresh` | `{ refresh_token }` → `AuthResponse` | ✅ | BE xoay vòng refresh token: luôn lưu token mới. App refresh trước khi gửi nếu `exp` còn < 30 giây, và khi gặp 401 (gọi lại request một lần). 401 có `code: TOKEN_REVOKED` mà refresh thất bại → báo phiên bị thu hồi; `TOKEN_EXPIRED` / `UNAUTHORIZED` → báo hết hạn |
 | Đăng xuất | `POST /api/v1/auth/logout` | header `Authorization` | ✅ | BE blacklist access token, xóa refresh token. Lỗi vẫn xóa token ở máy |
 | Quên mật khẩu | `POST /api/v1/auth/forgot-password` | `{ email }` | ✅ | |
 | Đặt lại mật khẩu | `POST /api/v1/auth/reset-password` | `{ token, new_password, confirm_password }` (6–100 ký tự) | ✅ | |
-| Đăng ký khách (A-05) | `POST /api/v1/auth/register` | `{ email, password (6–100), full_name, phone, subdomain }` → `AuthResponse` (201) | ✅ | Không có OTP: vào thẳng app. Ô "Mã cửa hàng" chỉ kiểm `^[a-z0-9-]{3,30}$` (chữ thường) rồi gửi làm `subdomain`; BE gắn khách vào cửa hàng đó, sai mã thì 404 `STORE_NOT_FOUND` ("Không tìm thấy cửa hàng" dưới ô mã). Email trùng: 409. Mock vẫn có OTP |
+| Đăng ký khách (A-05) | `POST /api/v1/auth/register` | `{ email, password (6–100), full_name, phone, subdomain? }` → `AuthResponse` (201) | ✅ | Không có OTP: vào thẳng app. Ô "Mã cửa hàng" **không bắt buộc**; có nhập thì kiểm `^[a-z0-9-]{3,30}$` (chữ thường) rồi gửi làm `subdomain`, BE gắn khách vào cửa hàng đó, sai mã thì 404 `STORE_NOT_FOUND` ("Không tìm thấy cửa hàng" dưới ô mã). Không nhập: token chưa có cửa hàng (xem "Khách dùng chung mọi cửa hàng"). Email trùng (409 / `EMAIL_ALREADY_EXISTS`): "Email đã có tài khoản SmartOmni, hãy đăng nhập…". Mock vẫn có OTP |
+| Chuyển / tham gia cửa hàng (C-00, khách) | `POST /api/v1/auth/switch-shop` | `{ subdomain }` → `AuthResponse` | ✅ | Cần token. Lỗi `STORE_NOT_FOUND` (404), `TENANT_LOCKED` (403) |
 | Hồ sơ (M-50, C-40) | `GET /api/v1/users/me` | → `UserProfileResponse` (snake_case): `{ id, email, full_name, phone, avatar, role, status, tenant_id, subdomain, created_at, updated_at }` | ✅ | Thẻ hồ sơ hiện họ tên, email |
 | Tên cửa hàng, gói (M-50, M-51) | `GET /api/v1/tenants/me` | → `TenantProfileResponse` (camelCase): `{ id, companyName, subdomain, tenantUrl, status, planType, …, storefront: { storeName, logoUrl, … } }` | ✅ | Chỉ gọi khi có `tenant_id`. Tên = `storefront.storeName`, trống thì `companyName`. `planType` (vd. `PRO`, `FREE`) quyết định M-51 có khóa sẵn không. Lỗi thì thẻ vẫn hiện tên, email |
 | Đổi mật khẩu (C-40) | `POST /api/v1/auth/change-password` | `{ current_password, new_password (6–100), confirm_password }` | ✅ | Cần token. Lỗi 400 kèm `message` (sai mật khẩu hiện tại / trùng / không khớp). BE thu hồi refresh token nên app đăng xuất ngay, báo "Đã đổi mật khẩu, vui lòng đăng nhập lại." |
@@ -324,10 +338,10 @@ JWT payload: `{ sub: "<userId>", role, tenantId?, tenant_id?, subdomain?, iat, e
 | Voucher | Mốc theo sàn trong `GET /api/v1/loyalty/me` + `POST /api/v1/loyalty/me/reward-requests`; "Voucher đã nhận" từ `GET /api/v1/loyalty/me/vouchers` (mục 0, "Mốc hạng theo sàn"). Còn chờ: sàn và hạn dùng (L4) | ✅ |
 | Claim đơn | `POST /api/v1/loyalty/claims` `{ platformOrderId, platform? }` → `LoyaltyClaimDto`; lỗi có `code` (bảng `e808fca` ở mục 0) | ✅ |
 | Chatbot | `POST /api/storefront/chat` | ⚪ |
-| Đăng ký khách (A-05) | Đã có `POST /api/v1/auth/register` (mục 1). Còn chờ: gắn khách vào cửa hàng theo `subdomain`; OTP xác minh email nếu cần | ✅ (không OTP) |
-| Cửa hàng của khách (C-00) | `GET /api/customer/shops` → `[{ tenantId, name, logoUrl, tier, points }]`; `GET /api/storefront/shops/{shopCode}` (xem trước); `POST /api/customer/shops` `{ shopCode }` (tham gia) | ⚪ (mock) |
+| Đăng ký khách (A-05) | Đã có `POST /api/v1/auth/register` (mục 1), mã cửa hàng không bắt buộc. Còn chờ: OTP xác minh email nếu cần | ✅ (không OTP) |
+| Cửa hàng của khách (C-00) | `GET /api/v1/loyalty/me/shops`; `GET /api/v1/tenants/public/by-subdomain/{subdomain}` (xem trước); `POST /api/v1/auth/switch-shop` `{ subdomain }` (tham gia / chuyển) | ✅ |
 
-**Nhiều cửa hàng:** BE lấy tenant từ JWT (`/api/v1/loyalty/*` đọc `TenantContext`), Nginx xóa header `X-Tenant-Id`, nên app không gửi header này. JWT của khách mang một `tenantId` cố định (cửa hàng lúc đăng ký), vì vậy chưa xem được cửa hàng khác (L6).
+**Nhiều cửa hàng:** BE lấy tenant từ JWT (`/api/v1/loyalty/*` đọc `TenantContext`), Nginx xóa header `X-Tenant-Id`, nên app không gửi header này. Một tài khoản khách dùng cho mọi cửa hàng; token mang tenant của cửa hàng đang dùng, đổi cửa hàng thì gọi switch-shop để lấy token mới (mục 0, "Khách dùng chung mọi cửa hàng").
 
 ## 4. API app đang chờ backend (gửi team backend)
 
@@ -368,13 +382,13 @@ Quy ước chung: response `{ success, message, data, timestamp }`, enum viết 
 
 ### 4.4. Customer
 
-BE lấy tenant từ JWT, app không gửi `X-Tenant-Id` (xem L6 ở mục 0).
+BE lấy tenant từ JWT, app không gửi `X-Tenant-Id`; đổi cửa hàng bằng switch-shop (mục 0, "Khách dùng chung mọi cửa hàng").
 
 | Màn hình | Endpoint đề xuất | Mock đang thay thế |
 |---|---|---|
-| C-00 Cửa hàng của bạn | `GET /api/customer/shops` → `[{ tenantId, name, logoUrl, tier, points }]`; `GET /api/storefront/shops/{shopCode}` (xem trước); `POST /api/customer/shops` `{ shopCode }` (tham gia) | `CustomerShopMockRepository` |
+| C-00 Cửa hàng của bạn | ✅ Đã nối (`CustomerShopRemoteRepository`, `AuthRepository.switchShop`). Còn đề xuất: `logoUrl` thật (BE đang luôn `null`) | `CustomerShopMockRepository` (chỉ chế độ mock) |
 | C-10 Sản phẩm | Đã nối (`StorefrontRemoteRepository`). Còn đề xuất: ảnh sản phẩm (TikTok import chưa lưu ảnh, mọi `imageUrl` đang `null`) | `StorefrontMockRepository.listProducts` (chỉ chế độ mock) |
-| C-11 Chi tiết sản phẩm | Đã nối. Còn đề xuất: cho khách chọn cửa hàng (C-00) mà không cần JWT của cửa hàng đó (L6) | `StorefrontMockRepository.getProduct` (chỉ chế độ mock) |
+| C-11 Chi tiết sản phẩm | Đã nối | `StorefrontMockRepository.getProduct` (chỉ chế độ mock) |
 | C-12 Trợ lý | `POST /api/storefront/chat` `{ question }` → `{ text, productIds: [], fallback }` (không đặt hàng) | `ChatbotMockRepository` |
 | C-20 Điểm & hạng | Đã nối `/api/v1/loyalty/me` (cả `platforms[]`), `/me/claims`, `/me/vouchers`, `POST /me/reward-requests` (`LoyaltyRemoteRepository`). Còn đề xuất: L3, L4 | `LoyaltyMockRepository.getSummary`, `.getVouchers`, `.requestReward` (chỉ chế độ mock) |
 | C-30 Claim đơn | ✅ Đã có (`084b908`). Còn đề xuất: 429 `TOO_MANY_CLAIM_ATTEMPTS` trả thời gian chờ; trả hạng mới trong `LoyaltyClaimDto` để khỏi gọi lại `/me` | `LoyaltyRemoteRepository.claimOrder` |
@@ -387,5 +401,5 @@ BE lấy tenant từ JWT, app không gửi `X-Tenant-Id` (xem L6 ở mục 0).
 4. Cấu hình CORS không cần cho mobile, nhưng cần cho web portal sau này.
 5. **Trả kèm `errorCode`** trong body lỗi (`{ success: false, message, errorCode }`). `BusinessException` đã có mã (`INVALID_CREDENTIALS`, `ACCOUNT_TEMP_LOCKED`, `ACCOUNT_DISABLED`) nhưng `GlobalExceptionHandler` chưa gửi ra, nên màn A-02 đang phải đoán loại lỗi qua nội dung `message` (xem `lib/features/auth/domain/auth_failure.dart`).
 6. **Khóa tenant khi đăng nhập (FR-003):** app chờ `403` với `errorCode: TENANT_LOCKED` (mock đang giả lập đúng như vậy).
-7. **Khách dùng nhiều cửa hàng:** tách tài khoản khách khỏi tenant (bảng nối khách–cửa hàng), thêm các API ở mục 3 (đăng ký + OTP, danh sách/tham gia cửa hàng) và cách chọn cửa hàng cho API khách (BE hiện lấy tenant từ JWT, xem L6).
+7. ~~**Khách dùng nhiều cửa hàng**~~: đã có ở V37 (`/loyalty/me/shops`, `switch-shop`, tài khoản khách dùng chung). Còn chờ: OTP xác minh email khi đăng ký.
 8. **Dự báo M-51, "Nên nhập thêm":** API dự báo trả `recommendedReorderQty` theo từng ngày. App đang hiển thị **giá trị lớn nhất trong 7 ngày** (`summarizeForecast` ở `lib/features/ai_insights/domain/demand_forecast.dart`). Cần backend xác nhận: đó là số nên nhập cho cả 7 ngày, hay phải cộng dồn, hay nên trả sẵn một con số tổng.

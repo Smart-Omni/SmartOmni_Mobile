@@ -274,6 +274,93 @@ void main() {
     });
   });
 
+  test('C-20 sau khi chuyển cửa hàng: điểm là của cửa hàng mới (BE đọc '
+      'tenant từ token, provider tải lại)', () async {
+    const points = {1: 620, 2: 120};
+    int? tenantOf(RequestOptions o) {
+      final auth = '${o.headers['Authorization'] ?? ''}';
+      final payload = JwtDecoder.decodePayload(
+        auth.replaceFirst('Bearer ', ''),
+      );
+      return (payload?['tenantId'] as num?)?.toInt();
+    }
+
+    final backend = FakeBackend(
+      (o) async => switch (o.path) {
+        ApiPaths.loyaltyMyShops => (
+          200,
+          ok([
+            for (final (id, code, name) in [
+              (1, 'shopdemo', 'Shop Demo'),
+              (2, 'hoamoc', 'Hoa Mộc'),
+            ])
+              {
+                'tenantId': id,
+                'subdomain': code,
+                'name': name,
+                'tier': null,
+                'points': points[id],
+                'locked': false,
+              },
+          ]),
+        ),
+        ApiPaths.switchShop => (
+          200,
+          ok(_auth('CUSTOMER', tenantId: 2, subdomain: 'hoamoc')),
+        ),
+        ApiPaths.loyaltyMe => (
+          200,
+          ok({'totalPoints': points[tenantOf(o)], 'tier': null}),
+        ),
+        _ => (200, ok(<Object?>[])),
+      },
+    );
+    final storage = InMemoryTokenStorage(
+      _jwt('CUSTOMER', tenantId: 1, subdomain: 'shopdemo'),
+      'r1',
+    );
+    final c = ProviderContainer(
+      overrides: [
+        appConfigProvider.overrideWithValue(_remote),
+        tokenStorageProvider.overrideWithValue(storage),
+        lastShopStorageProvider.overrideWithValue(InMemoryLastShopStorage()),
+        tokenRefresherProvider.overrideWithValue(
+          TokenRefresher(dio: fakeDio(backend), storage: storage),
+        ),
+        // Dio có AuthInterceptor như app thật: gắn token đang lưu.
+        dioProvider.overrideWith((ref) {
+          final dio = fakeDio(backend);
+          dio.interceptors.add(
+            AuthInterceptor(
+              tokenStorage: storage,
+              refresher: ref.watch(tokenRefresherProvider),
+              retry: dio.fetch,
+              onUnauthorized: (_) {},
+            ),
+          );
+          return dio;
+        }),
+      ],
+    );
+    addTearDown(c.dispose);
+    await _settle(c);
+    final sub = c.listen(loyaltySummaryProvider, (_, _) {});
+    addTearDown(sub.close);
+
+    expect((await c.read(loyaltySummaryProvider.future)).totalPoints, 620);
+    expect((await c.read(currentShopProvider.future))!.name, 'Shop Demo');
+
+    await c.read(authControllerProvider.notifier).switchShop('hoamoc');
+
+    expect((await c.read(currentShopProvider.future))!.name, 'Hoa Mộc');
+    expect((await c.read(loyaltySummaryProvider.future)).totalPoints, 120);
+    final lastMe = backend.requests.lastWhere(
+      (r) => r.path == ApiPaths.loyaltyMe,
+    );
+    expect(tenantOf(lastMe), 2);
+    expect(lastMe.headers.containsKey('X-Tenant-Id'), isFalse);
+  });
+
   test('router: khách chưa có cửa hàng vào được C-10 và C-00, không bị đá '
       'về đăng nhập', () {
     const noShop = Authenticated(

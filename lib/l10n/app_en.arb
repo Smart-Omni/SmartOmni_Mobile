@@ -630,7 +630,6 @@
   "noShopPickAction": "Choose store",
   "shopAdd": "Add store",
   "shopJoin": "Join store",
-  "shopAlreadyJoined": "You've already joined this store.",
   "shopScanSoon": "QR scanning is coming soon, please type the store code.",
   "shopScanQr": "Scan QR code",
   "shopFound": "Found",

@@ -21,7 +21,6 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
     super.key,
     required this.keyPrefix,
     this.onChanged,
-    this.isJoined,
     this.errorText,
     this.optional = false,
   });
@@ -30,9 +29,6 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
 
   /// Kết quả tra mã đổi: cửa hàng tìm thấy, hoặc `null` khi đang gõ / lỗi.
   final ValueChanged<ShopPreview?>? onChanged;
-
-  /// Khách đã tham gia mã này chưa (C-00). Rồi thì báo lỗi, không tra.
-  final bool Function(String code)? isJoined;
 
   /// Lỗi từ bên ngoài (vd. tham gia thất bại), hiện thay lỗi tra mã.
   final String? errorText;
@@ -87,10 +83,6 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
     _timer?.cancel();
     final code = normalizeShopCode(_code.text);
     if (code.isEmpty) return;
-    if (widget.isJoined?.call(code) ?? false) {
-      setState(() => _error = context.l10n.shopAlreadyJoined);
-      return;
-    }
     setState(() => _looking = true);
     try {
       final preview = await ref
