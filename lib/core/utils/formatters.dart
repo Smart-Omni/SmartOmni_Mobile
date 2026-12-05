@@ -15,18 +15,20 @@ class Formatters {
       ? DateFormat('MMM d, yyyy', 'en_US')
       : DateFormat('dd/MM/yyyy');
 
-  /// 1250000 -> "1.250.000 ₫"
+  /// 1250000 -> "1.250.000 ₫". Làm tròn về đồng, không có phần thập phân
+  /// (vd. giá trị TB đơn 317857.6 -> "317.858 ₫").
   static String vnd(num? amount) =>
-      amount == null ? '—' : '${_vnd.format(amount)} ₫';
+      amount == null ? '—' : '${_vnd.format(amount.round())} ₫';
 
   /// 1250 -> "1.250"
   static String number(num? value) => value == null ? '—' : _vnd.format(value);
 
   /// Số tiền rút gọn cho ô chỉ số: 3870000 -> "3,87 tr", 1250000000 -> "1,25 tỷ".
-  /// Dưới 1 triệu thì hiện đầy đủ ("870.000 ₫"). `null` -> "—".
+  /// Dưới 1 triệu thì hiện đầy đủ, làm tròn về đồng ("870.000 ₫").
+  /// `null` -> "—".
   static String compactVnd(num? amount) {
     if (amount == null) return '—';
-    final abs = amount.abs();
+    final abs = amount.round().abs();
     final en = AppLocale.isEnglish;
     if (abs >= 1e9) return '${_short(amount / 1e9)}${en ? 'B ₫' : ' tỷ'}';
     if (abs >= 1e6) return '${_short(amount / 1e6)}${en ? 'M ₫' : ' tr'}';

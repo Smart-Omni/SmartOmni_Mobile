@@ -137,6 +137,18 @@ class _TodayTiles extends ConsumerWidget {
     final failedNote = context.l10n.loadFailedShort;
 
     final pending = counts?.pending.value ?? 0;
+    // "Đã xử lý hết" chỉ khi đếm chính xác và bằng 0; chưa chắc thì chỉ sang
+    // Đơn hàng. [busy]: dòng phụ khi còn đơn.
+    String? note(OrderCount? c, {String? busy}) {
+      if (ordersFailed) return failedNote;
+      if (c == null) return null;
+      return switch (countNoteOf(c)) {
+        CountNote.hasWork => busy,
+        CountNote.allHandled => context.l10n.dashPendingNone,
+        CountNote.seeOrders => context.l10n.dashSeeInOrders,
+      };
+    }
+
     return _TileGrid(
       tiles: [
         SoStatTile(
@@ -150,13 +162,7 @@ class _TodayTiles extends ConsumerWidget {
           key: const Key('tile_pending'),
           label: context.l10n.dashPending,
           value: count(counts?.pending),
-          note: ordersFailed
-              ? failedNote
-              : counts == null
-              ? null
-              : pending > 0
-              ? context.l10n.dashPendingNote
-              : context.l10n.dashPendingNone,
+          note: note(counts?.pending, busy: context.l10n.dashPendingNote),
           attention: pending > 0,
           onTap: toOrders,
         ),
@@ -167,7 +173,7 @@ class _TodayTiles extends ConsumerWidget {
             key: const Key('tile_to_ship'),
             label: context.l10n.dashToShip,
             value: count(counts?.toShip),
-            note: ordersFailed ? failedNote : null,
+            note: note(counts?.toShip),
             onTap: toOrders,
           ),
         SoStatTile(

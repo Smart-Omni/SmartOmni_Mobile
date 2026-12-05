@@ -242,6 +242,7 @@
   "dashPending": "Pending",
   "dashPendingNote": "Needs packing",
   "dashPendingNone": "All handled",
+  "dashSeeInOrders": "See in Orders",
   "dashToShip": "To ship",
   "dashLowStock": "Low-stock SKUs",
   "dashLowStockNote": "See Inventory",

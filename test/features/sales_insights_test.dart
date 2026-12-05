@@ -301,6 +301,20 @@ void main() {
       );
       expect(formatCount(allToday.today), '1+');
     });
+
+    test('ô Chờ xử lý / Chờ giao: không bao giờ "0+"; "Đã xử lý hết" chỉ '
+        'khi đếm chính xác bằng 0', () {
+      const inexactZero = (value: 0, exact: false);
+      const exactZero = (value: 0, exact: true);
+      const inexactSome = (value: 3, exact: false);
+      expect(formatCount(inexactZero), '—');
+      expect(formatCount(exactZero), '0');
+      expect(formatCount(inexactSome), '3+');
+      expect(countNoteOf(inexactZero), CountNote.seeOrders);
+      expect(countNoteOf(exactZero), CountNote.allHandled);
+      expect(countNoteOf(inexactSome), CountNote.hasWork);
+      expect(countNoteOf((value: 1, exact: true)), CountNote.hasWork);
+    });
   });
 
   group('todayRangeVn', () {
