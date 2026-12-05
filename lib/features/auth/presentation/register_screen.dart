@@ -53,20 +53,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final remote = ref.read(registerUseRemoteProvider);
     setState(() => _busy = true);
     try {
-      // BE thật: chưa tra được cửa hàng (API công khai trả 404), chỉ kiểm
-      // định dạng subdomain. Mock: tra danh sách mẫu.
-      final shop = remote ? null : await _shopKey.currentState!.resolve();
+      // Mã cửa hàng không bắt buộc. BE thật: chỉ kiểm định dạng subdomain
+      // khi có nhập, BE báo nếu sai mã. Mock: có nhập thì tra danh sách mẫu.
+      final lookup = _shopKey.currentState;
+      final noShop = remote ? _shopCtrl.text.trim().isEmpty : lookup!.isEmpty;
+      final shop = remote || noShop ? null : await lookup!.resolve();
       if (!mounted) return;
       final valid = _formKey.currentState!.validate();
       setState(() => _agreeError = !_agreed);
-      if (!valid || (!remote && shop == null) || !_agreed) return;
+      if (!valid || (!remote && !noShop && shop == null) || !_agreed) return;
 
       final email = _emailCtrl.text.trim();
       final session = await ref
           .read(registrationRepositoryProvider)
           .register(
             RegistrationRequest(
-              shopCode: shop?.code ?? _shopCtrl.text.trim().toLowerCase(),
+              shopCode: noShop
+                  ? null
+                  : shop?.code ?? _shopCtrl.text.trim().toLowerCase(),
               fullName: _nameCtrl.text,
               email: email,
               phone: _phoneCtrl.text,
@@ -81,7 +85,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
       await context.push(
         Routes.registerVerify,
-        extra: RegisterOtpArgs(email: email, shopName: shop!.name),
+        extra: RegisterOtpArgs(email: email, shopName: shop?.name),
       );
     } on RegisterFailure catch (f) {
       if (!mounted) return;
@@ -161,13 +165,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: remote
                           ? SoTextField(
                               key: const Key('register_shop_code'),
-                              label: context.l10n.valShopCodeField,
+                              label: context.l10n.registerShopCodeOptional,
                               controller: _shopCtrl,
                               hint: context.l10n.exampleHint('shopdemo'),
                               mono: true,
                               inputFormatters: subdomainFormatters,
                               textInputAction: TextInputAction.next,
-                              validator: Validators.subdomain,
+                              // Không bắt buộc: chỉ kiểm khi có nhập.
+                              validator: (v) => (v ?? '').trim().isEmpty
+                                  ? null
+                                  : Validators.subdomain(v),
                               errorText: _shopError,
                               errorKey: const Key('register_shop_error'),
                               onChanged: (_) => clearShopError(),
@@ -175,6 +182,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           : ShopCodeLookup(
                               key: _shopKey,
                               keyPrefix: 'register_shop',
+                              optional: true,
                               errorText: _shopError,
                               onChanged: (_) => clearShopError(),
                             ),

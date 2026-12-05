@@ -10,13 +10,13 @@ class MockCustomerAccount {
 
   final int userId;
 
-  /// Cửa hàng khách tham gia khi đăng ký.
-  final int tenantId;
+  /// Cửa hàng khách tham gia khi đăng ký; `null` = đăng ký không nhập mã.
+  final int? tenantId;
   final RegistrationRequest request;
 
   String get email => request.email;
   String get password => request.password;
-  String get shopCode => request.shopCode;
+  String? get shopCode => request.shopCode;
 }
 
 /// Kho tài khoản khách đăng ký mới, chỉ nằm trong bộ nhớ (tắt app là mất).

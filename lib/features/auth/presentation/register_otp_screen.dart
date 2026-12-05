@@ -15,12 +15,13 @@ import '../../../l10n/l10n.dart';
 
 /// Dữ liệu A-05 chuyển sang màn OTP (GoRouter `extra`).
 class RegisterOtpArgs {
-  const RegisterOtpArgs({required this.email, required this.shopName});
+  const RegisterOtpArgs({required this.email, this.shopName});
 
   final String email;
 
   /// Cửa hàng khách sẽ tham gia, hiện trên thẻ kính.
-  final String shopName;
+  /// `null` khi đăng ký không nhập mã cửa hàng (ẩn thẻ "Bạn sẽ tham gia").
+  final String? shopName;
 }
 
 /// A-05 OTP (DESIGN.md mục 8b): 6 ô số, gửi lại sau 45 giây, báo số lần thử
@@ -240,35 +241,37 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
                           child: Text(context.l10n.otpResend),
                         ),
                 ),
-                const SizedBox(height: SoSpace.s16),
-                SoGlass(
-                  key: const Key('otp_shop'),
-                  padding: SoSpace.card,
-                  child: Row(
-                    children: [
-                      SoShopLogo(name: args.shopName),
-                      const SizedBox(width: SoSpace.s12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.otpYouWillJoin,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                color: c.ink2,
+                if (args.shopName case final shopName?) ...[
+                  const SizedBox(height: SoSpace.s16),
+                  SoGlass(
+                    key: const Key('otp_shop'),
+                    padding: SoSpace.card,
+                    child: Row(
+                      children: [
+                        SoShopLogo(name: shopName),
+                        const SizedBox(width: SoSpace.s12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.otpYouWillJoin,
+                                style: context.textTheme.bodySmall?.copyWith(
+                                  color: c.ink2,
+                                ),
                               ),
-                            ),
-                            Text(
-                              '${args.shopName} · '
-                              '${LoyaltyTier.standard.label}',
-                              style: context.textTheme.titleMedium,
-                            ),
-                          ],
+                              Text(
+                                '$shopName · '
+                                '${LoyaltyTier.standard.label}',
+                                style: context.textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

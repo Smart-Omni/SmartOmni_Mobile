@@ -26,11 +26,14 @@ class RegistrationMockRepository implements RegistrationRepository {
         appL10n.registerErrEmailTaken,
       );
     }
-    final code = normalizeShopCode(request.shopCode);
-    final shop = CustomerShopMockRepository.all
-        .where((s) => s.code == code)
-        .firstOrNull;
-    if (shop == null) {
+    final raw = request.shopCode?.trim() ?? '';
+    final code = raw.isEmpty ? null : normalizeShopCode(raw);
+    final shop = code == null
+        ? null
+        : CustomerShopMockRepository.all
+              .where((s) => s.code == code)
+              .firstOrNull;
+    if (code != null && shop == null) {
       throw RegisterFailure(
         RegisterFailureKind.shopNotFound,
         appL10n.registerErrShopNotFound,
@@ -39,7 +42,7 @@ class RegistrationMockRepository implements RegistrationRepository {
     _store.addPending(
       MockCustomerAccount(
         userId: _store.nextUserId(),
-        tenantId: shop.tenantId!,
+        tenantId: shop?.tenantId,
         request: RegistrationRequest(
           shopCode: code,
           fullName: request.fullName.trim(),

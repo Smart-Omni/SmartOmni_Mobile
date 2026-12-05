@@ -23,6 +23,7 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
     this.onChanged,
     this.isJoined,
     this.errorText,
+    this.optional = false,
   });
 
   final String keyPrefix;
@@ -35,6 +36,9 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
 
   /// Lỗi từ bên ngoài (vd. tham gia thất bại), hiện thay lỗi tra mã.
   final String? errorText;
+
+  /// `true`: được bỏ trống (A-05 Đăng ký).
+  final bool optional;
 
   @override
   ShopCodeLookupState createState() => ShopCodeLookupState();
@@ -49,6 +53,9 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
   String? _error;
   bool _looking = false;
   bool _qrTapped = false;
+
+  /// Khách chưa nhập mã.
+  bool get isEmpty => normalizeShopCode(_code.text).isEmpty;
 
   /// Cửa hàng ứng với mã đang nhập. Chưa tra xong thì tra ngay.
   Future<ShopPreview?> resolve() async {
@@ -113,7 +120,9 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
       children: [
         SoTextField(
           key: Key('${p}_code'),
-          label: context.l10n.valShopCodeField,
+          label: widget.optional
+              ? context.l10n.registerShopCodeOptional
+              : context.l10n.valShopCodeField,
           controller: _code,
           hint: context.l10n.exampleHint('shopdemo'),
           mono: true,
@@ -121,8 +130,12 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           onSubmitted: (_) => _lookup(),
-          validator: (v) =>
-              Validators.required(v, field: context.l10n.valShopCodeField),
+          validator: widget.optional
+              ? null
+              : (v) => Validators.required(
+                  v,
+                  field: context.l10n.valShopCodeField,
+                ),
           errorText: widget.errorText ?? _error,
           errorKey: Key('${p}_error'),
           // Toast trong sheet bị lớp phủ che, nên báo ngay dưới ô.

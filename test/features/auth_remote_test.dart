@@ -120,6 +120,24 @@ void main() {
       expect(session.refreshToken, 'r1');
     });
 
+    test('không có mã cửa hàng -> body không có subdomain', () async {
+      final backend = FakeBackend(
+        (o) async => (201, ok(_authResponse('CUSTOMER', tenantId: null))),
+      );
+      await RegistrationRemoteRepository(fakeDio(backend)).register(
+        const RegistrationRequest(
+          fullName: 'Khách',
+          email: 'khach@mail.vn',
+          phone: '0901234567',
+          password: '123456',
+        ),
+      );
+      expect(
+        (backend.requests.single.data as Map).containsKey('subdomain'),
+        isFalse,
+      );
+    });
+
     test('409 → email đã có tài khoản', () async {
       final backend = FakeBackend(
         (o) async => (409, apiError('Email đã được sử dụng trong hệ thống')),
@@ -132,6 +150,29 @@ void main() {
             'kind',
             RegisterFailureKind.emailTaken,
           ),
+        ),
+      );
+    });
+
+    test('EMAIL_ALREADY_EXISTS → thông điệp "một tài khoản cho mọi cửa '
+        'hàng"', () async {
+      final backend = FakeBackend(
+        (o) async => (
+          400,
+          {...apiError('Email exists'), 'code': 'EMAIL_ALREADY_EXISTS'},
+        ),
+      );
+      await expectLater(
+        RegistrationRemoteRepository(fakeDio(backend)).register(request),
+        throwsA(
+          isA<RegisterFailure>()
+              .having((f) => f.kind, 'kind', RegisterFailureKind.emailTaken)
+              .having(
+                (f) => f.message,
+                'message',
+                'Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài '
+                    'khoản dùng được cho mọi cửa hàng.',
+              ),
         ),
       );
     });

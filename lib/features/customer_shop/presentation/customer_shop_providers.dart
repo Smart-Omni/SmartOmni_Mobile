@@ -26,7 +26,7 @@ final customerShopRepositoryProvider = Provider<CustomerShopRepository>((ref) {
   // Tài khoản vừa đăng ký (A-05): chỉ có cửa hàng đã chọn khi đăng ký.
   final registered = ref.read(mockAccountStoreProvider).find(email);
   return CustomerShopMockRepository(
-    joinedCodes: registered == null ? null : [registered.shopCode],
+    joinedCodes: registered == null ? null : [?registered.shopCode],
     store: ref.read(mockAccountStoreProvider),
     email: email,
   );
