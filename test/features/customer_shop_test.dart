@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/core/utils/mock_delay.dart';
+import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:smartomni_mobile/features/customer_shop/data/customer_shop_mock_repository.dart';
 import 'package:smartomni_mobile/features/customer_shop/domain/customer_shop.dart';
@@ -44,16 +45,29 @@ void main() {
       expect(hasJoined(shops, 'bepxinh'), isFalse);
     });
 
-    test('hạng theo điểm của từng cửa hàng', () {
-      const shop = CustomerShop(tenantId: 1, code: 'X', name: 'X', points: 620);
-      expect(shop.tier, LoyaltyTier.gold);
-    });
+    test(
+      'màu hạng theo tên hạng BE trả; tên lạ hoặc chưa có hạng: Standard',
+      () {
+        CustomerShop shop(String? tier) => CustomerShop(
+          tenantId: 1,
+          code: 'x',
+          name: 'X',
+          points: 620,
+          tierName: tier,
+        );
+        expect(shop('Gold').tier, LoyaltyTier.gold);
+        expect(shop('Khách VIP').tier, LoyaltyTier.standard);
+        expect(shop(null).tier, LoyaltyTier.standard);
+      },
+    );
   });
 
   group('CustomerShopMockRepository', () {
     test('có sẵn 2 cửa hàng', () async {
       final shops = await CustomerShopMockRepository().listMyShops();
       expect(shops.map((s) => s.code), ['shopdemo', 'hoamoc']);
+      // Mock tính hạng theo điểm.
+      expect(shops.map((s) => s.tierName), ['Gold', 'Standard']);
     });
 
     test('xem trước: có mã thì trả cửa hàng, sai mã thì notFound', () async {
@@ -65,21 +79,31 @@ void main() {
       );
     });
 
-    test('tham gia: thêm vào danh sách; đã tham gia thì báo lỗi', () async {
+    test('chuyển cửa hàng: phiên mới mang tenant đó; cửa hàng mới thì '
+        'tham gia (0 điểm); đã tham gia thì chỉ chuyển', () async {
       final repo = CustomerShopMockRepository();
-      final joined = await repo.joinShop(' bepxinh ');
-      expect(joined.tenantId, 3);
-      expect(joined.points, 0);
-      expect(
-        (await repo.listMyShops()).map((s) => s.code),
-        contains('bepxinh'),
+      final current = mockSession(
+        userId: 3,
+        role: 'CUSTOMER',
+        tenantId: 1,
+        email: 'customer@demo.vn',
+        now: DateTime.now(),
       );
+      final session = await repo.switchShop(' bepxinh ', current: current);
+      expect(session.tenantId, 3);
+      expect(session.subdomain, 'bepxinh');
+      expect(session.userId, 3);
+      final shops = await repo.listMyShops();
+      expect(shops.map((s) => s.code), ['shopdemo', 'hoamoc', 'bepxinh']);
+      expect(shops.last.points, 0);
 
+      final back = await repo.switchShop('SHOPDEMO', current: session);
+      expect(back.tenantId, 1);
+      expect(await repo.listMyShops(), hasLength(3));
       expect(
-        () => repo.joinShop('SHOPDEMO'),
-        _apiError(ApiErrorType.validation),
+        () => repo.switchShop('KHONGCO', current: current),
+        _apiError(ApiErrorType.notFound),
       );
-      expect(() => repo.joinShop('KHONGCO'), _apiError(ApiErrorType.notFound));
     });
   });
 

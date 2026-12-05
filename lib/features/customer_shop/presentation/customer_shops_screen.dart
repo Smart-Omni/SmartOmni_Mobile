@@ -8,7 +8,9 @@ import '../../../core/design/design.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/customer_shop.dart';
 import 'customer_shop_providers.dart';
+import '../../auth/presentation/auth_controller.dart';
 import 'shop_code_lookup.dart';
+import 'shop_tier_badge.dart';
 import '../../../l10n/l10n.dart';
 
 /// Mở sheet "Thêm cửa hàng" (C-00, C-40). Tham gia xong: cửa hàng mới thành
@@ -34,6 +36,7 @@ class CustomerShopsScreen extends ConsumerWidget {
     final shopsAsync = ref.watch(myShopsProvider);
     final current = ref.watch(currentShopProvider).value;
     final shops = shopsAsync.value;
+    final remote = ref.watch(customerShopUseRemoteProvider);
 
     return SoScaffold(
       appBar: SoAppBar(title: context.l10n.shopsTitle),
@@ -44,8 +47,10 @@ class CustomerShopsScreen extends ConsumerWidget {
           sliver: shops != null
               ? SliverList.list(
                   children: [
-                    SoMockBanner(message: context.l10n.shopsMockNote),
-                    const SizedBox(height: SoSpace.s16),
+                    if (!remote) ...[
+                      SoMockBanner(message: context.l10n.shopsMockNote),
+                      const SizedBox(height: SoSpace.s16),
+                    ],
                     if (shops.isEmpty)
                       SoEmptyState(
                         icon: LucideIcons.store,
@@ -135,7 +140,7 @@ class _ShopCard extends StatelessWidget {
               padding: SoSpace.card,
               child: Row(
                 children: [
-                  SoShopLogo(name: shop.name),
+                  SoShopLogo(name: shop.name, logoUrl: shop.logoUrl),
                   const SizedBox(width: SoSpace.s12),
                   Expanded(
                     child: Column(
@@ -153,7 +158,7 @@ class _ShopCard extends StatelessWidget {
                           runSpacing: SoSpace.s4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            SoTierBadge(tier: shop.tier),
+                            ShopTierBadge(shop: shop),
                             Text(
                               context.l10n.pointsCount(shop.points),
                               style: context.textTheme.bodySmall?.copyWith(
@@ -202,11 +207,17 @@ class _AddShopSheetState extends ConsumerState<_AddShopSheet> {
     if (preview == null || _joining) return;
     setState(() => _joining = true);
     try {
-      final shop = await ref
+      // Tham gia = chuyển cửa hàng: BE tạo membership nếu chưa có và cấp
+      // token mới mang tenant của cửa hàng đó.
+      final session = await ref
           .read(customerShopRepositoryProvider)
-          .joinShop(preview.code);
-      ref.invalidate(myShopsProvider);
-      ref.read(selectedShopIdProvider.notifier).select(shop.tenantId);
+          .switchShop(preview.code, current: ref.read(currentSessionProvider)!);
+      await ref.read(authControllerProvider.notifier).signIn(session);
+      final shops = await ref.read(myShopsProvider.future);
+      final shop = shops.where((s) => s.code == preview.code).firstOrNull;
+      if (shop != null) {
+        ref.read(selectedShopIdProvider.notifier).select(shop.tenantId);
+      }
       if (mounted) Navigator.pop(context, shop);
     } catch (e) {
       if (mounted) {
@@ -239,8 +250,6 @@ class _AddShopSheetState extends ConsumerState<_AddShopSheet> {
       child: ShopCodeLookup(
         keyPrefix: 'add_shop',
         errorText: _joinError,
-        isJoined: (code) =>
-            hasJoined(ref.read(myShopsProvider).value ?? const [], code),
         onChanged: (preview) => setState(() {
           _preview = preview;
           _joinError = null;

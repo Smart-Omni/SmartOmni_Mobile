@@ -164,7 +164,7 @@ class _PreviewCard extends StatelessWidget {
       decoration: SoShape.card(c),
       child: Row(
         children: [
-          SoShopLogo(name: preview.name),
+          SoShopLogo(name: preview.name, logoUrl: preview.logoUrl),
           const SizedBox(width: SoSpace.s12),
           Expanded(
             child: Column(

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../customer_shop/presentation/shop_tier_badge.dart';
 import '../../customer_shop/domain/customer_shop.dart';
 import '../../customer_shop/presentation/customer_shop_providers.dart';
 import '../../customer_shop/presentation/customer_shops_screen.dart';
@@ -222,7 +223,7 @@ class _ShopRow extends StatelessWidget {
           padding: SoSpace.card,
           child: Row(
             children: [
-              SoShopLogo(name: shop.name),
+              SoShopLogo(name: shop.name, logoUrl: shop.logoUrl),
               const SizedBox(width: SoSpace.s12),
               Expanded(
                 child: Column(
@@ -244,7 +245,7 @@ class _ShopRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: SoSpace.s8),
-              SoTierBadge(tier: shop.tier),
+              ShopTierBadge(shop: shop),
             ],
           ),
         ),

@@ -1,5 +1,8 @@
+import '../../../core/auth/session.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
+import '../../auth/data/auth_mock_repository.dart';
+import '../../loyalty/domain/loyalty_rules.dart';
 import '../domain/customer_shop.dart';
 import '../../../l10n/l10n.dart';
 
@@ -8,30 +11,28 @@ import '../../../l10n/l10n.dart';
 /// chọn khi đăng ký, 0 điểm.
 class CustomerShopMockRepository implements CustomerShopRepository {
   CustomerShopMockRepository({List<String>? joinedCodes})
-    : _joined = joinedCodes == null
-          ? [..._demoJoined]
-          : [
-              for (final s in all)
-                if (joinedCodes.contains(s.code))
-                  CustomerShop(
-                    tenantId: s.tenantId,
-                    code: s.code,
-                    name: s.name,
-                    points: 0,
-                  ),
-            ];
+    : _joined = [
+        for (final s in all)
+          if (joinedCodes == null
+              ? _demoPoints.containsKey(s.code)
+              : joinedCodes.contains(s.code))
+            _shop(s, joinedCodes == null ? _demoPoints[s.code]! : 0),
+      ];
 
   final List<CustomerShop> _joined;
 
-  static const _demoJoined = [
-    CustomerShop(tenantId: 1, code: 'shopdemo', name: 'Shop Demo', points: 620),
-    CustomerShop(
-      tenantId: 2,
-      code: 'hoamoc',
-      name: 'Hoa Mộc Cosmetics',
-      points: 120,
-    ),
-  ];
+  /// Cửa hàng khách demo đã tham gia -> điểm.
+  static const _demoPoints = {'shopdemo': 620, 'hoamoc': 120};
+
+  static CustomerShop _shop(ShopPreview p, int points) => CustomerShop(
+    tenantId: p.tenantId!,
+    code: p.code,
+    name: p.name,
+    logoUrl: p.logoUrl,
+    points: points,
+    // Mock không có mốc riêng của cửa hàng: tính hạng theo điểm.
+    tierName: LoyaltyRules.tierFor(points).label,
+  );
 
   /// Mọi cửa hàng có trên hệ thống (xem trước được bằng mã).
   static const all = [
@@ -55,27 +56,24 @@ class CustomerShopMockRepository implements CustomerShopRepository {
       orElse: () => throw ApiException(
         type: ApiErrorType.notFound,
         message: appL10n.registerErrShopNotFound,
+        statusCode: 404,
+        code: 'STORE_NOT_FOUND',
       ),
     );
   }
 
   @override
-  Future<CustomerShop> joinShop(String code) async {
+  Future<Session> switchShop(String code, {required Session current}) async {
     final preview = await previewShop(code);
-    if (hasJoined(_joined, preview.code)) {
-      throw ApiException(
-        type: ApiErrorType.validation,
-        message: appL10n.shopAlreadyJoined,
-      );
-    }
-    final shop = CustomerShop(
+    // Giống BE: chưa là thành viên thì tạo membership (0 điểm).
+    if (!hasJoined(_joined, preview.code)) _joined.add(_shop(preview, 0));
+    return mockSession(
+      userId: current.userId,
+      role: 'CUSTOMER',
       tenantId: preview.tenantId,
-      code: preview.code,
-      name: preview.name,
-      logoUrl: preview.logoUrl,
-      points: 0,
+      subdomain: preview.code,
+      email: current.email ?? '',
+      now: DateTime.now(),
     );
-    _joined.add(shop);
-    return shop;
   }
 }

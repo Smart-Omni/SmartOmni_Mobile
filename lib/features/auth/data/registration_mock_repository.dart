@@ -39,7 +39,7 @@ class RegistrationMockRepository implements RegistrationRepository {
     _store.addPending(
       MockCustomerAccount(
         userId: _store.nextUserId(),
-        tenantId: shop.tenantId,
+        tenantId: shop.tenantId!,
         request: RegistrationRequest(
           shopCode: code,
           fullName: request.fullName.trim(),

@@ -48,12 +48,14 @@ Session mockSession({
   required int? tenantId,
   required String email,
   required DateTime now,
+  String? subdomain,
 }) {
   final exp = now.add(const Duration(hours: 24));
   final token = JwtDecoder.buildUnsigned({
     'sub': '$userId',
     'role': role,
     'tenantId': ?tenantId,
+    'subdomain': ?subdomain,
     'email': email,
     'exp': exp.millisecondsSinceEpoch ~/ 1000,
   });

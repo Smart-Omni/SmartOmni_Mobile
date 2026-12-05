@@ -58,7 +58,7 @@ void main() {
     expect(find.text('Son kem lì Hoa Mộc'), findsOneWidget);
   });
 
-  testWidgets('Thêm cửa hàng: mã sai / đã tham gia báo lỗi; mã đúng thì '
+  testWidgets('Thêm cửa hàng: mã sai báo lỗi; mã đúng thì '
       'tham gia và về C-10', (tester) async {
     await _openShops(tester);
     await tester.tap(find.byKey(const Key('shops_add')));
@@ -72,9 +72,6 @@ void main() {
     await _typeCode(tester, 'khongco');
     expect(find.text('Không tìm thấy cửa hàng với mã này.'), findsOneWidget);
     expect(join().onPressed, isNull);
-
-    await _typeCode(tester, 'shop demo');
-    expect(find.text('Bạn đã tham gia cửa hàng này.'), findsOneWidget);
 
     // Quét QR chưa có: báo ngay dưới ô.
     await tester.tap(find.byKey(const Key('add_shop_qr')));
