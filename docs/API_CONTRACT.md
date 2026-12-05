@@ -45,10 +45,10 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | T-30 Mốc hạng theo sàn (`loyalty_tiers_screen`) | `loyaltyTiers` | Có (nhánh `feature/loyalty-milestones`) | Banner chỉ khi mock |
 | T-40 Gói dịch vụ (`subscription_screen`, đầu màn) | `subscription` | Có | Banner chỉ khi mock (đã đúng) |
 | T-40 Mức đã dùng (`subscription_screen`, `_Body`) | `subscription` | Có, thiếu hạn mức (P3) | **Bỏ banner riêng phần** khi BE thật; ẩn thẻ số mẫu, thay bằng dòng tắt "Hạn mức gói" + chip "Sắp có" |
-| T-50 Hỗ trợ (`support_screen`) | không có | Không | Giữ banner |
+| T-50 Hỗ trợ (`support_screen`) | `support` | Có | Banner chỉ khi mock |
 | C-00 Cửa hàng của bạn (`customer_shops_screen`) | `customerShops` | Có (nhánh `feature/customer-global-account`) | Banner chỉ khi mock |
 | C-10 / C-11 Storefront (`storefront_screens`) | `storefront` | Có (nhánh `feature/api-storefront`) | Banner chỉ khi mock |
-| C-12 Trợ lý (`chatbot_screen`) | không có | Không | Giữ banner |
+| C-12 Trợ lý (`chatbot_screen`) | `chatbot` | Có | Banner chỉ khi mock |
 | C-20 Điểm & hạng (`loyalty_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
 | C-30 Claim đơn (`claim_order_screen`) | `loyalty` | Có | Banner chỉ khi mock (đã đúng) |
 | Gallery (`design_gallery_screen`, chỉ bản dev) | không có | - | Giữ (minh họa widget) |
@@ -65,6 +65,8 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | A-05 Đăng ký khách | `POST /api/v1/auth/register` | Bỏ OTP khi dùng BE thật; mã cửa hàng **không bắt buộc**, có nhập thì gửi làm `subdomain` và BE gắn khách vào cửa hàng đó. Sai mã: 404 `STORE_NOT_FOUND` → "Không tìm thấy cửa hàng" dưới ô mã. Email đã có: "Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài khoản dùng được cho mọi cửa hàng." |
 | M-50 Thông tin tài khoản | `GET /api/v1/users/me`, `GET /api/v1/tenants/me` | Tên, email, tên cửa hàng thật |
 | Đổi mật khẩu (C-40, M-50 đang ghi "Sắp có") | `POST /api/v1/auth/change-password` | Bật lên được vì API đã có |
+| T-50 Yêu cầu hỗ trợ (Tenant Admin, Manager) | `GET /api/v1/support-tickets?status=OPEN\|IN_PROGRESS\|RESOLVED&page=&size=20` → `Page<SupportTicketResponse>`; `POST /api/v1/support-tickets` `{ subject, description, priority: LOW\|MEDIUM\|HIGH\|CRITICAL, isSecurityRelated }` (tenant-service) | `SupportTicketResponse { id, subject, description, status, priority, isSecurityRelated, resolutionNote, slaDueAt, overdue, createdAt, updatedAt, resolvedAt, … }`. BE tự lọc theo tenant của token, mới tạo trước; hạn xử lý 24 giờ (HIGH, CRITICAL) hoặc 48 giờ. Lọc trạng thái trên BE, cuộn vô hạn. Không có API lấy một ticket: chi tiết lấy từ danh sách. Không có API sửa / đóng cho cửa hàng (Super Admin xử lý trên web). Lỗi BE (vd. 400 `INVALID_TICKET_PRIORITY`) hiện nguyên message trong form |
+| C-12 Trợ lý cửa hàng (khách) | `POST /api/v1/ai/public/storefront/{subdomain}/chat` `{ message, productId?, variantId? }` → `{ reply, inScope, productName }` (ai-service, Gemini, công khai) | Không gắn token (`ApiPaths.isPublic`, tiền tố `/api/v1/ai/public/`). `subdomain` như C-10. Mở từ C-11 thì gửi `productId` + `variantId` đang chọn. `inScope = false`: hiện `reply` (câu từ chối của BE) kèm chú thích "Trợ lý chỉ trả lời về cửa hàng này". `productName` (BE chỉ trả khi hỏi kèm `productId`) trùng tên sản phẩm C-10 / C-11 đã tải thì hiện thẻ sản phẩm → C-11. 429 (BE giới hạn 20 câu / 10 phút mỗi IP và theo cửa hàng) → "Bạn hỏi hơi nhanh, thử lại sau ít phút" + Thử lại. Câu hỏi tối đa 1.000 ký tự (BE 400). BE không nhận lịch sử chat: mỗi câu độc lập; lịch sử chỉ giữ trong màn |
 | M-30, M-31 Sản phẩm (catalog hợp nhất, như web) | `GET /api/v1/products/unified?page=&size=20&search=`, `PATCH /api/v1/products/skus/{skuId}/cost-price` `{ costPrice }` | `Page<UnifiedProductDto>` (ảnh, danh mục, link sàn, SKU kèm `availableQuantity`, `costPrice`, `shopeeMapping`/`tiktokMapping`). BE **không trả sản phẩm HIDDEN** nên M-30 bỏ segmented Đang bán/Đã ẩn. Không có GET theo id: M-31 lấy từ danh sách đã tải, mở thẳng thì dò các trang 100. Liên kết của sàn chưa kết nối BE không trả. M-40 vẫn dùng `GET /api/v1/products` + `/products/skus?productIds=…` để ghép tên SKU |
 | M-30 Đồng bộ từ sàn, lịch sử đồng bộ | `POST /api/v1/marketplace-connections/shopee/products/import` → `ImportReport`; `POST /api/v1/tiktok/catalog/auto-import` → `TiktokAutoImportReportDto`; `GET …/shopee/products/import-runs?limit=10`, `GET /api/v1/tiktok/products/import-runs?limit=10` → `List<ImportReport>` | Giống nút trên web. Đồng bộ chạy xong mới trả, nhưng Nginx production cắt ở 60s (`proxy_read_timeout`): app chờ tối đa 70s; 502/504/hết giờ chờ = BE vẫn chạy → báo trung tính, tải lại danh sách sau 10s, khóa nút sàn đó 2 phút. `ImportReport.status` chữ thường: `running`, `completed`, `completed_with_errors`, `stopped_sku_limit`, `failed`; TikTok auto-import `STOPPED_SKU_LIMIT` = chạm giới hạn SKU gói. Lịch sử gộp 2 sàn, mới nhất trước; một sàn lỗi vẫn hiện sàn kia. `auto-import` TikTok không ghi `import-runs` (xem bảng gửi BE): lần gần nhất giữ trong bộ nhớ phiên, hiện ở đầu Lịch sử |
 | M-20, M-21 Đơn hàng, hoàn/trả | `GET /api/v1/orders`, `GET /api/v1/orders/{id}`, `PATCH /api/v1/orders/{id}/status?status=TO_SHIP`, `POST /api/v1/returns` | M-21 hiện ngay dữ liệu từ danh sách, sản phẩm tải ở `GET /orders/{id}` (đang tải: khung xám; lỗi: "Không tải được danh sách sản phẩm." + Thử lại). BE chưa điền `skuCode`, `productName` nên tạm hiện "SKU #id". App chỉ cho chuyển sang `TO_SHIP` (chặn cả ở repository). Hộp thư (còn mock) dùng đơn mẫu riêng và không mở M-21 từ thẻ đơn |
@@ -176,7 +178,7 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 - **Không gắn token** (`ApiPaths.isPublic`, tiền tố `/api/v1/products/public/`): `JwtAuthenticationFilter` vẫn từ chối token hết hạn kể cả ở path `permitAll`. 401 ở path này không làm app refresh / đăng xuất.
 - `subdomain`: khi dùng BE thật lấy từ phiên của khách (`user_info.subdomain`, thiếu thì claim `subdomain` của JWT). Đổi cửa hàng ở C-00 là đổi token (switch-shop), nên `subdomain` của phiên luôn là cửa hàng đang xem (L6 đã sửa ở V37). Phiên chưa có cửa hàng thì C-10 hiện `NoShopState`, không gọi API.
 - 404 (subdomain sai / không có, cửa hàng không `active`, sản phẩm ẩn / của cửa hàng khác / hết offer) → câu tiếng Việt (arb `storefrontErrStoreNotFound`, `storefrontErrProductNotFound`).
-- C-12 Trợ lý (vẫn mock, chưa có API chatbot) lấy gợi ý từ trang đầu của cùng `StorefrontRepository` với C-10: khi dùng BE thật gợi ý là sản phẩm thật, bấm mở đúng C-11. Catalog lỗi thì không gợi ý (không thay bằng sản phẩm mẫu).
+- C-12 Trợ lý đã nối API chat thật (xem bảng "Nối được ngay"). Trợ lý mẫu (chỉ `USE_MOCK=true`) lấy gợi ý từ trang đầu của cùng `StorefrontRepository` với C-10.
 
 ### Mốc hạng theo sàn (BE `ae83b09`)
 
@@ -250,7 +252,7 @@ DTO app đọc:
 
 | Màn trong app | API | Lỗi | Nguyên nhân |
 |---|---|---|---|
-| M-10 Cảnh báo AI, M-60/61, T-50, C-12 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`) |
+| M-10 Cảnh báo AI, M-60/61 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`; T-50, C-12 đã nối) |
 | Mọi màn cần đăng nhập | `POST /api/v1/auth/refresh` | Không phân biệt phiên bị thu hồi với hết hạn | API refresh nên trả mã riêng (vd. `TOKEN_REVOKED`) khi refresh token bị thu hồi do khóa/đổi quyền, để app phân biệt với hết hạn thường. Hiện trả 401 `INVALID_TOKEN` cho cả hai |
 | M-21 Chi tiết đơn | `GET /api/v1/orders/{id}` | Sản phẩm không có mã SKU, tên | `OrderItemDto` khai báo `skuCode`, `productName` nhưng `OrderService.getOrderDetail` không điền (entity `OrderItem` chỉ có `skuId`), nên luôn `null`. App tạm hiện "SKU #<skuId>". Đề xuất điền từ `product_skus` + `products` |
 | T-10 Công tắc tự nhập (TikTok) | `GET /api/v1/marketplace-connections/tiktok-shop` | Không có `autoImportProducts` | `3eb89ec` chỉ thêm cho Shopee (`ShopeeConnectionDto` + `PATCH …/shopee/settings`); `TiktokConnectionDto` chưa có. BE thật: app thay công tắc TikTok bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (mục 0.1); chế độ mock giữ công tắc mẫu |
@@ -327,7 +329,7 @@ JWT payload: `{ sub: "<userId>", role, tenantId?, tenant_id?, subdomain?, iat, e
 | Quản lý Staff | `GET /api/v1/users?page=0&size=100&sortBy=createdAt&sortDir=asc` → `PageResponse<UserProfileResponse>` (snake_case); `POST /api/v1/users` `{ email, password (6–100), full_name (bắt buộc, ≤ 100), role: "MANAGER" }` (409 `EMAIL_EXISTS`); `PATCH /api/v1/users/{id}/status` `{ status: ACTIVE\|DISABLED }` | | ✅ | `StaffRemoteRepository`. Chủ cửa hàng = role `TENANT_ADMIN`; chỉ hiện `TENANT_ADMIN`/`ADMIN`/`MANAGER`/`STAFF`. Chỉ tải trang đầu 100 người |
 | Mốc hạng theo sàn (T-30) | `GET`/`PUT /api/v1/loyalty/tiers`, `GET /api/v1/tiktok/vouchers/batches` | - | ✅ | Thay "Phát voucher" (đã bỏ). Xem "Mốc hạng theo sàn (BE `ae83b09`)" ở mục 0 |
 | Gói SaaS | `GET /api/v1/tenants/subscription/status`, `GET …/invoices`, `POST …/checkout`, `GET …/orders/{orderCode}/status`; `POST …/orders/{orderCode}/simulate-pay` (chỉ bản dev) | checkout: không body | ✅ | `SubscriptionRemoteRepository`. Hạn mức còn mock (P3). Xem "Gói dịch vụ: P1–P7" |
-| Hỗ trợ | - | - | 🟡 | Bảng `support_tickets` đã có, Nginx đã route `/api/support-tickets/`; app dùng mock (`SupportRepository`): danh sách + tạo (tiêu đề, mô tả) |
+| Hỗ trợ (T-50) | `GET`/`POST /api/v1/support-tickets` | camelCase | ✅ | Tenant Admin và Manager. Xem mục 0, "Nối được ngay" |
 
 ## 3. Customer
 
@@ -338,7 +340,7 @@ JWT payload: `{ sub: "<userId>", role, tenantId?, tenant_id?, subdomain?, iat, e
 | Điểm & hạng | Đã nối `GET /api/v1/loyalty/me`, `GET /api/v1/loyalty/me/claims` (mục 0). Còn chờ: mã đơn trên sàn và sàn (L3) | ✅ |
 | Voucher | Mốc theo sàn trong `GET /api/v1/loyalty/me` + `POST /api/v1/loyalty/me/reward-requests`; "Voucher đã nhận" từ `GET /api/v1/loyalty/me/vouchers` (mục 0, "Mốc hạng theo sàn"). Còn chờ: sàn và hạn dùng (L4) | ✅ |
 | Claim đơn | `POST /api/v1/loyalty/claims` `{ platformOrderId, platform? }` → `LoyaltyClaimDto`; lỗi có `code` (bảng `e808fca` ở mục 0) | ✅ |
-| Chatbot | `POST /api/storefront/chat` | ⚪ |
+| Chatbot (C-12) | `POST /api/v1/ai/public/storefront/{subdomain}/chat` (mục 0) | ✅ |
 | Đăng ký khách (A-05) | Đã có `POST /api/v1/auth/register` (mục 1), mã cửa hàng không bắt buộc. Còn chờ: OTP xác minh email nếu cần | ✅ (không OTP) |
 | Cửa hàng của khách (C-00) | `GET /api/v1/loyalty/me/shops`; `GET /api/v1/tenants/public/by-subdomain/{subdomain}` (xem trước); `POST /api/v1/auth/switch-shop` `{ subdomain }` (tham gia / chuyển) | ✅ |
 
@@ -379,7 +381,7 @@ Quy ước chung: response `{ success, message, data, timestamp }`, enum viết 
 | T-20 Nhân viên | Đã nối `/api/v1/users` (mục 2). Còn đề xuất: BE chặn chủ cửa hàng tự khóa mình | `StaffMockRepository` (chỉ chế độ mock) |
 | T-30 Mốc hạng theo sàn | Đã có (`/api/v1/loyalty/tiers`). Còn đề xuất: BE kiểm tra % của mốc khớp lô ngay khi chọn (hiện chỉ báo khi lưu, message tiếng Anh) | `LoyaltyTierMockRepository` (chỉ chế độ mock) |
 | T-40 Gói dịch vụ | Đã nối trạng thái gói, hóa đơn, thanh toán (mục 0). Còn đề xuất (P3): `GET /api/v1/tenants/subscription/usage` → `{ skus, connections, imageStorageGb }` (mỗi mục `{ used, limit }`, `limit: null` = không giới hạn); API đổi / hạ gói | `SubscriptionMockRepository.usage` (luôn mock) |
-| T-50 Hỗ trợ | `GET /api/support-tickets` → `[{ id, code, title, status: OPEN\|IN_PROGRESS\|RESOLVED, updatedAt, lastReply: { author: SUPPORT\|ME, text }? }]`; `POST /api/support-tickets` `{ title (≤ 120), description (≤ 2.000) }` | `SupportMockRepository` |
+| T-50 Hỗ trợ | ✅ Đã nối `/api/v1/support-tickets`. Còn đề xuất: `GET /api/v1/support-tickets/{id}` (mở chi tiết từ thông báo / link) và trao đổi qua lại trong ticket (hiện chỉ có `resolutionNote`) | `SupportMockRepository` (chỉ chế độ mock) |
 
 ### 4.4. Customer
 
@@ -390,7 +392,7 @@ BE lấy tenant từ JWT, app không gửi `X-Tenant-Id`; đổi cửa hàng b�
 | C-00 Cửa hàng của bạn | ✅ Đã nối (`CustomerShopRemoteRepository`, `AuthRepository.switchShop`). Còn đề xuất: `logoUrl` thật (BE đang luôn `null`) | `CustomerShopMockRepository` (chỉ chế độ mock) |
 | C-10 Sản phẩm | Đã nối (`StorefrontRemoteRepository`). Còn đề xuất: ảnh sản phẩm (TikTok import chưa lưu ảnh, mọi `imageUrl` đang `null`) | `StorefrontMockRepository.listProducts` (chỉ chế độ mock) |
 | C-11 Chi tiết sản phẩm | Đã nối | `StorefrontMockRepository.getProduct` (chỉ chế độ mock) |
-| C-12 Trợ lý | `POST /api/storefront/chat` `{ question }` → `{ text, productIds: [], fallback }` (không đặt hàng) | `ChatbotMockRepository` |
+| C-12 Trợ lý | ✅ Đã nối `/api/v1/ai/public/storefront/{subdomain}/chat`. Còn đề xuất: trả `productId` (hoặc danh sách sản phẩm gợi ý) thay vì chỉ `productName`, để app hiện thẻ sản phẩm cả khi hỏi chung; trả thời gian chờ khi 429 | `ChatbotMockRepository` (chỉ chế độ mock) |
 | C-20 Điểm & hạng | Đã nối `/api/v1/loyalty/me` (cả `platforms[]`), `/me/claims`, `/me/vouchers`, `POST /me/reward-requests` (`LoyaltyRemoteRepository`). Còn đề xuất: L3, L4 | `LoyaltyMockRepository.getSummary`, `.getVouchers`, `.requestReward` (chỉ chế độ mock) |
 | C-30 Claim đơn | ✅ Đã có (`084b908`). Còn đề xuất: 429 `TOO_MANY_CLAIM_ATTEMPTS` trả thời gian chờ; trả hạng mới trong `LoyaltyClaimDto` để khỏi gọi lại `/me` | `LoyaltyRemoteRepository.claimOrder` |
 

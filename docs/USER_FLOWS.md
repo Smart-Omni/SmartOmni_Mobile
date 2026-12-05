@@ -20,7 +20,7 @@ flowchart TD
     Role -->|ADMIN = Tenant Admin| MHome
     Role -->|SUPER_ADMIN| Deny["Báo lỗi: dùng Super Admin Console trên web"]
     Deny --> Login
-    MHome -->|chỉ Tenant Admin| Admin["Mục quản trị: Kết nối sàn, Nhân viên, Mốc hạng theo sàn, Gói SaaS, Hỗ trợ"]
+    MHome -->|chỉ Tenant Admin| Admin["Mục quản trị: Kết nối sàn, Nhân viên, Mốc hạng theo sàn, Gói SaaS"]
 ```
 
 ### Danh sách màn hình
@@ -36,7 +36,7 @@ flowchart TD
 | C-00 | Chọn cửa hàng / thêm cửa hàng (1 khách nhiều cửa hàng) | Customer | ✅ (mock) |
 | C-10 | Storefront - danh sách sản phẩm | Customer | ✅ |
 | C-11 | Chi tiết sản phẩm + nút mua trên sàn | Customer | ✅ |
-| C-12 | Chatbot tư vấn | Customer | ✅ (mock) |
+| C-12 | Chatbot tư vấn (Gemini, theo cửa hàng; hỏi về sản phẩm từ C-11) | Customer | ✅ |
 | C-20 | Điểm & hạng: mốc theo sàn, nhận voucher, lịch sử | Customer | ✅ |
 | C-30 | Claim đơn | Customer | ✅ |
 | C-40 | Tài khoản | Customer | ✅ (khung) |
@@ -56,7 +56,7 @@ flowchart TD
 | T-20 | Quản lý nhân viên | Admin | 🟡 |
 | T-30 | Mốc hạng theo sàn | Admin | ✅ |
 | T-40 | Gói dịch vụ SaaS | Admin | ✅ (hạn mức mock) |
-| T-50 | Yêu cầu hỗ trợ | Admin | 🟡 |
+| T-50 | Yêu cầu hỗ trợ (danh sách, lọc, chi tiết, tạo) | Admin, Staff | ✅ |
 
 ---
 
@@ -116,7 +116,7 @@ Cần thiết kế: logo, ô nhập có icon hiện/ẩn mật khẩu, link "Qu�
 flowchart LR
     Shop["C-10 Sản phẩm"] --> Detail["C-11 Chi tiết"]
     Detail -->|Mua trên Shopee/TikTok| Ext(["Mở app/web sàn"])
-    Shop -.-> Chat["C-12 Chatbot (mock)"]
+    Shop -.-> Chat["C-12 Chatbot"]
     Ext -. "đơn hoàn tất + 15 ngày" .-> Claim["C-30 Claim đơn"]
     Claim -->|thành công| Points["C-20 Điểm & hạng"]
     Points -->|đạt mốc của sàn| Voucher["Bấm Nhận voucher → mã dùng trên sàn"]
@@ -132,8 +132,8 @@ flowchart LR
 
 Trạng thái: đang tải (skeleton), rỗng ("Cửa hàng chưa có sản phẩm"), lỗi + thử lại, sản phẩm chưa mở bán trên sàn nào.
 
-### F-C2. Hỏi chatbot (mock)
-Nút "Hỏi AI" trên thanh của C-10 → **C-12** khung chat với AI tư vấn sản phẩm; AI có thể gợi ý sản phẩm (thẻ sản phẩm bấm được → C-11). Chưa có API.
+### F-C2. Hỏi chatbot
+Nút "Hỏi AI" trên thanh của C-10 → **C-12** khung chat với trợ lý AI của cửa hàng (chỉ trả lời về cửa hàng, không đặt hàng). Nút "Hỏi AI về sản phẩm" ở C-11 → C-12 hỏi về sản phẩm và phân loại đang chọn; câu trả lời có thẻ sản phẩm → C-11. Câu ngoài phạm vi: vẫn hiện câu trả lời kèm chú thích. Hỏi quá nhanh (429) hoặc mất mạng: tin lỗi trong khung chat + Thử lại. Lịch sử chỉ giữ trong màn.
 
 ### F-C3. Claim đơn tích điểm
 | Bước | Người dùng | Hệ thống |
@@ -287,8 +287,8 @@ Gói hiện tại, giới hạn (số SKU, số kết nối, dung lượng) và 
 3. Sheet mở thì app tự hỏi trạng thái mỗi 5 giây. Đã thanh toán → đóng sheet, báo thành công, tải lại gói, hóa đơn và hồ sơ cửa hàng (M-51 mở khóa). Hết hạn / thất bại → báo, **Tạo mã mới**. Đóng sheet thì ngừng hỏi.
 4. Hạ cấp / đổi gói: BE chưa có, không có nút.
 
-### F-T6. Yêu cầu hỗ trợ (T-50) 🟡
-Tạo ticket (tiêu đề, mô tả) → danh sách ticket + trạng thái (Mở / Đang xử lý / Đã giải quyết).
+### F-T6. Yêu cầu hỗ trợ (T-50) ✅
+M-50 → **Yêu cầu hỗ trợ** (Tenant Admin và Manager) → danh sách ticket của cửa hàng, lọc Tất cả / Mở / Đang xử lý / Đã xong, cuộn vô hạn, kéo để tải lại → chạm ticket → chi tiết (mô tả, độ ưu tiên, hạn xử lý, ghi chú xử lý; chỉ xem). **Tạo yêu cầu** → tiêu đề, mô tả, độ ưu tiên (Thấp / Trung bình / Cao / Khẩn cấp), công tắc "Liên quan bảo mật" → gửi → về "Tất cả", báo "Đã gửi yêu cầu hỗ trợ". Super Admin nhận và xử lý trên web.
 
 ### F-T7. Đăng ký cửa hàng mới
 Chỉ làm trên web portal, không làm trên mobile (chốt 22/10/2026). A-02 không có nút "Mở cửa hàng".
