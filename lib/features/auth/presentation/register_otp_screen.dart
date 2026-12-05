@@ -243,9 +243,10 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
                 ),
                 if (args.shopName case final shopName?) ...[
                   const SizedBox(height: SoSpace.s16),
-                  SoGlass(
+                  Container(
                     key: const Key('otp_shop'),
                     padding: SoSpace.card,
+                    decoration: SoShape.card(c),
                     child: Row(
                       children: [
                         SoShopLogo(name: shopName),

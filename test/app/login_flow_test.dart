@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/auth/jwt_decoder.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
@@ -61,6 +62,29 @@ Future<void> _submitReset(
 void main() {
   testWidgets('chưa đăng nhập -> hiện màn đăng nhập chung', (tester) async {
     await pumpSmartOmniApp(tester);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('nút Google: logo SVG, chỉ báo chưa kết nối, không đăng nhập', (
+    tester,
+  ) async {
+    await pumpSmartOmniApp(tester);
+    // Link gallery bản dev đã bỏ khỏi màn đăng nhập.
+    expect(find.byKey(const Key('open_dev_gallery')), findsNothing);
+    expect(find.text('hoặc tiếp tục với'), findsOneWidget);
+    final google = find.byKey(const Key('login_google'));
+    expect(
+      find.descendant(of: google, matching: find.byType(SvgPicture)),
+      findsOneWidget,
+    );
+    await _tapKey(tester, 'login_google');
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text(
+        'Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập.',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(LoginScreen), findsOneWidget);
   });
 
