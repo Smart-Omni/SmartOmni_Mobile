@@ -1444,5 +1444,60 @@
       "skipped": {}
     }
   },
-  "syncSkuLimit": "Đã chạm giới hạn SKU của gói"
+  "syncSkuLimit": "Đã chạm giới hạn SKU của gói",
+  "productsHistory": "Lịch sử đồng bộ",
+  "importRunsEmpty": "Chưa có lần đồng bộ nào",
+  "importRunsEmptyHint": "Đồng bộ để lấy sản phẩm từ Shopee và TikTok Shop.",
+  "importRunsSyncNow": "Đồng bộ ngay",
+  "importRunsLoadFailed": "Không tải được lịch sử đồng bộ",
+  "importRunsMockNote": "Lịch sử đồng bộ đang là dữ liệu mẫu.",
+  "importRunSummary": "{created} mới · {updated} cập nhật · {failed} lỗi",
+  "@importRunSummary": {
+    "placeholders": {
+      "created": {},
+      "updated": {},
+      "failed": {}
+    }
+  },
+  "importStatusRunning": "Đang chạy",
+  "importStatusCompleted": "Hoàn tất",
+  "importStatusWithErrors": "Có lỗi",
+  "importStatusSkuLimit": "Chạm giới hạn SKU",
+  "importStatusFailed": "Thất bại",
+  "importStatusUnknown": "Không rõ",
+  "importRunDetailTitle": "Lần đồng bộ",
+  "importRunStarted": "Bắt đầu",
+  "importRunFinished": "Kết thúc",
+  "importSkuLimitLabel": "Giới hạn SKU của gói",
+  "importRunError": "Lỗi của lần đồng bộ",
+  "importCounterProducts": "Sản phẩm",
+  "importSeen": "Đã quét",
+  "importCreated": "Mới",
+  "importUpdated": "Cập nhật",
+  "importSkipped": "Bỏ qua",
+  "importFailedCount": "Lỗi",
+  "importLinked": "Liên kết",
+  "importConflicted": "Xung đột",
+  "importUnmatched": "Chưa khớp",
+  "importItemsTitle": "Mục chưa thành công",
+  "importItemsNone": "Không có mục lỗi.",
+  "importItemsOmitted": "và {count} mục khác",
+  "@importItemsOmitted": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importRunNotFound": "Không tìm thấy lần đồng bộ",
+  "importItemProduct": "Sản phẩm {id}",
+  "@importItemProduct": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "importItemSku": "SKU {id}",
+  "@importItemSku": {
+    "placeholders": {
+      "id": {}
+    }
+  }
 }

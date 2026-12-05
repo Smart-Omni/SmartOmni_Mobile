@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/router/routes.dart';
 import '../../../core/auth/user_role.dart';
@@ -14,7 +15,8 @@ import '../../marketplace/presentation/marketplace_providers.dart';
 import '../domain/catalog.dart';
 import 'catalog_providers.dart';
 
-/// Mở sheet "Đồng bộ từ sàn" (thay cho "Thêm sản phẩm" tay).
+/// Mở sheet "Đồng bộ từ sàn" (thay cho "Thêm sản phẩm" tay). Cuối sheet có
+/// lối vào Lịch sử đồng bộ.
 Future<void> showSyncSheet(BuildContext context) => showSoBottomSheet<void>(
   context: context,
   builder: (_) => const SyncSheet(),
@@ -75,6 +77,20 @@ class SyncSheet extends ConsumerWidget {
                 ],
               ],
             ),
+          ),
+          const SizedBox(height: SoSpace.s12),
+          SoListGroup(
+            children: [
+              SoListRow(
+                key: const Key('sync_open_history'),
+                icon: LucideIcons.history,
+                title: context.l10n.productsHistory,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  context.push(Routes.merchantSyncHistory);
+                },
+              ),
+            ],
           ),
         ],
       ),
