@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/auth/jwt_decoder.dart';
+import 'package:smartomni_mobile/core/design/design.dart';
+import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/auth/presentation/forgot_password_screen.dart';
 import 'package:smartomni_mobile/features/auth/presentation/login_screen.dart';
@@ -96,6 +98,36 @@ void main() {
     await pumpSmartOmniApp(tester);
     await _login(tester, 'customer@demo.vn', MockAccounts.password);
     expect(find.byType(StorefrontScreen), findsOneWidget);
+  });
+
+  testWidgets('Customer có cửa hàng gần nhất trên máy (cùng email) -> vào '
+      'thẳng cửa hàng đó; đăng xuất thì quên', (tester) async {
+    final lastShop = InMemoryLastShopStorage(
+      const LastShop(email: 'customer@demo.vn', subdomain: 'hoamoc'),
+    );
+    await pumpSmartOmniApp(tester, lastShopStorage: lastShop);
+    await _login(tester, 'Customer@Demo.vn', MockAccounts.password);
+    expect(find.byType(StorefrontScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<SoShopSwitcher>(find.byKey(const Key('shop_switcher')))
+          .name,
+      'Hoa Mộc Cosmetics',
+    );
+    expect(lastShop.value!.subdomain, 'hoamoc');
+  });
+
+  testWidgets('Tenant Admin trên máy có cửa hàng gần nhất của khách -> vẫn '
+      'vào khu Merchant như cũ, không đụng tới cửa hàng của khách', (
+    tester,
+  ) async {
+    final lastShop = InMemoryLastShopStorage(
+      const LastShop(email: 'customer@demo.vn', subdomain: 'hoamoc'),
+    );
+    await pumpSmartOmniApp(tester, lastShopStorage: lastShop);
+    await _login(tester, 'admin@demo.vn', MockAccounts.password);
+    expect(find.text('Tổng quan cửa hàng'), findsOneWidget);
+    expect(lastShop.value!.subdomain, 'hoamoc');
   });
 
   testWidgets('Super Admin bị từ chối trên mobile', (tester) async {

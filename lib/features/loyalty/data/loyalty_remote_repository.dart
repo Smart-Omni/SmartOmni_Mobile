@@ -225,9 +225,10 @@ abstract final class LoyaltyJson {
 
 /// C-20 gọi `/api/v1/loyalty/me`, `/me/claims`, `/me/vouchers`,
 /// `POST /me/reward-requests`
-/// (chỉ role CUSTOMER). BE lấy tenant và khách từ JWT nên không gửi `tenantId` hay
-/// header `X-Tenant-Id`; tham số `tenantId` của interface bị bỏ qua (lỗi
-/// L6: luôn là cửa hàng trong JWT).
+/// (chỉ role CUSTOMER). BE lấy tenant từ JWT: tham số `tenantId` của
+/// interface bị bỏ qua, không gửi header `X-Tenant-Id`. Token mang cửa hàng
+/// đang dùng (đổi bằng switch-shop); token chưa có cửa hàng thì BE trả 403,
+/// nên provider không gọi các API này khi chưa có cửa hàng đang xem.
 ///
 /// C-30 claim đơn gọi `POST /loyalty/claims` với mã đơn trên sàn
 /// (`platformOrderId` + `platform`, BE `084b908`; L2 đã sửa). BE tự kiểm tra

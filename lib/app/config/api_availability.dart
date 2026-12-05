@@ -26,6 +26,10 @@ enum ApiFeature {
   /// T-30 mốc hạng theo sàn của chủ cửa hàng (`/loyalty/tiers`, BE `ae83b09`).
   loyaltyTiers,
 
+  /// C-00 cửa hàng của khách (tài khoản khách dùng chung mọi cửa hàng):
+  /// `/loyalty/me/shops`, xem trước theo mã, `switch-shop`.
+  customerShops,
+
   /// T-40: trạng thái gói, hóa đơn, thanh toán VietQR. Hạn mức chưa có API (P3): "Sắp có".
   subscription,
 }
@@ -47,6 +51,7 @@ const connectedFeatures = {
   ApiFeature.loyaltyTiers,
   ApiFeature.storefront,
   ApiFeature.subscription,
+  ApiFeature.customerShops,
 };
 
 extension ApiAvailability on AppConfig {

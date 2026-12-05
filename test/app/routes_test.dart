@@ -147,4 +147,26 @@ void main() {
       );
     });
   });
+
+  test('routeKeyOf: đổi phiên cùng role (chuyển cửa hàng) không đổi khóa '
+      'điều hướng; đổi role / đăng xuất thì đổi', () {
+    Authenticated customerAt(int? tenantId) => Authenticated(
+      Session(
+        accessToken: 't$tenantId',
+        userId: 1,
+        role: UserRole.customer,
+        tenantId: tenantId,
+      ),
+    );
+    expect(routeKeyOf(customerAt(1)), routeKeyOf(customerAt(2)));
+    expect(routeKeyOf(customerAt(1)), routeKeyOf(customerAt(null)));
+    expect(
+      routeKeyOf(customerAt(1)),
+      isNot(routeKeyOf(_as(UserRole.tenantAdmin))),
+    );
+    expect(
+      routeKeyOf(customerAt(1)),
+      isNot(routeKeyOf(const Unauthenticated())),
+    );
+  });
 }

@@ -9,8 +9,9 @@ import 'auth_remote_repository.dart';
 import '../../../l10n/l10n.dart';
 
 /// `POST /api/v1/auth/register` (`RegisterRequest` của BE). BE trả
-/// `AuthResponse` ngay, không có bước OTP. BE `3eb89ec` gắn khách vào cửa
-/// hàng theo `subdomain`; sai mã thì 404 `STORE_NOT_FOUND`.
+/// `AuthResponse` ngay, không có bước OTP. `subdomain` không bắt buộc: có
+/// thì BE gắn khách vào cửa hàng đó (sai mã: 404 `STORE_NOT_FOUND`), không
+/// có thì token chưa gắn cửa hàng.
 class RegistrationRemoteRepository implements RegistrationRepository {
   RegistrationRemoteRepository(this._dio);
 
@@ -18,6 +19,7 @@ class RegistrationRemoteRepository implements RegistrationRepository {
 
   @override
   Future<Session?> register(RegistrationRequest request) async {
+    final subdomain = request.shopCode?.trim().toLowerCase() ?? '';
     try {
       final res = await _dio.post<Object?>(
         ApiPaths.register,
@@ -26,7 +28,7 @@ class RegistrationRemoteRepository implements RegistrationRepository {
           'password': request.password,
           'full_name': request.fullName.trim(),
           'phone': request.phone.trim(),
-          'subdomain': request.shopCode.trim().toLowerCase(),
+          if (subdomain.isNotEmpty) 'subdomain': subdomain,
         },
       );
       return unwrapResponse<Session>(

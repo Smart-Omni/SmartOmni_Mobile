@@ -34,9 +34,6 @@ class VndInputFormatter extends TextInputFormatter {
 /// Mã SKU: chỉ chữ không dấu, số và "-", viết hoa (vd. "at 001-m" → "AT001-M").
 final skuCodeFormatters = _upperCode(RegExp(r'[A-Za-z0-9-]'));
 
-/// Mã cửa hàng: chỉ chữ không dấu và số, viết hoa (vd. "shop demo" → "SHOPDEMO").
-final shopCodeFormatters = _upperCode(RegExp(r'[A-Za-z0-9]'));
-
 /// Mã cửa hàng khi chạy BE thật = subdomain: chữ thường, số, dấu gạch ngang.
 final subdomainFormatters = <TextInputFormatter>[
   FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
@@ -45,6 +42,10 @@ final subdomainFormatters = <TextInputFormatter>[
         newValue.copyWith(text: newValue.text.toLowerCase()),
   ),
 ];
+
+/// Mã cửa hàng ở C-00 / A-05 = subdomain: giống [subdomainFormatters]
+/// (vd. "Shop-Demo" → "shop-demo").
+final shopCodeFormatters = subdomainFormatters;
 
 /// Mã đơn (C-30): chữ không dấu, số, "-" và "_", viết hoa (vd.
 /// "manual-claim-01" → "MANUAL-CLAIM-01"). Khác mã cửa hàng vì đơn tạo tay

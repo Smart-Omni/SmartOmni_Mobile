@@ -115,7 +115,7 @@ void main() {
     });
 
     test('mã cửa hàng vẫn không nhận "-"', () {
-      expect(typed(shopCodeFormatters, 'shop-demo'), 'SHOPDEMO');
+      expect(typed(shopCodeFormatters, 'Shop-Demo'), 'shop-demo');
     });
   });
 }

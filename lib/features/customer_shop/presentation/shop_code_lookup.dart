@@ -21,8 +21,8 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
     super.key,
     required this.keyPrefix,
     this.onChanged,
-    this.isJoined,
     this.errorText,
+    this.optional = false,
   });
 
   final String keyPrefix;
@@ -30,11 +30,11 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
   /// Kết quả tra mã đổi: cửa hàng tìm thấy, hoặc `null` khi đang gõ / lỗi.
   final ValueChanged<ShopPreview?>? onChanged;
 
-  /// Khách đã tham gia mã này chưa (C-00). Rồi thì báo lỗi, không tra.
-  final bool Function(String code)? isJoined;
-
   /// Lỗi từ bên ngoài (vd. tham gia thất bại), hiện thay lỗi tra mã.
   final String? errorText;
+
+  /// `true`: được bỏ trống (A-05 Đăng ký).
+  final bool optional;
 
   @override
   ShopCodeLookupState createState() => ShopCodeLookupState();
@@ -49,6 +49,9 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
   String? _error;
   bool _looking = false;
   bool _qrTapped = false;
+
+  /// Khách chưa nhập mã.
+  bool get isEmpty => normalizeShopCode(_code.text).isEmpty;
 
   /// Cửa hàng ứng với mã đang nhập. Chưa tra xong thì tra ngay.
   Future<ShopPreview?> resolve() async {
@@ -80,10 +83,6 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
     _timer?.cancel();
     final code = normalizeShopCode(_code.text);
     if (code.isEmpty) return;
-    if (widget.isJoined?.call(code) ?? false) {
-      setState(() => _error = context.l10n.shopAlreadyJoined);
-      return;
-    }
     setState(() => _looking = true);
     try {
       final preview = await ref
@@ -113,16 +112,22 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
       children: [
         SoTextField(
           key: Key('${p}_code'),
-          label: context.l10n.valShopCodeField,
+          label: widget.optional
+              ? context.l10n.registerShopCodeOptional
+              : context.l10n.valShopCodeField,
           controller: _code,
-          hint: context.l10n.exampleHint('SHOPDEMO'),
+          hint: context.l10n.exampleHint('shopdemo'),
           mono: true,
           inputFormatters: shopCodeFormatters,
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           onSubmitted: (_) => _lookup(),
-          validator: (v) =>
-              Validators.required(v, field: context.l10n.valShopCodeField),
+          validator: widget.optional
+              ? null
+              : (v) => Validators.required(
+                  v,
+                  field: context.l10n.valShopCodeField,
+                ),
           errorText: widget.errorText ?? _error,
           errorKey: Key('${p}_error'),
           // Toast trong sheet bị lớp phủ che, nên báo ngay dưới ô.
@@ -164,7 +169,7 @@ class _PreviewCard extends StatelessWidget {
       decoration: SoShape.card(c),
       child: Row(
         children: [
-          SoShopLogo(name: preview.name),
+          SoShopLogo(name: preview.name, logoUrl: preview.logoUrl),
           const SizedBox(width: SoSpace.s12),
           Expanded(
             child: Column(

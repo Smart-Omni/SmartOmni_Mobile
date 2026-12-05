@@ -8,6 +8,7 @@ import '../../../core/auth/session.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/storage/last_shop_storage.dart';
 import '../../../core/storage/token_storage.dart';
 import '../data/auth_mock_repository.dart';
 import '../data/auth_remote_repository.dart';
@@ -82,6 +83,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   TokenStorage get _storage => ref.read(tokenStorageProvider);
+  LastShopStorage get _lastShop => ref.read(lastShopStorageProvider);
   AuthRepository get _repo => ref.read(authRepositoryProvider);
 
   /// Mở app: dựng lại phiên đã lưu. Luôn rời [AuthUnknown], kể cả khi đọc
@@ -134,12 +136,29 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// Đăng nhập. Ném [LoginFailure] (đã phân loại) để màn hình hiển thị lỗi.
+  ///
+  /// Khách: gửi kèm cửa hàng dùng gần nhất trên máy, chỉ khi [email] trùng
+  /// email đã lưu. Cửa hàng đó không còn (`STORE_NOT_FOUND`) hoặc bị khóa
+  /// (`TENANT_LOCKED`) thì xóa và đăng nhập lại không kèm cửa hàng.
   Future<void> login({required String email, required String password}) async {
-    final Session session;
+    final trimmed = email.trim();
+    final last = (await _readLastShop())?.subdomainFor(trimmed);
+    Session session;
     try {
-      session = await _repo.login(email: email.trim(), password: password);
+      session = await _repo.login(
+        email: trimmed,
+        password: password,
+        subdomain: last,
+      );
     } on ApiException catch (e) {
-      throw LoginFailure.fromApi(e);
+      final shopGone = e.code == 'STORE_NOT_FOUND' || e.code == 'TENANT_LOCKED';
+      if (last == null || !shopGone) throw LoginFailure.fromApi(e);
+      await _clearLastShop();
+      try {
+        session = await _repo.login(email: trimmed, password: password);
+      } on ApiException catch (e) {
+        throw LoginFailure.fromApi(e);
+      }
     }
 
     if (!session.role.isSupportedOnMobile) {
@@ -166,13 +185,59 @@ class AuthController extends Notifier<AuthState> {
     await signIn(session);
   }
 
-  /// Vào app bằng phiên đã có (vd. sau khi xác minh OTP đăng ký).
+  /// Vào app bằng phiên đã có (vd. sau khi xác minh OTP đăng ký). Phiên
+  /// khách có cửa hàng thì nhớ cửa hàng đó cho lần đăng nhập sau.
   Future<void> signIn(Session session) async {
     await _storage.writeTokens(
       access: session.accessToken,
       refresh: session.refreshToken,
     );
+    await _rememberShop(session);
     state = Authenticated(session);
+  }
+
+  /// Chỉ ghi khi phiên là khách và có cửa hàng (không ghi cho nhân viên).
+  Future<void> _rememberShop(Session session) async {
+    final email = session.email;
+    final subdomain = session.subdomain;
+    if (!session.role.isCustomer ||
+        session.tenantId == null ||
+        email == null ||
+        subdomain == null) {
+      return;
+    }
+    try {
+      await _lastShop.write(
+        LastShop(email: LastShop.normalizeEmail(email), subdomain: subdomain),
+      );
+    } catch (_) {
+      // Chỉ là gợi ý cho lần đăng nhập sau: lỗi ghi thì bỏ qua.
+    }
+  }
+
+  Future<LastShop?> _readLastShop() async {
+    try {
+      return await _lastShop.read();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _clearLastShop() async {
+    try {
+      await _lastShop.clear();
+    } catch (_) {}
+  }
+
+  /// Đổi sang cửa hàng [subdomain] (khách): BE cấp token mới mang tenant đó
+  /// (`POST /api/v1/auth/switch-shop`), tạo membership nếu chưa có. Lỗi thì
+  /// ném `ApiException` và giữ nguyên phiên (cửa hàng) cũ.
+  Future<void> switchShop(String subdomain) async {
+    final current = state is Authenticated
+        ? (state as Authenticated).session
+        : throw StateError('switchShop: not signed in');
+    final session = await _repo.switchShop(subdomain, current: current);
+    await signIn(session);
   }
 
   /// Đăng xuất, xóa cả access token và refresh token. [reason] hiện ở màn
@@ -180,6 +245,7 @@ class AuthController extends Notifier<AuthState> {
   Future<void> logout({String? reason}) async {
     await _repo.logout();
     await _storage.clear();
+    await _clearLastShop();
     state = Unauthenticated(reason: reason);
   }
 

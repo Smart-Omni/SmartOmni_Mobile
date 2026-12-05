@@ -2,6 +2,9 @@ import '../../../core/auth/jwt_decoder.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
+import '../../../l10n/l10n.dart';
+import '../../customer_shop/data/customer_shop_mock_repository.dart';
+import '../../customer_shop/domain/customer_shop.dart';
 import '../domain/auth_repository.dart';
 import 'mock_account_store.dart';
 
@@ -48,12 +51,14 @@ Session mockSession({
   required int? tenantId,
   required String email,
   required DateTime now,
+  String? subdomain,
 }) {
   final exp = now.add(const Duration(hours: 24));
   final token = JwtDecoder.buildUnsigned({
     'sub': '$userId',
     'role': role,
     'tenantId': ?tenantId,
+    'subdomain': ?subdomain,
     'email': email,
     'exp': exp.millisecondsSinceEpoch ~/ 1000,
   });
@@ -84,6 +89,7 @@ class AuthMockRepository implements AuthRepository {
   Future<Session> login({
     required String email,
     required String password,
+    String? subdomain,
   }) async {
     await MockDelay.short();
     final key = email.trim().toLowerCase();
@@ -135,12 +141,57 @@ class AuthMockRepository implements AuthRepository {
     _failedAttempts.remove(key);
     _lockedUntil.remove(key);
     final (userId, role, tenantId) = account;
+    // Giống BE: khách gửi kèm subdomain thì phiên gắn cửa hàng đó.
+    final customer = role == 'CUSTOMER';
+    final shop = customer && subdomain != null ? _shopOrThrow(subdomain) : null;
+    if (shop != null) _store.joinShop(key, shop.code);
+    final sessionTenant = shop?.tenantId ?? tenantId;
     return mockSession(
       userId: userId,
       role: role,
-      tenantId: tenantId,
+      tenantId: sessionTenant,
+      subdomain: customer
+          ? CustomerShopMockRepository.all
+                .where((s) => s.tenantId == sessionTenant)
+                .firstOrNull
+                ?.code
+          : null,
       email: email,
       now: _now(),
+    );
+  }
+
+  @override
+  Future<Session> switchShop(
+    String subdomain, {
+    required Session current,
+  }) async {
+    await MockDelay.short();
+    final shop = _shopOrThrow(subdomain);
+    final email = current.email ?? '';
+    // Giống BE: chưa là thành viên thì tạo membership.
+    _store.joinShop(email, shop.code);
+    return mockSession(
+      userId: current.userId,
+      role: 'CUSTOMER',
+      tenantId: shop.tenantId,
+      subdomain: shop.code,
+      email: email,
+      now: _now(),
+    );
+  }
+
+  /// Cửa hàng mock có mã [subdomain]; không có thì `STORE_NOT_FOUND`.
+  static ShopPreview _shopOrThrow(String subdomain) {
+    final code = normalizeShopCode(subdomain);
+    return CustomerShopMockRepository.all.firstWhere(
+      (s) => s.code == code,
+      orElse: () => throw ApiException(
+        type: ApiErrorType.notFound,
+        message: appL10n.registerErrShopNotFound,
+        statusCode: 404,
+        code: 'STORE_NOT_FOUND',
+      ),
     );
   }
 

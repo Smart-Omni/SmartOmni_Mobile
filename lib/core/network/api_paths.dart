@@ -13,6 +13,10 @@ abstract final class ApiPaths {
   static const resetPassword = '/api/v1/auth/reset-password';
   static const changePassword = '/api/v1/auth/change-password';
 
+  /// Khách chuyển / tham gia cửa hàng: `{ subdomain }` -> `AuthResponse` mang
+  /// tenant của cửa hàng đó. Cần token (không nằm trong [public]).
+  static const switchShop = '/api/v1/auth/switch-shop';
+
   /// Các endpoint không gắn token (khớp `permitAll` trong `SecurityConfig`
   /// của BE). `logout` vẫn gắn token: BE cần header để thu hồi phiên.
   static const public = [
@@ -23,8 +27,12 @@ abstract final class ApiPaths {
     resetPassword,
   ];
 
-  /// Tiền tố của API công khai (không gắn token): catalog storefront.
-  static const publicPrefixes = ['/api/v1/products/public/'];
+  /// Tiền tố của API công khai (không gắn token): catalog storefront, xem
+  /// trước cửa hàng theo mã.
+  static const publicPrefixes = [
+    '/api/v1/products/public/',
+    '/api/v1/tenants/public/',
+  ];
 
   /// Không gắn token, không refresh khi 401.
   static bool isPublic(String path) =>
@@ -33,6 +41,11 @@ abstract final class ApiPaths {
   // Tài khoản
   static const usersMe = '/api/v1/users/me';
   static const tenantsMe = '/api/v1/tenants/me';
+
+  /// Xem trước cửa hàng theo mã (C-00, công khai): `{ subdomain, storeName,
+  /// logoUrl, status, ... }`.
+  static String publicTenant(String subdomain) =>
+      '/api/v1/tenants/public/by-subdomain/${Uri.encodeComponent(subdomain)}';
 
   // Gói dịch vụ (T-40, tenant-service). BE lấy tenant từ JWT.
   static const _subscription = '/api/v1/tenants/subscription';
@@ -86,6 +99,9 @@ abstract final class ApiPaths {
   static const loyaltyMe = '/api/v1/loyalty/me';
   static const loyaltyClaims = '/api/v1/loyalty/claims';
   static const loyaltyMyClaims = '/api/v1/loyalty/me/claims';
+
+  /// C-00 cửa hàng khách đã tham gia (gọi được khi token chưa gắn cửa hàng).
+  static const loyaltyMyShops = '/api/v1/loyalty/me/shops';
 
   /// "Voucher đã nhận" ở C-20 (`LoyaltyRewardRequestDto`, mới trước cũ).
   static const loyaltyMyVouchers = '/api/v1/loyalty/me/vouchers';

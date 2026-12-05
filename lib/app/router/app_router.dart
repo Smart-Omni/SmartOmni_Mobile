@@ -43,11 +43,16 @@ final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Router của app. Tự chuyển trang khi trạng thái đăng nhập thay đổi.
 final routerProvider = Provider<GoRouter>((ref) {
-  // Cầu nối Riverpod -> go_router: mỗi khi AuthState đổi, router chạy lại redirect.
-  final authListenable = ValueNotifier<AuthState>(
-    ref.read(authControllerProvider),
-  );
-  ref.listen(authControllerProvider, (_, next) => authListenable.value = next);
+  // Cầu nối Riverpod -> go_router: router chạy lại redirect khi phần quyết
+  // định điều hướng (loại trạng thái + role) đổi. Đổi phiên cùng role (khách
+  // chuyển cửa hàng, gia hạn token) không chạy lại, để không dựng lại ngăn
+  // màn đang mở (vd. C-00 vừa pop về C-10).
+  var auth = ref.read(authControllerProvider);
+  final authListenable = ValueNotifier<Object?>(routeKeyOf(auth));
+  ref.listen(authControllerProvider, (_, next) {
+    auth = next;
+    authListenable.value = routeKeyOf(next);
+  });
   ref.onDispose(authListenable.dispose);
   final isDev = ref.read(appConfigProvider).flavor == Flavor.dev;
 
@@ -55,11 +60,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootKey,
     initialLocation: Routes.splash,
     refreshListenable: authListenable,
-    redirect: (context, state) => resolveRedirect(
-      authListenable.value,
-      state.matchedLocation,
-      allowDevRoutes: isDev,
-    ),
+    redirect: (context, state) =>
+        resolveRedirect(auth, state.matchedLocation, allowDevRoutes: isDev),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),

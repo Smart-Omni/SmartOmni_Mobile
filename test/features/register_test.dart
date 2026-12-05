@@ -31,7 +31,7 @@ Finder _field(String key) => find.descendant(
 
 Future<void> _fill(
   WidgetTester tester, {
-  String shop = 'SHOPDEMO',
+  String shop = 'shopdemo',
   String email = 'moi@khach.vn',
 }) async {
   await tester.enterText(_field('register_shop_code'), shop);
@@ -46,7 +46,7 @@ Future<void> _fill(
 /// Đăng ký Bếp Xinh với moi@khach.vn, dừng ở màn OTP.
 Future<void> _toOtp(WidgetTester tester) async {
   await _openRegister(tester);
-  await _fill(tester, shop: 'BEPXINH');
+  await _fill(tester, shop: 'bepxinh');
   await tapVisible(tester, find.byKey(const Key('register_terms')));
   await tapVisible(tester, find.byKey(const Key('register_submit')));
   expect(find.byType(RegisterOtpScreen), findsOneWidget);
@@ -75,7 +75,8 @@ void main() {
     await _openRegister(tester);
     await tapVisible(tester, find.byKey(const Key('register_submit')));
 
-    expect(find.text('Mã cửa hàng không được để trống'), findsOneWidget);
+    // Mã cửa hàng không bắt buộc.
+    expect(find.text('Mã cửa hàng không được để trống'), findsNothing);
     expect(find.text('Họ tên không được để trống'), findsOneWidget);
     expect(find.text('Email không được để trống'), findsOneWidget);
     expect(find.text('Số điện thoại không được để trống'), findsOneWidget);
@@ -109,7 +110,73 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('register_submit')));
 
     expect(find.byKey(const Key('register_email_error')), findsOneWidget);
-    expect(find.text('Email này đã có tài khoản.'), findsOneWidget);
+    expect(
+      find.text(
+        'Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài khoản dùng '
+        'được cho mọi cửa hàng.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(RegisterOtpScreen), findsNothing);
+  });
+
+  testWidgets('Không nhập mã cửa hàng: đăng ký được, OTP không có thẻ cửa '
+      'hàng, vào app chưa có cửa hàng thì mời thêm theo mã', (tester) async {
+    await _openRegister(tester);
+    await _fill(tester, shop: '');
+    await tapVisible(tester, find.byKey(const Key('register_terms')));
+    await tapVisible(tester, find.byKey(const Key('register_submit')));
+
+    expect(find.byType(RegisterOtpScreen), findsOneWidget);
+    expect(find.byKey(const Key('otp_shop')), findsNothing);
+
+    await _enterOtp(tester, MockAccounts.otp);
+    await tester.tap(find.byKey(const Key('otp_submit')));
+    await tester.pumpAndSettle();
+    expect(find.byType(StorefrontScreen), findsOneWidget);
+    expect(find.byKey(const Key('no_shop')), findsOneWidget);
+    expect(find.text('Bạn chưa tham gia cửa hàng nào'), findsOneWidget);
+  });
+
+  testWidgets('BE thật: không nhập mã thì không gửi subdomain', (tester) async {
+    final backend = FakeBackend((o) async {
+      final token = JwtDecoder.buildUnsigned({
+        'sub': '51',
+        'role': 'CUSTOMER',
+        'exp':
+            DateTime.now()
+                .add(const Duration(hours: 24))
+                .millisecondsSinceEpoch ~/
+            1000,
+      });
+      return (
+        201,
+        ok({
+          'access_token': token,
+          'refresh_token': 'r1',
+          'user_info': {'id': 51, 'email': 'moi@khach.vn', 'role': 'CUSTOMER'},
+        }),
+      );
+    });
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpSmartOmniApp(
+      tester,
+      overrides: [
+        registerUseRemoteProvider.overrideWithValue(true),
+        registrationRepositoryProvider.overrideWithValue(
+          RegistrationRemoteRepository(fakeDio(backend)),
+        ),
+      ],
+    );
+    await tapVisible(tester, find.byKey(const Key('login_register')));
+    await _fill(tester, shop: '');
+    await tapVisible(tester, find.byKey(const Key('register_terms')));
+    await tapVisible(tester, find.byKey(const Key('register_submit')));
+
+    final body = backend.requests.single.data as Map;
+    expect(body.containsKey('subdomain'), isFalse);
     expect(find.byType(RegisterOtpScreen), findsNothing);
   });
 
@@ -233,6 +300,9 @@ void main() {
       final token = JwtDecoder.buildUnsigned({
         'sub': '50',
         'role': 'CUSTOMER',
+        // BE gắn phiên vào cửa hàng của mã đã nhập.
+        'tenantId': 1,
+        'subdomain': 'cua-hang-that',
         'exp':
             DateTime.now()
                 .add(const Duration(hours: 24))
@@ -244,7 +314,13 @@ void main() {
         ok({
           'access_token': token,
           'refresh_token': 'r1',
-          'user_info': {'id': 50, 'email': 'moi@khach.vn', 'role': 'CUSTOMER'},
+          'user_info': {
+            'id': 50,
+            'email': 'moi@khach.vn',
+            'role': 'CUSTOMER',
+            'tenant_id': 1,
+            'subdomain': 'cua-hang-that',
+          },
         }),
       );
     });

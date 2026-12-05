@@ -8,6 +8,7 @@ import 'package:smartomni_mobile/app/app.dart';
 import 'package:smartomni_mobile/app/bootstrap.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
 import 'package:smartomni_mobile/app/locale/locale_controller.dart';
+import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_oauth.dart';
@@ -26,6 +27,7 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
   String? savedToken,
   List<Override> overrides = const [],
   LocaleStorage? localeStorage,
+  LastShopStorage? lastShopStorage,
 }) async {
   MockDelay.enabled = false;
   final storage = InMemoryTokenStorage(savedToken);
@@ -35,6 +37,9 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
       overrides: [
         appConfigProvider.overrideWithValue(testConfig),
         tokenStorageProvider.overrideWithValue(storage),
+        lastShopStorageProvider.overrideWithValue(
+          lastShopStorage ?? InMemoryLastShopStorage(),
+        ),
         localeStorageProvider.overrideWithValue(
           localeStorage ?? InMemoryLocaleStorage(),
         ),
