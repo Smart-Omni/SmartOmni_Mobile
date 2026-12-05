@@ -58,6 +58,15 @@ class Routes {
   static String customerProduct(int id) => '/c/product/$id';
   static const customerShops = '/c/shops';
   static const customerChat = '/c/chat';
+
+  /// C-12 mở từ C-11: hỏi về sản phẩm (và biến thể) đang xem.
+  static String customerChatAbout(int productId, {int? variantId}) => Uri(
+    path: customerChat,
+    queryParameters: {
+      'productId': '$productId',
+      'variantId': ?variantId?.toString(),
+    },
+  ).toString();
   static const customerClaimResult = '/c/claim-result';
 
   // Chỉ có ở bản dev (flavor dev)

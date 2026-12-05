@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../app/config/api_availability.dart';
+import '../../../app/config/app_config.dart';
 import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../customer_shop/domain/customer_shop.dart';
@@ -13,23 +19,59 @@ import '../../customer_shop/presentation/no_shop_state.dart';
 import '../../storefront/domain/storefront_repository.dart';
 import '../../storefront/presentation/storefront_screens.dart';
 import '../data/chatbot_mock_repository.dart';
+import '../data/chatbot_remote_repository.dart';
 import '../domain/chatbot.dart';
 import '../../../l10n/l10n.dart';
 
-/// Chỉ có Mock: backend chưa có API chatbot.
-final chatbotRepositoryProvider = Provider<ChatbotRepository>(
-  (ref) => ChatbotMockRepository(ref.watch(storefrontRepositoryProvider)),
+/// `false`: trợ lý mẫu, màn hiện `SoMockBanner`.
+final chatbotUseRemoteProvider = Provider<bool>(
+  (ref) => ref.watch(appConfigProvider).usesRemote(ApiFeature.chatbot),
 );
 
-/// Một dòng trong khung chat: câu hỏi của khách, hoặc câu trả lời của trợ lý
-/// (`null` khi đang chờ).
-typedef _Entry = ({String? question, ChatReply? reply});
+final chatbotRepositoryProvider = Provider<ChatbotRepository>(
+  (ref) => ref.watch(chatbotUseRemoteProvider)
+      ? ChatbotRemoteRepository(ref.watch(dioProvider))
+      : ChatbotMockRepository(ref.watch(storefrontRepositoryProvider)),
+);
+
+/// Một dòng trong khung chat.
+sealed class _Entry {
+  const _Entry();
+}
+
+/// Câu hỏi của khách.
+class _Question extends _Entry {
+  const _Question(this.text);
+  final String text;
+}
+
+/// Đang chờ trợ lý trả lời.
+class _Pending extends _Entry {
+  const _Pending();
+}
+
+/// Câu trả lời, kèm thẻ sản phẩm (đã tìm lúc nhận).
+class _Answer extends _Entry {
+  const _Answer(this.reply, this.products);
+  final ChatReply reply;
+  final List<StorefrontProduct> products;
+}
+
+/// Hỏi lỗi (429, mạng…): hiện lỗi + "Thử lại" câu [question].
+class _Failed extends _Entry {
+  const _Failed(this.question, this.error);
+  final String question;
+  final Object error;
+}
 
 /// C-12 Trợ lý cửa hàng (DESIGN.md mục 8b): tư vấn sản phẩm của cửa hàng
-/// đang xem, không đặt hàng. Không có câu hỏi gợi ý. Lịch sử chỉ giữ trong
-/// lúc mở màn.
+/// đang xem, không đặt hàng. Mở từ C-11 thì hỏi kèm [productId] /
+/// [variantId]. Lịch sử chỉ giữ trong lúc mở màn (không lưu máy).
 class ChatbotScreen extends ConsumerStatefulWidget {
-  const ChatbotScreen({super.key});
+  const ChatbotScreen({super.key, this.productId, this.variantId});
+
+  final int? productId;
+  final int? variantId;
 
   @override
   ConsumerState<ChatbotScreen> createState() => _ChatbotScreenState();
@@ -40,10 +82,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
   final _input = TextEditingController();
   final List<_Entry> _entries = [];
 
-  bool get _waiting =>
-      _entries.isNotEmpty &&
-      _entries.last.question == null &&
-      _entries.last.reply == null;
+  bool get _waiting => _entries.isNotEmpty && _entries.last is _Pending;
 
   @override
   void dispose() {
@@ -60,34 +99,78 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
     });
   }
 
-  Future<void> _ask(CustomerShop shop) async {
+  void _send(CustomerShop shop) {
     final text = _input.text.trim();
     if (text.isEmpty || _waiting) return;
+    if (text.length > chatMessageMax) {
+      showSoToast(context, context.l10n.chatTooLong(chatMessageMax));
+      return;
+    }
     setState(() {
-      _entries
-        ..add((question: text, reply: null))
-        ..add((question: null, reply: null));
+      _entries.add(_Question(text));
       _input.clear();
     });
+    unawaited(_ask(shop, text));
+  }
+
+  /// Gửi [question]; lỗi thì thay dòng chờ bằng [_Failed] để thử lại.
+  Future<void> _ask(CustomerShop shop, String question) async {
+    setState(() => _entries.add(const _Pending()));
     _scrollToEnd();
-    ChatReply reply;
+    _Entry result;
     try {
       final subdomain =
           await ref.read(storefrontSubdomainProvider.future) ??
           shop.code.toLowerCase();
-      reply = await ref.read(chatbotRepositoryProvider).ask(subdomain, text);
-    } catch (_) {
-      reply = ChatReply(text: appL10n.chatBusy, fallback: true);
+      final reply = await ref
+          .read(chatbotRepositoryProvider)
+          .ask(
+            subdomain,
+            question,
+            productId: widget.productId,
+            variantId: widget.variantId,
+          );
+      result = _Answer(reply, _productsFor(reply));
+    } catch (e) {
+      result = _Failed(question, e);
     }
     if (!mounted) return;
-    setState(() => _entries.last = (question: null, reply: reply));
+    setState(() => _entries.last = result);
     _scrollToEnd();
+  }
+
+  void _retry(CustomerShop shop, int index) {
+    if (_waiting) return;
+    final failed = _entries[index];
+    if (failed is! _Failed) return;
+    setState(() => _entries.removeAt(index));
+    unawaited(_ask(shop, failed.question));
+  }
+
+  /// Thẻ sản phẩm cho câu trả lời: gợi ý của trợ lý mẫu; BE thật thì tìm
+  /// sản phẩm trùng [ChatReply.productName] (sản phẩm đang hỏi ở C-11, hoặc
+  /// trong các trang C-10 đã tải).
+  List<StorefrontProduct> _productsFor(ChatReply reply) {
+    if (reply.products.isNotEmpty) return reply.products;
+    final name = reply.productName;
+    if (name == null) return const [];
+    final loaded = [
+      if (widget.productId case final id?)
+        ?ref.read(storefrontProductProvider(id)).value,
+      for (var i = 0; i < ref.read(storefrontPageCountProvider); i++)
+        ...?ref.read(storefrontPageProvider(i)).value?.items,
+    ];
+    return [?productNamed(loaded, name)];
   }
 
   @override
   Widget build(BuildContext context) {
     final shopAsync = ref.watch(currentShopProvider);
     final shop = shopAsync.value;
+    final mock = !ref.watch(chatbotUseRemoteProvider);
+    final about = widget.productId == null
+        ? null
+        : ref.watch(storefrontProductProvider(widget.productId!)).value;
 
     return SoScaffold(
       controller: _scroll,
@@ -109,7 +192,7 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
               controller: _input,
               sending: _waiting,
               hint: context.l10n.chatInputProduct,
-              onSend: () => _ask(shop),
+              onSend: () => _send(shop),
             ),
       slivers: [
         SliverPadding(
@@ -120,25 +203,41 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
             ),
             AsyncData(value: final shop?) => SliverList.list(
               children: [
-                SoMockBanner(message: context.l10n.chatMockNote),
-                const SizedBox(height: SoSpace.s16),
+                if (mock) ...[
+                  SoMockBanner(message: context.l10n.chatMockNote),
+                  const SizedBox(height: SoSpace.s16),
+                ],
                 SoChatBubble(
                   key: const Key('chat_greeting'),
                   mine: false,
-                  child: Text(context.l10n.chatGreeting(shop.name)),
+                  child: Text(
+                    about == null
+                        ? context.l10n.chatGreeting(shop.name)
+                        : context.l10n.chatGreetingProduct(about.name),
+                  ),
                 ),
                 for (final (i, e) in _entries.indexed) ...[
                   const SizedBox(height: SoSpace.s12),
-                  if (e.question case final q?)
-                    SoChatBubble(
+                  switch (e) {
+                    _Question(:final text) => SoChatBubble(
                       key: Key('chat_question_$i'),
                       mine: true,
-                      child: Text(q),
-                    )
-                  else if (e.reply case final r?)
-                    _ReplyBubble(key: Key('chat_reply_$i'), reply: r)
-                  else
-                    const _Typing(),
+                      child: Text(text),
+                    ),
+                    _Answer(:final reply, :final products) => _ReplyBubble(
+                      key: Key('chat_reply_$i'),
+                      index: i,
+                      reply: reply,
+                      products: products,
+                    ),
+                    _Failed(:final error) => _FailedBubble(
+                      key: Key('chat_failed_$i'),
+                      index: i,
+                      error: error,
+                      onRetry: _waiting ? null : () => _retry(shop, i),
+                    ),
+                    _Pending() => const _Typing(),
+                  },
                 ],
               ],
             ),
@@ -162,24 +261,75 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
   }
 }
 
-/// Câu trả lời của trợ lý + thẻ sản phẩm gợi ý. Dự phòng: nền warningTint.
+/// Câu trả lời của trợ lý + thẻ sản phẩm. Ngoài phạm vi cửa hàng: thêm chú
+/// thích nhỏ dưới bong bóng.
 class _ReplyBubble extends StatelessWidget {
-  const _ReplyBubble({super.key, required this.reply});
+  const _ReplyBubble({
+    super.key,
+    required this.index,
+    required this.reply,
+    required this.products,
+  });
 
+  final int index;
   final ChatReply reply;
+  final List<StorefrontProduct> products;
 
   @override
   Widget build(BuildContext context) {
     return SoChatBubble(
       mine: false,
-      tone: reply.fallback ? SoChatTone.fallback : SoChatTone.normal,
       below: [
-        for (final p in reply.products) ...[
+        if (!reply.inScope)
+          Text(
+            context.l10n.chatOutOfScope,
+            key: Key('chat_out_of_scope_$index'),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.soColors.ink2,
+            ),
+          ),
+        for (final p in products) ...[
           const SizedBox(height: SoSpace.s4),
           _ProductSuggestion(product: p),
         ],
       ],
       child: Text(reply.text),
+    );
+  }
+}
+
+/// Hỏi lỗi: bong bóng nền warningTint + nút "Thử lại".
+class _FailedBubble extends StatelessWidget {
+  const _FailedBubble({
+    super.key,
+    required this.index,
+    required this.error,
+    required this.onRetry,
+  });
+
+  final int index;
+  final Object error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return SoChatBubble(
+      mine: false,
+      tone: SoChatTone.fallback,
+      below: [
+        SoButton.secondary(
+          key: Key('chat_retry_$index'),
+          label: context.l10n.retry,
+          icon: LucideIcons.rotateCcw,
+          size: SoButtonSize.small,
+          onPressed: onRetry,
+        ),
+      ],
+      child: Text(switch (error) {
+        ChatRateLimited() => context.l10n.chatRateLimited,
+        final ApiException e => e.message,
+        _ => context.l10n.chatBusy,
+      }),
     );
   }
 }
@@ -259,7 +409,7 @@ class _ProductSuggestion extends StatelessWidget {
   }
 }
 
-/// Trợ lý đang trả lời: 3 chấm tĩnh trong bong bóng trắng.
+/// Trợ lý đang trả lời: 3 chấm tĩnh + "Đang trả lời…" trong bong bóng trắng.
 class _Typing extends StatelessWidget {
   const _Typing();
 
@@ -269,23 +419,24 @@ class _Typing extends StatelessWidget {
     return SoChatBubble(
       key: const Key('chat_typing'),
       mine: false,
-      child: Semantics(
-        label: context.l10n.chatTyping,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < 3; i++) ...[
-              if (i > 0) const SizedBox(width: SoSpace.s4),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.muted,
-                  shape: BoxShape.circle,
-                ),
-                child: const SizedBox.square(dimension: 6),
-              ),
-            ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: SoSpace.s4),
+            DecoratedBox(
+              decoration: BoxDecoration(color: c.muted, shape: BoxShape.circle),
+              child: const SizedBox.square(dimension: 6),
+            ),
           ],
-        ),
+          const SizedBox(width: SoSpace.s8),
+          Flexible(
+            child: Text(
+              context.l10n.chatTypingShort,
+              style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
+            ),
+          ),
+        ],
       ),
     );
   }

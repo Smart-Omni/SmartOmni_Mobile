@@ -194,7 +194,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.customerChat,
-        builder: (_, _) => const ChatbotScreen(),
+        builder: (_, state) => ChatbotScreen(
+          productId: int.tryParse(state.uri.queryParameters['productId'] ?? ''),
+          variantId: int.tryParse(state.uri.queryParameters['variantId'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/c/product/:id',

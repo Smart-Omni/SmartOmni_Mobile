@@ -39,6 +39,9 @@ enum ApiFeature {
 
   /// T-50 yêu cầu hỗ trợ (`/support-tickets`): xem, lọc, tạo.
   support,
+
+  /// C-12 chatbot cửa hàng (ai-service `/ai/public/storefront/{sub}/chat`).
+  chatbot,
 }
 
 /// Chức năng đã nối được với BE `develop` @ `f9495df` (docs/API_CONTRACT.md
@@ -61,6 +64,7 @@ const connectedFeatures = {
   ApiFeature.subscription,
   ApiFeature.customerShops,
   ApiFeature.support,
+  ApiFeature.chatbot,
 };
 
 extension ApiAvailability on AppConfig {

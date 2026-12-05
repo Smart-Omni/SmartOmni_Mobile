@@ -1138,7 +1138,6 @@
   },
   "chatSubtitle": "Tư vấn sản phẩm · không đặt hàng",
   "chatInputProduct": "Hỏi về sản phẩm",
-  "chatMockNote": "Trợ lý trả lời bằng dữ liệu mẫu, chưa nối AI.",
   "chatGreeting": "Chào bạn, mình là trợ lý của {name}. Bạn cần tìm sản phẩm gì?",
   "@chatGreeting": {
     "placeholders": {
@@ -1146,15 +1145,8 @@
     }
   },
   "chatShopLoadFailed": "Không tải được cửa hàng",
-  "chatTyping": "Trợ lý đang trả lời",
   "chatCantOrder": "Mình không đặt hàng được. Bạn chọn sản phẩm rồi mua trên Shopee hoặc TikTok Shop nhé.",
   "chatFallback": "Mình chưa trả lời được câu này. Bạn xem thêm ở trang Sản phẩm hoặc nhắn shop trên sàn nhé.",
-  "chatFound": "Mình tìm được {length} sản phẩm phù hợp:",
-  "@chatFound": {
-    "placeholders": {
-      "length": {}
-    }
-  },
   "inboxAttachTitle": "Gắn đơn vào hội thoại",
   "inboxAttach": "Gắn đơn",
   "inboxAttachFailed": "Chưa gắn được đơn",
@@ -1519,5 +1511,34 @@
   "ticketPriorityMedium": "Trung bình",
   "ticketPriorityHigh": "Cao",
   "ticketPriorityCritical": "Khẩn cấp",
-  "yes": "Có"
+  "yes": "Có",
+  "chatMockNote": "Trợ lý trả lời bằng dữ liệu mẫu, chưa nối AI.",
+  "chatFound": "Mình tìm được {length} sản phẩm phù hợp:",
+  "@chatFound": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "chatTypingShort": "Đang trả lời…",
+  "chatOutOfScope": "Trợ lý chỉ trả lời về cửa hàng này",
+  "chatRateLimited": "Bạn hỏi hơi nhanh, thử lại sau ít phút",
+  "chatTooLong": "Câu hỏi tối đa {max} ký tự",
+  "@chatTooLong": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "chatGreetingProduct": "Bạn muốn hỏi gì về {name}?",
+  "@chatGreetingProduct": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "chatAboutProduct": "{name} đang có ở cửa hàng. Bạn xem giá từng sàn ở trang sản phẩm nhé.",
+  "@chatAboutProduct": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askAiAboutProduct": "Hỏi AI về sản phẩm"
 }
