@@ -89,6 +89,7 @@ class AuthMockRepository implements AuthRepository {
   Future<Session> login({
     required String email,
     required String password,
+    String? subdomain,
   }) async {
     await MockDelay.short();
     final key = email.trim().toLowerCase();
@@ -140,10 +141,21 @@ class AuthMockRepository implements AuthRepository {
     _failedAttempts.remove(key);
     _lockedUntil.remove(key);
     final (userId, role, tenantId) = account;
+    // Giống BE: khách gửi kèm subdomain thì phiên gắn cửa hàng đó.
+    final customer = role == 'CUSTOMER';
+    final shop = customer && subdomain != null ? _shopOrThrow(subdomain) : null;
+    if (shop != null) _store.joinShop(key, shop.code);
+    final sessionTenant = shop?.tenantId ?? tenantId;
     return mockSession(
       userId: userId,
       role: role,
-      tenantId: tenantId,
+      tenantId: sessionTenant,
+      subdomain: customer
+          ? CustomerShopMockRepository.all
+                .where((s) => s.tenantId == sessionTenant)
+                .firstOrNull
+                ?.code
+          : null,
       email: email,
       now: _now(),
     );
@@ -155,28 +167,31 @@ class AuthMockRepository implements AuthRepository {
     required Session current,
   }) async {
     await MockDelay.short();
-    final code = normalizeShopCode(subdomain);
-    final shop = CustomerShopMockRepository.all
-        .where((s) => s.code == code)
-        .firstOrNull;
-    if (shop == null) {
-      throw ApiException(
-        type: ApiErrorType.notFound,
-        message: appL10n.registerErrShopNotFound,
-        statusCode: 404,
-        code: 'STORE_NOT_FOUND',
-      );
-    }
+    final shop = _shopOrThrow(subdomain);
     final email = current.email ?? '';
     // Giống BE: chưa là thành viên thì tạo membership.
-    _store.joinShop(email, code);
+    _store.joinShop(email, shop.code);
     return mockSession(
       userId: current.userId,
       role: 'CUSTOMER',
       tenantId: shop.tenantId,
-      subdomain: code,
+      subdomain: shop.code,
       email: email,
       now: _now(),
+    );
+  }
+
+  /// Cửa hàng mock có mã [subdomain]; không có thì `STORE_NOT_FOUND`.
+  static ShopPreview _shopOrThrow(String subdomain) {
+    final code = normalizeShopCode(subdomain);
+    return CustomerShopMockRepository.all.firstWhere(
+      (s) => s.code == code,
+      orElse: () => throw ApiException(
+        type: ApiErrorType.notFound,
+        message: appL10n.registerErrShopNotFound,
+        statusCode: 404,
+        code: 'STORE_NOT_FOUND',
+      ),
     );
   }
 

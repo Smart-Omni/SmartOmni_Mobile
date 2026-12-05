@@ -38,11 +38,12 @@ class AuthRemoteRepository implements AuthRepository {
   Future<Session> login({
     required String email,
     required String password,
+    String? subdomain,
   }) async {
     try {
       final res = await _dio.post<Object?>(
         ApiPaths.login,
-        data: {'email': email, 'password': password},
+        data: {'email': email, 'password': password, 'subdomain': ?subdomain},
       );
       return unwrapResponse<Session>(
         res.data,

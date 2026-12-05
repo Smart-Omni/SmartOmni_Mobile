@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
+import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/core/utils/mock_delay.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
@@ -35,6 +36,7 @@ Future<ProviderContainer> _signedIn({
     overrides: [
       appConfigProvider.overrideWithValue(testConfig),
       tokenStorageProvider.overrideWithValue(InMemoryTokenStorage(token)),
+      lastShopStorageProvider.overrideWithValue(InMemoryLastShopStorage()),
       ...overrides,
     ],
   );

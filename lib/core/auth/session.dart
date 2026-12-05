@@ -22,11 +22,12 @@ class Session {
   final int userId;
   final UserRole role;
 
-  /// `null` với Super Admin và khách (không gắn tenant).
+  /// Tenant của cửa hàng đang dùng; `null` khi khách chưa chọn cửa hàng
+  /// (và với Super Admin). Khách đổi cửa hàng = đổi token (switch-shop).
   final int? tenantId;
 
-  /// Subdomain cửa hàng của tài khoản (claim `subdomain` của JWT,
-  /// `user_info.subdomain`). Khách dùng để xem C-10 của cửa hàng mình.
+  /// Subdomain cửa hàng của phiên (claim `subdomain` của JWT,
+  /// `user_info.subdomain`). Khách dùng để xem C-10 của cửa hàng đang dùng.
   final String? subdomain;
   final String? email;
   final String? fullName;

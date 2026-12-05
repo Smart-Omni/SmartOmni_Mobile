@@ -233,6 +233,9 @@ void main() {
       final token = JwtDecoder.buildUnsigned({
         'sub': '50',
         'role': 'CUSTOMER',
+        // BE gắn phiên vào cửa hàng của mã đã nhập.
+        'tenantId': 1,
+        'subdomain': 'cua-hang-that',
         'exp':
             DateTime.now()
                 .add(const Duration(hours: 24))
@@ -244,7 +247,13 @@ void main() {
         ok({
           'access_token': token,
           'refresh_token': 'r1',
-          'user_info': {'id': 50, 'email': 'moi@khach.vn', 'role': 'CUSTOMER'},
+          'user_info': {
+            'id': 50,
+            'email': 'moi@khach.vn',
+            'role': 'CUSTOMER',
+            'tenant_id': 1,
+            'subdomain': 'cua-hang-that',
+          },
         }),
       );
     });
