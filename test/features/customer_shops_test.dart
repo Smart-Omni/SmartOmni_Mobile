@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
+import 'package:smartomni_mobile/features/customer_shop/domain/customer_shop.dart';
+import 'package:smartomni_mobile/features/customer_shop/presentation/customer_shop_providers.dart';
 import 'package:smartomni_mobile/features/customer_shop/presentation/customer_shops_screen.dart';
 
 import '../helpers/test_app.dart';
 
-Future<void> _openShops(WidgetTester tester) async {
-  await loginAs(tester, 'customer@demo.vn', tallView: true);
+Future<void> _openShops(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
+  await loginAs(
+    tester,
+    'customer@demo.vn',
+    tallView: true,
+    overrides: overrides,
+  );
   await tester.tap(find.byKey(const Key('shop_switcher')));
   await tester.pumpAndSettle();
   expect(find.byType(CustomerShopsScreen), findsOneWidget);
@@ -133,5 +144,94 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_switcherName(tester), 'Shop Demo');
+  });
+
+  testWidgets('Cửa hàng tạm khóa: nhãn "Đang tạm khóa", chạm thì báo lỗi, '
+      'không chuyển; chưa có hạng thì ghi "Chưa có hạng"', (tester) async {
+    await _openShops(
+      tester,
+      overrides: [
+        myShopsProvider.overrideWith(
+          (ref) async => const [
+            CustomerShop(
+              tenantId: 1,
+              code: 'shopdemo',
+              name: 'Shop Demo',
+              points: 620,
+              tierName: 'Gold',
+            ),
+            CustomerShop(
+              tenantId: 9,
+              code: 'tiemcu',
+              name: 'Tiệm Cũ',
+              points: 0,
+              locked: true,
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(find.text('Chưa có hạng'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shop_9')),
+        matching: find.byKey(const Key('shop_locked')),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('shop_9')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomerShopsScreen), findsOneWidget);
+    expect(
+      find.text('Cửa hàng này đang tạm khóa, chưa chuyển sang được.'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shop_1')),
+        matching: find.byKey(const Key('shop_current')),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Chuyển cửa hàng lỗi: báo lỗi, giữ cửa hàng cũ', (tester) async {
+    await _openShops(
+      tester,
+      overrides: [
+        myShopsProvider.overrideWith(
+          (ref) async => const [
+            CustomerShop(
+              tenantId: 1,
+              code: 'shopdemo',
+              name: 'Shop Demo',
+              points: 620,
+              tierName: 'Gold',
+            ),
+            // Mã không có trên hệ thống mock: switch-shop trả STORE_NOT_FOUND.
+            CustomerShop(
+              tenantId: 8,
+              code: 'dongcua',
+              name: 'Đóng Cửa',
+              points: 10,
+              tierName: 'Standard',
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('shop_8')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Không tìm thấy cửa hàng với mã này.'), findsOneWidget);
+    expect(find.byType(CustomerShopsScreen), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shop_1')),
+        matching: find.byKey(const Key('shop_current')),
+      ),
+      findsOneWidget,
+    );
   });
 }

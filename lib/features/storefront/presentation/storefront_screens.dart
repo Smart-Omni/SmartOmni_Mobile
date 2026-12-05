@@ -33,19 +33,20 @@ final storefrontRepositoryProvider = Provider<StorefrontRepository>(
       : StorefrontMockRepository(),
 );
 
-/// Subdomain cửa hàng khách đang xem; `null` = chưa có cửa hàng.
+/// Subdomain cửa hàng khách đang xem; `null` = phiên chưa gắn cửa hàng.
 ///
-/// BE thật: cửa hàng trong JWT của khách (`subdomain`), giống loyalty (L6:
-/// đổi cửa hàng ở C-00, còn mock, không đổi dữ liệu). Mock: mã cửa hàng đang
-/// chọn ở C-00.
+/// Lấy từ phiên (`subdomain` trong JWT, đổi khi chuyển cửa hàng ở C-00).
+/// Phiên mock lúc đăng nhập không có `subdomain`: dùng mã cửa hàng đang xem.
 final storefrontSubdomainProvider = FutureProvider.autoDispose<String?>((
   ref,
 ) async {
-  if (ref.watch(storefrontUseRemoteProvider)) {
-    return ref.watch(currentSessionProvider)?.subdomain;
-  }
+  final (tenantId, subdomain) = ref.watch(
+    currentSessionProvider.select((s) => (s?.tenantId, s?.subdomain)),
+  );
+  if (tenantId == null) return null;
+  if (subdomain != null) return subdomain;
   final shop = await ref.watch(currentShopProvider.future);
-  return shop?.code.toLowerCase();
+  return shop?.code;
 });
 
 /// Trang [page] (từ 0) của C-10.

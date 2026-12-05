@@ -1,11 +1,9 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/auth/session.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../l10n/l10n.dart';
-import '../../auth/data/auth_remote_repository.dart';
 import '../domain/customer_shop.dart';
 
 /// Cửa hàng của khách qua BE thật (tài khoản khách dùng chung mọi cửa hàng):
@@ -13,7 +11,8 @@ import '../domain/customer_shop.dart';
 ///   `[{ tenantId, subdomain, name, logoUrl, tier, points, locked, joinedAt }]`.
 /// - `GET /api/v1/tenants/public/by-subdomain/{subdomain}` (công khai):
 ///   `{ subdomain, storeName, logoUrl, status, ... }`.
-/// - `POST /api/v1/auth/switch-shop { subdomain }` -> `AuthResponse`.
+///
+/// Tham gia / chuyển cửa hàng: `AuthRepository.switchShop`.
 class CustomerShopRemoteRepository implements CustomerShopRepository {
   CustomerShopRemoteRepository(this._dio);
 
@@ -86,37 +85,11 @@ class CustomerShopRemoteRepository implements CustomerShopRepository {
     }
   }
 
-  @override
-  Future<Session> switchShop(String code, {required Session current}) async {
-    try {
-      final res = await _dio.post<Object?>(
-        ApiPaths.switchShop,
-        data: {'subdomain': normalizeShopCode(code)},
-      );
-      return unwrapResponse<Session>(
-        res.data,
-        (data) => sessionFromAuthResponse(data! as JsonMap),
-      );
-    } on DioException catch (e) {
-      final error = ApiException.fromDio(e);
-      throw switch (error.code) {
-        'STORE_NOT_FOUND' => _notFound(error),
-        'TENANT_LOCKED' => ApiException(
-          type: ApiErrorType.forbidden,
-          message: appL10n.shopLockedError,
-          statusCode: error.statusCode,
-          code: error.code,
-        ),
-        _ => error,
-      };
-    }
-  }
-
   static ApiException _notFound(ApiException error) => ApiException(
     type: ApiErrorType.notFound,
     message: appL10n.registerErrShopNotFound,
     statusCode: error.statusCode,
-    code: error.code ?? 'STORE_NOT_FOUND',
+    code: error.code,
   );
 
   static ApiException _unavailable() => ApiException(

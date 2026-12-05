@@ -2,6 +2,9 @@ import '../../../core/auth/jwt_decoder.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
+import '../../../l10n/l10n.dart';
+import '../../customer_shop/data/customer_shop_mock_repository.dart';
+import '../../customer_shop/domain/customer_shop.dart';
 import '../domain/auth_repository.dart';
 import 'mock_account_store.dart';
 
@@ -141,6 +144,37 @@ class AuthMockRepository implements AuthRepository {
       userId: userId,
       role: role,
       tenantId: tenantId,
+      email: email,
+      now: _now(),
+    );
+  }
+
+  @override
+  Future<Session> switchShop(
+    String subdomain, {
+    required Session current,
+  }) async {
+    await MockDelay.short();
+    final code = normalizeShopCode(subdomain);
+    final shop = CustomerShopMockRepository.all
+        .where((s) => s.code == code)
+        .firstOrNull;
+    if (shop == null) {
+      throw ApiException(
+        type: ApiErrorType.notFound,
+        message: appL10n.registerErrShopNotFound,
+        statusCode: 404,
+        code: 'STORE_NOT_FOUND',
+      );
+    }
+    final email = current.email ?? '';
+    // Giống BE: chưa là thành viên thì tạo membership.
+    _store.joinShop(email, code);
+    return mockSession(
+      userId: current.userId,
+      role: 'CUSTOMER',
+      tenantId: shop.tenantId,
+      subdomain: code,
       email: email,
       now: _now(),
     );

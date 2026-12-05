@@ -9,6 +9,13 @@ abstract class AuthRepository {
   /// POST /api/v1/auth/login
   Future<Session> login({required String email, required String password});
 
+  /// POST /api/v1/auth/switch-shop `{ subdomain }` (chỉ khách): tham gia
+  /// hoặc chuyển sang cửa hàng [subdomain], trả phiên mới mang tenant của
+  /// cửa hàng đó (BE tạo membership nếu chưa có). [current]: phiên đang dùng
+  /// (mock cần để dựng phiên mới). Lỗi: `STORE_NOT_FOUND` (404),
+  /// `TENANT_LOCKED` (403).
+  Future<Session> switchShop(String subdomain, {required Session current});
+
   /// POST /api/v1/auth/logout. BE đọc access token ở header `Authorization`
   /// (đưa vào blacklist) và từ đó xóa refresh token của user. [accessToken]:
   /// gửi token này thay cho token đang lưu (vd. phiên vừa nhận nhưng chưa lưu).

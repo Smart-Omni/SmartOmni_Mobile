@@ -29,6 +29,9 @@ class MockAccountStore {
   final _pending = <String, MockCustomerAccount>{};
   final _attemptsLeft = <String, int>{};
 
+  /// Cửa hàng khách tham gia thêm qua switch-shop (email -> mã cửa hàng).
+  final _joinedShops = <String, List<String>>{};
+
   /// Mật khẩu đã đổi (Đổi mật khẩu ở C-40), áp cho cả tài khoản demo.
   final _changedPasswords = <String, String>{};
 
@@ -73,4 +76,15 @@ class MockAccountStore {
 
   void changePassword(String email, String password) =>
       _changedPasswords[_key(email)] = password;
+
+  /// Cửa hàng [email] đã tham gia thêm (ngoài cửa hàng có sẵn).
+  List<String> joinedShops(String? email) => email == null
+      ? const []
+      : List.unmodifiable(_joinedShops[_key(email)] ?? const []);
+
+  /// Ghi membership khi khách chuyển sang cửa hàng [code] (giống BE upsert).
+  void joinShop(String email, String code) {
+    final codes = _joinedShops.putIfAbsent(_key(email), () => []);
+    if (!codes.contains(code)) codes.add(code);
+  }
 }

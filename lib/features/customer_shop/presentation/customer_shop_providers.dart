@@ -27,6 +27,8 @@ final customerShopRepositoryProvider = Provider<CustomerShopRepository>((ref) {
   final registered = ref.read(mockAccountStoreProvider).find(email);
   return CustomerShopMockRepository(
     joinedCodes: registered == null ? null : [registered.shopCode],
+    store: ref.read(mockAccountStoreProvider),
+    email: email,
   );
 });
 
@@ -37,28 +39,15 @@ final myShopsProvider = FutureProvider<List<CustomerShop>>((ref) {
   return ref.watch(customerShopRepositoryProvider).listMyShops();
 });
 
-/// Cửa hàng khách chọn ở C-00; `null` = chưa chọn (dùng cửa hàng đầu tiên).
-class SelectedShopNotifier extends Notifier<int?> {
-  @override
-  int? build() {
-    // Phiên đăng nhập mới thì bỏ lựa chọn cũ.
-    ref.watch(currentSessionProvider);
-    return null;
-  }
-
-  void select(int tenantId) => state = tenantId;
-}
-
-final selectedShopIdProvider = NotifierProvider<SelectedShopNotifier, int?>(
-  SelectedShopNotifier.new,
-);
-
-/// Cửa hàng đang xem: cửa hàng đã chọn, hoặc cửa hàng đầu tiên trong danh
-/// sách. `null` khi khách chưa tham gia cửa hàng nào. Sản phẩm, điểm,
-/// voucher, claim đều đọc theo cửa hàng này.
+/// Cửa hàng đang xem = cửa hàng của phiên (`session.tenantId`): BE đọc tenant
+/// từ JWT, nên đổi cửa hàng là đổi token (`AuthController.switchShop`), không
+/// phải đổi state cục bộ. `null` khi phiên chưa gắn cửa hàng (khách mới, máy
+/// mới) hoặc cửa hàng không còn trong danh sách: lúc đó các màn hiện
+/// `NoShopState` và KHÔNG gọi API loyalty (BE trả 403 khi thiếu tenant).
+/// Sản phẩm, điểm, voucher, claim đều đọc theo cửa hàng này.
 final currentShopProvider = FutureProvider<CustomerShop?>((ref) async {
+  final tenantId = ref.watch(currentSessionProvider.select((s) => s?.tenantId));
+  if (tenantId == null) return null;
   final shops = await ref.watch(myShopsProvider.future);
-  final selected = ref.watch(selectedShopIdProvider);
-  return shops.where((s) => s.tenantId == selected).firstOrNull ??
-      shops.firstOrNull;
+  return shops.where((s) => s.tenantId == tenantId).firstOrNull;
 });

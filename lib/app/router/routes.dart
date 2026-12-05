@@ -68,6 +68,15 @@ class Routes {
       role.isCustomer ? customerShop : merchantDashboard;
 }
 
+/// Phần của [auth] mà [resolveRedirect] dựa vào: loại trạng thái + role.
+/// Hai trạng thái cùng khóa thì điều hướng như nhau (router không cần chạy
+/// lại redirect).
+Object? routeKeyOf(AuthState auth) => switch (auth) {
+  AuthUnknown() => #unknown,
+  Unauthenticated() => #signedOut,
+  Authenticated(:final session) => session.role,
+};
+
 /// Quyết định chuyển hướng dựa trên trạng thái đăng nhập + role.
 ///
 /// Trả về `null` nếu được phép ở lại [location]. Tách thành hàm thuần (pure

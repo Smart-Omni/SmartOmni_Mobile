@@ -175,6 +175,17 @@ class AuthController extends Notifier<AuthState> {
     state = Authenticated(session);
   }
 
+  /// Đổi sang cửa hàng [subdomain] (khách): BE cấp token mới mang tenant đó
+  /// (`POST /api/v1/auth/switch-shop`), tạo membership nếu chưa có. Lỗi thì
+  /// ném `ApiException` và giữ nguyên phiên (cửa hàng) cũ.
+  Future<void> switchShop(String subdomain) async {
+    final current = state is Authenticated
+        ? (state as Authenticated).session
+        : throw StateError('switchShop: not signed in');
+    final session = await _repo.switchShop(subdomain, current: current);
+    await signIn(session);
+  }
+
   /// Đăng xuất, xóa cả access token và refresh token. [reason] hiện ở màn
   /// đăng nhập (vd. sau khi đổi mật khẩu).
   Future<void> logout({String? reason}) async {

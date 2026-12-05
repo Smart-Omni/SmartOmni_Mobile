@@ -1,4 +1,3 @@
-import '../../../core/auth/session.dart';
 import '../../loyalty/domain/loyalty_rules.dart';
 
 /// Cửa hàng khách đã tham gia (C-00). Một tài khoản khách dùng được ở mọi
@@ -72,10 +71,6 @@ abstract class CustomerShopRepository {
   /// `GET /api/v1/tenants/public/by-subdomain/{code}`. Không có thì ném
   /// `ApiException` loại `notFound`.
   Future<ShopPreview> previewShop(String code);
-
-  /// Tham gia hoặc chuyển sang cửa hàng [code]: `POST /api/v1/auth/switch-shop`
-  /// trả phiên mới mang tenant của cửa hàng đó (BE tự tạo membership nếu
-  /// chưa có). [current]: phiên đang dùng (mock cần để dựng phiên mới).
-  /// Lỗi: `STORE_NOT_FOUND` (404), `TENANT_LOCKED` (403).
-  Future<Session> switchShop(String code, {required Session current});
 }
+
+// Tham gia / chuyển cửa hàng: `AuthRepository.switchShop` (đổi token).

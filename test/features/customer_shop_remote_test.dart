@@ -4,6 +4,7 @@ import 'package:smartomni_mobile/core/auth/session.dart';
 import 'package:smartomni_mobile/core/auth/user_role.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
+import 'package:smartomni_mobile/features/auth/data/auth_remote_repository.dart';
 import 'package:smartomni_mobile/features/customer_shop/data/customer_shop_remote_repository.dart';
 
 import '../helpers/fake_backend.dart';
@@ -161,14 +162,14 @@ void main() {
     });
   });
 
-  group('switchShop (tham gia = chuyển cửa hàng)', () {
+  group('AuthRemoteRepository.switchShop (tham gia = chuyển cửa hàng)', () {
     test(
       'POST switch-shop { subdomain } -> phiên mới mang tenant đó',
       () async {
         final backend = FakeBackend(
           (o) async => (200, ok(switchShopResponse(9, 'bepxinh'))),
         );
-        final session = await CustomerShopRemoteRepository(
+        final session = await AuthRemoteRepository(
           fakeDio(backend),
         ).switchShop('BepXinh', current: _current);
 
@@ -189,13 +190,13 @@ void main() {
         (o) async => (status, {'success': false, 'message': 'x', 'code': code}),
       );
       expect(
-        CustomerShopRemoteRepository(
+        AuthRemoteRepository(
           fakeDio(fail(404, 'STORE_NOT_FOUND')),
         ).switchShop('khongco', current: _current),
         _apiError(ApiErrorType.notFound, 'Không tìm thấy cửa hàng với mã này.'),
       );
       expect(
-        CustomerShopRemoteRepository(
+        AuthRemoteRepository(
           fakeDio(fail(403, 'TENANT_LOCKED')),
         ).switchShop('tiemcu', current: _current),
         _apiError(

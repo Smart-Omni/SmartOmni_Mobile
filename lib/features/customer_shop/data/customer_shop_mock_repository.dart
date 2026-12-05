@@ -1,7 +1,6 @@
-import '../../../core/auth/session.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
-import '../../auth/data/auth_mock_repository.dart';
+import '../../auth/data/mock_account_store.dart';
 import '../../loyalty/domain/loyalty_rules.dart';
 import '../domain/customer_shop.dart';
 import '../../../l10n/l10n.dart';
@@ -10,16 +9,24 @@ import '../../../l10n/l10n.dart';
 /// tham gia thêm. Tài khoản đăng ký mới ([joinedCodes]) chỉ có cửa hàng đã
 /// chọn khi đăng ký, 0 điểm.
 class CustomerShopMockRepository implements CustomerShopRepository {
-  CustomerShopMockRepository({List<String>? joinedCodes})
-    : _joined = [
-        for (final s in all)
-          if (joinedCodes == null
-              ? _demoPoints.containsKey(s.code)
-              : joinedCodes.contains(s.code))
-            _shop(s, joinedCodes == null ? _demoPoints[s.code]! : 0),
-      ];
+  CustomerShopMockRepository({
+    List<String>? joinedCodes,
+    MockAccountStore? store,
+    this.email,
+  }) : _store = store ?? MockAccountStore(),
+       _joined = [
+         for (final s in all)
+           if (joinedCodes == null
+               ? _demoPoints.containsKey(s.code)
+               : joinedCodes.contains(s.code))
+             _shop(s, joinedCodes == null ? _demoPoints[s.code]! : 0),
+       ];
 
   final List<CustomerShop> _joined;
+
+  /// Cửa hàng khách tham gia thêm (qua `AuthRepository.switchShop` mock).
+  final MockAccountStore _store;
+  final String? email;
 
   /// Cửa hàng khách demo đã tham gia -> điểm.
   static const _demoPoints = {'shopdemo': 620, 'hoamoc': 120};
@@ -44,7 +51,12 @@ class CustomerShopMockRepository implements CustomerShopRepository {
   @override
   Future<List<CustomerShop>> listMyShops() async {
     await MockDelay.short();
-    return List.unmodifiable(_joined);
+    return List.unmodifiable([
+      ..._joined,
+      for (final code in _store.joinedShops(email))
+        if (!hasJoined(_joined, code))
+          _shop(all.firstWhere((s) => s.code == code), 0),
+    ]);
   }
 
   @override
@@ -59,21 +71,6 @@ class CustomerShopMockRepository implements CustomerShopRepository {
         statusCode: 404,
         code: 'STORE_NOT_FOUND',
       ),
-    );
-  }
-
-  @override
-  Future<Session> switchShop(String code, {required Session current}) async {
-    final preview = await previewShop(code);
-    // Giống BE: chưa là thành viên thì tạo membership (0 điểm).
-    if (!hasJoined(_joined, preview.code)) _joined.add(_shop(preview, 0));
-    return mockSession(
-      userId: current.userId,
-      role: 'CUSTOMER',
-      tenantId: preview.tenantId,
-      subdomain: preview.code,
-      email: current.email ?? '',
-      now: DateTime.now(),
     );
   }
 }
