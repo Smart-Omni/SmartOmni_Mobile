@@ -78,8 +78,19 @@ void main() {
     await openLogin(tester);
     // Link gallery bản dev đã bỏ khỏi màn đăng nhập.
     expect(find.byKey(const Key('open_dev_gallery')), findsNothing);
-    expect(find.text('hoặc tiếp tục với'), findsOneWidget);
     final google = find.byKey(const Key('login_google'));
+    expect(find.text('hoặc tiếp tục với'), findsOneWidget);
+    // Hai đường kẻ dài bằng nhau, kéo hết bề ngang thẻ, chữ ở giữa.
+    final left = tester.getRect(find.byKey(const Key('or_line_left')));
+    final right = tester.getRect(find.byKey(const Key('or_line_right')));
+    final card = tester.getRect(google);
+    expect(left.width, moreOrLessEquals(right.width, epsilon: 0.5));
+    expect(left.left, moreOrLessEquals(card.left, epsilon: 0.5));
+    expect(right.right, moreOrLessEquals(card.right, epsilon: 0.5));
+    expect(
+      tester.getCenter(find.text('hoặc tiếp tục với')).dx,
+      moreOrLessEquals(card.center.dx, epsilon: 0.5),
+    );
     expect(
       find.descendant(of: google, matching: find.byType(SvgPicture)),
       findsOneWidget,

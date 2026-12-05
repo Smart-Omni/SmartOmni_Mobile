@@ -300,23 +300,32 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
-    return Row(
-      children: [
-        Expanded(child: Divider(color: c.border)),
-        // Flexible: chữ phóng to / màn hẹp thì xuống dòng thay vì tràn.
-        Flexible(
-          flex: 3,
-          child: Padding(
+    // Hai đường kẻ Expanded cùng flex nên dài bằng nhau, chữ nằm giữa thẻ.
+    // Chữ không co giãn theo flex (Flexible để thừa chỗ ở cuối hàng làm lệch);
+    // chỉ giới hạn tối đa 60% bề ngang để màn hẹp / chữ phóng to thì xuống
+    // dòng thay vì tràn.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(
+            child: Divider(key: const Key('or_line_left'), color: c.border),
+          ),
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: SoSpace.s12),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodySmall?.copyWith(color: c.muted),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.6),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodySmall?.copyWith(color: c.muted),
+              ),
             ),
           ),
-        ),
-        Expanded(child: Divider(color: c.border)),
-      ],
+          Expanded(
+            child: Divider(key: const Key('or_line_right'), color: c.border),
+          ),
+        ],
+      ),
     );
   }
 }
