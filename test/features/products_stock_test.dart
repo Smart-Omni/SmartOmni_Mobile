@@ -34,12 +34,16 @@ Future<void> _openTab(WidgetTester tester, String navKey) async {
   await tester.pumpAndSettle();
 }
 
-/// Hàng nằm trong thẻ trắng cách lề 16 (không phải dải tràn ngang).
+/// Hàng nằm trong thẻ trắng cách lề 16 (không phải dải tràn ngang). Thẻ
+/// bản 3 có viền 1px nên hàng có thể lùi vào thêm 1.
 void _expectInCard(WidgetTester tester, Finder row) {
   final rect = tester.getRect(row);
   final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  expect(rect.left, SoSpace.screen);
-  expect(rect.right, width - SoSpace.screen);
+  expect(rect.left, inInclusiveRange(SoSpace.screen, SoSpace.screen + 1));
+  expect(
+    rect.right,
+    inInclusiveRange(width - SoSpace.screen - 1, width - SoSpace.screen),
+  );
 }
 
 void main() {

@@ -44,6 +44,7 @@ Future<_RecordingOrdersRepository> _openOrders(
       clockProvider.overrideWithValue(() => _now),
     ],
   );
+  await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), 'staff@demo.vn');
   await tester.enterText(
     find.byKey(const Key('login_password')),

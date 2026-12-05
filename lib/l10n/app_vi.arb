@@ -9,6 +9,39 @@
   "forgotPassword": "Quên mật khẩu?",
   "loginNoAccount": "Khách mua hàng chưa có tài khoản?",
   "loginRegister": "Đăng ký",
+  "loginOrContinueWith": "hoặc tiếp tục với",
+  "loginWithGoogle": "Tiếp tục với Google",
+  "loginGoogleNotConnected": "Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập.",
+  "welcomeEyebrow": "BÁN HÀNG ĐA KÊNH, RÕ RÀNG HƠN",
+  "welcomeTitle": "Một không gian làm việc cho mọi kênh bán hàng.",
+  "welcomeSubtitle": "Kết nối Shopee và TikTok Shop, đồng bộ sản phẩm, quản lý đơn hàng và tồn kho, vận hành cửa hàng từ một nơi duy nhất.",
+  "welcomeSellersOn": "Dành cho nhà bán hàng trên",
+  "welcomeAnd": "và",
+  "welcomeFreeTrial": "Dùng thử miễn phí",
+  "welcomeShopperTitle": "Bạn muốn mua sắm?",
+  "welcomeShopperButton": "Đăng ký khách hàng",
+  "welcomeFeaturesEyebrow": "TÍNH NĂNG CỐT LÕI",
+  "welcomeFeaturesTitle": "Mọi công cụ thiết yếu, tại một nơi.",
+  "welcomeFeatureCatalogTitle": "Danh mục & SKU",
+  "welcomeFeatureCatalogBody": "Quản lý tập trung sản phẩm, phân loại và tin đăng trên các sàn TMĐT.",
+  "welcomeFeatureOrdersTitle": "Đơn hàng",
+  "welcomeFeatureOrdersBody": "Tra cứu đơn hàng từ tất cả gian hàng đã kết nối trên một giao diện vận hành.",
+  "welcomeFeatureInventoryTitle": "Tồn kho",
+  "welcomeFeatureInventoryBody": "Theo dõi số lượng tồn kho kèm trạng thái đồng bộ với từng sàn.",
+  "welcomeFeatureTeamTitle": "Quản lý & Phân quyền",
+  "welcomeFeatureTeamBody": "Mời thành viên vào không gian làm việc với quyền hạn được phân công rõ ràng.",
+  "welcomeStepsEyebrow": "CÁCH HOẠT ĐỘNG",
+  "welcomeStepsTitle": "Từ lần kết nối đầu tiên đến ngày làm việc nhẹ nhàng hơn.",
+  "welcomeStep1Title": "Tạo không gian làm việc và chọn gói dịch vụ",
+  "welcomeStep1Body": "Bắt đầu với không gian riêng cho cửa hàng của bạn.",
+  "welcomeStep2Title": "Kết nối và xác nhận gian hàng sàn TMĐT",
+  "welcomeStep2Body": "Chọn gian hàng bạn muốn đưa vào hệ thống.",
+  "welcomeStep3Title": "Hoàn tất đồng bộ sản phẩm ban đầu",
+  "welcomeStep3Body": "Hoàn thành lượt đồng bộ danh mục đầu tiên.",
+  "welcomeStep4Title": "Vào bảng điều khiển",
+  "welcomeStep4Body": "Làm việc ngay với dữ liệu gian hàng đã kết nối.",
+  "welcomeStep5Title": "Mời đội ngũ của bạn",
+  "welcomeStep5Body": "Thêm quản lý vào cùng vận hành trên hệ thống.",
   "forgotPasswordTitle": "Quên mật khẩu",
   "forgotPasswordHint": "Nhập email bạn dùng để đăng nhập. Mã đặt lại mật khẩu sẽ được gửi tới email này.",
   "sendResetLink": "Gửi mã đặt lại",
@@ -44,7 +77,6 @@
   "stockSellable": "Có thể bán",
   "mockDataLabel": "Dữ liệu mẫu",
   "mockDataNote": "Chức năng này chưa có API, đang hiện dữ liệu mẫu.",
-  "devGalleryOpen": "Xem design system (bản dev)",
   "devGalleryTitle": "Design system",
   "showPassword": "Hiện mật khẩu",
   "hidePassword": "Ẩn mật khẩu",
@@ -342,6 +374,7 @@
   "dashPending": "Chờ xử lý",
   "dashPendingNote": "Cần chuẩn bị hàng",
   "dashPendingNone": "Đã xử lý hết",
+  "dashSeeInOrders": "Xem trong Đơn hàng",
   "dashToShip": "Chờ giao",
   "dashLowStock": "SKU sắp hết",
   "dashLowStockNote": "Xem ở Tồn kho",
@@ -643,6 +676,8 @@
     }
   },
   "accountStoreFallback": "Cửa hàng #{tenantId}",
+  "accountStoreCode": "Mã cửa hàng:",
+  "accountStoreCodeCopied": "Đã sao chép",
   "@accountStoreFallback": {
     "placeholders": {
       "tenantId": {}
@@ -670,18 +705,6 @@
     }
   },
   "passwordCurrentWrong": "Mật khẩu hiện tại không chính xác",
-  "accountBuild": "Bản {name}",
-  "accountBuildMock": "Bản {name} · dữ liệu mẫu",
-  "@accountBuild": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "@accountBuildMock": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "mktMockNote": "Kết nối sàn đang là dữ liệu mẫu.",
   "mktLoadFailed": "Không tải được kết nối sàn",
   "mktConnected": "Đã kết nối",

@@ -53,6 +53,17 @@ void main() {
       expect(Formatters.vnd(null), '—');
     });
 
+    test('tiền làm tròn về đồng, không có phần thập phân', () {
+      // Giá trị TB đơn M-10 (BE trả số thực).
+      expect(Formatters.vnd(317857.6), '317.858 ₫');
+      expect(Formatters.vnd(317857.4), '317.857 ₫');
+      expect(Formatters.vnd(0.4), '0 ₫');
+      expect(Formatters.compactVnd(317857.6), '317.858 ₫');
+      expect(Formatters.compactVnd(999999.6), '1 tr');
+      expect(Formatters.compactVnd(3870000.75), '3,87 tr');
+      expect(Formatters.compactVnd(null), '—');
+    });
+
     test('định dạng ngày', () {
       expect(Formatters.date(DateTime(2026, 10, 4)), '04/10/2026');
       expect(

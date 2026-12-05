@@ -69,37 +69,42 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           SliverPadding(
             padding: SoSpace.page,
             sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.forgotPasswordHint,
-                    style: context.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: SoSpace.s24),
-                  SoTextField(
-                    key: const Key('forgot_email'),
-                    label: l10n.email,
-                    controller: _emailCtrl,
-                    hint: 'ten@cuahang.vn',
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.send,
-                    validator: Validators.email,
-                    onSubmitted: (_) => _send(),
-                  ),
-                  if (_sent) ...[
-                    const SizedBox(height: SoSpace.s24),
-                    SoBanner(
-                      key: const Key('forgot_sent'),
-                      tone: SoBannerTone.info,
-                      title: l10n.resetSentTitle,
-                      message: l10n.resetLinkSent,
-                      actionLabel: l10n.resetHaveCode,
-                      onAction: () => context.push(Routes.resetPassword),
+              // Bản 3: form nằm trong thẻ trắng đặc như A-02.
+              child: Container(
+                padding: const EdgeInsets.all(SoSpace.s20),
+                decoration: SoShape.card(context.soColors),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.forgotPasswordHint,
+                      style: context.textTheme.bodyMedium,
                     ),
+                    const SizedBox(height: SoSpace.s24),
+                    SoTextField(
+                      key: const Key('forgot_email'),
+                      label: l10n.email,
+                      controller: _emailCtrl,
+                      hint: 'ten@cuahang.vn',
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.send,
+                      validator: Validators.email,
+                      onSubmitted: (_) => _send(),
+                    ),
+                    if (_sent) ...[
+                      const SizedBox(height: SoSpace.s24),
+                      SoBanner(
+                        key: const Key('forgot_sent'),
+                        tone: SoBannerTone.info,
+                        title: l10n.resetSentTitle,
+                        message: l10n.resetLinkSent,
+                        actionLabel: l10n.resetHaveCode,
+                        onAction: () => context.push(Routes.resetPassword),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

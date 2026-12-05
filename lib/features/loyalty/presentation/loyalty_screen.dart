@@ -182,9 +182,11 @@ class _TierCard extends StatelessWidget {
     final ink2 = context.textTheme.bodyMedium?.copyWith(color: c.ink2);
     final rule = context.l10n.loyaltyRule;
 
-    return SoGlass(
+    // Bản 3: dữ liệu luôn trên thẻ trắng đặc, kính chỉ cho khung.
+    return Container(
       key: const Key('tier_card'),
       padding: SoSpace.card,
+      decoration: SoShape.card(c),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

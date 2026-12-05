@@ -12,6 +12,7 @@ import '../helpers/test_app.dart';
 
 Future<void> _loginAs(WidgetTester tester, String email) async {
   await pumpSmartOmniApp(tester);
+  await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), email);
   await tester.enterText(
     find.byKey(const Key('login_password')),
@@ -107,7 +108,7 @@ void main() {
   });
 
   testWidgets('Admin (mock): ô Doanh thu hôm nay thay ô Chờ giao, doanh '
-      'thu theo kỳ, 1 thẻ kính, đổi kỳ thì số đổi', (tester) async {
+      'thu theo kỳ, 1 ô nổi bật, đổi kỳ thì số đổi', (tester) async {
     await _loginAs(tester, 'admin@demo.vn');
 
     expect(find.text('Shop Demo · Chủ cửa hàng'), findsOneWidget);
@@ -124,15 +125,13 @@ void main() {
     ]) {
       expect(find.byKey(Key(key)), findsOneWidget, reason: key);
     }
-    // Ô Doanh thu hôm nay là thẻ kính nổi bật duy nhất; các ô khác đặc.
+    // Bản 3: ô Doanh thu hôm nay là ô nổi bật duy nhất nhưng vẫn là thẻ
+    // đặc (dữ liệu không đặt trên kính).
     expect(
-      find.descendant(
-        of: find.byKey(const Key('tile_revenue_today')),
-        matching: find.byType(SoGlass),
-      ),
-      findsOneWidget,
+      tester.widget<SoStatTile>(find.byKey(const Key('tile_revenue_today'))),
+      isA<SoStatTile>().having((t) => t.highlighted, 'highlighted', isTrue),
     );
-    for (final key in ['tile_pending', 'tile_revenue']) {
+    for (final key in ['tile_revenue_today', 'tile_pending', 'tile_revenue']) {
       expect(
         find.descendant(
           of: find.byKey(Key(key)),
@@ -174,6 +173,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout_confirm')));
     await tester.pumpAndSettle();
+    await openLogin(tester);
 
     await tester.enterText(
       find.byKey(const Key('login_email')),

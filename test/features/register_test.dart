@@ -12,6 +12,8 @@ import 'package:smartomni_mobile/features/auth/presentation/register_otp_screen.
 import 'package:smartomni_mobile/features/auth/presentation/register_screen.dart';
 import 'package:smartomni_mobile/features/storefront/presentation/storefront_screens.dart';
 
+import 'package:smartomni_mobile/features/auth/presentation/welcome_screen.dart';
+
 import '../helpers/fake_backend.dart';
 import '../helpers/test_app.dart';
 
@@ -20,6 +22,7 @@ Future<void> _openRegister(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await pumpSmartOmniApp(tester);
+  await openLogin(tester);
   await tapVisible(tester, find.byKey(const Key('login_register')));
   expect(find.byType(RegisterScreen), findsOneWidget);
 }
@@ -170,6 +173,7 @@ void main() {
         ),
       ],
     );
+    await openLogin(tester);
     await tapVisible(tester, find.byKey(const Key('login_register')));
     await _fill(tester, shop: '');
     await tapVisible(tester, find.byKey(const Key('register_terms')));
@@ -195,6 +199,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await tapVisible(tester, find.byKey(const Key('login_register')));
     expect(tester.takeException(), isNull);
     await tester.drag(
@@ -279,6 +284,8 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('logout_tile')));
     await tester.tap(find.byKey(const Key('logout_confirm')));
     await tester.pumpAndSettle();
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    await openLogin(tester);
     expect(find.byType(LoginScreen), findsOneWidget);
 
     await tester.enterText(
@@ -336,6 +343,7 @@ void main() {
         ),
       ],
     );
+    await openLogin(tester);
     await tapVisible(tester, find.byKey(const Key('login_register')));
     // Không có banner gợi ý mã mẫu, không tra danh sách mẫu.
     expect(find.byType(SoMockBanner), findsNothing);
@@ -383,6 +391,7 @@ void main() {
         ),
       ],
     );
+    await openLogin(tester);
     await tapVisible(tester, find.byKey(const Key('login_register')));
     await _fill(tester, shop: 'khongco');
     await tapVisible(tester, find.byKey(const Key('register_terms')));
@@ -403,7 +412,7 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
-    final context = tester.element(find.byType(LoginScreen));
+    final context = tester.element(find.byType(WelcomeScreen));
     GoRouter.of(context).go(Routes.registerVerify);
     await tester.pumpAndSettle();
     expect(find.text('Chưa có thông tin đăng ký'), findsOneWidget);

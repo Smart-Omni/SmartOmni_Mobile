@@ -15,15 +15,42 @@ void main() {
       expect(resolveRedirect(const AuthUnknown(), Routes.splash), isNull);
     });
 
-    test('chưa đăng nhập -> chỉ được ở login / quên mật khẩu', () {
+    test('chưa đăng nhập -> về A-00 Giới thiệu; vẫn vào được login, '
+        'đăng ký, quên mật khẩu', () {
       const s = Unauthenticated();
-      expect(resolveRedirect(s, Routes.merchantOrders), Routes.login);
-      expect(resolveRedirect(s, Routes.customerShop), Routes.login);
+      expect(resolveRedirect(s, Routes.splash), Routes.welcome);
+      expect(resolveRedirect(s, '/'), Routes.welcome);
+      expect(resolveRedirect(s, Routes.merchantOrders), Routes.welcome);
+      expect(resolveRedirect(s, Routes.customerShop), Routes.welcome);
+      expect(resolveRedirect(s, Routes.welcome), isNull);
       expect(resolveRedirect(s, Routes.login), isNull);
       expect(resolveRedirect(s, Routes.forgotPassword), isNull);
       expect(resolveRedirect(s, Routes.resetPassword), isNull);
       expect(resolveRedirect(s, Routes.register), isNull);
       expect(resolveRedirect(s, Routes.registerVerify), isNull);
+    });
+
+    test('bị đăng xuất có lý do (phiên hết hạn) -> về thẳng login', () {
+      const s = Unauthenticated(reason: 'Phiên đăng nhập đã hết hạn');
+      expect(resolveRedirect(s, Routes.merchantOrders), Routes.login);
+      expect(resolveRedirect(s, Routes.splash), Routes.login);
+      expect(resolveRedirect(s, Routes.welcome), isNull);
+      expect(
+        routeKeyOf(s),
+        isNot(routeKeyOf(const Unauthenticated())),
+        reason: 'đổi khóa để router chạy lại redirect',
+      );
+    });
+
+    test('đã đăng nhập thì không bao giờ thấy /welcome', () {
+      for (final role in UserRole.values) {
+        if (role == UserRole.superAdmin) continue;
+        expect(
+          resolveRedirect(_as(role), Routes.welcome),
+          Routes.homeFor(role),
+          reason: '$role',
+        );
+      }
     });
 
     test('đã đăng nhập thì không vào lại trang đăng ký', () {
@@ -140,7 +167,7 @@ void main() {
         resolveRedirect(s, Routes.devGallery, allowDevRoutes: true),
         isNull,
       );
-      expect(resolveRedirect(s, Routes.devGallery), Routes.login);
+      expect(resolveRedirect(s, Routes.devGallery), Routes.welcome);
       expect(
         resolveRedirect(_as(UserRole.staff), Routes.devGallery),
         Routes.merchantDashboard,

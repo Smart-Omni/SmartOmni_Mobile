@@ -1,11 +1,79 @@
-# Thiết kế giao diện SmartOmni Mobile — bản 2 (Glass)
+# Thiết kế giao diện SmartOmni Mobile — bản 3 (Mono + Glass)
 
 Tài liệu này là **nguồn chuẩn khi code giao diện**. Nếu skill, plugin hay gợi ý nào khác với file này thì làm theo file này.
+
+## Bản 3 – Mono + Glass (đồng bộ web, 12/2026)
+
+Viết ngày 06/12/2026, leader đã duyệt. Đồng bộ màu và dáng với web SmartOmni (https://smartomni.ap.vn, repo `Smart-Omni/SmartOmni_FE` nhánh `develop`): **đen trắng**, nhưng **giữ vật liệu kính** kiểu Apple cho khung. Bản 3 **thay phần màu, dáng nút/ô nhập và thẻ** của bản 2; phần còn lại của bản 2 (thang khoảng cách, bố cục, luồng, đặc tả từng màn ở mục 6–9) vẫn dùng. Chỗ nào bản 2 bên dưới nói "teal", "xanh dầu" hay "brand = xanh" thì hiểu là bản 3: brand = mực đen `#171717`.
+
+### Token màu (bản 3) → `SoColors`
+
+Giữ tên token của bản 2 để màn hình không phải sửa; chỉ đổi giá trị, thêm `border`, `borderStrong`, `focus`, và gộp 3 mảng màu nền thành `ambientGlow`.
+
+| Token | Giá trị | Ý nghĩa trên web | Dùng khi |
+|---|---|---|---|
+| `brand` (primary / ink) | `#171717` | primary | Nút chính, mục đang chọn, liên kết |
+| `onBrand` | `#FFFFFF` | primary-foreground | Chữ trên nút chính |
+| `brandPress` | `#333333` | primary hover | Nút chính khi nhấn |
+| `ink` | `#171717` | foreground | Chữ chính |
+| `ink2` | `#404040` | | Chữ phụ, nhãn ô nhập |
+| `muted` | `#737373` | muted-foreground | Chú thích, placeholder |
+| `ground` | `#FAFAFA` | background (ambient) | Nền màn dưới `SoAmbientBackground` |
+| `ambientGlow` | `#E8E8E8` | | **Một** vệt sáng xám rất nhẹ ở nền. Không còn gradient teal/sky/sand |
+| `surface` | `#FFFFFF` | card | Thẻ dữ liệu, ô nhập |
+| `fill` (secondary) | `#F0F0F0` | secondary | Nút phụ, chip chưa chọn, CodeTag, rãnh segmented, skeleton |
+| `fillStrong` | `#E5E5E5` | secondary hover | Nút phụ khi nhấn, nút vô hiệu, tay kéo sheet, đường chia |
+| `brandTint` (muted bg) | `#F5F5F5` | muted | Nền thông tin, nhãn AI, dải "Dữ liệu mẫu", viên tab đang chọn |
+| `border` | `#E5E5E5` | border / input | Viền thẻ, viền ô nhập, viền ngoài của kính |
+| `borderStrong` | `#D4D4D4` | | Viền nút viền (outline) |
+| `focus` | `#B5B5B5` | ring | Viền ô nhập khi focus (không có vòng màu) |
+| `danger` / `dangerTint` | `#C42A2A` / `#FFF1F2` | destructive | Lỗi, trả hàng, hết hàng, khóa |
+| `glassThin` · `glassRegular` · `glassThick` | trắng α 60% · 66% · 72% | | Kính trắng trong |
+| `glassStroke` | trắng α 80% | | Viền trong 1px của kính |
+| `scrim` · `shadowTint` | `#171717` α 28% · `#171717` | | Lớp phủ sau sheet · màu gốc của bóng |
+
+Màu trạng thái (`info`, `success`, `warning`, `held`, `shopee`, `tiktok`) **giữ như bản 2** để dễ phân biệt; đã kiểm ≥ 4,5:1 trên nền trắng. Hạng thành viên chuyển sang thang xám trung tính (Standard `#F0F0F0`/`#404040`, Gold `#E5E5E5`/`#171717`, Platinum `#404040`/trắng, Diamond `#171717`/trắng).
+
+**Không còn màu teal ở bất kỳ đâu**, kể cả logo mark (`smartomni-mark.svg` đổi nét sang `#171717`). Icon app giữ nguyên file cho tới khi có logo mới.
+
+### Dáng (bản 3)
+
+- **Nút (`SoButton`, mọi loại) và ô nhập một dòng (`SoTextField`)**: bo tròn hẳn (capsule, radius 999). Ô nhập nhiều dòng bo 20.
+  - Chính: nền `#171717`, chữ trắng; nhấn `#333333`.
+  - Phụ (`secondary`): nền `#F0F0F0`, chữ đen; nhấn `#E5E5E5`.
+  - Viền (`outline`, mới): nền trắng, viền 1px `#D4D4D4`, chữ đen. Dùng cho "Tiếp tục với Google", "Dùng thử miễn phí".
+  - Ghost: chữ đen, không nền. Danger: nền `danger`.
+- **Ô nhập**: nền trắng, viền 1px `border`; focus: viền 1px `focus` `#B5B5B5`, **không** có vòng màu; lỗi: viền `danger`.
+- **Thẻ dữ liệu**: nền trắng đặc, bo **20**, viền 1px `#E5E5E5`, bóng rất nhẹ (`0 1 2 α4%`).
+- **Chữ**: Inter (qua `google_fonts`). Tiêu đề đậm hơn bản 2 (700–800) và letter-spacing hơi âm như web (≈ −0,02 em). Không nhúng font Brolink của logo web (bản DEMO, chỉ miễn phí cá nhân): logo chữ dùng `assets/brand/smartomni-wordmark.png`.
+
+### Kính (bản 3)
+
+- **Chỉ cho khung**: thanh tab dưới (`SoBottomNav`), thanh tiêu đề khi cuộn (`SoAppBar`), bottom sheet, shop switcher, toast.
+- Kính trắng trong: trắng α 60–72%, blur σ 20–24 (thin 20 · regular 22 · thick 24), viền trong trắng 1px + viền ngoài mảnh `#E5E5E5`.
+- **Dữ liệu (thẻ, danh sách, bảng, ô nhập) luôn trên nền trắng đặc.** Bỏ "thẻ nổi bật bằng kính" của bản 2 (ô doanh thu M-10, thẻ hạng C-20 nay là thẻ trắng đặc).
+
+### Không làm (bản 3, thay danh sách của bản 2)
+
+- màu teal, tím, neon, chữ phát sáng;
+- emoji;
+- nút nổi (FAB). Thêm sản phẩm vẫn là icon "+" trên AppBar;
+- thẻ có sọc màu ở cạnh trái;
+- gradient trên nút, chữ hay thẻ; nền chỉ có một vệt sáng xám rất nhẹ trong `SoAmbientBackground`;
+- kính cho dữ liệu (thẻ, danh sách, bảng, ô nhập, đoạn văn); kính chồng lên kính;
+- vòng focus có màu;
+- bóng đậm hoặc viền sáng chói;
+- căn giữa mọi thứ (nội dung căn trái, số căn phải);
+- dữ liệu bịa (số sao, đánh giá, thời gian giao).
+
+---
+
+> **Bên dưới là bản 2 (Glass)** — vẫn là chuẩn cho khoảng cách, bố cục và đặc tả màn. **Phần màu (mục 2), dáng nút/ô nhập/thẻ và danh sách "Không làm" của bản 2 là cũ**, theo bản 3 ở trên.
 
 - **Bản 2 (Glass)**, viết ngày 19/10/2026, thay cho bản 1 (phong cách kho vận, duyệt ngày 14/10/2026). Luồng, mã màn và nội dung từng màn **giữ nguyên**, chỉ đổi ngôn ngữ hình ảnh: chữ, màu, vật liệu kính, bo góc, bố cục.
 - Trạng thái: **bản nháp**, chốt khi người dùng duyệt mockup glass (A-02, M-10 Admin, M-20, C-20). Số đo có thể chỉnh nhẹ sau khi duyệt; khi chỉnh thì sửa ở đây trước rồi mới code.
 - Mockup bản 2 (đủ 41 màn, chốt 20/10/2026): https://claude.ai/artifact/WE5CeBwvbjgsRvMcrewpCQ. Mockup bản 1 (chỉ để xem nội dung, **không** lấy phong cách): đợt 1 https://claude.ai/artifact/4JxPGaPHdtxGM7VrQxTnEw · đợt 2 https://claude.ai/artifact/5jYxMTRbbvn9wTmy663nWC
-- Logo: `assets/brand/` (SVG một màu xanh dầu, giữ nguyên).
+- Logo: `assets/brand/` (bản 3: mark SVG màu `#171717`, logo chữ `smartomni-wordmark.png`).
 
 ## 1. Ý tưởng
 
@@ -17,7 +85,7 @@ Ba nguyên tắc:
 2. **Màu nằm ở nền và ở hành động.** Màu thương hiệu dùng cho nút chính, mục đang chọn và liên kết. Các mảng màu loang chỉ nằm ở lớp nền. Phần còn lại là trắng và xám lạnh.
 3. **Chữ làm thứ bậc.** Tiêu đề lớn kiểu iOS ở màn gốc. Số tiền và số đếm to, dùng chữ số đều cột. Phân tầng thông tin bằng cỡ và độ đậm của chữ, không dùng khung viền.
 
-**Không làm:**
+**Không làm (bản 2, cũ — xem danh sách bản 3 ở đầu file):**
 - màu tím, neon, chữ phát sáng;
 - emoji;
 - nút nổi (FAB). Thêm sản phẩm vẫn là icon "+" trên AppBar;
@@ -32,7 +100,7 @@ Ba nguyên tắc:
 
 Chỉ có giao diện sáng ở đợt này, **nhưng mọi màu phải lấy từ token** để sau thêm giao diện tối.
 
-## 2. Token màu → `SoColors`
+## 2. Token màu → `SoColors` (bản 2, cũ — xem bản 3)
 
 | Token | Giá trị | Dùng khi |
 |---|---|---|

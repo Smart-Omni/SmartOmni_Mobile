@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
 
-/// Ô nhập: nhãn nằm trên, viền 1px, focus 2px brand, lỗi 2px danger.
+/// Ô nhập (bản 3): nhãn nằm trên; ô một dòng bo tròn hẳn (capsule), nhiều
+/// dòng bo 20; viền 1px `border`, focus viền 1px `focus` (không vòng màu),
+/// lỗi viền danger.
 ///
 /// Dùng trong [Form] như `TextFormField` (có [validator]). Truyền [errorText]
 /// khi lỗi đến từ server (vd. sai mật khẩu). [mono] cho mã, số lượng.
@@ -63,9 +65,15 @@ class SoTextField extends StatelessWidget {
   final String? suffixText;
   final int maxLines;
 
+  static OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: SoRadius.lgAll,
+    borderSide: BorderSide(color: color),
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
+    final multiline = !obscureText && maxLines != 1;
     final textStyle = mono
         ? context.soText.code.copyWith(fontSize: 16, height: 22 / 16)
         : context.textTheme.bodyMedium;
@@ -109,6 +117,13 @@ class SoTextField extends StatelessWidget {
             suffixText: suffixText,
             suffixStyle: textStyle?.copyWith(color: c.ink2),
             fillColor: enabled ? c.surface : c.fill,
+            // Ô nhiều dòng không bo capsule (bị méo), dùng bo 20.
+            border: multiline ? _border(c.border) : null,
+            enabledBorder: multiline ? _border(c.border) : null,
+            disabledBorder: multiline ? _border(c.border) : null,
+            focusedBorder: multiline ? _border(c.focus) : null,
+            errorBorder: multiline ? _border(c.danger) : null,
+            focusedErrorBorder: multiline ? _border(c.danger) : null,
             constraints: const BoxConstraints(minHeight: SoSize.input),
           ),
         ),

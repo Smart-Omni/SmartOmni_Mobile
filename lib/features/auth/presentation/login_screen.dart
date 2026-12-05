@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -81,6 +82,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailCtrl.clear();
     _passwordCtrl.clear();
     setState(() => _failure = null);
+  }
+
+  /// BE chưa có đăng nhập Google: không gọi API, chỉ báo như web.
+  void _onGoogle() {
+    showSoToast(context, context.l10n.loginGoogleNotConnected);
   }
 
   void _fillDemo(String email) {
@@ -218,6 +224,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 loading: _submitting,
                                 onPressed: _locked ? null : _submit,
                               ),
+                              const SizedBox(height: SoSpace.s20),
+                              _OrDivider(label: l10n.loginOrContinueWith),
+                              const SizedBox(height: SoSpace.s20),
+                              SoButton.outline(
+                                key: const Key('login_google'),
+                                label: l10n.loginWithGoogle,
+                                expand: true,
+                                leading: SvgPicture.asset(
+                                  googleLogoAsset,
+                                  width: SoSize.iconSmall,
+                                  height: SoSize.iconSmall,
+                                ),
+                                onPressed: _onGoogle,
+                              ),
                               const SizedBox(height: SoSpace.s8),
                               Wrap(
                                 alignment: WrapAlignment.center,
@@ -255,15 +275,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const SizedBox(height: SoSpace.s32),
                           _DemoAccountsCard(onPick: _fillDemo),
                         ],
-                        if (config.flavor == Flavor.dev)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton(
-                              key: const Key('open_dev_gallery'),
-                              onPressed: () => context.push(Routes.devGallery),
-                              child: Text(l10n.devGalleryOpen),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -272,6 +283,48 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Logo Google 4 màu (bản sạch, chỉ 4 path).
+const googleLogoAsset = 'assets/brand/google-g.svg';
+
+/// Đường chia có chữ ở giữa: "hoặc tiếp tục với".
+class _OrDivider extends StatelessWidget {
+  const _OrDivider({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    // Hai đường kẻ Expanded cùng flex nên dài bằng nhau, chữ nằm giữa thẻ.
+    // Chữ không co giãn theo flex (Flexible để thừa chỗ ở cuối hàng làm lệch);
+    // chỉ giới hạn tối đa 60% bề ngang để màn hẹp / chữ phóng to thì xuống
+    // dòng thay vì tràn.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(
+            child: Divider(key: const Key('or_line_left'), color: c.border),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SoSpace.s12),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.6),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodySmall?.copyWith(color: c.muted),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Divider(key: const Key('or_line_right'), color: c.border),
+          ),
+        ],
       ),
     );
   }

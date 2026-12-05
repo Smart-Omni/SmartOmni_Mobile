@@ -38,5 +38,28 @@ typedef OrderCount = ({int value, bool exact});
   );
 }
 
-/// "12" hoặc "12+" khi chưa chắc đã đếm hết.
-String formatCount(OrderCount c) => c.exact ? '${c.value}' : '${c.value}+';
+/// "12" hoặc "12+" khi chưa chắc đã đếm hết. Chưa chắc mà đếm được 0 thì
+/// "—" (không bao giờ hiện "0+").
+String formatCount(OrderCount c) => c.exact
+    ? '${c.value}'
+    : c.value == 0
+    ? '—'
+    : '${c.value}+';
+
+/// Dòng phụ của ô "Chờ xử lý" / "Chờ giao".
+enum CountNote {
+  /// Còn đơn cần làm.
+  hasWork,
+
+  /// Đếm chính xác và bằng 0: "Đã xử lý hết".
+  allHandled,
+
+  /// Chưa đếm hết mà trang đầu không có đơn nào: "Xem trong Đơn hàng".
+  seeOrders,
+}
+
+CountNote countNoteOf(OrderCount c) => c.value > 0
+    ? CountNote.hasWork
+    : c.exact
+    ? CountNote.allHandled
+    : CountNote.seeOrders;
