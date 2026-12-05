@@ -833,5 +833,7 @@
   "importItemSku": "SKU {id}",
   "syncStillRunningTitle": "The server is still syncing.",
   "syncStillRunningMessage": "The list will update in a few minutes; see the result in Sync history.",
-  "syncLocked": "Syncing…"
+  "syncLocked": "Syncing…",
+  "importRunsTiktokNote": "TikTok Shop syncs started from the Sync button are not recorded in the history yet; the result shows right after the run.",
+  "importRunsJustNow": "just now"
 }

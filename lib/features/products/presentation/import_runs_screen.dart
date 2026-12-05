@@ -46,6 +46,7 @@ class ImportRunsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(importRunsProvider);
     final mock = !ref.watch(catalogUseRemoteProvider);
+    final lastTiktok = ref.watch(lastTiktokSyncProvider);
     return SoScaffold(
       scrollable: !async.isLoading || async.hasValue,
       onRefresh: async.hasValue
@@ -57,11 +58,27 @@ class ImportRunsScreen extends ConsumerWidget {
           padding: SoSpace.page,
           sliver: SliverList.list(
             children: [
+              // BE không ghi `auto-import` TikTok vào lịch sử.
+              Text(
+                context.l10n.importRunsTiktokNote,
+                key: const Key('runs_tiktok_note'),
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.soColors.ink2,
+                ),
+              ),
+              const SizedBox(height: SoSpace.s16),
               if (mock) ...[
                 SoMockBanner(message: context.l10n.importRunsMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
+              if (lastTiktok != null) ...[
+                _LastTiktokCard(last: lastTiktok),
+                const SizedBox(height: SoSpace.s16),
+              ],
               switch (async) {
+                AsyncValue(value: final runs?)
+                    when runs.isEmpty && lastTiktok != null =>
+                  const SizedBox.shrink(),
                 AsyncValue(value: final runs?) when runs.isEmpty =>
                   SoEmptyState(
                     icon: LucideIcons.history,
@@ -82,6 +99,57 @@ class ImportRunsScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Lần đồng bộ TikTok vừa chạy trong phiên (không có trong `import-runs`):
+/// "TikTok Shop · vừa xong" + số nhập / liên kết / bỏ qua. Không chạm được.
+class _LastTiktokCard extends StatelessWidget {
+  const _LastTiktokCard({required this.last});
+
+  final LastTiktokSync last;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    final r = last.report;
+    final when = DateTime.now().difference(last.at) < const Duration(minutes: 1)
+        ? context.l10n.importRunsJustNow
+        : Formatters.dateTime(last.at);
+    return Container(
+      key: const Key('run_tiktok_last'),
+      padding: SoSpace.card,
+      decoration: SoShape.card(c),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: SoSpace.s8,
+            runSpacing: SoSpace.s4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const SoChannelTag(platform: Platform.tiktokShop),
+              if (r.hitSkuLimit)
+                _statusTag(context, ImportRunStatus.stoppedSkuLimit),
+            ],
+          ),
+          const SizedBox(height: SoSpace.s4),
+          Text(
+            '${Platform.tiktokShop.label} · $when',
+            style: context.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            context.l10n.syncTiktokResult(
+              r.importedCount,
+              r.linkedExistingCount,
+              r.skippedCount,
+            ),
+            style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+          ),
+        ],
+      ),
     );
   }
 }

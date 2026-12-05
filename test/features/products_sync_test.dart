@@ -273,6 +273,57 @@ void main() {
     expect(repo.shopeeCalls, 1);
   });
 
+  testWidgets('đồng bộ TikTok xong: Lịch sử có ghi chú và dòng "TikTok Shop '
+      '· vừa xong" (auto-import không có trong import-runs)', (tester) async {
+    await _openSheet(
+      tester,
+      repo: _Repo(
+        tiktok: const TiktokAutoImportReport(
+          importedCount: 2,
+          linkedExistingCount: 7,
+          skippedCount: 1,
+          status: 'COMPLETED',
+        ),
+      ),
+      connections: [
+        _conn(Platform.shopee, ConnectionStatus.connected),
+        _conn(Platform.tiktokShop, ConnectionStatus.connected),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('sync_open_history')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('runs_tiktok_note')), findsOneWidget);
+    expect(find.byKey(const Key('run_tiktok_last')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('so_app_bar_leading')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('products_sync')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sync_tiktokShop')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sync_open_history')));
+    await tester.pumpAndSettle();
+
+    final last = find.byKey(const Key('run_tiktok_last'));
+    expect(last, findsOneWidget);
+    expect(
+      find.descendant(of: last, matching: find.text('TikTok Shop · vừa xong')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: last,
+        matching: find.text('Đã nhập 2, liên kết 7, bỏ qua 1'),
+      ),
+      findsOneWidget,
+    );
+    // Đứng đầu, trên các lần trong import-runs.
+    expect(
+      tester.getTopLeft(last).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('run_shopee_2'))).dy),
+    );
+  });
+
   testWidgets('run trả failed kèm errorMessage', (tester) async {
     await _openSheet(
       tester,

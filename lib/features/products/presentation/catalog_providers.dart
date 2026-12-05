@@ -6,6 +6,7 @@ import '../../../app/config/api_availability.dart';
 import '../../../app/config/app_config.dart';
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_client.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../data/catalog_repositories.dart';
 import '../domain/catalog.dart';
 import '../domain/catalog_repository.dart';
@@ -235,6 +236,9 @@ class CatalogSyncNotifier extends Notifier<Map<Platform, PlatformSyncState>> {
 
   bool get busy => state.values.any((s) => s.running);
 
+  /// Giờ hiện tại (test thay được).
+  DateTime Function() clock = DateTime.now;
+
   void _reload() {
     ref.invalidate(importRunsProvider);
     // Giữ từ khóa đang tìm, danh sách cũ hiện tới khi có dữ liệu mới.
@@ -266,6 +270,9 @@ class CatalogSyncNotifier extends Notifier<Map<Platform, PlatformSyncState>> {
       if (result.stillRunning) {
         _scheduleAfterTimeout(platform);
       } else if (result.error == null) {
+        if (result.tiktokReport case final report?) {
+          ref.read(lastTiktokSyncProvider.notifier).record(report, clock());
+        }
         _reload();
       }
     }
@@ -298,6 +305,30 @@ final catalogSyncProvider =
       CatalogSyncNotifier,
       Map<Platform, PlatformSyncState>
     >(CatalogSyncNotifier.new);
+
+/// Lần đồng bộ TikTok gần nhất (nút Đồng bộ, `auto-import`) trong phiên
+/// đăng nhập. BE không ghi `auto-import` vào `import-runs`, nên Lịch sử đồng
+/// bộ hiện nó riêng ở đầu danh sách. Đổi phiên (đăng xuất, đăng nhập lại) thì
+/// mất.
+typedef LastTiktokSync = ({TiktokAutoImportReport report, DateTime at});
+
+class LastTiktokSyncNotifier extends Notifier<LastTiktokSync?> {
+  @override
+  LastTiktokSync? build() {
+    ref
+      ..watch(currentSessionProvider)
+      ..watch(catalogRepositoryProvider);
+    return null;
+  }
+
+  void record(TiktokAutoImportReport report, DateTime at) =>
+      state = (report: report, at: at);
+}
+
+final lastTiktokSyncProvider =
+    NotifierProvider<LastTiktokSyncNotifier, LastTiktokSync?>(
+      LastTiktokSyncNotifier.new,
+    );
 
 /// Lịch sử đồng bộ của cả hai sàn, mới nhất trước.
 final importRunsProvider = FutureProvider.autoDispose<List<ImportRun>>(

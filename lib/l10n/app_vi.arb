@@ -1502,5 +1502,7 @@
   },
   "syncStillRunningTitle": "Máy chủ vẫn đang đồng bộ.",
   "syncStillRunningMessage": "Danh sách sẽ cập nhật sau ít phút; xem kết quả trong Lịch sử đồng bộ.",
-  "syncLocked": "Đang đồng bộ…"
+  "syncLocked": "Đang đồng bộ…",
+  "importRunsTiktokNote": "Lần đồng bộ TikTok Shop từ nút Đồng bộ chưa được ghi vào lịch sử; kết quả hiện ngay sau khi chạy.",
+  "importRunsJustNow": "vừa xong"
 }
