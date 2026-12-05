@@ -47,6 +47,10 @@ abstract final class ApiPaths {
   static const usersMe = '/api/v1/users/me';
   static const tenantsMe = '/api/v1/tenants/me';
 
+  /// Sửa gian hàng (Tenant Admin): `StorefrontConfigRequest` ->
+  /// `TenantProfileResponse`.
+  static const tenantsStorefront = '/api/v1/tenants/storefront';
+
   /// Xem trước cửa hàng theo mã (C-00, công khai): `{ subdomain, storeName,
   /// logoUrl, status, ... }`.
   static String publicTenant(String subdomain) =>

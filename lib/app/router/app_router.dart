@@ -33,6 +33,7 @@ import '../../features/orders/presentation/shipping_label_screen.dart';
 import '../../features/products/presentation/import_runs_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
+import '../../features/store_profile/presentation/store_profile_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/storefront/presentation/storefront_screens.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
@@ -163,6 +164,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           id: _intParam(state, 'id'),
           ticket: state.extra as SupportTicket?,
         ),
+      ),
+      GoRoute(
+        path: Routes.merchantStoreProfile,
+        builder: (_, _) => const StoreProfileScreen(),
       ),
       GoRoute(
         path: Routes.merchantProfile,

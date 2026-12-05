@@ -871,5 +871,22 @@
   "profileEmailReadOnly": "Your sign-in email can't be changed.",
   "profileSecurity": "Security",
   "valMaxLength": "At most {max} characters",
-  "valUrlInvalid": "The link must start with http:// or https://"
+  "valUrlInvalid": "The link must start with http:// or https://",
+  "storeProfileTitle": "Store profile",
+  "storeProfileSaved": "Store profile updated",
+  "storeProfileLoadFailed": "Couldn't load the store profile",
+  "storeProfileInfo": "General",
+  "storeProfilePlan": "Plan",
+  "storeProfileCode": "Store code",
+  "storeProfileStorefrontLink": "Open storefront",
+  "storeProfileStorefront": "Storefront",
+  "storeProfileName": "Store name",
+  "storeProfileSupportPhone": "Support phone",
+  "storeProfileAddress": "Address",
+  "storeProfileBrand": "Branding",
+  "storeProfileLogoUrl": "Logo link",
+  "storeProfileBannerUrl": "Banner image link",
+  "storeProfilePrimaryColor": "Primary color",
+  "storeProfileColorHex": "Color code",
+  "storeProfileColorInvalid": "Use #RRGGBB, e.g. #171717"
 }

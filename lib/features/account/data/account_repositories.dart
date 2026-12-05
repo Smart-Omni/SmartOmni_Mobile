@@ -132,10 +132,11 @@ class AccountMockRepository implements AccountRepository {
       phone: _nonBlank(edited?.phone ?? registered?.request.phone),
       avatar: _nonBlank(edited?.avatar),
       storeName: isMerchant && tenantId != null
-          ? CustomerShopMockRepository.all
-                .where((s) => s.tenantId == tenantId)
-                .firstOrNull
-                ?.name
+          ? store.storefronts[tenantId]?.storeName ??
+                CustomerShopMockRepository.all
+                    .where((s) => s.tenantId == tenantId)
+                    .firstOrNull
+                    ?.name
           : null,
     );
   }

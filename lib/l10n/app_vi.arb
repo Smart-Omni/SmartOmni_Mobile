@@ -1559,5 +1559,22 @@
       }
     }
   },
-  "valUrlInvalid": "Link phải bắt đầu bằng http:// hoặc https://"
+  "valUrlInvalid": "Link phải bắt đầu bằng http:// hoặc https://",
+  "storeProfileTitle": "Hồ sơ cửa hàng",
+  "storeProfileSaved": "Đã cập nhật hồ sơ cửa hàng",
+  "storeProfileLoadFailed": "Không tải được hồ sơ cửa hàng",
+  "storeProfileInfo": "Thông tin chung",
+  "storeProfilePlan": "Gói dịch vụ",
+  "storeProfileCode": "Mã cửa hàng",
+  "storeProfileStorefrontLink": "Mở gian hàng",
+  "storeProfileStorefront": "Gian hàng",
+  "storeProfileName": "Tên cửa hàng",
+  "storeProfileSupportPhone": "SĐT hỗ trợ",
+  "storeProfileAddress": "Địa chỉ",
+  "storeProfileBrand": "Thương hiệu",
+  "storeProfileLogoUrl": "Link logo",
+  "storeProfileBannerUrl": "Link ảnh bìa",
+  "storeProfilePrimaryColor": "Màu chính",
+  "storeProfileColorHex": "Mã màu",
+  "storeProfileColorInvalid": "Mã màu dạng #RRGGBB, vd. #171717"
 }

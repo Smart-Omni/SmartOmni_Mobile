@@ -61,6 +61,12 @@ class MerchantMoreScreen extends ConsumerWidget {
                 GroupTitle(context.l10n.moreStoreAdmin),
                 SoListGroup(
                   children: [
+                    SoListRow(
+                      key: const Key('menu_store_profile'),
+                      icon: LucideIcons.store,
+                      title: context.l10n.storeProfileTitle,
+                      onTap: () => context.push(Routes.merchantStoreProfile),
+                    ),
                     const _MarketplaceRow(),
                     SoListRow(
                       key: const Key('menu_staff'),

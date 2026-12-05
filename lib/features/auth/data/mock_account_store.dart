@@ -1,3 +1,4 @@
+import '../../store_profile/domain/store_profile.dart';
 import '../domain/registration.dart';
 
 /// Tài khoản khách đăng ký ở chế độ mock.
@@ -38,6 +39,10 @@ class MockAccountStore {
   /// Hồ sơ đã sửa ở màn "Hồ sơ cá nhân" (email -> dữ liệu đã lưu).
   final _profiles =
       <String, ({String fullName, String phone, String avatar})>{};
+
+  /// Gian hàng đã sửa ở "Hồ sơ cửa hàng" (tenantId -> cấu hình). Thẻ hồ sơ
+  /// M-50 đọc tên cửa hàng từ đây.
+  final storefronts = <int, StorefrontConfig>{};
 
   static String _key(String email) => email.trim().toLowerCase();
 
