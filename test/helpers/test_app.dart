@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:smartomni_mobile/app/router/routes.dart';
+import 'package:smartomni_mobile/features/orders/presentation/orders_providers.dart';
 import 'package:smartomni_mobile/app/app.dart';
 import 'package:smartomni_mobile/app/bootstrap.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
@@ -135,4 +138,19 @@ class FakeDeepLinkSource implements DeepLinkSource {
 
   @override
   Stream<Uri> get links => _links.stream;
+}
+
+/// Mở M-21 (đơn hợp nhất `/api/v1/orders`) của đơn [orderId] như từ Tổng quan
+/// / Hộp thư. Tab Đơn hàng giờ là Trung tâm đơn hàng (đơn sàn) nên không còn
+/// đi qua danh sách cũ. Đọc đơn bằng `fetchOrders` (cùng lời gọi của Tổng
+/// quan), không tính thêm lần gọi `GET /orders/{id}`.
+Future<void> openLegacyOrder(WidgetTester tester, int orderId) async {
+  final ctx = tester.element(find.byType(Navigator).first);
+  final container = ProviderScope.containerOf(ctx);
+  final pending = container.read(ordersRepositoryProvider).fetchOrders();
+  await tester.pumpAndSettle();
+  final page = await pending;
+  final order = page.items.firstWhere((o) => o.id == orderId);
+  unawaited(GoRouter.of(ctx).push(Routes.merchantOrderDetail, extra: order));
+  await tester.pumpAndSettle();
 }

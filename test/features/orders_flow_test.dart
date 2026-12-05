@@ -52,8 +52,6 @@ Future<_RecordingOrdersRepository> _openOrders(
   );
   await tester.tap(find.byKey(const Key('login_submit')));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('nav_orders')));
-  await tester.pumpAndSettle();
   return repo;
 }
 
@@ -63,49 +61,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-String _chipCount(WidgetTester tester, String key) =>
-    '${tester.widget<SoFilterChip>(find.byKey(Key(key))).count}';
-
 void main() {
-  testWidgets('M-20: chip có số đếm, lọc theo trạng thái', (tester) async {
-    await _openOrders(tester);
-
-    expect(_chipCount(tester, 'filter_all'), '8');
-    expect(_chipCount(tester, 'filter_onHold'), '1');
-    expect(_chipCount(tester, 'filter_pending'), '3');
-    expect(find.byType(SoOrderRow), findsNWidgets(8));
-    expect(find.textContaining('Hôm nay'), findsOneWidget);
-
-    await _tap(tester, find.byKey(const Key('filter_pending')));
-    expect(find.byType(SoOrderRow), findsNWidgets(3));
-
-    await _tap(tester, find.byKey(const Key('filter_returned')));
-    expect(find.byType(SoOrderRow), findsNothing);
-    expect(find.text('Không có đơn phù hợp'), findsOneWidget);
-  });
-
-  testWidgets('M-20: tìm theo tên khách không dấu', (tester) async {
-    await _openOrders(tester);
-    await _tap(tester, find.byKey(const Key('orders_search')));
-    await tester.enterText(
-      find.byKey(const Key('orders_search_field')),
-      'vo thi',
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(SoOrderRow), findsOneWidget);
-    expect(find.byKey(const Key('order_1006')), findsOneWidget);
-
-    // Đóng tìm kiếm -> hiện lại đủ.
-    await _tap(tester, find.byKey(const Key('orders_search')));
-    expect(find.byType(SoOrderRow), findsNWidgets(8));
-  });
-
   testWidgets('M-21 Tạm giữ: banner info, không có Chuẩn bị hàng, vẫn '
       'ghi nhận hoàn/trả, không có In vận đơn', (tester) async {
     await _openOrders(tester);
-    await _tap(tester, find.byKey(const Key('filter_onHold')));
-    expect(find.byType(SoOrderRow), findsOneWidget);
-    await _tap(tester, find.byKey(const Key('order_1008')));
+    await openLegacyOrder(tester, 1008);
 
     expect(find.byType(OrderDetailScreen), findsOneWidget);
     expect(
@@ -124,7 +84,7 @@ void main() {
 
   testWidgets('M-21: Chuẩn bị hàng chuyển PENDING -> Chờ giao', (tester) async {
     await _openOrders(tester);
-    await _tap(tester, find.byKey(const Key('order_1001')));
+    await openLegacyOrder(tester, 1001);
     expect(find.byType(OrderDetailScreen), findsOneWidget);
     expect(find.byKey(const Key('order_pending_banner')), findsOneWidget);
 
@@ -142,7 +102,7 @@ void main() {
 
   testWidgets('M-21: đơn đã hủy không có nút nào ở thanh dưới', (tester) async {
     await _openOrders(tester);
-    await _tap(tester, find.byKey(const Key('order_1005')));
+    await openLegacyOrder(tester, 1005);
     expect(find.byKey(const Key('order_prepare')), findsNothing);
     expect(find.byKey(const Key('order_return')), findsNothing);
     expect(find.byType(SoActionBar), findsNothing);
@@ -152,7 +112,7 @@ void main() {
     tester,
   ) async {
     final repo = await _openOrders(tester);
-    await _tap(tester, find.byKey(const Key('order_1002')));
+    await openLegacyOrder(tester, 1002);
     await _tap(tester, find.byKey(const Key('order_return')));
     expect(find.text('Ghi nhận hoàn/trả'), findsOneWidget);
 
@@ -173,36 +133,13 @@ void main() {
     expect(find.text('Đã ghi nhận hoàn/trả'), findsOneWidget);
   });
 
-  testWidgets('M-20, M-21 và sheet vừa bề rộng 360dp', (tester) async {
+  testWidgets('M-21 và sheet vừa bề rộng 360dp', (tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await _openOrders(tester, tallView: false);
-    await tester.drag(
-      find.byType(CustomScrollView).last,
-      const Offset(0, -2000),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-
-    await tester.drag(
-      find.byType(CustomScrollView).last,
-      const Offset(0, 2000),
-    );
-    await tester.pumpAndSettle();
-    // Danh sách dựng lười: cuộn tới khi đơn được dựng rồi mới chạm.
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('order_1006')),
-      200,
-      scrollable: find
-          .ancestor(
-            of: find.byKey(const Key('orders_list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await _tap(tester, find.byKey(const Key('order_1006')));
+    await openLegacyOrder(tester, 1006);
     await tester.drag(
       find.byType(CustomScrollView).last,
       const Offset(0, -2000),

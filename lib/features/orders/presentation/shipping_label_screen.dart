@@ -16,11 +16,30 @@ enum _Action { share, print }
 /// M-22 In vận đơn: xem trước tem PDF do sàn tạo, Chia sẻ PDF / In bằng hộp
 /// thoại của hệ điều hành. Không chọn khổ giấy (tem của sàn có khổ cố định).
 ///
-/// Chỉ mở từ M-21 khi đơn đã "Chuẩn bị hàng" (`labelAvailability`).
+/// Mở từ M-21 khi đơn đã "Chuẩn bị hàng": đơn hợp nhất (tem mẫu, [mock])
+/// hoặc đơn Shopee của Trung tâm đơn hàng (PDF thật `shipping-document`).
 class ShippingLabelScreen extends ConsumerStatefulWidget {
-  const ShippingLabelScreen({super.key, required this.order});
+  const ShippingLabelScreen({
+    super.key,
+    required this.orderCode,
+    required this.label,
+    this.mock = false,
+  });
 
-  final Order order;
+  /// M-21 đơn hợp nhất: tem mẫu.
+  ShippingLabelScreen.legacy({Key? key, required Order order})
+    : this(
+        key: key,
+        orderCode: order.platformOrderId,
+        label: shippingLabelProvider(order.id),
+        mock: true,
+      );
+
+  final String orderCode;
+  final FutureProvider<ShippingLabel> label;
+
+  /// Hiện `SoMockBanner` (tem mẫu).
+  final bool mock;
 
   @override
   ConsumerState<ShippingLabelScreen> createState() =>
@@ -36,7 +55,7 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
   Future<void> _run(_Action action, Uint8List pdf) async {
     setState(() => _busy = action);
     final tools = ref.read(pdfToolsProvider);
-    final code = widget.order.platformOrderId;
+    final code = widget.orderCode;
     try {
       switch (action) {
         case _Action.share:
@@ -60,8 +79,8 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final order = widget.order;
-    final provider = shippingLabelProvider(order.id);
+    final code = widget.orderCode;
+    final provider = widget.label;
     final label = ref.watch(provider);
     final pdf = label.value?.pdf;
 
@@ -70,10 +89,7 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
 
     return SoScaffold(
       scrollable: !_zoomed,
-      appBar: SoAppBar(
-        title: context.l10n.orderPrintLabel,
-        subtitle: order.platformOrderId,
-      ),
+      appBar: SoAppBar(title: context.l10n.orderPrintLabel, subtitle: code),
       bottomBar: SoActionBar(
         secondary: SoButton.secondary(
           key: const Key('label_share'),
@@ -94,12 +110,14 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
           padding: SoSpace.page,
           sliver: SliverList.list(
             children: [
-              SoMockBanner(message: context.l10n.labelMockNote),
-              const SizedBox(height: SoSpace.s16),
+              if (widget.mock) ...[
+                SoMockBanner(message: context.l10n.labelMockNote),
+                const SizedBox(height: SoSpace.s16),
+              ],
               switch (label) {
                 AsyncData(:final value) => _Preview(
                   pages: value.pages,
-                  orderCode: order.platformOrderId,
+                  orderCode: code,
                   onZoomChanged: (z) {
                     if (z != _zoomed) setState(() => _zoomed = z);
                   },

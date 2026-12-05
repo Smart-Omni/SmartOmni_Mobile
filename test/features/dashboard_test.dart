@@ -6,7 +6,7 @@ import 'package:smartomni_mobile/core/utils/formatters.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/orders/domain/order.dart';
 import 'package:smartomni_mobile/features/orders/presentation/order_ui.dart';
-import 'package:smartomni_mobile/features/orders/presentation/orders_screen.dart';
+import 'package:smartomni_mobile/features/order_hub/presentation/order_hub_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -104,7 +104,7 @@ void main() {
     await revealCentered(tester, find.byKey(const Key('pending_see_all')));
     await tester.tap(find.byKey(const Key('pending_see_all')));
     await tester.pumpAndSettle();
-    expect(find.byType(OrdersScreen), findsOneWidget);
+    expect(find.byType(OrderHubScreen), findsOneWidget);
   });
 
   testWidgets('Admin (mock): ô Doanh thu hôm nay thay ô Chờ giao, doanh '

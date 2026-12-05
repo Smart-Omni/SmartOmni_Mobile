@@ -28,7 +28,10 @@ import '../../features/marketplace/presentation/marketplace_screen.dart';
 import '../../features/merchant_more/presentation/merchant_more_screen.dart';
 import '../../features/orders/domain/order.dart';
 import '../../features/orders/presentation/order_detail_screen.dart';
-import '../../features/orders/presentation/orders_screen.dart';
+import '../../features/order_hub/domain/hub_order.dart';
+import '../../features/order_hub/presentation/hub_label_screen.dart';
+import '../../features/order_hub/presentation/hub_order_detail_screen.dart';
+import '../../features/order_hub/presentation/order_hub_screen.dart';
 import '../../features/orders/presentation/shipping_label_screen.dart';
 import '../../features/products/presentation/import_runs_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
@@ -91,7 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => MerchantShell(navigationShell: shell),
         branches: [
           _branch(Routes.merchantDashboard, const DashboardScreen()),
-          _branch(Routes.merchantOrders, const OrdersScreen()),
+          _branch(Routes.merchantOrders, const OrderHubScreen()),
           _branch(Routes.merchantProducts, const ProductsScreen()),
           _branch(Routes.merchantInventory, const InventoryScreen()),
           _branch(Routes.merchantMore, const MerchantMoreScreen()),
@@ -105,9 +108,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             state.extra is Order ? null : Routes.merchantOrders,
       ),
       GoRoute(
+        path: Routes.merchantHubOrder,
+        builder: (_, state) =>
+            HubOrderDetailScreen(order: state.extra! as HubOrder),
+        redirect: (_, state) =>
+            state.extra is HubOrder ? null : Routes.merchantOrders,
+      ),
+      GoRoute(
+        path: Routes.merchantHubLabel,
+        builder: (_, state) => HubLabelScreen(orderSn: state.extra! as String),
+        redirect: (_, state) =>
+            state.extra is String ? null : Routes.merchantOrders,
+      ),
+      GoRoute(
         path: Routes.merchantShippingLabel,
         builder: (_, state) =>
-            ShippingLabelScreen(order: state.extra! as Order),
+            ShippingLabelScreen.legacy(order: state.extra! as Order),
         redirect: (_, state) =>
             state.extra is Order ? null : Routes.merchantOrders,
       ),

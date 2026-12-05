@@ -50,7 +50,8 @@ lib/
 ├── features/                 # mỗi thư mục = 1 chức năng
 │   ├── auth/                 # đăng nhập, quên mật khẩu, AuthController (phiên)
 │   ├── dashboard/            # Merchant: tổng quan
-│   ├── orders/               # Merchant: đơn hàng
+│   ├── order_hub/            # Merchant: tab Đơn hàng (Trung tâm đơn hàng: đơn Shopee/TikTok từ sàn, giao hàng, hủy, tiền về)
+│   ├── orders/               # Merchant: đơn hợp nhất cũ (M-21 từ Tổng quan / Hộp thư, PENDING → TO_SHIP, hoàn/trả)
 │   ├── products/             # Merchant: sản phẩm (catalog hợp nhất, đồng bộ từ sàn)
 │   ├── inventory/            # Merchant: tồn kho
 │   ├── ai_insights/          # Merchant: dự báo AI
@@ -70,7 +71,7 @@ Mỗi feature chia 3 lớp:
 |---|---|---|
 | `domain/` | Model + interface repository + **quy tắc nghiệp vụ** (thuần Dart, dễ test) | `order.dart`, `loyalty_rules.dart` |
 | `data/` | Cài đặt repository: Remote (Dio) và Mock | `orders_repositories.dart` |
-| `presentation/` | Provider + màn hình + widget | `orders_providers.dart`, `orders_screen.dart` |
+| `presentation/` | Provider + màn hình + widget | `orders_providers.dart`, `order_detail_screen.dart` |
 
 ## 3. Riverpod trong 5 phút
 
