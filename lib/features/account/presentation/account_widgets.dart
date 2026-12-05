@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/config/app_config.dart';
 import '../../../app/locale/locale_controller.dart';
 import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
@@ -10,7 +10,7 @@ import '../../auth/presentation/auth_controller.dart';
 import 'account_providers.dart';
 
 /// Thẻ hồ sơ M-50: ô chữ cái brand, họ tên, email, "vai trò · tên cửa hàng",
-/// mã tenant. Hồ sơ chưa tải xong (hoặc lỗi) thì dùng tạm dữ liệu trong phiên.
+/// mã cửa hàng (subdomain) kèm nút sao chép. Hồ sơ chưa tải xong (hoặc lỗi) thì dùng tạm dữ liệu trong phiên.
 class ProfileCard extends ConsumerWidget {
   const ProfileCard({super.key});
 
@@ -19,7 +19,6 @@ class ProfileCard extends ConsumerWidget {
     final c = context.soColors;
     final session = ref.watch(currentSessionProvider);
     final profile = ref.watch(accountProfileProvider).value;
-    final config = ref.watch(appConfigProvider);
     final email =
         profile?.email ??
         session?.email ??
@@ -29,6 +28,7 @@ class ProfileCard extends ConsumerWidget {
     final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
     final tenantId = session?.tenantId;
     final storeName = profile?.storeName;
+    final storeCode = session?.subdomain;
 
     return Container(
       key: const Key('profile_card'),
@@ -79,26 +79,51 @@ class ProfileCard extends ConsumerWidget {
                   ].join(' · '),
                   style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
                 ),
-                const SizedBox(height: SoSpace.s8),
-                Wrap(
-                  spacing: SoSpace.s8,
-                  runSpacing: SoSpace.s4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (tenantId != null) SoCodeTag('TENANT-$tenantId'),
-                    Text(
-                      config.useMock
-                          ? context.l10n.accountBuildMock(config.flavor.name)
-                          : context.l10n.accountBuild(config.flavor.name),
-                      style: context.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
+                if (storeCode != null) ...[
+                  const SizedBox(height: SoSpace.s8),
+                  _StoreCodeRow(code: storeCode),
+                ],
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Mã cửa hàng: `subdomain`" + nút sao chép vào clipboard.
+class _StoreCodeRow extends StatelessWidget {
+  const _StoreCodeRow({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      key: const Key('profile_store_code'),
+      children: [
+        Text(
+          l10n.accountStoreCode,
+          style: context.textTheme.bodySmall?.copyWith(
+            color: context.soColors.ink2,
+          ),
+        ),
+        const SizedBox(width: SoSpace.s8),
+        Flexible(child: SoCodeTag(code)),
+        IconButton(
+          key: const Key('profile_store_code_copy'),
+          tooltip: l10n.copy,
+          icon: const Icon(LucideIcons.copy, size: SoSize.iconSmall),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: code));
+            if (context.mounted) {
+              showSoToast(context, l10n.accountStoreCodeCopied);
+            }
+          },
+        ),
+      ],
     );
   }
 }

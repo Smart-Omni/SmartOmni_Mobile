@@ -675,6 +675,8 @@
     }
   },
   "accountStoreFallback": "Cửa hàng #{tenantId}",
+  "accountStoreCode": "Mã cửa hàng:",
+  "accountStoreCodeCopied": "Đã sao chép",
   "@accountStoreFallback": {
     "placeholders": {
       "tenantId": {}
@@ -702,18 +704,6 @@
     }
   },
   "passwordCurrentWrong": "Mật khẩu hiện tại không chính xác",
-  "accountBuild": "Bản {name}",
-  "accountBuildMock": "Bản {name} · dữ liệu mẫu",
-  "@accountBuild": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "@accountBuildMock": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "mktMockNote": "Kết nối sàn đang là dữ liệu mẫu.",
   "mktLoadFailed": "Không tải được kết nối sàn",
   "mktConnected": "Đã kết nối",

@@ -150,12 +150,11 @@ class AuthMockRepository implements AuthRepository {
       userId: userId,
       role: role,
       tenantId: sessionTenant,
-      subdomain: customer
-          ? CustomerShopMockRepository.all
-                .where((s) => s.tenantId == sessionTenant)
-                .firstOrNull
-                ?.code
-          : null,
+      // Như JWT của BE: mọi phiên có cửa hàng đều mang subdomain.
+      subdomain: CustomerShopMockRepository.all
+          .where((s) => s.tenantId == sessionTenant)
+          .firstOrNull
+          ?.code,
       email: email,
       now: _now(),
     );
