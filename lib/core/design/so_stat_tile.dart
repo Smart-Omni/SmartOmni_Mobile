@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'so_glass.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
 
 /// Ô chỉ số trên màn Tổng quan: nhãn footnote + số metricSm + ghi chú.
-/// Thẻ đặc; ô nổi bật ([highlighted], tối đa một ô mỗi màn) là kính regular.
+/// Luôn là thẻ đặc (bản 3: dữ liệu không đặt trên kính); ô nổi bật
+/// ([highlighted], tối đa một ô mỗi màn) có viền đậm hơn `borderStrong`.
 class SoStatTile extends StatelessWidget {
   const SoStatTile({
     super.key,
@@ -27,7 +27,7 @@ class SoStatTile extends StatelessWidget {
   final bool attention;
   final VoidCallback? onTap;
 
-  /// `true`: ô nổi bật bằng SoGlass regular (vd. Doanh thu hôm nay ở M-10).
+  /// `true`: ô nổi bật (vd. Doanh thu hôm nay ở M-10).
   final bool highlighted;
 
   @override
@@ -63,12 +63,7 @@ class SoStatTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.bodySmall?.copyWith(
-                    // muted không đặt trên kính regular, dùng ink2.
-                    color: attention
-                        ? c.warning
-                        : highlighted
-                        ? c.ink2
-                        : c.muted,
+                    color: attention ? c.warning : c.muted,
                   ),
                 ),
               ],
@@ -77,8 +72,19 @@ class SoStatTile extends StatelessWidget {
         ),
       ),
     );
-    return highlighted
-        ? SoGlass(borderRadius: SoRadius.lgAll, child: inner)
-        : DecoratedBox(decoration: SoShape.card(c), child: inner);
+    final card = SoShape.card(c);
+    return DecoratedBox(
+      decoration: highlighted
+          ? ShapeDecoration(
+              color: card.color,
+              shadows: card.shadows,
+              shape: SoShape.squircle(
+                SoRadius.lgAll,
+                side: BorderSide(color: c.borderStrong),
+              ),
+            )
+          : card,
+      child: inner,
+    );
   }
 }

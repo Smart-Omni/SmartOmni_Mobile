@@ -14,7 +14,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SoLogo(height: 40),
+            SoLogo(height: 28),
             SizedBox(height: SoSpace.s24),
             SizedBox(width: 120, child: LinearProgressIndicator()),
           ],

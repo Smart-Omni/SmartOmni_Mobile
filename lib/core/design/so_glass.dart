@@ -6,16 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
 
-/// Độ dày của kính (docs/DESIGN.md bản 2, mục 4 "Vật liệu kính").
+/// Độ dày của kính (docs/DESIGN.md bản 3 "Kính"): trắng trong α 60–72%,
+/// blur σ 20–24.
 enum SoGlassLevel {
-  /// AppBar khi cuộn, toast. σ 20.
+  /// AppBar khi cuộn, toast. σ 20, trắng α 60%.
   thin(20),
 
-  /// Thanh tab nổi, thẻ nổi bật. σ 28.
-  regular(28),
+  /// Thanh tab nổi, shop switcher. σ 22, trắng α 66%.
+  regular(22),
 
-  /// Bottom sheet. σ 36.
-  thick(36);
+  /// Bottom sheet. σ 24, trắng α 72%.
+  thick(24);
 
   const SoGlassLevel(this.sigma);
   final double sigma;
@@ -54,11 +55,11 @@ class SoGlassScope extends InheritedWidget {
 }
 
 /// Tấm kính: cắt squircle + làm mờ nền + màu `glass*` + viền trong
-/// `glassStroke` 1px + bóng kính.
+/// `glassStroke` 1px + viền ngoài mảnh `border` + bóng kính.
 ///
-/// Chỉ dùng cho khung (thanh tab, AppBar khi cuộn, sheet, toast) và tối đa
-/// một thẻ nổi bật mỗi màn. Không đặt kính lên kính, không dùng làm nền cho
-/// danh sách dài, ô nhập hay đoạn văn.
+/// Chỉ dùng cho khung (thanh tab, AppBar khi cuộn, sheet, shop switcher,
+/// toast). Dữ liệu (thẻ, danh sách, bảng, ô nhập) luôn trên nền trắng đặc.
+/// Không đặt kính lên kính.
 ///
 /// Khi kính tắt ([SoGlassScope.enabledOf] = false), vẽ nền `surface` đặc,
 /// giữ nguyên bóng và bo góc.
@@ -120,6 +121,22 @@ class SoGlass extends StatelessWidget {
               child: content,
             )
           : content,
+    );
+
+    // Viền ngoài mảnh `border`, vẽ đè lên mép ngoài của tấm kính.
+    content = DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: borderRadius,
+          side: BorderSide(
+            color: c.border,
+            width: 0.5,
+            strokeAlign: BorderSide.strokeAlignOutside,
+          ),
+        ),
+      ),
+      child: content,
     );
 
     if (!shadow) return content;

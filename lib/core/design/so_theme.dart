@@ -42,7 +42,7 @@ abstract final class SoTheme {
       surfaceContainerHigh: c.surface,
       surfaceContainerHighest: c.fill,
       surfaceTint: c.surface,
-      outline: c.fillStrong,
+      outline: c.border,
       outlineVariant: c.fill,
       shadow: c.shadowTint,
       scrim: c.scrim,
@@ -51,8 +51,9 @@ abstract final class SoTheme {
       inversePrimary: c.brandTint,
     );
 
+    // Bản 3: ô nhập capsule; focus viền 1px `focus`, không có vòng màu.
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-      borderRadius: SoRadius.mdAll,
+      borderRadius: SoRadius.capsuleAll,
       borderSide: BorderSide(color: color, width: width),
     );
 
@@ -65,7 +66,7 @@ abstract final class SoTheme {
     const buttonPadding = WidgetStatePropertyAll(
       EdgeInsets.symmetric(horizontal: SoSpace.s20),
     );
-    // Nút phụ (Elevated/Outlined của Material): nền fill, không viền.
+    // Nút phụ (Elevated của Material): nền fill (#F0F0F0), không viền.
     final secondaryButton = ButtonStyle(
       minimumSize: buttonSize,
       padding: buttonPadding,
@@ -84,6 +85,17 @@ abstract final class SoTheme {
         (s) => s.contains(WidgetState.disabled) ? c.muted : c.ink,
       ),
     );
+    // Nút viền (Outlined của Material): nền trắng, viền 1px borderStrong.
+    final outlineButton = secondaryButton.copyWith(
+      side: WidgetStatePropertyAll(BorderSide(color: c.borderStrong)),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? c.fill
+            : s.contains(WidgetState.pressed)
+            ? c.fill
+            : c.surface,
+      ),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -91,7 +103,7 @@ abstract final class SoTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: c.ground,
       canvasColor: c.surface,
-      dividerColor: c.fillStrong,
+      dividerColor: c.border,
       textTheme: text,
       primaryTextTheme: text,
       extensions: [c, so],
@@ -109,41 +121,40 @@ abstract final class SoTheme {
         titleTextStyle: text.titleMedium,
         iconTheme: IconThemeData(color: c.ink, size: SoSize.icon),
       ),
-      dividerTheme: DividerThemeData(
-        color: c.fillStrong,
-        thickness: 1,
-        space: 1,
-      ),
-      // Card Material: squircle bo 22, không viền. Bóng thẻ chuẩn chỉ có ở
-      // SoShape.card (Material không vẽ được bóng hai lớp).
+      dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
+      // Card Material: squircle bo 20, viền 1px border (bản 3). Bóng thẻ
+      // chuẩn chỉ có ở SoShape.card.
       cardTheme: CardThemeData(
         color: c.surface,
         surfaceTintColor: c.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: SoShape.squircle(SoRadius.lgAll),
+        shape: SoShape.squircle(
+          SoRadius.lgAll,
+          side: BorderSide(color: c.border),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surface,
-        // Ô cao 52: chữ 22 + 15 mỗi bên.
+        // Ô cao 52: chữ 22 + 15 mỗi bên; lề ngang 20 cho dáng capsule.
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: SoSpace.s16,
+          horizontal: SoSpace.s20,
           vertical: 15,
         ),
         labelStyle: text.labelLarge?.copyWith(color: c.ink2),
-        floatingLabelStyle: text.labelLarge?.copyWith(color: c.brand),
+        floatingLabelStyle: text.labelLarge?.copyWith(color: c.ink),
         hintStyle: text.bodyMedium?.copyWith(color: c.muted),
         helperStyle: text.bodySmall?.copyWith(color: c.muted),
         errorStyle: text.bodySmall?.copyWith(color: c.danger),
         helperMaxLines: 3,
         errorMaxLines: 3,
-        border: border(c.fillStrong, 1),
-        enabledBorder: border(c.fillStrong, 1),
-        focusedBorder: border(c.brand, 2),
-        errorBorder: border(c.danger, 2),
-        focusedErrorBorder: border(c.danger, 2),
-        disabledBorder: border(c.fillStrong, 1),
+        border: border(c.border, 1),
+        enabledBorder: border(c.border, 1),
+        focusedBorder: border(c.focus, 1),
+        errorBorder: border(c.danger, 1),
+        focusedErrorBorder: border(c.danger, 1),
+        disabledBorder: border(c.border, 1),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
@@ -165,7 +176,7 @@ abstract final class SoTheme {
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(style: secondaryButton),
-      outlinedButtonTheme: OutlinedButtonThemeData(style: secondaryButton),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: outlineButton),
       textButtonTheme: TextButtonThemeData(
         style: ButtonStyle(
           minimumSize: buttonSize,
@@ -238,7 +249,7 @@ abstract final class SoTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.ink,
         contentTextStyle: text.bodyMedium?.copyWith(color: c.surface),
-        actionTextColor: c.brandTint,
+        actionTextColor: c.surface,
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         shape: SoShape.squircle(SoRadius.capsuleAll),
@@ -266,7 +277,7 @@ abstract final class SoTheme {
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: c.brand,
-        selectionColor: c.brandTint,
+        selectionColor: c.fillStrong,
         selectionHandleColor: c.brand,
       ),
     );
