@@ -77,6 +77,7 @@ abstract final class ApiPaths {
   static String order(int orderId) => '/api/v1/orders/$orderId';
   static String orderStatus(int orderId) => '/api/v1/orders/$orderId/status';
   static const returns = '/api/v1/returns';
+  static String warehouseReturn(int id) => '/api/v1/returns/$id';
 
   // Sản phẩm
   static const products = '/api/v1/products';

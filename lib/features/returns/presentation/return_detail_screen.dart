@@ -11,7 +11,9 @@ import '../../../l10n/l10n.dart';
 import '../../order_hub/presentation/hub_actions.dart' show confirmHubAction;
 import '../../order_hub/presentation/hub_ui.dart' show HubToneStatus;
 import '../domain/shopee_return.dart';
+import '../domain/warehouse_return.dart';
 import 'dispute_sheet.dart';
+import 'inspection_sheet.dart';
 import 'return_actions.dart';
 import 'returns_providers.dart';
 import 'returns_ui.dart';
@@ -191,6 +193,10 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
                 ),
               ] else if (ReturnRules.meta(r, now).stage == ReturnStage.dispute)
                 _SubmittedProof(returnSn: sn),
+              if (!r.refundOnly) ...[
+                _GroupTitle(l10n.retWarehouseTitle),
+                _WarehouseCard(returnSn: sn),
+              ],
               if (_moreActions(context, r, now) case final more?) ...[
                 _GroupTitle(l10n.retMoreActions),
                 more,
@@ -585,6 +591,68 @@ class _SubmittedProof extends ConsumerWidget {
       children: [
         _GroupTitle(context.l10n.retSubmittedProof),
         _Evidence(urls: urls, keyPrefix: 'ret_submitted_proof'),
+      ],
+    );
+  }
+}
+
+/// Kiểm hàng tại kho của yêu cầu (bản ghi `/api/v1/returns` cùng mã hoàn):
+/// nhãn kết quả + "Kiểm hàng" (còn chờ) / "Xem biên bản kiểm".
+class _WarehouseCard extends ConsumerWidget {
+  const _WarehouseCard({required this.returnSn});
+
+  final String returnSn;
+
+  Future<void> _open(BuildContext context, WidgetRef ref, int id) async {
+    final saved = await showInspectionSheet(context, id);
+    if (!saved || !context.mounted) return;
+    showSoToast(context, context.l10n.retInspectionSaved);
+    ref
+      ..invalidate(warehouseReturnsProvider)
+      ..invalidate(warehouseReturnProvider(id));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final all = ref.watch(warehouseReturnsProvider);
+    if (all case AsyncError(:final error)) {
+      return SoBanner(
+        key: const Key('ret_warehouse_error'),
+        tone: SoBannerTone.warning,
+        title: l10n.retWarehouseLoadFailed,
+        message: AsyncValueView.errorMessage(error),
+        actionLabel: l10n.retry,
+        onAction: () => ref.invalidate(warehouseReturnsProvider),
+      );
+    }
+    final map = ref.watch(warehouseByReturnProvider);
+    if (map == null) {
+      return const SoListGroup(children: [SoSkeletonList(count: 1)]);
+    }
+    final record = map[returnSn];
+    if (record == null) {
+      return _Card(
+        child: Text(
+          key: const Key('ret_warehouse_none'),
+          l10n.retWarehouseNone,
+          style: context.textTheme.bodySmall,
+        ),
+      );
+    }
+    final pending = WarehouseRules.pending(record);
+    return SoListGroup(
+      children: [
+        SoListRow(
+          key: const Key('ret_inspect'),
+          icon: LucideIcons.packageCheck,
+          title: pending ? l10n.retInspect : l10n.retViewInspection,
+          subtitle: [
+            inspectionLabel(context, record),
+            if (record.restocked) l10n.retRestocked,
+          ].join(' · '),
+          onTap: () => _open(context, ref, record.id),
+        ),
       ],
     );
   }

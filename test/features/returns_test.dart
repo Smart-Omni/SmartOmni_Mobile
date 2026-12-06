@@ -16,6 +16,7 @@ import 'package:smartomni_mobile/features/returns/data/returns_repositories.dart
 import 'package:smartomni_mobile/features/returns/domain/dispute.dart';
 import 'package:smartomni_mobile/features/returns/domain/returns_repository.dart';
 import 'package:smartomni_mobile/features/returns/domain/shopee_return.dart';
+import 'package:smartomni_mobile/features/returns/domain/warehouse_return.dart';
 import 'package:smartomni_mobile/features/returns/presentation/returns_providers.dart';
 import 'package:smartomni_mobile/features/returns/presentation/returns_ui.dart';
 
@@ -797,6 +798,259 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Chưa có quyền dùng camera'), findsOneWidget);
+    });
+  });
+
+  group('Kiểm hàng hoàn kho', () {
+    WarehouseReturn w({
+      int id = 1,
+      String? sn = 'R1',
+      String platform = 'SHOPEE',
+      String type = 'PHYSICAL_RETURN',
+      String status = 'REQUESTED',
+      String result = 'PENDING',
+      bool restocked = false,
+      String? marketplace,
+      List<WarehouseReturnItem> items = const [
+        WarehouseReturnItem(id: 1, skuId: 11, quantityReturned: 1),
+      ],
+    }) => WarehouseReturn(
+      id: id,
+      externalReturnId: sn,
+      platform: platform,
+      returnType: type,
+      status: status,
+      inspectionResult: result,
+      restocked: restocked,
+      marketplaceStatus: marketplace,
+      items: items,
+    );
+
+    test('pending như web: Shopee REQUESTED chưa nhập kho; TikTok chỉ khi '
+        'người mua đã gửi', () {
+      expect(WarehouseRules.pending(w()), isTrue);
+      expect(WarehouseRules.pending(w(result: 'MATCHED')), isFalse);
+      expect(WarehouseRules.pending(w(status: 'APPROVED')), isFalse);
+      expect(WarehouseRules.pending(w(restocked: true)), isFalse);
+      expect(WarehouseRules.pending(null), isFalse);
+      final tiktok = w(platform: 'TIKTOK_SHOP', type: 'RETURN_AND_REFUND');
+      expect(WarehouseRules.pending(tiktok), isFalse);
+      expect(
+        WarehouseRules.pending(
+          w(
+            platform: 'TIKTOK_SHOP',
+            type: 'RETURN_AND_REFUND',
+            marketplace: 'BUYER_SHIPPED_ITEM',
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('Khớp hàng chỉ khi đủ SKU, số lượng rõ, không trùng SKU; TikTok '
+        'luôn được (chỉ ghi nhận)', () {
+      expect(WarehouseRules.canRestock(w()), isTrue);
+      expect(WarehouseRules.canRestock(w(items: const [])), isFalse);
+      expect(
+        WarehouseRules.canRestock(
+          w(items: const [WarehouseReturnItem(id: 1, quantityReturned: 1)]),
+        ),
+        isFalse,
+      );
+      expect(
+        WarehouseRules.canRestock(
+          w(
+            items: const [
+              WarehouseReturnItem(id: 1, skuId: 1, quantityReturned: 2),
+              WarehouseReturnItem(id: 2, skuId: 1, quantityReturned: 1),
+            ],
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        WarehouseRules.canRestock(
+          w(
+            items: const [
+              WarehouseReturnItem(
+                id: 1,
+                skuId: 1,
+                quantityReturned: 2,
+                quantityInspected: 1,
+              ),
+            ],
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        WarehouseRules.matchedAllowed(
+          w(platform: 'TIKTOK_SHOP', items: const []),
+        ),
+        isTrue,
+      );
+      expect(
+        WarehouseRules.validate(
+          w(items: const []),
+          result: InspectionResult.matched,
+          video: '',
+        ),
+        InspectionError.matchedUnavailable,
+      );
+      expect(
+        WarehouseRules.validate(
+          w(),
+          result: InspectionResult.damaged,
+          video: 'http://x',
+        ),
+        InspectionError.videoNotHttps,
+      );
+      expect(
+        WarehouseRules.validate(
+          w(),
+          result: InspectionResult.damaged,
+          video: 'https://x',
+        ),
+        isNull,
+      );
+    });
+
+    test('byReturn ưu tiên bản chờ kiểm; unmatched là kiện chờ kiểm không có '
+        'yêu cầu', () {
+      final done = w(id: 2, result: 'DAMAGED');
+      final pend = w(id: 1);
+      expect(WarehouseRules.byReturn([done, pend])['R1']!.id, 1);
+      final other = w(id: 3, sn: 'R9');
+      expect(
+        WarehouseRules.unmatched([done, pend, other], ['R1']).map((r) => r.id),
+        [3],
+      );
+    });
+
+    test('remote: đọc hết các trang, chỉ giữ Shopee trả hàng; inspection '
+        'gửi snake_case', () async {
+      Map<String, Object?> rec(int id, String platform, String type) => {
+        'id': id,
+        'external_return_id': 'R$id',
+        'platform': platform,
+        'return_type': type,
+        'status': 'REQUESTED',
+        'inspection_result': 'PENDING',
+        'restocked': false,
+        'items': [
+          {'id': 9, 'sku_id': 5, 'item_name': 'A', 'quantity_returned': 2},
+        ],
+      };
+      final backend = FakeBackend((o) async {
+        if (o.method == 'POST') {
+          return (
+            200,
+            ok({
+              ...rec(1, 'SHOPEE', 'PHYSICAL_RETURN'),
+              'inspection_result': 'MATCHED',
+              'restocked': true,
+            }),
+          );
+        }
+        final page = o.queryParameters['page'] as int;
+        return (
+          200,
+          ok({
+            'content': page == 0
+                ? [rec(1, 'SHOPEE', 'PHYSICAL_RETURN')]
+                : [
+                    rec(2, 'TIKTOK_SHOP', 'RETURN_AND_REFUND'),
+                    rec(3, 'SHOPEE', 'PHYSICAL_RETURN'),
+                  ],
+            'totalPages': 2,
+            'number': page,
+          }),
+        );
+      });
+      final repo = ReturnsRemoteRepository(fakeDio(backend));
+      final list = await repo.warehouseReturns();
+      expect(list.map((r) => r.id), [1, 3]);
+      expect(backend.requests.map((r) => r.queryParameters), [
+        {'page': 0, 'size': 100, 'sort': 'id,desc'},
+        {'page': 1, 'size': 100, 'sort': 'id,desc'},
+      ]);
+      expect(list.first.items.single.skuId, 5);
+
+      final after = await repo.inspect(
+        1,
+        result: InspectionResult.matched,
+        videoUrl: 'https://v',
+      );
+      expect(
+        backend.requests.last.path,
+        '${ApiPaths.warehouseReturn(1)}/inspection',
+      );
+      expect(backend.requests.last.data, {
+        'result': 'MATCHED',
+        'video_evidence_url': 'https://v',
+      });
+      expect(after.restocked, isTrue);
+      await repo.inspect(1, result: InspectionResult.damaged);
+      expect(backend.requests.last.data, {'result': 'DAMAGED'});
+    });
+
+    testWidgets('thẻ hiện Chờ kiểm hàng; M-23 kiểm Khớp hàng → nhập lại kho', (
+      tester,
+    ) async {
+      final repo = await _openReturns(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('ret_row_2612010000127')),
+          matching: find.text('Chờ kiểm hàng'),
+        ),
+        findsOneWidget,
+      );
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612010000127')));
+      await tapVisible(tester, find.byKey(const Key('ret_inspect')));
+      expect(find.text('Kiểm hàng hoàn kho 2612010000127'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('inspect_result_MATCHED')));
+      expect(find.text('Xác nhận và nhập lại kho'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('inspect_submit')));
+
+      expect(find.text('Đã lưu kết quả kiểm hàng.'), findsOneWidget);
+      final rec = repo.warehouse.firstWhere((r) => r.id == 501);
+      expect([rec.inspectionResult, rec.restocked], ['MATCHED', true]);
+      expect(find.text('Khớp hàng · Đã nhập lại kho'), findsOneWidget);
+    });
+
+    testWidgets('kiện chưa khớp yêu cầu: thiếu SKU thì không chọn được Khớp '
+        'hàng, video phải HTTPS', (tester) async {
+      final repo = await _openReturns(tester);
+      expect(find.byKey(const Key('ret_unmatched')), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('ret_unmatched_504')));
+      expect(
+        find.byKey(const Key('inspect_matched_unavailable')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<SoListRow>(find.byKey(const Key('inspect_result_MATCHED')))
+            .enabled,
+        isFalse,
+      );
+      await tapVisible(tester, find.byKey(const Key('inspect_result_DAMAGED')));
+      expect(find.text('Lưu kết quả kiểm hàng'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('inspect_video')),
+        'http://video',
+      );
+      await tapVisible(tester, find.byKey(const Key('inspect_submit')));
+      expect(find.byKey(const Key('inspect_video_error')), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('inspect_video')),
+        'https://video',
+      );
+      await tapVisible(tester, find.byKey(const Key('inspect_submit')));
+      final rec = repo.warehouse.firstWhere((r) => r.id == 504);
+      expect([rec.inspectionResult, rec.restocked], ['DAMAGED', false]);
+      expect(rec.videoEvidenceUrl, 'https://video');
+      expect(find.byKey(const Key('ret_unmatched')), findsNothing);
     });
   });
 }

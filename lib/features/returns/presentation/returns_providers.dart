@@ -7,6 +7,7 @@ import '../../../core/utils/clock.dart';
 import '../data/returns_repositories.dart';
 import '../domain/returns_repository.dart';
 import '../domain/shopee_return.dart';
+import '../domain/warehouse_return.dart';
 
 /// `false`: Trả hàng là dữ liệu mẫu, màn hiện `SoMockBanner`.
 final returnsUseRemoteProvider = Provider<bool>(
@@ -150,4 +151,23 @@ final returnDetailProvider = FutureProvider.autoDispose
 final returnProofProvider = FutureProvider.autoDispose
     .family<List<String>, String>(
       (ref, returnSn) => ref.watch(returnsRepositoryProvider).proof(returnSn),
+    );
+
+/// Kiện hoàn Shopee của kho (đọc hết các trang).
+final warehouseReturnsProvider =
+    FutureProvider.autoDispose<List<WarehouseReturn>>(
+      (ref) => ref.watch(returnsRepositoryProvider).warehouseReturns(),
+    );
+
+/// Bản ghi kho theo mã hoàn (`external_return_id`), `null` khi chưa tải.
+final warehouseByReturnProvider =
+    Provider.autoDispose<Map<String, WarehouseReturn>?>((ref) {
+      final list = ref.watch(warehouseReturnsProvider).value;
+      return list == null ? null : WarehouseRules.byReturn(list);
+    });
+
+/// Một kiện hoàn (`GET /api/v1/returns/{id}`) cho sheet kiểm hàng.
+final warehouseReturnProvider = FutureProvider.autoDispose
+    .family<WarehouseReturn, int>(
+      (ref, id) => ref.watch(returnsRepositoryProvider).warehouseReturn(id),
     );

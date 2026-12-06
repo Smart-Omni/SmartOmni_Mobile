@@ -90,8 +90,10 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
       onRefresh: switch (returns) {
         null when !list.loading =>
           () => ref.read(hubListProvider(_channel).notifier).refresh(),
-        final r? when !r.loading =>
-          () => ref.read(returnsListProvider.notifier).refresh(),
+        final r? when !r.loading => () {
+          ref.invalidate(warehouseReturnsProvider);
+          return ref.read(returnsListProvider.notifier).refresh();
+        },
         _ => null,
       },
       appBar: SoAppBar.root(

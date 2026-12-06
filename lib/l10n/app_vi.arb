@@ -2173,5 +2173,60 @@
     }
   },
   "retProofNotSaved": "Đã gửi khiếu nại nhưng chưa lưu được bằng chứng bổ sung (upload-proof).",
-  "retSubmittedProof": "Bằng chứng shop đã gửi"
+  "retSubmittedProof": "Bằng chứng shop đã gửi",
+  "retInspMATCHED": "Khớp hàng",
+  "retInspDAMAGED": "Hư hỏng",
+  "retInspSWAPPED": "Bị tráo hàng",
+  "retInspMISSING_ITEMS": "Thiếu hàng",
+  "retInspPending": "Chờ kiểm hàng",
+  "retWarehouseTitle": "Kiểm hàng tại kho",
+  "retWarehouseNone": "Chưa có kiện hoàn về kho cho yêu cầu này.",
+  "retWarehouseLoadFailed": "Không tải được dữ liệu kiểm hàng tại kho",
+  "retInspect": "Kiểm hàng",
+  "retViewInspection": "Xem biên bản kiểm",
+  "retInspectTitle": "Kiểm hàng hoàn kho {id}",
+  "@retInspectTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retInspectRestockHint": "Xác nhận tình trạng hàng kho nhận được. \"Khớp hàng\" sẽ tự nhập lại tồn kho cho các SKU đã ghi nhận.",
+  "retInspectRecordHint": "Xác nhận tình trạng hàng kho nhận được. Kết quả chỉ được ghi nhận: đơn hoàn TikTok tự cộng tồn kho khi TikTok báo hoàn tiền.",
+  "retRestocked": "Đã nhập lại kho",
+  "retInspectItems": "Hàng hoàn về kho",
+  "retInspectItemLine": "SKU {sku} · Số lượng hoàn {qty}",
+  "@retInspectItemLine": {
+    "placeholders": {
+      "sku": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "retInspectResult": "Kết quả kiểm hàng",
+  "retMatchedUnavailable": "Chưa chọn được \"Khớp hàng\" cho tới khi sản phẩm hoàn có đủ ánh xạ SKU và số lượng rõ ràng.",
+  "retVideoUrl": "URL video bằng chứng (không bắt buộc)",
+  "retVideoHttps": "Dùng liên kết HTTPS cho video bằng chứng.",
+  "retConfirmRestock": "Xác nhận và nhập lại kho",
+  "retSaveInspection": "Lưu kết quả kiểm hàng",
+  "retInspectionSaved": "Đã lưu kết quả kiểm hàng.",
+  "retInspectFailed": "Chưa lưu được kết quả kiểm hàng",
+  "retInspectLoadFailed": "Không tải được kiện hoàn",
+  "retUnmatchedTitle": "Kiện hoàn chưa khớp yêu cầu",
+  "retUnmatchedHint": "Kiện chờ kiểm hàng nhưng không có yêu cầu tương ứng trong các yêu cầu đã tải.",
+  "retUnmatchedRow": "Đơn {order} · {status}",
+  "@retUnmatchedRow": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  }
 }

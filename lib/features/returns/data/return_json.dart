@@ -2,6 +2,7 @@ import '../../../core/network/api_response.dart';
 import '../../order_hub/data/hub_order_json.dart' show epochSeconds;
 import '../domain/dispute.dart';
 import '../domain/shopee_return.dart';
+import '../domain/warehouse_return.dart';
 
 String? _text(Object? v) {
   final s = v?.toString().trim();
@@ -112,3 +113,30 @@ List<String> proofUrlsFromJson(Object? d) {
         if (p is JsonMap) ?_text(p['url']) else ?_text(p),
   ];
 }
+
+/// `ReturnDetailDto` (snake_case) của order-service.
+WarehouseReturn warehouseReturnFromJson(JsonMap j) => WarehouseReturn(
+  id: Json.asInt(j['id']) ?? 0,
+  externalReturnId: _text(j['external_return_id']),
+  platformOrderId: _text(j['platform_order_id']),
+  orderId: Json.asInt(j['order_id']),
+  platform: _text(j['platform']),
+  returnType: _text(j['return_type']),
+  status: _text(j['status']),
+  marketplaceStatus: _text(j['marketplace_status']),
+  inspectionResult: _text(j['inspection_result']),
+  restocked: j['restocked'] == true,
+  videoEvidenceUrl: _text(j['video_evidence_url']),
+  items: [
+    if (j['items'] case final List<Object?> items)
+      for (final i in items.whereType<JsonMap>())
+        WarehouseReturnItem(
+          id: Json.asInt(i['id']) ?? 0,
+          skuId: Json.asInt(i['sku_id']),
+          externalItemId: _text(i['external_item_id']),
+          itemName: _text(i['item_name']),
+          quantityReturned: Json.asInt(i['quantity_returned']),
+          quantityInspected: Json.asInt(i['quantity_inspected']),
+        ),
+  ],
+);

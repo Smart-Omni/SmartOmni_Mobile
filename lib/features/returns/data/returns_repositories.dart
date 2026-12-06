@@ -7,6 +7,7 @@ import '../../../core/utils/mock_delay.dart';
 import '../domain/dispute.dart';
 import '../domain/returns_repository.dart';
 import '../domain/shopee_return.dart';
+import '../domain/warehouse_return.dart';
 import 'return_json.dart';
 
 /// Gọi integration-service. Mọi API bọc `ApiResponse`.
@@ -147,6 +148,69 @@ class ReturnsRemoteRepository implements ReturnsRepository {
     );
     return unwrapResponse(res.data, proofUrlsFromJson);
   });
+
+  /// Cỡ trang khi đọc hết kiện hoàn của kho (như web).
+  static const warehousePageSize = 100;
+
+  /// Chặn vòng lặp nếu BE trả `totalPages` sai.
+  static const _maxWarehousePages = 50;
+
+  @override
+  Future<List<WarehouseReturn>> warehouseReturns() => _guard(() async {
+    final out = <WarehouseReturn>[];
+    var page = 0;
+    var total = 1;
+    do {
+      final res = await _dio.get<Object?>(
+        ApiPaths.returns,
+        queryParameters: {
+          'page': page,
+          'size': warehousePageSize,
+          'sort': 'id,desc',
+        },
+      );
+      final p = unwrapResponse(
+        res.data,
+        (d) => PageResult.fromJson(d, warehouseReturnFromJson),
+      );
+      out.addAll(p.items);
+      total = p.totalPages;
+      page++;
+    } while (page < total && page < _maxWarehousePages);
+    return [
+      for (final r in out)
+        if (r.platform == 'SHOPEE' && r.returnType == 'PHYSICAL_RETURN') r,
+    ];
+  });
+
+  @override
+  Future<WarehouseReturn> warehouseReturn(int id) => _guard(() async {
+    final res = await _dio.get<Object?>(ApiPaths.warehouseReturn(id));
+    return unwrapResponse(
+      res.data,
+      (d) => warehouseReturnFromJson(d is JsonMap ? d : const {}),
+    );
+  });
+
+  @override
+  Future<WarehouseReturn> inspect(
+    int id, {
+    required InspectionResult result,
+    String? videoUrl,
+  }) => _guard(() async {
+    final res = await _dio.post<Object?>(
+      '${ApiPaths.warehouseReturn(id)}/inspection',
+      data: {
+        'result': result.code,
+        if (videoUrl != null && videoUrl.isNotEmpty)
+          'video_evidence_url': videoUrl,
+      },
+    );
+    return unwrapResponse(
+      res.data,
+      (d) => warehouseReturnFromJson(d is JsonMap ? d : const {}),
+    );
+  });
 }
 
 /// Yêu cầu mẫu đủ các giai đoạn. Thao tác đổi trạng thái trong bộ nhớ.
@@ -272,6 +336,134 @@ class ReturnsMockRepository implements ReturnsRepository {
     await MockDelay.short();
     return _uploaded[returnSn] ?? const [];
   }
+
+  late List<WarehouseReturn> _warehouse = _seedWarehouse();
+
+  List<WarehouseReturn> get warehouse => List.unmodifiable(_warehouse);
+
+  @override
+  Future<List<WarehouseReturn>> warehouseReturns() async {
+    await MockDelay.short();
+    return [..._warehouse]..sort((a, b) => b.id.compareTo(a.id));
+  }
+
+  @override
+  Future<WarehouseReturn> warehouseReturn(int id) async {
+    await MockDelay.short();
+    return _warehouse.firstWhere((r) => r.id == id);
+  }
+
+  @override
+  Future<WarehouseReturn> inspect(
+    int id, {
+    required InspectionResult result,
+    String? videoUrl,
+  }) async {
+    await MockDelay.short();
+    final cur = _warehouse.firstWhere((r) => r.id == id);
+    final matched = result == InspectionResult.matched;
+    final next = cur.copyWith(
+      inspectionResult: result.code,
+      restocked: matched && !cur.isTiktok,
+      videoEvidenceUrl: videoUrl,
+      items: matched
+          ? [
+              for (final i in cur.items)
+                WarehouseReturnItem(
+                  id: i.id,
+                  skuId: i.skuId,
+                  externalItemId: i.externalItemId,
+                  itemName: i.itemName,
+                  quantityReturned: i.quantityReturned,
+                  quantityInspected: i.quantityReturned,
+                ),
+            ]
+          : null,
+    );
+    _warehouse = [for (final r in _warehouse) r.id == id ? next : r];
+    return next;
+  }
+
+  /// Kiện hoàn về kho: 1 chờ kiểm khớp được SKU, 1 đang về (chờ kiểm), 1 đã
+  /// kiểm, 1 chờ kiểm không có yêu cầu trên danh sách và thiếu SKU.
+  static List<WarehouseReturn> _seedWarehouse() => const [
+    WarehouseReturn(
+      id: 501,
+      externalReturnId: '2612010000127',
+      platformOrderId: '2611000127SPE',
+      platform: 'SHOPEE',
+      returnType: 'PHYSICAL_RETURN',
+      status: 'REQUESTED',
+      inspectionResult: 'PENDING',
+      items: [
+        WarehouseReturnItem(
+          id: 1,
+          skuId: 11,
+          itemName: 'Serum Vitamin C 30ml',
+          quantityReturned: 1,
+        ),
+      ],
+    ),
+    WarehouseReturn(
+      id: 502,
+      externalReturnId: '2612030000126',
+      platformOrderId: '2611000126SPE',
+      platform: 'SHOPEE',
+      returnType: 'PHYSICAL_RETURN',
+      status: 'REQUESTED',
+      inspectionResult: 'PENDING',
+      items: [
+        WarehouseReturnItem(
+          id: 2,
+          skuId: 12,
+          itemName: 'Kem chống nắng SPF50',
+          quantityReturned: 2,
+        ),
+        WarehouseReturnItem(
+          id: 3,
+          skuId: 13,
+          itemName: 'Toner hoa hồng',
+          quantityReturned: 1,
+        ),
+      ],
+    ),
+    WarehouseReturn(
+      id: 503,
+      externalReturnId: '2611200000131',
+      platformOrderId: '2611000131SPE',
+      platform: 'SHOPEE',
+      returnType: 'PHYSICAL_RETURN',
+      status: 'APPROVED',
+      inspectionResult: 'MATCHED',
+      restocked: true,
+      items: [
+        WarehouseReturnItem(
+          id: 4,
+          skuId: 13,
+          itemName: 'Toner hoa hồng',
+          quantityReturned: 1,
+          quantityInspected: 1,
+        ),
+      ],
+    ),
+    WarehouseReturn(
+      id: 504,
+      externalReturnId: '2611100000999',
+      platformOrderId: '2611000999SPE',
+      platform: 'SHOPEE',
+      returnType: 'PHYSICAL_RETURN',
+      status: 'REQUESTED',
+      inspectionResult: 'PENDING',
+      items: [
+        WarehouseReturnItem(
+          id: 5,
+          externalItemId: '880011',
+          itemName: 'Mặt nạ đất sét',
+          quantityReturned: 1,
+        ),
+      ],
+    ),
+  ];
 
   static List<ShopeeReturn> _seed(DateTime now) {
     const serum = ShopeeReturnItem(

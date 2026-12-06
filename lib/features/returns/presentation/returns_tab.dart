@@ -8,6 +8,8 @@ import '../../../core/design/design.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/shopee_return.dart';
+import '../domain/warehouse_return.dart';
+import 'inspection_sheet.dart';
 import 'returns_providers.dart';
 import 'returns_ui.dart';
 
@@ -55,6 +57,14 @@ List<Widget> returnsSlivers(
     now: now,
   );
   const side = EdgeInsets.symmetric(horizontal: SoSpace.screen);
+  final warehouse = ref.watch(warehouseReturnsProvider);
+  final byReturn = ref.watch(warehouseByReturnProvider);
+  final unmatched = list.loading || warehouse.value == null
+      ? const <WarehouseReturn>[]
+      : WarehouseRules.unmatched(
+          warehouse.value!,
+          list.returns.map((r) => r.returnSn),
+        );
   return [
     SliverPadding(
       padding: const EdgeInsets.fromLTRB(
@@ -101,6 +111,17 @@ List<Widget> returnsSlivers(
               ),
             ],
           ),
+          if (warehouse case AsyncError(:final error)) ...[
+            const SizedBox(height: SoSpace.s8),
+            SoBanner(
+              key: const Key('ret_warehouse_error'),
+              tone: SoBannerTone.warning,
+              title: l10n.retWarehouseLoadFailed,
+              message: AsyncValueView.errorMessage(error),
+              actionLabel: l10n.retry,
+              onAction: () => ref.invalidate(warehouseReturnsProvider),
+            ),
+          ],
         ],
       ),
     ),
@@ -160,6 +181,10 @@ List<Widget> returnsSlivers(
                 key: Key('ret_row_${r.returnSn}'),
                 item: r,
                 now: now,
+                inspection: switch (byReturn?[r.returnSn]) {
+                  final w? => inspectionLabel(context, w),
+                  null => null,
+                },
                 onTap: () => context.push(Routes.merchantReturn, extra: r),
               );
             },
@@ -176,7 +201,64 @@ List<Widget> returnsSlivers(
         ),
         sliver: SliverToBoxAdapter(child: _ReturnsFooter()),
       ),
+    if (unmatched.isNotEmpty)
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          SoSpace.screen,
+          SoSpace.group,
+          SoSpace.screen,
+          0,
+        ),
+        sliver: SliverToBoxAdapter(child: _Unmatched(records: unmatched)),
+      ),
   ];
+}
+
+/// Kiện chờ kiểm hàng không có yêu cầu trong các yêu cầu đã tải (web
+/// "Đơn hoàn kho chưa khớp yêu cầu"), để vẫn kiểm được.
+class _Unmatched extends ConsumerWidget {
+  const _Unmatched({required this.records});
+
+  final List<WarehouseReturn> records;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Column(
+      key: const Key('ret_unmatched'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.retUnmatchedTitle, style: context.soText.title3),
+        const SizedBox(height: SoSpace.s4),
+        Text(l10n.retUnmatchedHint, style: context.textTheme.bodySmall),
+        const SizedBox(height: SoSpace.s8),
+        SoListGroup(
+          children: [
+            for (final r in records)
+              SoListRow(
+                key: Key('ret_unmatched_${r.id}'),
+                icon: LucideIcons.packageCheck,
+                title: r.externalReturnId ?? '#${r.id}',
+                subtitle: l10n.retUnmatchedRow(
+                  r.platformOrderId ?? r.orderId?.toString() ?? '—',
+                  r.status ?? '—',
+                ),
+                trailing: Text(
+                  l10n.retInspect,
+                  style: context.textTheme.bodyMedium,
+                ),
+                onTap: () async {
+                  final saved = await showInspectionSheet(context, r.id);
+                  if (!saved || !context.mounted) return;
+                  showSoToast(context, l10n.retInspectionSaved);
+                  ref.invalidate(warehouseReturnsProvider);
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// Sheet chọn trạng thái Shopee. Trả `(value: null)` cho "Tất cả", `null`

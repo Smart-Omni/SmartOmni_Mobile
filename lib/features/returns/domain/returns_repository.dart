@@ -1,5 +1,6 @@
 import 'dispute.dart';
 import 'shopee_return.dart';
+import 'warehouse_return.dart';
 
 /// Trả hàng & hoàn tiền Shopee (integration-service
 /// `ShopeeFinanceAndReturnsController`).
@@ -50,6 +51,22 @@ abstract interface class ReturnsRepository {
 
   /// `GET …/returns/{returnSn}/proof`: bằng chứng shop đã gửi (URL ảnh).
   Future<List<String>> proof(String returnSn);
+
+  /// Kiện hoàn Shopee của kho: `GET /api/v1/returns?page&size=100&sort=id,desc`
+  /// đọc hết các trang (API không lọc được theo mã hoàn, như web), giữ
+  /// `platform = SHOPEE`, `return_type = PHYSICAL_RETURN`.
+  Future<List<WarehouseReturn>> warehouseReturns();
+
+  /// `GET /api/v1/returns/{id}`.
+  Future<WarehouseReturn> warehouseReturn(int id);
+
+  /// `POST /api/v1/returns/{id}/inspection` `{ result, video_evidence_url? }`
+  /// → bản ghi sau khi kiểm. "Khớp hàng" thì BE nhập lại kho.
+  Future<WarehouseReturn> inspect(
+    int id, {
+    required InspectionResult result,
+    String? videoUrl,
+  });
 }
 
 /// Sàn trả cờ `false` (`confirmed`, `offered`, `disputed`…): không chấp
