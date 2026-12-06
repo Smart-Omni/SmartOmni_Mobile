@@ -10,7 +10,4 @@ abstract class OrdersRepository {
 
   /// PATCH /api/orders/{id}/status?status=
   Future<Order> updateStatus(int orderId, OrderStatus status);
-
-  /// POST /api/returns  { orderId, reason }
-  Future<void> createReturn({required int orderId, required String reason});
 }

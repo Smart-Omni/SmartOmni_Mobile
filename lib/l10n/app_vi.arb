@@ -401,9 +401,7 @@
       "label": {}
     }
   },
-  "orderReturnRecorded": "Đã ghi nhận hoàn/trả",
   "orderDetailTitle": "Chi tiết đơn",
-  "orderReturnAction": "Hoàn/trả",
   "orderPrepare": "Chuẩn bị hàng",
   "orderDetailMockNote": "Đơn hàng và hoàn/trả đang là dữ liệu mẫu.",
   "orderPendingBannerTitle": "Đơn đang chờ xử lý",
@@ -450,17 +448,6 @@
   "ordersNoMatchHint": "Thử chọn trạng thái khác hoặc đổi từ khóa tìm.",
   "ordersEmpty": "Chưa có đơn nào",
   "ordersEmptyHint": "Đơn mới từ Shopee và TikTok Shop sẽ hiện ở đây.",
-  "returnSheetTitle": "Ghi nhận hoàn/trả",
-  "returnSubmit": "Ghi nhận",
-  "returnMockNote": "Ghi nhận hoàn/trả chỉ lưu vào dữ liệu mẫu.",
-  "returnReason": "Lý do",
-  "returnReasonRequired": "Chọn một lý do",
-  "returnNote": "Ghi chú",
-  "returnNoteHint": "Vd. khách báo áo bị rách đường may",
-  "returnNoteRequired": "Nhập ghi chú để đối chiếu sau này",
-  "returnInternalTitle": "Đây là ghi nhận nội bộ",
-  "returnInternalMessage": "Trạng thái đơn trên sàn không đổi. Shopee / TikTok Shop tự cập nhật khi đơn được trả.",
-  "returnFailed": "Chưa ghi nhận được",
   "labelShareSubject": "Vận đơn {code}",
   "@labelShareSubject": {
     "placeholders": {
@@ -498,10 +485,6 @@
   "orderStatusCancelled": "Đã hủy",
   "orderStatusReturned": "Trả hàng",
   "orderStatusOnHold": "Tạm giữ",
-  "returnReasonRefused": "Khách từ chối nhận",
-  "returnReasonRequest": "Khách yêu cầu trả",
-  "returnReasonDamaged": "Hàng lỗi/hư hỏng",
-  "returnReasonWrongItem": "Giao sai hàng",
   "productDescription": "Mô tả",
   "productVariant": "Phân loại",
   "productDetailTitle": "Chi tiết sản phẩm",

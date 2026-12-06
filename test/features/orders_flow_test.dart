@@ -9,25 +9,12 @@ import 'package:smartomni_mobile/features/orders/presentation/orders_providers.d
 
 import '../helpers/test_app.dart';
 
-/// Mock ghi lại các lần gọi `createReturn` để kiểm tra chuỗi `reason`.
-class _RecordingOrdersRepository extends OrdersMockRepository {
-  _RecordingOrdersRepository() : super(clock: () => _now);
-
-  final returns = <(int, String)>[];
-
-  @override
-  Future<void> createReturn({required int orderId, required String reason}) {
-    returns.add((orderId, reason));
-    return super.createReturn(orderId: orderId, reason: reason);
-  }
-}
-
 /// Giờ cố định cho dữ liệu mẫu và nhãn ngày: 14h, nên đơn "1–5 giờ trước"
 /// luôn thuộc "Hôm nay" dù test chạy lúc mấy giờ.
 final _now = DateTime(2026, 10, 15, 14);
 
 /// [tallView]: khung test cao 2000px để danh sách dựng đủ mọi hàng.
-Future<_RecordingOrdersRepository> _openOrders(
+Future<OrdersMockRepository> _openOrders(
   WidgetTester tester, {
   bool tallView = true,
 }) async {
@@ -36,7 +23,7 @@ Future<_RecordingOrdersRepository> _openOrders(
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
-  final repo = _RecordingOrdersRepository();
+  final repo = OrdersMockRepository(clock: () => _now);
   await pumpSmartOmniApp(
     tester,
     overrides: [
@@ -78,7 +65,8 @@ void main() {
     expect(banner.tone, SoBannerTone.info);
     expect(find.byKey(const Key('order_pending_banner')), findsNothing);
     expect(find.byKey(const Key('order_prepare')), findsNothing);
-    expect(find.byKey(const Key('order_return')), findsOneWidget);
+    // Hoàn/trả xử lý ở tab Trả hàng của M-20 (PR 6).
+    expect(find.byKey(const Key('order_return')), findsNothing);
     expect(find.byKey(const Key('order_label')), findsNothing);
   });
 
@@ -96,8 +84,8 @@ void main() {
     );
     expect(find.byKey(const Key('order_pending_banner')), findsNothing);
     expect(find.byKey(const Key('order_prepare')), findsNothing);
-    // Vẫn ghi nhận hoàn/trả được.
-    expect(find.byKey(const Key('order_return')), findsOneWidget);
+    // Hết nút: không còn "Ghi nhận hoàn/trả" (PR 6).
+    expect(find.byType(SoActionBar), findsNothing);
   });
 
   testWidgets('M-21: đơn đã hủy không có nút nào ở thanh dưới', (tester) async {
@@ -108,32 +96,16 @@ void main() {
     expect(find.byType(SoActionBar), findsNothing);
   });
 
-  testWidgets('sheet hoàn/trả: bắt buộc lý do + ghi chú, gửi đúng chuỗi', (
-    tester,
-  ) async {
-    final repo = await _openOrders(tester);
+  testWidgets('M-21 cũ không còn "Ghi nhận hoàn/trả" (PR 6: hoàn/trả theo '
+      'sàn ở tab Trả hàng của M-20)', (tester) async {
+    await _openOrders(tester);
     await openLegacyOrder(tester, 1002);
-    await _tap(tester, find.byKey(const Key('order_return')));
-    expect(find.text('Ghi nhận hoàn/trả'), findsOneWidget);
-
-    await _tap(tester, find.byKey(const Key('return_submit')));
-    expect(find.byKey(const Key('return_reason_error')), findsOneWidget);
-    expect(find.text('Nhập ghi chú để đối chiếu sau này'), findsOneWidget);
-    expect(repo.returns, isEmpty);
-
-    await _tap(tester, find.byKey(const Key('reason_damaged')));
-    await tester.enterText(
-      find.byKey(const Key('return_note')),
-      'Rách đường may',
-    );
-    await _tap(tester, find.byKey(const Key('return_submit')));
-
-    expect(repo.returns, [(1002, 'Hàng lỗi/hư hỏng: Rách đường may')]);
+    expect(find.byType(OrderDetailScreen), findsOneWidget);
+    expect(find.byKey(const Key('order_return')), findsNothing);
     expect(find.text('Ghi nhận hoàn/trả'), findsNothing);
-    expect(find.text('Đã ghi nhận hoàn/trả'), findsOneWidget);
   });
 
-  testWidgets('M-21 và sheet vừa bề rộng 360dp', (tester) async {
+  testWidgets('M-21 vừa bề rộng 360dp', (tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -145,9 +117,6 @@ void main() {
       const Offset(0, -2000),
     );
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-
-    await _tap(tester, find.byKey(const Key('order_return')));
     expect(tester.takeException(), isNull);
   });
 }

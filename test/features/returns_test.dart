@@ -77,12 +77,13 @@ class _MockImagePicker extends Mock implements ImagePicker {}
 Future<ReturnsMockRepository> _openReturns(
   WidgetTester tester, {
   ProofImagePicker? picker,
+  bool tallView = true,
 }) async {
   final repo = ReturnsMockRepository(clock: () => _now);
   await loginAs(
     tester,
     'staff@demo.vn',
-    tallView: true,
+    tallView: tallView,
     overrides: [
       clockProvider.overrideWithValue(() => _now),
       returnsRepositoryProvider.overrideWithValue(repo),
@@ -1051,6 +1052,100 @@ void main() {
       expect([rec.inspectionResult, rec.restocked], ['DAMAGED', false]);
       expect(rec.videoEvidenceUrl, 'https://video');
       expect(find.byKey(const Key('ret_unmatched')), findsNothing);
+    });
+  });
+
+  testWidgets('tab Trả hàng, M-23, sheet khiếu nại / đề xuất / kiểm hàng vừa '
+      '360dp, chữ 130%', (tester) async {
+    useNarrowPhone(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _openReturns(tester, tallView: false);
+    expect(tester.takeException(), isNull);
+
+    // Vùng cuộn dọc của M-20 (Scrollable cuối có thể là hàng chip ngang).
+    final row = find.byKey(const Key('ret_row_2612010000127'));
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tapVisible(tester, row);
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -3000),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    Future<void> openAndClose(Key open, Key close) async {
+      await tapVisible(tester, find.byKey(open));
+      expect(tester.takeException(), isNull);
+      await tapVisible(tester, find.byKey(close));
+    }
+
+    await openAndClose(const Key('ret_offer'), const Key('offer_cancel'));
+    await openAndClose(const Key('ret_dispute'), const Key('dispute_cancel'));
+    await openAndClose(const Key('ret_inspect'), const Key('inspect_cancel'));
+    expect(tester.takeException(), isNull);
+  });
+
+  group('BE thật', () {
+    testWidgets('không banner mẫu; lỗi tải thì báo + Thử lại gọi lại', (
+      tester,
+    ) async {
+      var fail = true;
+      final backend = FakeBackend((o) async {
+        if (o.path == ApiPaths.returns) {
+          return (200, ok({'content': const [], 'totalPages': 1}));
+        }
+        if (fail) return (500, apiError('Shopee lỗi'));
+        return (
+          200,
+          ok({
+            'returnList': [
+              {
+                'returnSn': 'RS1',
+                'orderSn': 'OS1',
+                'status': 'REQUESTED',
+                'createTime': 1764990000,
+                'items': [
+                  {'name': 'Serum', 'variationSku': 'SRM'},
+                ],
+              },
+            ],
+            'more': false,
+            'total': 1,
+          }),
+        );
+      });
+      await loginAs(
+        tester,
+        'admin@demo.vn',
+        tallView: true,
+        overrides: [
+          clockProvider.overrideWithValue(() => _now),
+          returnsUseRemoteProvider.overrideWithValue(true),
+          returnsRepositoryProvider.overrideWithValue(
+            ReturnsRemoteRepository(fakeDio(backend)),
+          ),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('nav_orders')));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Trả hàng & hoàn tiền'));
+
+      expect(find.byKey(const Key('ret_error')), findsOneWidget);
+      expect(find.byKey(const Key('ret_mock_banner')), findsNothing);
+      fail = false;
+      await tapVisible(tester, find.text('Thử lại'));
+      expect(find.byKey(const Key('ret_row_RS1')), findsOneWidget);
+      expect(backend.calls(ApiPaths.shopeeReturnsEnriched), 2);
     });
   });
 }

@@ -42,8 +42,9 @@ flowchart TD
 | C-30 | Claim đơn | Customer | ✅ |
 | C-40 | Tài khoản | Customer | ✅ (khung) |
 | M-10 | Tổng quan (Staff: việc hôm nay / Admin: tổng quan cửa hàng) | Staff, Admin | ✅ (cảnh báo AI: Sắp có) |
-| M-20 | Đơn hàng (Trung tâm đơn hàng như web): segmented Đơn hàng / Trả hàng & hoàn tiền, đơn Shopee + TikTok Shop đọc thẳng từ sàn | Staff, Admin | ✅ (Trả hàng: PR 6) |
+| M-20 | Đơn hàng (Trung tâm đơn hàng như web): segmented Đơn hàng / Trả hàng & hoàn tiền, đơn Shopee + TikTok Shop đọc thẳng từ sàn | Staff, Admin | ✅ |
 | M-21 | Chi tiết đơn sàn: Chuẩn bị hàng, Bàn giao, In vận đơn, xử lý yêu cầu hủy, Hủy đơn, Tiền về (Shopee); chỉ xem + Đồng bộ (TikTok). Bản cũ (đơn hợp nhất `/api/v1/orders`) vẫn mở từ M-10 và Hộp thư | Staff, Admin | ✅ |
+| M-23 | Chi tiết yêu cầu trả hàng / hoàn tiền Shopee: chấp nhận, đề xuất hoàn một phần, khiếu nại kèm ảnh, kiểm hàng tại kho | Staff, Admin | ✅ |
 | M-22 | In vận đơn: PDF thật của Shopee (`shipping-document`); đơn hợp nhất cũ vẫn tem mẫu | Staff, Admin | ✅ (Shopee) / 🟡 (đơn cũ) |
 | M-30 | Danh sách sản phẩm (catalog hợp nhất, như web) + sheet Đồng bộ từ sàn | Staff, Admin | ✅ |
 | M-31 | Chi tiết sản phẩm + SKU (liên kết sàn, giá vốn) | Staff, Admin | ✅ |
@@ -217,7 +218,7 @@ stateDiagram-v2
 
 | Bước | Màn hình | Nội dung / thao tác | API |
 |---|---|---|---|
-| 1 | M-20 | Segmented **Đơn hàng** \| **Trả hàng & hoàn tiền** (phần 2: "Sắp có trong bản tới", PR 6). Chọn sàn (Shopee / TikTok Shop). Chip nhóm như web: Tất cả, Chờ chuẩn bị, Chờ lấy hàng, Tồn đọng / Nghi thất lạc, Yêu cầu hủy, Đang giao, Hoàn thành, Đã hủy, Trả hàng / Hoàn tiền; số đếm lấy `statusCounts` của Shopee (cả cửa hàng), TikTok đếm trên đơn đã tải. Tìm theo mã đơn, người mua, mã vận đơn, SKU, tên sản phẩm (trên đơn đã tải). Sắp hạn giao gần nhất trước. Kéo làm mới, cuộn / "Tải thêm" theo cursor | ✅ `GET …/shopee/orders/page`, `GET /tiktok/orders` |
+| 1 | M-20 | Segmented **Đơn hàng** \| **Trả hàng & hoàn tiền** (phần 2: xem mục "Trả hàng & hoàn tiền" bên dưới). Chọn sàn (Shopee / TikTok Shop). Chip nhóm như web: Tất cả, Chờ chuẩn bị, Chờ lấy hàng, Tồn đọng / Nghi thất lạc, Yêu cầu hủy, Đang giao, Hoàn thành, Đã hủy, Trả hàng / Hoàn tiền; số đếm lấy `statusCounts` của Shopee (cả cửa hàng), TikTok đếm trên đơn đã tải. Tìm theo mã đơn, người mua, mã vận đơn, SKU, tên sản phẩm (trên đơn đã tải). Sắp hạn giao gần nhất trước. Kéo làm mới, cuộn / "Tải thêm" theo cursor | ✅ `GET …/shopee/orders/page`, `GET /tiktok/orders` |
 | 2 | M-20 | **Đồng bộ đơn** của sàn đang xem: Shopee "Đã gửi yêu cầu đồng bộ N đơn Shopee.", TikTok "Đã đưa X/Y đơn TikTok vào hàng đợi đồng bộ. Lỗi: n đơn". 502/504/hết giờ chờ (Nginx cắt 60s): "Máy chủ vẫn đang đồng bộ", tự tải lại sau 10s, khóa nút 2 phút | ✅ `POST …/shopee/orders/batch-sync`, `POST /tiktok/orders/sync` |
 | 3 | M-21 | Chi tiết: sàn, mã đơn, trạng thái, hạn giao / hạn trả lời hủy (Quá hạn / Còn …), tổng tiền, sản phẩm (TikTok gộp dòng cùng SKU + giá), người nhận (SĐT và địa chỉ che như web), vận chuyển, mã vận đơn, thanh toán. Banner yêu cầu hủy (kèm lý do), banner tồn đọng | ✅ (TikTok đọc lại `GET /tiktok/orders/{id}`) |
 | 4 | M-21 | **Chuẩn bị hàng** (READY_TO_SHIP): sheet tải `shipping-parameter`, chọn **Gửi tại bưu cục** (mặc định; chọn bưu cục nếu Shopee có danh sách) hoặc **Đến lấy hàng** (địa chỉ + khung giờ) → "Xác nhận giao hàng" → báo mã vận đơn | ✅ `GET …/shipping-parameter`, `POST …/ship` |
@@ -234,7 +235,24 @@ Quy tắc:
 - Trạng thái chỉ đổi qua thao tác của sàn ở trên; Hoàn tất / Trả hàng do sàn cập nhật.
 - Tồn đọng: chờ lấy hàng ≥ 24 giờ sau bàn giao, hoặc đang giao không cập nhật ≥ 72 giờ.
 
-**M-21 cũ (đơn hợp nhất `/api/v1/orders`)**: vẫn mở từ M-10 ("Đơn cần xử lý") và Hộp thư. Giữ quy tắc chỉ chuyển **PENDING → TO_SHIP** (`PATCH /api/v1/orders/{id}/status`), Ghi nhận hoàn/trả (`POST /api/v1/returns`), M-22 tem mẫu. Web chỉ còn gọi `PATCH …/status` trong `InternalOrderActions` của `ShopeeOrders.jsx`, file không gắn route nào.
+**M-21 cũ (đơn hợp nhất `/api/v1/orders`)**: vẫn mở từ M-10 ("Đơn cần xử lý") và Hộp thư. Giữ quy tắc chỉ chuyển **PENDING → TO_SHIP** (`PATCH /api/v1/orders/{id}/status`), M-22 tem mẫu. Web chỉ còn gọi `PATCH …/status` trong `InternalOrderActions` của `ShopeeOrders.jsx`, file không gắn route nào.
+
+**Đã bỏ (PR 6): nút "Hoàn/trả" + sheet "Ghi nhận hoàn/trả" ở M-21 cũ** (`POST /api/v1/returns { orderId, reason }`). Lý do: trùng mục đích với tab Trả hàng & hoàn tiền mới (yêu cầu trả hàng đến từ sàn, kho kiểm và nhập lại tồn từ bản ghi sàn tạo ra); ghi tay một bản `REQUESTED` không gắn yêu cầu sàn nào và không kiểm được ở tab mới; web không còn màn nào gọi `returnsApi.create` (chỉ khai báo trong `operations.js`). M-22 **không** bỏ: in vận đơn không trùng tính năng trả hàng.
+
+### Trả hàng & hoàn tiền (M-20 phần 2, M-23) — PR 6
+
+Như web `ReturnHubDemo` (phần Shopee) + `ShopeeWarehouseReturns`. TikTok Shop: chỉ ghi chú "xem trên web".
+
+| # | Màn | Bước | API |
+|---|---|---|---|
+| 1 | M-20 | Segmented **Trả hàng & hoàn tiền**: chip giai đoạn Cần xử lý / Đang hoàn về / Tranh chấp / Hoàn tất / Tất cả (đếm trên yêu cầu đã tải); nút **Trạng thái** lọc ở máy chủ (REQUESTED, JUDGING, PROCESSING, ACCEPTED, SELLER_DISPUTE, CLOSED, CANCELLED). Thẻ: mã hoàn, sản phẩm, số tiền hoàn, lý do, hạn phản hồi / khiếu nại (đỏ khi quá hạn hoặc còn ≤ 48 giờ), nhãn kiểm hàng kho nếu có. Hạn gần nhất trước. Tìm theo mã hoàn, mã đơn, người mua, SKU, tên sản phẩm. 20 yêu cầu / trang, "Tải thêm" | ✅ `GET …/shopee/returns/enriched?pageNo&pageSize=20&status=` |
+| 2 | M-23 | Chi tiết: trạng thái, hạn, số tiền hoàn, đề xuất đang chờ người mua, lý do, sản phẩm, ảnh người mua / người bán, mốc thời gian. Mở ra thì đọc lại bản mới nhất | ✅ `GET …/returns/{returnSn}` |
+| 3 | M-23 | **Chấp nhận hoàn tiền** (hỏi lại). Sàn trả `confirmed = false` → "Shopee không chấp nhận…" | ✅ `POST …/confirm` |
+| 4 | M-23 | **Đề xuất hoàn một phần** (yêu cầu chỉ hoàn tiền / đổi ý): số tiền > 0 và ≤ số tiền hoàn, gợi ý sẵn một nửa, kèm lý do | ✅ `POST …/offer` `{ offerAmount, offerReason }` |
+| 5 | M-23 | **Khiếu nại**: lý do từ sàn (lỗi thì dùng danh sách mặc định của web), mô tả, email, 1–5 ảnh bằng chứng chụp bằng camera hoặc chọn từ thư viện. Ảnh nén khi chọn (cạnh dài ≤ 1600px, JPEG 80%, ≤ 5 MB), tải lên ngay → URL; gửi khiếu nại kèm URL (như web), rồi lưu bằng chứng (`upload-proof`, web không gọi; lỗi bước này chỉ báo, không hủy khiếu nại) | ✅ `GET …/dispute-reasons`, `POST …/returns/convert-image`, `POST …/dispute`, `POST …/upload-proof`, `GET …/proof` |
+| 6 | M-23, M-20 | **Kiểm hàng tại kho** (yêu cầu trả hàng thật): bản ghi kho khớp theo `external_return_id`. Chờ kiểm → **Kiểm hàng**: Khớp hàng / Hư hỏng / Bị tráo hàng / Thiếu hàng + URL video (HTTPS, không bắt buộc). "Khớp hàng" chỉ chọn được khi mọi dòng có SKU và số lượng rõ, nút thành "Xác nhận và nhập lại kho". Đã kiểm → **Xem biên bản kiểm**. Kiện chờ kiểm không có yêu cầu trong danh sách: mục "Kiện hoàn chưa khớp yêu cầu" cuối tab | ✅ `GET /api/v1/returns` (mọi trang, 100/trang), `GET /api/v1/returns/{id}`, `POST /api/v1/returns/{id}/inspection` |
+
+Quyền ảnh: Android chụp bằng app camera (intent, không cần quyền `CAMERA`) và chọn ảnh bằng Photo Picker (không cần quyền bộ nhớ); iOS hỏi quyền lần đầu theo `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription`, bị từ chối thì báo + nút "Mở Cài đặt".
 
 Trạng thái lỗi: mất mạng, chưa kết nối sàn (BE trả lỗi, hiện nguyên câu), sàn từ chối thao tác, không có quyền.
 

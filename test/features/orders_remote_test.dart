@@ -110,9 +110,6 @@ FakeBackend _orderService(
       order['status'] = o.queryParameters['status'];
       return (200, ok(order));
     }
-    if (o.path == ApiPaths.returns) {
-      return (200, ok({'id': 1, 'status': 'REQUESTED'}));
-    }
     return (200, _page(orders));
   });
 }
@@ -208,17 +205,6 @@ void main() {
         await expectLater(repo.updateStatus(1, s), throwsArgumentError);
       }
       expect(backend.requests, isEmpty);
-    });
-
-    test('hoàn/trả gửi POST /api/v1/returns { orderId, reason }', () async {
-      final backend = _orderService([]);
-      await OrdersRemoteRepository(
-        fakeDio(backend),
-      ).createReturn(orderId: 8, reason: 'Hàng lỗi/hư hỏng: rách');
-      final req = backend.requests.single;
-      expect(req.method, 'POST');
-      expect(req.path, ApiPaths.returns);
-      expect(req.data, {'orderId': 8, 'reason': 'Hàng lỗi/hư hỏng: rách'});
     });
   });
 
@@ -324,25 +310,12 @@ void main() {
       expect(find.byKey(const Key('order_on_hold_banner')), findsOneWidget);
     });
 
-    testWidgets('sheet hoàn/trả: không banner mẫu, gửi lên BE', (tester) async {
+    testWidgets('M-21 đang giao: không còn Hoàn/trả, không gọi '
+        'POST /api/v1/returns', (tester) async {
       final backend = await openOrders(tester, [_order(2, 'DELIVERING')]);
       await openLegacyOrder(tester, 2);
-      await tapVisible(tester, find.byKey(const Key('order_return')));
-
-      expect(find.byKey(const Key('return_mock_banner')), findsNothing);
-      await tester.tap(find.byKey(const Key('reason_damaged')));
-      await tester.enterText(
-        find.descendant(
-          of: find.byKey(const Key('return_note')),
-          matching: find.byType(EditableText),
-        ),
-        'rách đường may',
-      );
-      await tester.tap(find.byKey(const Key('return_submit')));
-      await tester.pumpAndSettle();
-
-      expect(backend.calls(ApiPaths.returns), 1);
-      expect(find.text('Đã ghi nhận hoàn/trả'), findsOneWidget);
+      expect(find.byKey(const Key('order_return')), findsNothing);
+      expect(backend.calls(ApiPaths.returns), 0);
     });
 
     testWidgets('Hộp thư (mock) dùng đơn mẫu riêng; thẻ đơn không mở M-21 '
