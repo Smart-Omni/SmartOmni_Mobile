@@ -93,6 +93,8 @@ Backend mới có **khung** 7 service. API đủ cho: đăng nhập, đơn hàng
 
 **Chưa có API** (app dùng mock): danh sách sản phẩm, danh sách tồn kho, dashboard, cảnh báo AI tổng hợp, danh sách kết nối sàn, toàn bộ Customer Portal (đăng nhập khách, claim, điểm, voucher), hộp thư CSKH, quản lý Staff, gói SaaS/thanh toán, in vận đơn.
 
+**Cập nhật 06/12/2026:** in vận đơn đã có API (Shopee `shipping-document`, trả PDF tem, dùng ở M-22 In vận đơn, mở từ đơn Shopee của Trung tâm đơn hàng). Hai đoạn trên giữ nguyên làm ảnh chụp ngày 14/10/2026.
+
 Chi tiết từng endpoint: [API_CONTRACT.md](API_CONTRACT.md).
 
 ## 6. Câu hỏi còn mở (cần chủ dự án / team BE trả lời)
