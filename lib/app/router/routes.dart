@@ -35,6 +35,9 @@ class Routes {
 
   /// Tem vận đơn Shopee (`extra`: mã đơn).
   static const merchantHubLabel = '/m/hub-order/label';
+
+  /// M-23 Chi tiết yêu cầu trả hàng Shopee (`extra: ShopeeReturn`).
+  static const merchantReturn = '/m/return';
   static String merchantProductDetail(int id) => '/m/product/$id';
 
   /// Lịch sử đồng bộ sản phẩm từ sàn (mở từ M-30).

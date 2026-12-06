@@ -43,8 +43,7 @@ void main() {
       expect(steps.last.source, ProgressSource.platform);
     });
 
-    test('vẫn ghi nhận hoàn/trả, không in vận đơn', () {
-      expect(canRecordReturn(OrderStatus.onHold), isTrue);
+    test('không in vận đơn', () {
       expect(labelAvailability(OrderStatus.onHold), LabelAvailability.none);
     });
   });
@@ -91,20 +90,6 @@ void main() {
       expect(sources[OrderStatus.shipped], ProgressSource.platform);
       expect(sources[OrderStatus.completed], ProgressSource.platform);
     });
-  });
-
-  test('ReturnReason.compose ghép "<lý do>: <ghi chú>"', () {
-    expect(
-      ReturnReason.damaged.compose('  rách đường may '),
-      'Hàng lỗi/hư hỏng: rách đường may',
-    );
-  });
-
-  test('không ghi nhận hoàn/trả cho đơn đã hủy hoặc đã trả', () {
-    expect(canRecordReturn(OrderStatus.pending), isTrue);
-    expect(canRecordReturn(OrderStatus.completed), isTrue);
-    expect(canRecordReturn(OrderStatus.cancelled), isFalse);
-    expect(canRecordReturn(OrderStatus.returned), isFalse);
   });
 
   test('orderMatches: mã đơn hoặc tên khách, bỏ dấu', () {

@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Gọi API backend -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- M-23: chụp ảnh bằng chứng khiếu nại. image_picker mở app camera của máy
+         qua intent nên KHÔNG khai báo quyền CAMERA (khai báo thì phải xin lúc
+         chạy, từ chối là intent hỏng). Chọn ảnh dùng Photo Picker của hệ
+         thống: không cần READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE.
+         Máy không có camera vẫn cài được, chỉ ẩn lựa chọn "Chụp ảnh". -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -53,6 +59,10 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
+        </intent>
+        <!-- Android 11+: thấy app camera để image_picker mở (M-23) -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

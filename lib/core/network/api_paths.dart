@@ -77,6 +77,7 @@ abstract final class ApiPaths {
   static String order(int orderId) => '/api/v1/orders/$orderId';
   static String orderStatus(int orderId) => '/api/v1/orders/$orderId/status';
   static const returns = '/api/v1/returns';
+  static String warehouseReturn(int id) => '/api/v1/returns/$id';
 
   // Sản phẩm
   static const products = '/api/v1/products';
@@ -172,6 +173,18 @@ abstract final class ApiPaths {
   static const shopeeOrdersBatchSync = '$_shopeeOrders/batch-sync';
   static String shopeeOrder(String orderSn) =>
       '$_shopeeOrders/${Uri.encodeComponent(orderSn)}';
+
+  // Trả hàng & hoàn tiền Shopee (như web `ReturnHubDemo`).
+  static const _shopeeReturns =
+      '/api/v1/marketplace-connections/shopee/returns';
+
+  /// `?pageNo=&pageSize=&status=` → `{ returnList, more, total }`.
+  static const shopeeReturnsEnriched = '$_shopeeReturns/enriched';
+
+  /// Multipart `file` (+ `returnSn`) → `{ url, thumbnail }`.
+  static const shopeeReturnConvertImage = '$_shopeeReturns/convert-image';
+  static String shopeeReturn(String returnSn) =>
+      '$_shopeeReturns/${Uri.encodeComponent(returnSn)}';
 
   /// `?pageSize=&pageToken=` → `{ orders, next_page_token, total_count }`.
   static const tiktokOrders = '/api/v1/tiktok/orders';

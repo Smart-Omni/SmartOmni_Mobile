@@ -51,7 +51,8 @@ lib/
 │   ├── auth/                 # đăng nhập, quên mật khẩu, AuthController (phiên)
 │   ├── dashboard/            # Merchant: tổng quan
 │   ├── order_hub/            # Merchant: tab Đơn hàng (Trung tâm đơn hàng: đơn Shopee/TikTok từ sàn, giao hàng, hủy, tiền về)
-│   ├── orders/               # Merchant: đơn hợp nhất cũ (M-21 từ Tổng quan / Hộp thư, PENDING → TO_SHIP, hoàn/trả)
+│   ├── orders/               # Merchant: đơn hợp nhất cũ (M-21 từ Tổng quan / Hộp thư, PENDING → TO_SHIP)
+│   ├── returns/              # Merchant: tab Trả hàng & hoàn tiền (M-20) + M-23 (chấp nhận, đề xuất, khiếu nại kèm ảnh, kiểm hàng kho)
 │   ├── products/             # Merchant: sản phẩm (catalog hợp nhất, đồng bộ từ sàn)
 │   ├── inventory/            # Merchant: tồn kho
 │   ├── ai_insights/          # Merchant: dự báo AI
@@ -178,7 +179,7 @@ Ghi đè khi chạy: `--dart-define=API_BASE_URL=http://192.168.1.10:8080 --dart
 - Có `BuildContext` thì dùng `context.l10n` (trong builder của sheet / dialog dùng context của sheet). Không có (repository, `domain/`, getter `label` của enum) thì dùng `appL10n` (theo ngôn ngữ đang chọn). Không đặt chuỗi vào biến `static final` / biến cấp file: chỉ được tính một lần, đổi ngôn ngữ không cập nhật.
 - Ngôn ngữ: `LocaleController` (`lib/app/locale/locale_controller.dart`, `NotifierProvider<Locale>`) nối vào `MaterialApp.router(locale:)`, lưu trong secure storage (`smartomni_locale`), `bootstrap()` đọc trước khi dựng app. Đổi ở M-50 / C-40 ("Ngôn ngữ") là áp dụng ngay: cây màn hình được gắn khóa theo locale nên dựng lại hết (trạng thái cuộn / form của màn đang mở bị đặt lại).
 - `Formatters` theo `AppLocale`: tiếng Việt `1.250.000 ₫`, `29/11/2026`, `CN, 29/11`; tiếng Anh `1,250,000 ₫`, `Nov 29, 2026`, `Sun, Nov 29`. Tiền luôn là VND.
-- Dữ liệu gửi BE không dịch (vd. lý do hoàn/trả luôn tiếng Việt). Câu lỗi BE trả về (`message`) hiện nguyên văn.
+- Mã gửi BE (trạng thái, kết quả kiểm hàng…) không dịch; chữ người dùng gõ gửi nguyên văn. Câu lỗi BE trả về (`message`) hiện nguyên văn.
 
 ## 9. Quyết định kỹ thuật và lý do
 

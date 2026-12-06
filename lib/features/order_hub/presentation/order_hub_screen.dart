@@ -9,6 +9,9 @@ import '../../../core/models/platform.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/l10n.dart';
+import '../../returns/domain/shopee_return.dart';
+import '../../returns/presentation/returns_providers.dart';
+import '../../returns/presentation/returns_tab.dart';
 import '../domain/hub_order.dart';
 import 'hub_ui.dart';
 import 'order_hub_providers.dart';
@@ -16,9 +19,10 @@ import 'order_hub_providers.dart';
 enum _Tab { orders, returns }
 
 /// M-20 Đơn hàng (như web "Trung tâm đơn hàng"): đầu màn là segmented "Đơn
-/// hàng" | "Trả hàng & hoàn tiền" (phần 2 ở PR 6). Đơn đọc thẳng từ sàn,
-/// mỗi lần một sàn; chip nhóm xử lý có số đếm; tìm trong các đơn đã tải;
-/// kéo để tải lại; cuộn tới cuối tải trang tiếp (cursor).
+/// hàng" | "Trả hàng & hoàn tiền". Đơn đọc thẳng từ sàn, mỗi lần một sàn;
+/// chip nhóm xử lý có số đếm; tìm trong các đơn đã tải; kéo để tải lại;
+/// cuộn tới cuối tải trang tiếp (cursor). Tab Trả hàng: yêu cầu Shopee
+/// (`returns_tab.dart`), chip giai đoạn, lọc trạng thái, cuộn tải trang tiếp.
 class OrderHubScreen extends ConsumerStatefulWidget {
   const OrderHubScreen({super.key});
 
@@ -30,6 +34,9 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
   _Tab _tab = _Tab.orders;
   Platform _channel = Platform.shopee;
   HubStage _stage = HubStage.all;
+
+  /// Web mở tab Trả hàng ở "Cần xử lý".
+  ReturnStage _returnStage = ReturnStage.needAction;
   bool _searching = false;
   final _searchCtrl = TextEditingController();
   final _scroll = ScrollController();
@@ -48,10 +55,14 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
   }
 
   void _maybeLoadMore() {
-    if (_tab != _Tab.orders || !_scroll.hasClients) return;
+    if (!_scroll.hasClients) return;
     final pos = _scroll.position;
     if (pos.pixels > pos.maxScrollExtent - 400) {
-      ref.read(hubListProvider(_channel).notifier).loadMore();
+      if (_tab == _Tab.orders) {
+        ref.read(hubListProvider(_channel).notifier).loadMore();
+      } else {
+        ref.read(returnsListProvider.notifier).loadMore();
+      }
     }
   }
 
@@ -65,6 +76,7 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
     final l10n = context.l10n;
     final orders = _tab == _Tab.orders;
     final list = ref.watch(hubListProvider(_channel));
+    final returns = orders ? null : ref.watch(returnsListProvider);
     final now = ref.watch(clockProvider)();
     final counts = HubRules.counts(
       list.orders,
@@ -75,24 +87,34 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
 
     return SoScaffold(
       controller: _scroll,
-      onRefresh: orders && !list.loading
-          ? () => ref.read(hubListProvider(_channel).notifier).refresh()
-          : null,
+      onRefresh: switch (returns) {
+        null when !list.loading =>
+          () => ref.read(hubListProvider(_channel).notifier).refresh(),
+        final r? when !r.loading => () {
+          ref.invalidate(warehouseReturnsProvider);
+          return ref.read(returnsListProvider.notifier).refresh();
+        },
+        _ => null,
+      },
       appBar: SoAppBar.root(
         title: l10n.ordersTitle,
         actions: [
-          if (orders)
-            IconButton(
-              key: const Key('orders_search'),
-              tooltip: _searching ? l10n.ordersCloseSearch : l10n.ordersSearch,
-              icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
-              onPressed: _toggleSearch,
-            ),
+          IconButton(
+            key: const Key('orders_search'),
+            tooltip: _searching ? l10n.ordersCloseSearch : l10n.ordersSearch,
+            icon: Icon(_searching ? LucideIcons.x : LucideIcons.search),
+            onPressed: _toggleSearch,
+          ),
         ],
         bottom: _HubBar(
           tab: _tab,
-          onTab: (t) => setState(() => _tab = t),
-          searching: orders && _searching,
+          onTab: (t) => setState(() {
+            _tab = t;
+            _searching = false;
+            _searchCtrl.clear();
+          }),
+          searching: _searching,
+          searchHint: orders ? l10n.hubSearchHint : l10n.retSearchHint,
           searchCtrl: _searchCtrl,
           onSearchChanged: (_) => setState(() {}),
           chips: orders
@@ -106,24 +128,42 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
                       onSelected: () => setState(() => _stage = s),
                     ),
                 ]
-              : null,
+              : returnStageChips(
+                  context,
+                  returns!,
+                  selected: _returnStage,
+                  now: now,
+                  onSelected: (s) => setState(() => _returnStage = s),
+                ),
         ),
       ),
       slivers: orders
           ? _ordersSlivers(context, list, now)
-          : [
-              SliverPadding(
-                padding: SoSpace.page,
-                sliver: SliverToBoxAdapter(
-                  child: SoEmptyState(
-                    key: const Key('hub_returns_soon'),
-                    icon: LucideIcons.undo2,
-                    title: l10n.hubReturnsSoon,
-                    message: l10n.hubReturnsSoonHint,
-                  ),
-                ),
-              ),
-            ],
+          : returnsSlivers(
+              context,
+              ref,
+              stage: _returnStage,
+              query: _searchCtrl.text,
+              now: now,
+              onResetFilters: () {
+                setState(() {
+                  _returnStage = ReturnStage.all;
+                  _searchCtrl.clear();
+                });
+                if (returns?.status != null) {
+                  ref.read(returnsListProvider.notifier).setStatus(null);
+                }
+              },
+              // Như web: lọc trạng thái thì chip về "Tất cả".
+              onStatusChanged: (status) {
+                setState(
+                  () => _returnStage = status == null
+                      ? ReturnStage.needAction
+                      : ReturnStage.all,
+                );
+                ref.read(returnsListProvider.notifier).setStatus(status);
+              },
+            ),
     );
   }
 
@@ -271,6 +311,7 @@ class _HubBar extends StatelessWidget implements PreferredSizeWidget {
     required this.tab,
     required this.onTab,
     required this.searching,
+    required this.searchHint,
     required this.searchCtrl,
     required this.onSearchChanged,
     required this.chips,
@@ -279,6 +320,7 @@ class _HubBar extends StatelessWidget implements PreferredSizeWidget {
   final _Tab tab;
   final ValueChanged<_Tab> onTab;
   final bool searching;
+  final String searchHint;
   final TextEditingController searchCtrl;
   final ValueChanged<String> onSearchChanged;
   final List<Widget>? chips;
@@ -333,7 +375,7 @@ class _HubBar extends StatelessWidget implements PreferredSizeWidget {
               textInputAction: TextInputAction.search,
               style: context.textTheme.bodyMedium,
               decoration: InputDecoration(
-                hintText: l10n.hubSearchHint,
+                hintText: searchHint,
                 prefixIcon: const Icon(
                   LucideIcons.search,
                   size: SoSize.iconSmall,

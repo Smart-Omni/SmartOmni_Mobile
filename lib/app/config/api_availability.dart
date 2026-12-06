@@ -44,6 +44,10 @@ enum ApiFeature {
   /// TikTok `/tiktok/orders`), đồng bộ, thao tác giao hàng (như web).
   orderHub,
 
+  /// M-20 phần Trả hàng & hoàn tiền + M-23: yêu cầu trả hàng Shopee
+  /// (`…/shopee/returns/…`) và kiểm hàng hoàn kho (`/api/v1/returns`).
+  returns,
+
   /// Hồ sơ cửa hàng của Tenant Admin (`tenants/me`, `tenants/storefront`).
   storeProfile,
 
@@ -74,6 +78,7 @@ const connectedFeatures = {
   ApiFeature.chatbot,
   ApiFeature.storeProfile,
   ApiFeature.orderHub,
+  ApiFeature.returns,
 };
 
 extension ApiAvailability on AppConfig {

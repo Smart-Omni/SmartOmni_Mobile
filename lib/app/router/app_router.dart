@@ -32,6 +32,8 @@ import '../../features/order_hub/domain/hub_order.dart';
 import '../../features/order_hub/presentation/hub_label_screen.dart';
 import '../../features/order_hub/presentation/hub_order_detail_screen.dart';
 import '../../features/order_hub/presentation/order_hub_screen.dart';
+import '../../features/returns/domain/shopee_return.dart';
+import '../../features/returns/presentation/return_detail_screen.dart';
 import '../../features/orders/presentation/shipping_label_screen.dart';
 import '../../features/products/presentation/import_runs_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
@@ -119,6 +121,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => HubLabelScreen(orderSn: state.extra! as String),
         redirect: (_, state) =>
             state.extra is String ? null : Routes.merchantOrders,
+      ),
+      GoRoute(
+        path: Routes.merchantReturn,
+        builder: (_, state) =>
+            ReturnDetailScreen(item: state.extra! as ShopeeReturn),
+        redirect: (_, state) =>
+            state.extra is ShopeeReturn ? null : Routes.merchantOrders,
       ),
       GoRoute(
         path: Routes.merchantShippingLabel,

@@ -12,7 +12,6 @@ import '../domain/order.dart';
 import '../domain/order_rules.dart';
 import 'order_ui.dart';
 import 'orders_providers.dart';
-import 'return_sheet.dart';
 
 /// M-21 Chi tiết đơn.
 ///
@@ -53,41 +52,28 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     }
   }
 
-  Future<void> _recordReturn() async {
-    final ok = await showReturnSheet(context, _order);
-    if (ok && mounted) showSoToast(context, context.l10n.orderReturnRecorded);
-  }
-
   @override
   Widget build(BuildContext context) {
     final o = _order;
     final remote = ref.watch(ordersUseRemoteProvider);
     final next = o.status.manualTransitions.firstOrNull;
-    final canReturn = canRecordReturn(o.status);
 
     return SoScaffold(
       appBar: SoAppBar(
         title: context.l10n.orderDetailTitle,
         subtitle: o.platformOrderId,
       ),
-      bottomBar: next == null && !canReturn
+      // Hoàn/trả của đơn sàn xử lý ở M-20 tab "Trả hàng & hoàn tiền" (PR 6),
+      // không còn "Ghi nhận hoàn/trả" (`POST /api/v1/returns`) ở đây.
+      bottomBar: next == null
           ? null
           : SoActionBar(
-              secondary: canReturn
-                  ? SoButton.secondary(
-                      key: const Key('order_return'),
-                      label: context.l10n.orderReturnAction,
-                      onPressed: _busy ? null : _recordReturn,
-                    )
-                  : null,
-              primary: next == null
-                  ? null
-                  : SoButton(
-                      key: const Key('order_prepare'),
-                      label: context.l10n.orderPrepare,
-                      loading: _busy,
-                      onPressed: () => _prepare(next),
-                    ),
+              primary: SoButton(
+                key: const Key('order_prepare'),
+                label: context.l10n.orderPrepare,
+                loading: _busy,
+                onPressed: () => _prepare(next),
+              ),
             ),
       slivers: [
         SliverPadding(

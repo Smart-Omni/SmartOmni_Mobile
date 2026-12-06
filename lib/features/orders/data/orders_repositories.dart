@@ -64,21 +64,6 @@ class OrdersRemoteRepository implements OrdersRepository {
       throw ApiException.fromDio(e);
     }
   }
-
-  @override
-  Future<void> createReturn({
-    required int orderId,
-    required String reason,
-  }) async {
-    try {
-      await _dio.post<Object?>(
-        ApiPaths.returns,
-        data: {'orderId': orderId, 'reason': reason},
-      );
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
 }
 
 /// Dữ liệu giả, lưu trong bộ nhớ (mất khi tắt app).
@@ -128,8 +113,4 @@ class OrdersMockRepository implements OrdersRepository {
     _orders[index] = updated;
     return updated;
   }
-
-  @override
-  Future<void> createReturn({required int orderId, required String reason}) =>
-      MockDelay.short();
 }
