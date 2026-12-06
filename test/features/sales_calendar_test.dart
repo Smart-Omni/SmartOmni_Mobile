@@ -33,7 +33,7 @@ CalendarEvent _ev(
   endDate: end ?? start,
 );
 
-/// Mở M-71 thẳng bằng route (mục menu bật ở Phase 4).
+/// Mở M-71 thẳng bằng route.
 Future<SalesCalendarMockRepository> _openCalendar(
   WidgetTester tester, {
   String email = 'staff@demo.vn',
@@ -588,5 +588,25 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('ev_uplift_toggle')));
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('Manager mở Lịch bán hàng từ nhóm Phân tích của tab Thêm', (
+    tester,
+  ) async {
+    await loginAs(
+      tester,
+      'staff@demo.vn',
+      tallView: true,
+      overrides: [
+        clockProvider.overrideWithValue(() => _now),
+        salesCalendarRepositoryProvider.overrideWithValue(
+          SalesCalendarMockRepository(clock: () => _now),
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('nav_more')));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('menu_sales_calendar')));
+    expect(find.text('Tháng 12, 2026'), findsOneWidget);
   });
 }

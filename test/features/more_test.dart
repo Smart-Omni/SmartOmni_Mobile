@@ -42,6 +42,7 @@ void main() {
         MoreItem.revenue,
         MoreItem.storeHealth,
         MoreItem.aiForecast,
+        MoreItem.salesCalendar,
       ]);
       expect(m[MoreGroup.customerCare], [
         MoreItem.inbox,
@@ -70,6 +71,7 @@ void main() {
       expect(m[MoreGroup.analytics], [
         MoreItem.storeHealth,
         MoreItem.aiForecast,
+        MoreItem.salesCalendar,
       ]);
       expect(m[MoreGroup.customerCare], [MoreItem.inbox]);
     });

@@ -53,6 +53,8 @@ flowchart TD
 | M-50 | Thêm (menu chia nhóm như web portal) | Staff, Admin | ✅ |
 | M-51 | AI: chọn SKU → dự báo nhu cầu | Staff, Admin | ✅ |
 | M-60 | Hộp thư CSKH | Staff, Admin | ✅ (mock) |
+| M-70 | Sức khỏe gian hàng: điểm Sao Quả Tạ, LSR, NFR (Shopee), LDR, SFCR, trễ mốc nhận hàng (TikTok, ước tính), đơn sắp hạn | Staff, Admin | ✅ |
+| M-71 | Lịch bán hàng & sự kiện: lưới tháng, mốc sàn (Tham gia / Không tham gia), sự kiện shop (thêm / sửa / xóa), dự báo, hiệu quả thực tế | Staff, Admin | ✅ |
 | M-61 | Chi tiết hội thoại | Staff, Admin | ✅ (mock) |
 | T-10 | Kết nối sàn | Admin | ✅ |
 | T-20 | Quản lý nhân viên | Admin | 🟡 |
@@ -297,12 +299,40 @@ Thẻ hồ sơ ở đầu (ảnh, họ tên, email, "vai trò · cửa hàng", m
 
 | Nhóm | Mục | Manager | Tenant Admin |
 |---|---|---|---|
-| Phân tích | Doanh thu (→ M-10 bản Admin), Dự báo AI (M-51) | Chỉ Dự báo AI (không thấy số tiền) | Cả hai |
+| Phân tích | Doanh thu (→ M-10 bản Admin), Sức khỏe gian hàng (M-70), Dự báo AI (M-51), Lịch bán hàng & sự kiện (M-71) | Tất cả trừ Doanh thu (không thấy số tiền) | Đủ |
 | Chăm sóc khách | Hộp thư CSKH (M-60), Mốc hạng theo sàn (T-30) | Chỉ Hộp thư | Cả hai |
 | Cửa hàng | Hồ sơ cửa hàng (T-60), Kết nối sàn (T-10), Nhân viên (T-20), Gói dịch vụ (T-40) | Không thấy nhóm | Đủ |
 | Khác | Hỗ trợ (T-50), Ngôn ngữ, Đăng xuất | Đủ | Đủ |
 
-Mục của PR sau nằm sau cờ `MoreMenuFlags` (tắt thì **không hiện**, không để "Sắp có"): Sức khỏe gian hàng, Lịch bán hàng & sự kiện (PR 7, nhóm Phân tích); Voucher sàn, Yêu cầu voucher (PR 8, nhóm Chăm sóc khách); Đối soát TikTok (PR 8, nhóm Cửa hàng). Đã bỏ "Danh sách hoàn/trả · Sắp có" (PR 6 đưa vào tab Đơn hàng).
+Mục của PR sau nằm sau cờ `MoreMenuFlags` (tắt thì **không hiện**, không để "Sắp có"): Voucher sàn, Yêu cầu voucher (PR 8, nhóm Chăm sóc khách); Đối soát TikTok (PR 8, nhóm Cửa hàng). PR 7 đã bật Sức khỏe gian hàng và Lịch bán hàng & sự kiện. Đã bỏ "Danh sách hoàn/trả · Sắp có" (PR 6 đưa vào tab Đơn hàng).
+
+### Sức khỏe gian hàng (M-70) — PR 7
+
+Như web `ApiShopHealth.jsx`. BE cho `TENANT_ADMIN` và `MANAGER`; màn không có số tiền nên Manager xem đủ.
+
+| # | Bước | API |
+|---|---|---|
+| 1 | Đầu màn: "N chỉ số cần chú ý" và từng mục, **nặng trước** (Nguy cơ cao → Cần chú ý), hoặc "Các chỉ số đang ổn"; dòng Đơn gần đến hạn xử lý (Shopee · TikTok). Kéo để tải lại | ✅ `GET /api/v1/ai/insights/health` |
+| 2 | Thẻ Shopee (tuần đánh giá): điểm Sao Quả Tạ trong quý, số hạn chế đang áp dụng, tối đa 4 lần bị phạt, LSR và NFR (thanh, mục tiêu, số đơn, kỳ trước), đơn sắp hạn. Không có dữ liệu thì báo lý do của BE | |
+| 3 | Thẻ TikTok Shop (7 ngày, "SmartOmni ước tính"): LDR, SFCR, trễ mốc hãng vận chuyển nhận hàng; chỉ số chưa đủ dữ liệu hiện "—" + lý do; đơn gần hạn SLA; chú thích cách tính | |
+| 4 | Thẻ sàn có mục nặng hơn lên trước. Chạm (i) cạnh mỗi chỉ số (hoặc một mục "Cần chú ý") → sheet Là gì / Cách tính / Kỳ đánh giá (chép chữ của web) | |
+
+Mức (như web): điểm phạt 0 = Tốt, 1–2 = Cần chú ý, ≥ 3 = Nguy cơ cao (bị hạn chế đặc quyền). Tỷ lệ ≥ mục tiêu = Nguy cơ cao, ≥ 60% mục tiêu = Cần chú ý. Mục tiêu: Shopee LSR/NFR theo BE (mặc định < 10%), TikTok LDR < 4%, SFCR < 2,5%, trễ nhận hàng 5%. Quy tắc ở `lib/features/shop_health/domain/shop_health.dart`. Phần "Hủy & Hoàn" (`/ai/insights/outcomes`) của web chưa đưa lên app.
+
+### Lịch bán hàng & sự kiện (M-71) — PR 7
+
+Như web `ApiSalesCalendar.jsx`. BE cho `TENANT_ADMIN` và `MANAGER`, gói FREE và PRO.
+
+| # | Bước | API |
+|---|---|---|
+| 1 | Tháng trước / sau; lưới tháng tuần bắt đầu thứ Hai, mỗi ngày tối đa 3 chấm (Shopee, TikTok Shop, cả hai sàn, sự kiện shop), hôm nay có viền. Dưới lưới: sự kiện của tháng (sớm trước), chạm một ngày thì chỉ sự kiện ngày đó ("Xem cả tháng" để quay lại). Mốc theo mùa ở cuối | ✅ `GET /api/v1/ai/calendar/month?year&month` |
+| 2 | Chạm sự kiện → sheet: sàn, thời gian, loại, giảm giá, phạm vi, ghi chú. Sự kiện chưa qua: dự báo nhu cầu (+%, độ tin cậy, cơ sở dự báo, nhu cầu ngày thường → dự kiến) + **Xem dự báo** (mở M-51). Khuyến mãi đang chạy trên sàn: chỉ đọc | |
+| 3 | Mốc sàn: **Tham gia** / **Không tham gia** / **Bỏ chọn**; "Tùy chỉnh thủ công (nâng cao)": ghi đè mức tăng nhu cầu 0–500%, Lưu mức tùy chỉnh, Dùng lại dự báo tự động. Chọn Tham gia / Không tham gia giữ mức ghi đè đang có (như web) | ✅ `PUT …/decisions/{templateKey}` `{ decision, expectedUpliftPct, notes }`, `DELETE …/decisions/{templateKey}` |
+| 4 | **Thêm sự kiện** (nút + trên thanh tiêu đề; đang chọn ngày thì điền sẵn ngày đó): tên (≤ 100), sàn, loại (Livestream, Khuyến mãi riêng, Chiến dịch sàn, Ra mắt sản phẩm, Khác), ngày bắt đầu / kết thúc, giảm giá 0–100%, phạm vi (mọi sản phẩm / chọn SKU từ tồn kho), ghi chú (≤ 300), ghi đè mức tăng. Lưu xong lịch nhảy tới tháng của ngày bắt đầu | ✅ `POST …/events` |
+| 5 | Sự kiện shop: **Chỉnh sửa** (form điền sẵn), **Xóa sự kiện** (hỏi lại) | ✅ `PUT …/events/{id}`, `DELETE …/events/{id}` |
+| 6 | Sự kiện đã qua / đang diễn ra: **Hiệu quả thực tế so với ngày thường**: doanh số sự kiện, đơn hợp lệ (đơn, sản phẩm), % so với ngày thường, doanh thu TB ngày so với nền, SKU bán chạy. **Manager không thấy số tiền**: chỉ đơn, sản phẩm, % số đơn so với ngày thường và SKU bán chạy | ✅ `GET …/events/{eventKey}/impact` |
+
+Ghi chú: `impact` của BE là hiệu quả **thực tế** (doanh số, đơn, SKU bán chạy), không có danh sách SKU thiếu hàng; tác động **dự kiến** là phần dự báo nhu cầu (`prediction`) ở bước 2. Mô phỏng tồn kho / lợi nhuận và "Hỏi OmniKat" của web chưa có trên app (thay bằng "Xem dự báo"). Bảng "Thống kê sự kiện" theo tuần/tháng của web gộp vào danh sách sự kiện của tháng.
 
 ---
 

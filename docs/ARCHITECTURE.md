@@ -56,6 +56,8 @@ lib/
 │   ├── products/             # Merchant: sản phẩm (catalog hợp nhất, đồng bộ từ sàn)
 │   ├── inventory/            # Merchant: tồn kho
 │   ├── ai_insights/          # Merchant: dự báo AI
+│   ├── shop_health/          # Merchant: sức khỏe gian hàng (M-70)
+│   ├── sales_calendar/       # Merchant: lịch bán hàng & sự kiện (M-71)
 │   ├── marketplace/          # Tenant Admin: kết nối sàn
 │   ├── merchant_more/        # Merchant: tab "Thêm"
 │   ├── storefront/           # Customer: xem sản phẩm, mua trên sàn

@@ -28,7 +28,7 @@ enum MoreItem {
 class MoreMenuFlags {
   const MoreMenuFlags({
     this.storeHealth = true,
-    this.salesCalendar = false,
+    this.salesCalendar = true,
     this.platformVouchers = false,
     this.voucherRequests = false,
     this.tiktokReconciliation = false,
