@@ -45,6 +45,7 @@ import '../../features/subscription/presentation/subscription_screen.dart';
 import '../../features/support/domain/support.dart';
 import '../../features/support/presentation/support_screen.dart';
 import '../../features/customer_shop/presentation/customer_shops_screen.dart';
+import '../../features/marketplace_vouchers/presentation/vouchers_screen.dart';
 import '../config/app_config.dart';
 import 'routes.dart';
 import 'shells.dart';
@@ -182,6 +183,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.merchantSupport,
         builder: (_, _) => const SupportScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantVouchers,
+        builder: (_, _) => const VouchersScreen(),
       ),
       GoRoute(
         path: '/m/support/:id',

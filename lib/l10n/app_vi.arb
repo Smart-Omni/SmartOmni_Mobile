@@ -2255,5 +2255,131 @@
         "type": "String"
       }
     }
-  }
+  },
+  "vchTitle": "Voucher sàn",
+  "vchMockNote": "Voucher mẫu. Bản BE thật đọc và tạo voucher trực tiếp trên Shopee / TikTok Shop.",
+  "vchStatusOngoing": "Đang diễn ra",
+  "vchStatusActive": "Đang hoạt động",
+  "vchStatusUpcoming": "Sắp diễn ra",
+  "vchStatusExpired": "Đã hết hạn",
+  "vchStatusInactive": "Chưa hoạt động",
+  "vchStatusClosed": "Đã kết thúc",
+  "vchAllStatuses": "Tất cả trạng thái",
+  "vchMaxCap": "(tối đa {amount})",
+  "@vchMaxCap": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vchMinSpend": "Đơn tối thiểu {amount}",
+  "@vchMinSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vchTypeLoyalty": "Khách hàng thân thiết (Riêng tư)",
+  "vchTypePrivate": "Mã riêng tư",
+  "vchTypePublic": "Công khai",
+  "vchUsageLine": "Lượt dùng {usage} · Hết hạn {time}",
+  "@vchUsageLine": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vchCreated": "Đã tạo voucher Shopee {code}.",
+  "@vchCreated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchSync": "Đồng bộ voucher",
+  "vchSynced": "Đã đồng bộ {count} voucher.",
+  "@vchSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vchSyncFailed": "Chưa đồng bộ được. {reason}",
+  "@vchSyncFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vchNewShopee": "Tạo voucher Shopee",
+  "vchSearch": "Tìm tên hoặc mã voucher",
+  "vchMetricListed": "Voucher trong danh sách",
+  "vchMetricUses": "Lượt sử dụng",
+  "vchMetricRedeemed": "Đã dùng",
+  "vchLoadFailed": "Không tải được voucher",
+  "vchEmptyShopee": "Chưa có voucher Shopee nào.",
+  "vchEmptyTiktok": "Chưa có voucher TikTok nào. Bấm Đồng bộ voucher để lấy từ TikTok Shop.",
+  "vchNoMatch": "Không có voucher phù hợp.",
+  "vchEndTitle": "Kết thúc voucher {code}?",
+  "@vchEndTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchEndMessage": "Voucher dừng ngay trên Shopee, khách không dùng được nữa. Không hoàn tác được.",
+  "vchEnd": "Kết thúc voucher",
+  "vchEnded": "Đã kết thúc voucher {code}.",
+  "@vchEnded": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchEndFailed": "Chưa kết thúc được voucher",
+  "vchFieldType": "Loại",
+  "vchFieldDiscount": "Mức giảm",
+  "vchFieldMinSpend": "Đơn tối thiểu",
+  "vchNoMinSpend": "Không yêu cầu",
+  "vchFieldUsage": "Lượt dùng",
+  "vchFieldStart": "Bắt đầu",
+  "vchFieldEnd": "Kết thúc",
+  "vchCreate": "Tạo voucher",
+  "vchNameLabel": "Tên voucher",
+  "vchNameHint": "VD: Ưu đãi cuối tuần VIP 15%",
+  "vchCodeLabel": "Mã voucher (1–5 ký tự chữ hoặc số)",
+  "vchErrName": "Vui lòng nhập tên voucher.",
+  "vchErrCode": "Mã voucher phải gồm 1–5 ký tự chữ cái hoặc chữ số (A–Z, 0–9).",
+  "vchDiscountType": "Loại giảm giá",
+  "vchPercent": "Theo %",
+  "vchFixed": "Số tiền",
+  "vchPercentLabel": "Mức giảm (%)",
+  "vchErrPercent": "Nhập từ 1 đến 100",
+  "vchMaxLabel": "Giảm tối đa (tùy chọn)",
+  "vchMaxHint": "Không giới hạn",
+  "vchAmountLabel": "Số tiền giảm",
+  "vchErrAmount": "Tối thiểu 1.000 ₫",
+  "vchMinLabel": "Giá trị đơn tối thiểu (tùy chọn)",
+  "vchMinHint": "0 (không yêu cầu)",
+  "vchUsageLabel": "Số lượng sử dụng",
+  "vchErrUsage": "Nhập số từ 1 trở lên",
+  "vchVisibility": "Hiển thị",
+  "vchPublic": "Công khai",
+  "vchPrivate": "Riêng tư",
+  "vchPublicHelp": "Hiển thị trên trang gian hàng.",
+  "vchPrivateHelp": "Chỉ chia sẻ qua mã.",
+  "vchErrEnd": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+  "vchCreateFailed": "Chưa tạo được voucher",
+  "moreVouchersSubtitle": "Shopee và TikTok Shop"
 }

@@ -134,9 +134,16 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantSupport,
       ),
       MoreItem.language => const LanguageRow(),
+      // M-80: BE cho cả Tenant Admin và Manager (như web).
+      MoreItem.platformVouchers => link(
+        'menu_vouchers',
+        LucideIcons.tickets,
+        l10n.vchTitle,
+        Routes.merchantVouchers,
+        subtitle: l10n.moreVouchersSubtitle,
+      ),
       MoreItem.storeHealth ||
       MoreItem.salesCalendar ||
-      MoreItem.platformVouchers ||
       MoreItem.voucherRequests ||
       MoreItem.tiktokReconciliation ||
       MoreItem.logout => null,

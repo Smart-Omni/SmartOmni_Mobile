@@ -148,6 +148,12 @@ abstract final class ApiPaths {
 
   /// Lô mã TikTok trên Seller Center để gắn vào mốc (integration-service).
   static const tiktokVoucherBatches = '/api/v1/tiktok/vouchers/batches';
+  static const tiktokVouchers = '/api/v1/tiktok/vouchers';
+  static const tiktokVouchersSync = '/api/v1/tiktok/vouchers/sync';
+  static const shopeeVouchers =
+      '/api/v1/marketplace-connections/shopee/vouchers';
+  static String shopeeVoucher(int id) => '$shopeeVouchers/$id';
+  static String shopeeVoucherEnd(int id) => '$shopeeVouchers/$id/end';
 
   // Kết nối sàn: chỉ OAuth (BE `9558375` bỏ `POST /marketplace-connections`
   // bằng App Key).

@@ -56,6 +56,7 @@ class Routes {
   /// T-60 Hồ sơ cửa hàng (chỉ Tenant Admin).
   static const merchantStoreProfile = '/m/store-profile';
   static const merchantSupport = '/m/support';
+  static const merchantVouchers = '/m/vouchers';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
 
