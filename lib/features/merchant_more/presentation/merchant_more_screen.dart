@@ -142,9 +142,16 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantVouchers,
         subtitle: l10n.moreVouchersSubtitle,
       ),
+      // M-81: BE cho cả Tenant Admin và Manager (như web).
+      MoreItem.voucherRequests => link(
+        'menu_voucher_requests',
+        LucideIcons.gift,
+        l10n.vrTitle,
+        Routes.merchantVoucherRequests,
+        subtitle: l10n.moreVoucherRequestsSubtitle,
+      ),
       MoreItem.storeHealth ||
       MoreItem.salesCalendar ||
-      MoreItem.voucherRequests ||
       MoreItem.tiktokReconciliation ||
       MoreItem.logout => null,
     };

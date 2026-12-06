@@ -57,6 +57,7 @@ class Routes {
   static const merchantStoreProfile = '/m/store-profile';
   static const merchantSupport = '/m/support';
   static const merchantVouchers = '/m/vouchers';
+  static const merchantVoucherRequests = '/m/voucher-requests';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
 

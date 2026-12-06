@@ -2381,5 +2381,54 @@
   "vchPrivateHelp": "Chỉ chia sẻ qua mã.",
   "vchErrEnd": "Thời gian kết thúc phải sau thời gian bắt đầu.",
   "vchCreateFailed": "Chưa tạo được voucher",
-  "moreVouchersSubtitle": "Shopee và TikTok Shop"
+  "moreVouchersSubtitle": "Shopee và TikTok Shop",
+  "vrTitle": "Yêu cầu voucher",
+  "vrMockNote": "Danh sách mẫu. Bản BE thật đọc các lần khách nhận voucher theo mốc hạng.",
+  "vrStatusPending": "Đang chờ",
+  "vrStatusProcessing": "Đang xử lý",
+  "vrStatusIssued": "Đã cấp",
+  "vrStatusFailed": "Thất bại",
+  "vrStatusRejected": "Đã từ chối",
+  "vrLoadFailed": "Không tải được yêu cầu voucher",
+  "vrMetricListed": "Yêu cầu trong danh sách",
+  "vrMetricWaiting": "Đang chờ / xử lý",
+  "vrMetricIssued": "Đã cấp voucher",
+  "vrSearch": "Tìm mốc, mã khách, gian hàng hoặc mã voucher",
+  "vrAllPlatforms": "Tất cả sàn",
+  "vrEmpty": "Chưa có khách nào nhận voucher theo mốc hạng.",
+  "vrNoMatch": "Không có yêu cầu phù hợp.",
+  "vrCustomer": "Khách #{id}",
+  "@vrCustomer": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "vrCustomerUnknown": "Khách chưa rõ",
+  "vrDiscount": "Giảm {percent}%",
+  "@vrDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "vrRequestedAt": "Yêu cầu lúc {time}",
+  "@vrRequestedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vrIssuedAt": "Cấp lúc {time}",
+  "@vrIssuedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moreVoucherRequestsSubtitle": "Khách đã nhận voucher theo mốc hạng"
 }
