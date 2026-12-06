@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/core/utils/mock_delay.dart';
 import 'package:smartomni_mobile/app/bootstrap.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
 import 'package:smartomni_mobile/core/auth/user_role.dart';
@@ -361,6 +362,9 @@ void main() {
   });
 
   group('M-10 BE thật', () {
+    // Các khối khác (đơn sàn, trả hàng, lịch, sức khỏe) là mock: tắt hẹn giờ.
+    setUp(() => MockDelay.enabled = false);
+
     late FakeBackend backend;
 
     Future<void> pump(
@@ -432,9 +436,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    String? text(WidgetTester tester, String key) =>
-        tester.widget<Text>(find.byKey(Key(key))).data;
-
     /// Chữ số liệu của ô [key].
     String? text2(WidgetTester tester, String key) => tester
         .widgetList<Text>(
@@ -446,9 +447,8 @@ void main() {
         .elementAt(1)
         .data;
 
-    testWidgets('Admin: không banner mẫu, số thật, cảnh báo AI "Sắp có"', (
-      tester,
-    ) async {
+    testWidgets('Admin: không banner mẫu, số thật; không còn thẻ theo sàn '
+        'và cảnh báo AI', (tester) async {
       await pump(tester);
 
       expect(find.byType(SoMockBanner), findsNothing);
@@ -463,28 +463,17 @@ void main() {
         'from': '2026-11-28T17:00:00.000Z',
         'to': _now.toUtc().toIso8601String(),
       });
-      expect(find.text('52'), findsOneWidget);
+      expect(find.text('52 đơn'), findsOneWidget);
       expect(find.byKey(const Key('insights_period_label')), findsOneWidget);
       expect(find.byKey(const Key('sales_chart')), findsOneWidget);
 
-      expect(text(tester, 'channel_cancel_shopee'), '4,2%');
-      expect(text(tester, 'channel_trend_shopee'), '+12,5%');
-      expect(text(tester, 'channel_received_shopee'), '4.500.000 ₫');
-      // TikTok: trendPct null -> "—", dự kiến nhận là ước tính.
-      expect(text(tester, 'channel_trend_tiktokShop'), '—');
-      expect(find.text('Dự kiến nhận (ước tính)'), findsOneWidget);
+      // Bản action-first gọn lại: biểu đồ 2 sàn thay thẻ từng sàn.
+      expect(find.byKey(const Key('channel_shopee')), findsNothing);
 
       expect(find.byKey(const Key('top_unmapped_2')), findsOneWidget);
       expect(find.text('chưa liên kết SKU'), findsOneWidget);
 
-      expect(find.byKey(const Key('ai_alerts_soon')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('ai_alerts_soon')),
-          matching: find.text('Sắp có'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('ai_alerts_soon')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -511,8 +500,8 @@ void main() {
       );
     });
 
-    testWidgets('sàn chưa kết nối: nhãn "Chưa kết nối", không có số; số '
-        'tiền null hiện "—"', (tester) async {
+    testWidgets('sàn chưa kết nối, tổng doanh thu null: ô Doanh thu kỳ '
+        'hiện "—", biểu đồ vẫn hiện', (tester) async {
       await pump(
         tester,
         body: (d) => _response(
@@ -527,34 +516,9 @@ void main() {
         ),
       );
 
-      expect(
-        find.byKey(const Key('channel_disconnected_tiktokShop')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('channel_disconnected_shopee')),
-        findsNothing,
-      );
-      expect(find.byKey(const Key('channel_sales_tiktokShop')), findsNothing);
-      expect(
-        find.byKey(const Key('channel_connect_tiktokShop')),
-        findsOneWidget,
-      );
-      // Tổng doanh thu null: ô Doanh thu và Giá trị TB đơn là "—".
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('tile_revenue')),
-          matching: find.text('—'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('tile_aov')),
-          matching: find.text('—'),
-        ),
-        findsOneWidget,
-      );
+      // Tổng doanh thu null: ô Doanh thu kỳ là "—".
+      expect(text2(tester, 'tile_revenue'), '—');
+      expect(find.byKey(const Key('sales_chart')), findsOneWidget);
     });
 
     testWidgets('lỗi riêng ô Doanh thu hôm nay: ô đó "—", các ô khác vẫn '
@@ -565,12 +529,12 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('tile_revenue_today')),
-          matching: find.text('Không tải được'),
+          matching: find.text('Không tải được · chạm để thử lại'),
         ),
         findsOneWidget,
       );
       expect(text2(tester, 'tile_revenue'), '6,8 tr');
-      expect(text2(tester, 'tile_pending'), '1');
+      expect(find.byKey(const Key('act_prepare')), findsOneWidget);
       expect(find.byKey(const Key('insights_error')), findsNothing);
     });
 
@@ -586,7 +550,7 @@ void main() {
       expect(find.byKey(const Key('ai_alerts_soon')), findsOneWidget);
     });
 
-    testWidgets('BE lỗi: báo lỗi ở phần doanh thu, ô việc vẫn hiện', (
+    testWidgets('BE lỗi: báo lỗi ở phần doanh thu, ô Cần xử lý vẫn hiện', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 2400);
@@ -622,9 +586,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('insights_error')), findsOneWidget);
-      expect(find.byKey(const Key('tile_pending')), findsOneWidget);
+      expect(find.byKey(const Key('act_prepare')), findsOneWidget);
       expect(find.byKey(const Key('tile_revenue_today')), findsOneWidget);
-      expect(find.byKey(const Key('tile_revenue')), findsNothing);
+      expect(text2(tester, 'tile_revenue'), '—');
     });
   });
 }

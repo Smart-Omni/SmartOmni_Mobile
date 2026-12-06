@@ -166,10 +166,11 @@ void main() {
 
     expect(find.text('Store overview'), findsWidgets);
     expect(find.text('Overview'), findsOneWidget);
-    expect(find.text('Pending'), findsWidgets);
+    expect(find.text('Needs action now'), findsOneWidget);
+    expect(find.text('Orders to prepare (Shopee)'), findsOneWidget);
     expect(find.text('Revenue today'), findsOneWidget);
     expect(find.text('Tổng quan cửa hàng'), findsNothing);
-    expect(find.text('Chờ xử lý'), findsNothing);
+    expect(find.text('Cần xử lý ngay'), findsNothing);
     // Tiền theo kiểu tiếng Anh, vẫn là VND.
     expect(find.textContaining('M ₫'), findsWidgets);
   });

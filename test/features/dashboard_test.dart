@@ -107,31 +107,41 @@ void main() {
     expect(find.byType(OrderHubScreen), findsOneWidget);
   });
 
-  testWidgets('Admin (mock): ô Doanh thu hôm nay thay ô Chờ giao, doanh '
-      'thu theo kỳ, 1 ô nổi bật, đổi kỳ thì số đổi', (tester) async {
-    await _loginAs(tester, 'admin@demo.vn');
+  testWidgets('Admin (mock): action-first: chào + cửa hàng, Cần xử lý '
+      'ngay, Sắp tới, doanh thu (1 ô nổi bật, đổi kỳ thì số đổi), sức khỏe', (
+    tester,
+  ) async {
+    await loginAs(tester, 'admin@demo.vn', tallView: true);
 
     expect(find.text('Shop Demo · Chủ cửa hàng'), findsOneWidget);
-    expect(find.byKey(const Key('tile_pending')), findsOneWidget);
-    expect(find.byKey(const Key('tile_low_stock')), findsOneWidget);
-    expect(find.byKey(const Key('tile_to_ship')), findsNothing);
-    expect(find.byKey(const Key('tile_orders_today')), findsOneWidget);
-    expect(_tileValue(tester, 'tile_revenue_today'), '3,87 tr');
-    for (final key in [
-      'tile_revenue',
-      'tile_orders',
-      'tile_aov',
-      'tile_refunds',
-    ]) {
-      expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+    expect(find.byKey(const Key('dash_greeting')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('dash_store_name'))).data,
+      'Shop Demo',
+    );
+    // Khối "Cần xử lý ngay" thay các ô việc cũ.
+    expect(_tileValue(tester, 'act_prepare'), '3');
+    expect(_tileValue(tester, 'act_cancel'), '1');
+    expect(_tileValue(tester, 'act_returns'), '5+');
+    expect(_tileValue(tester, 'act_low_stock'), '4');
+    for (final key in ['tile_pending', 'tile_to_ship', 'tile_orders_today']) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
     }
+    expect(find.byKey(const Key('dash_all_done')), findsNothing);
+    expect(find.byKey(const Key('dash_upcoming_event')), findsOneWidget);
+    expect(_tileValue(tester, 'tile_revenue_today'), '3,87 tr');
     // Bản 3: ô Doanh thu hôm nay là ô nổi bật duy nhất nhưng vẫn là thẻ
     // đặc (dữ liệu không đặt trên kính).
     expect(
       tester.widget<SoStatTile>(find.byKey(const Key('tile_revenue_today'))),
       isA<SoStatTile>().having((t) => t.highlighted, 'highlighted', isTrue),
     );
-    for (final key in ['tile_revenue_today', 'tile_pending', 'tile_revenue']) {
+    for (final key in ['tile_revenue_today', 'act_prepare', 'tile_revenue']) {
+      expect(
+        tester.widget<SoStatTile>(find.byKey(Key(key))).highlighted,
+        key == 'tile_revenue_today',
+        reason: key,
+      );
       expect(
         find.descendant(
           of: find.byKey(Key(key)),
@@ -142,11 +152,11 @@ void main() {
       );
     }
     expect(find.byType(SoOrderRow), findsNothing);
-    final week = _tileValue(tester, 'tile_orders');
+    final week = _tileValue(tester, 'tile_revenue');
 
     await tester.tap(find.text('30 ngày'));
     await tester.pumpAndSettle();
-    expect(_tileValue(tester, 'tile_orders'), isNot(week));
+    expect(_tileValue(tester, 'tile_revenue'), isNot(week));
 
     await revealCentered(tester, find.byKey(const Key('top_product_0')));
     // Áo thun có ở cả 2 sàn: gộp lại nên đứng đầu.
@@ -158,6 +168,50 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('chưa liên kết SKU'), findsOneWidget);
+    expect(find.byKey(const Key('top_product_5')), findsNothing);
+
+    await revealCentered(tester, find.byKey(const Key('dash_health')));
+    expect(find.text('3 chỉ số cần chú ý'), findsOneWidget);
+    expect(find.byKey(const Key('dash_health_shopeePenalty')), findsOneWidget);
+  });
+
+  group('Admin: bấm ô "Cần xử lý ngay" mở đúng màn đã lọc sẵn', () {
+    bool chipSelected(WidgetTester tester, String key) =>
+        tester.widget<SoFilterChip>(find.byKey(Key(key))).selected;
+
+    testWidgets('Đơn chờ chuẩn bị → Đơn hàng · Shopee · Chờ chuẩn bị', (
+      tester,
+    ) async {
+      await loginAs(tester, 'admin@demo.vn', tallView: true);
+      await tapVisible(tester, find.byKey(const Key('act_prepare')));
+      expect(find.byType(OrderHubScreen), findsOneWidget);
+      expect(chipSelected(tester, 'hub_stage_toPrepare'), isTrue);
+      expect(
+        tester
+            .widget<SoSegmented<Platform>>(find.byKey(const Key('hub_channel')))
+            .selected,
+        Platform.shopee,
+      );
+    });
+
+    testWidgets('Yêu cầu hủy → Đơn hàng · Yêu cầu hủy; quay lại Tổng quan '
+        'rồi bấm Trả hàng → tab Trả hàng · Cần xử lý', (tester) async {
+      await loginAs(tester, 'admin@demo.vn', tallView: true);
+      await tapVisible(tester, find.byKey(const Key('act_cancel')));
+      expect(chipSelected(tester, 'hub_stage_cancelRequest'), isTrue);
+
+      await tester.tap(find.byKey(const Key('nav_dashboard')));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('act_returns')));
+      expect(find.byType(OrderHubScreen), findsOneWidget);
+      expect(chipSelected(tester, 'ret_stage_needAction'), isTrue);
+    });
+
+    testWidgets('SKU sắp hết → Tồn kho lọc Cần chú ý', (tester) async {
+      await loginAs(tester, 'admin@demo.vn', tallView: true);
+      await tapVisible(tester, find.byKey(const Key('act_low_stock')));
+      expect(chipSelected(tester, 'stock_filter_attention'), isTrue);
+    });
   });
 
   testWidgets('M-10 vừa bề rộng 360dp cho cả Staff và Admin', (tester) async {

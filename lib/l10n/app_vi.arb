@@ -341,18 +341,7 @@
     }
   },
   "notConnected": "Chưa kết nối",
-  "dashConnectToSee": "Kết nối sàn để xem doanh thu và đơn của {label}.",
-  "@dashConnectToSee": {
-    "placeholders": {
-      "label": {}
-    }
-  },
   "connectMarketplace": "Kết nối sàn",
-  "dashOrders": "Số đơn",
-  "dashCancelRate": "Tỷ lệ hủy",
-  "dashVsPrevious": "So với kỳ trước",
-  "dashReceivedEstimated": "Dự kiến nhận (ước tính)",
-  "dashReceived": "Dự kiến nhận",
   "dashNoProductsSold": "Chưa có sản phẩm bán ra trong kỳ này.",
   "productFallbackName": "Sản phẩm",
   "dashSkuNotLinked": "chưa liên kết SKU",
@@ -380,10 +369,6 @@
   "dashLowStockNote": "Xem ở Tồn kho",
   "dashRevenueToday": "Doanh thu hôm nay",
   "dashRevenueLoadFailed": "Không tải được doanh thu",
-  "dashAov": "Giá trị TB đơn",
-  "dashRefunds": "Hoàn tiền",
-  "dashDailyRevenue": "Doanh thu theo ngày",
-  "dashByMarketplace": "Theo sàn",
   "dashTopProducts": "Sản phẩm bán chạy",
   "dashNoPendingOrders": "Không có đơn nào đang chờ xử lý.",
   "ordersLoadFailed": "Không tải được đơn hàng",
@@ -3014,5 +2999,55 @@
   "myInvLoadFailed": "Không tải được lời mời",
   "myInvSessionChanged": "Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại để vào cửa hàng.",
   "managerInvitedQuestion": "Bạn được mời làm Quản lý?",
-  "managerCreateAccount": "Tạo tài khoản"
+  "managerCreateAccount": "Tạo tài khoản",
+  "dashGreetMorning": "Chào buổi sáng",
+  "dashGreetNoon": "Chào buổi trưa",
+  "dashGreetAfternoon": "Chào buổi chiều",
+  "dashGreetEvening": "Chào buổi tối",
+  "dashGreetNamed": "{greeting}, {name}",
+  "@dashGreetNamed": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashActNow": "Cần xử lý ngay",
+  "dashActPrepare": "Đơn chờ chuẩn bị (Shopee)",
+  "dashActCancel": "Yêu cầu hủy của người mua",
+  "dashActReturns": "Trả hàng chờ phản hồi",
+  "dashActLowStock": "SKU sắp hết",
+  "dashActRetry": "Không tải được · chạm để thử lại",
+  "dashAllDone": "Mọi thứ đã xong",
+  "dashAllDoneHint": "Không có đơn, yêu cầu hay SKU nào cần xử lý.",
+  "dashUpcoming": "Sắp tới",
+  "dashSeeCalendar": "Xem lịch",
+  "dashNoUpcoming": "Chưa có sự kiện nào trong tháng này và tháng sau.",
+  "dashUpcomingLoadFailed": "Không tải được lịch bán hàng",
+  "dashDaysLeft": "Còn {n} ngày",
+  "@dashDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashStartsToday": "Bắt đầu hôm nay",
+  "dashOngoing": "Đang diễn ra",
+  "dashPeriodRevenue": "Doanh thu kỳ",
+  "dashOrdersCount": "{n} đơn",
+  "@dashOrdersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashHealth": "Sức khỏe gian hàng",
+  "dashDetails": "Chi tiết",
+  "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
+  "dashTopByUnits": "Bán chạy theo số lượng"
 }

@@ -258,6 +258,30 @@ class CalendarRules {
     return list;
   }
 
+  /// Sự kiện gần nhất chưa kết thúc tính từ [today] (khối "Sắp tới" của
+  /// Tổng quan): bỏ sự kiện đã qua và mốc sàn đã chọn Không tham gia; đang
+  /// diễn ra đứng trước, rồi bắt đầu sớm nhất, cùng ngày theo tên.
+  static CalendarEvent? next(List<CalendarEvent> events, DateTime today) {
+    final d = day(today);
+    final list = [
+      for (final e in events)
+        if (!e.isPast &&
+            !day(e.endDate).isBefore(d) &&
+            e.decision != CalendarDecision.skip)
+          e,
+    ];
+    if (list.isEmpty) return null;
+    list.sort((a, b) {
+      final c = a.startDate.compareTo(b.startDate);
+      return c != 0 ? c : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+    return list.first;
+  }
+
+  /// Số ngày từ [today] tới ngày bắt đầu; ≤ 0 là đang diễn ra.
+  static int daysUntil(CalendarEvent e, DateTime today) =>
+      day(e.startDate).difference(day(today)).inDays;
+
   /// Mốc sàn có thể chọn Tham gia / Không tham gia.
   static bool canDecide(CalendarEvent e) =>
       e.source == CalendarSource.platform && e.templateKey != null;
