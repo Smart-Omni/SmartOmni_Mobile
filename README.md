@@ -39,6 +39,13 @@ Tài khoản demo (chế độ mock), mật khẩu chung **`12345678`**:
 
 Hướng dẫn chi tiết từ A-Z (cài Flutter, Android Studio, Xcode, chạy trên iPhone miễn phí, nối backend local): **[docs/SETUP.md](docs/SETUP.md)**.
 
+## Tải APK
+
+- **Bản phát hành (prod, gọi BE thật `https://smartomni.ap.vn`):** vào [Releases](https://github.com/Smart-Omni/SmartOmni_Mobile/releases), mở bản mới nhất (vd. `v1.0.0`), tải `app-prod-release.apk`. Đăng nhập bằng tài khoản thật trên web SmartOmni.
+- **Bản thử theo từng lần merge (dev dùng dữ liệu mẫu + staging):** tab [Actions](https://github.com/Smart-Omni/SmartOmni_Mobile/actions) → workflow CI → lần chạy trên `develop` → mục Artifacts → `smartomni-apk-<số>`. Bản dev đăng nhập bằng tài khoản demo ở trên.
+- **Cài lên Android:** chép file `.apk` vào máy, mở và cho phép "Cài ứng dụng không rõ nguồn gốc" khi được hỏi. Nếu đã cài bản ký khác (vd. bản build ở máy), gỡ bản cũ trước.
+- **Phát hành bản mới (người giữ repo):** sau khi `develop` đã merge vào `main`, tạo tag trên `main`: `git tag v1.0.0 && git push origin v1.0.0`. Workflow Release tự build APK prod và tạo GitHub Release. Tag `v0.x` là bản demo dùng dữ liệu mẫu.
+
 ## Tài liệu
 
 | File | Nội dung |
