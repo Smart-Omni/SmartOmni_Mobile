@@ -2211,5 +2211,447 @@
         "type": "String"
       }
     }
-  }
+  },
+  "moreStoreHealth": "Sức khỏe gian hàng",
+  "moreStoreHealthSubtitle": "Điểm phạt, tỷ lệ giao trễ, đơn sắp hạn",
+  "healthTitle": "Sức khỏe gian hàng",
+  "healthUpdatedAt": "Cập nhật lúc {time} · GMT+7",
+  "@healthUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthMockNote": "Chỉ số mẫu, chưa đọc từ sàn.",
+  "healthLoadFailed": "Không tải được sức khỏe gian hàng",
+  "healthAttentionTitle": "Cần chú ý",
+  "healthAttentionCount": "{count} chỉ số cần chú ý",
+  "@healthAttentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthAllGood": "Các chỉ số đang ổn",
+  "healthAllGoodHint": "Không có chỉ số nào chạm ngưỡng cảnh báo.",
+  "healthToneHealthy": "Tốt",
+  "healthToneWarning": "Cần chú ý",
+  "healthToneDanger": "Nguy cơ cao",
+  "healthPenaltyLabel": "Điểm Sao Quả Tạ",
+  "healthPoints": "{count} điểm",
+  "@healthPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthQuarter": "{quarter} · cộng dồn theo quý",
+  "@healthQuarter": {
+    "placeholders": {
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "healthPunishments": "{count} hạn chế đang áp dụng",
+  "@healthPunishments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthNoPunishments": "Không có hạn chế",
+  "healthNoPenaltyEvents": "Chưa ghi nhận điểm phạt Sao Quả Tạ trong quý này.",
+  "healthPenaltyEvent": "{date} · {points} điểm ({label})",
+  "@healthPenaltyEvent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLsr": "Tỷ lệ giao trễ (LSR)",
+  "healthNfr": "Tỷ lệ đơn không hoàn tất (NFR)",
+  "healthTarget": "Mục tiêu {comp}{value}%",
+  "@healthTarget": {
+    "placeholders": {
+      "comp": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLateOrders": "{count} đơn giao trễ",
+  "@healthLateOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSellerFault": "{count} đơn lỗi người bán",
+  "@healthSellerFault": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthLastPeriod": "kỳ trước {pct}",
+  "@healthLastPeriod": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "healthOfficialShopee": "Số liệu chính thức từ Shopee",
+  "healthWeek": "Tuần {week}",
+  "@healthWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLatestWeek": "Tuần đánh giá gần nhất",
+  "healthShopeeUnavailable": "Chỉ số Shopee không khả dụng",
+  "healthShopeeUnavailableHint": "Chưa lấy được dữ liệu Sức khỏe tài khoản từ Shopee.",
+  "healthDueSoon": "Đơn gần đến hạn xử lý",
+  "healthDueSoonDetail": "Shopee {shopee} · TikTok {tiktok}",
+  "@healthDueSoonDetail": {
+    "placeholders": {
+      "shopee": {
+        "type": "int"
+      },
+      "tiktok": {
+        "type": "int"
+      }
+    }
+  },
+  "healthShopeeDueSoon": "{count} đơn cần chú ý · hiện tại",
+  "@healthShopeeDueSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthShopeeOverdue": "{count} đơn quá hạn từ Shopee · theo dõi sát hạn giao hàng",
+  "@healthShopeeOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDueSoonFallback": "Đơn trễ hạn hoặc gần đến hạn gửi hàng (24 giờ tới)",
+  "healthEstimated": "SmartOmni ước tính",
+  "healthTiktokUnavailable": "Chưa có dữ liệu TikTok Shop",
+  "healthTiktokUnavailableHint": "Chưa kết nối TikTok Shop đang hoạt động.",
+  "healthTiktokLdr": "Tỷ lệ gửi hàng muộn (LDR)",
+  "healthTiktokLdrCount": "{late} / {checked} đơn",
+  "@healthTiktokLdrCount": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokSfcr": "Tỷ lệ hủy do lỗi người bán (SFCR)",
+  "healthTiktokSfcrCount": "{count} / {checked} đơn lỗi người bán",
+  "@healthTiktokSfcrCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokSfcrMissing": "Chưa đồng bộ đủ dữ liệu hủy đơn từ TikTok",
+  "healthTiktokCollection": "Trễ mốc hãng vận chuyển nhận hàng",
+  "healthTiktokCollectionTarget": "Chẩn đoán của SmartOmni, không phải LDR",
+  "healthTiktokCollectionMissing": "Chưa đồng bộ hạn nhận hàng từ TikTok",
+  "healthTiktokDueSoon": "{count} đơn gần hạn SLA · hiện tại",
+  "@healthTiktokDueSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokDueSoonNote": "Hạn gửi hàng trong 24 giờ tới hoặc đã quá hạn",
+  "healthTiktokFootnote": "TikTok không mở API Sức khỏe tài khoản công khai nên các tỷ lệ trên là ước tính từ dữ liệu đơn hàng. LDR chính thức dựa trên hạn \"Đã gửi\".",
+  "healthAbout": "Giải thích chỉ số",
+  "healthDefinition": "Là gì",
+  "healthFormula": "Cách tính",
+  "healthPeriod": "Kỳ đánh giá",
+  "healthGuide": "Chỉ số tuân thủ theo chu kỳ cố định của Shopee và TikTok Shop. Chạm (i) để xem cách tính.",
+  "healthHintShopeePenaltyDef": "Điểm phạt tích lũy khi shop vi phạm chỉ số vận hành, đăng bán hoặc CSKH.",
+  "healthHintShopeePenaltyFormula": "Cộng dồn trong quý; từ 3 điểm trở lên bắt đầu bị hạn chế đặc quyền (7 / 14 / 28 ngày).",
+  "healthHintShopeePenaltyPeriod": "Cộng dồn trong quý hiện tại · cập nhật thứ Hai hàng tuần, đặt lại cuối quý.",
+  "healthHintShopeeLsrDef": "Phần trăm đơn bàn giao cho đơn vị vận chuyển sau hạn giao hàng.",
+  "healthHintShopeeLsrFormula": "Đơn giao trễ / Tổng đơn đã giao trong kỳ đánh giá. Mục tiêu Shopee: < 10%.",
+  "healthHintShopeeLsrPeriod": "Tuần đánh giá gần nhất (T2–CN) · Shopee không hỗ trợ lọc 7/30 ngày.",
+  "healthHintShopeeNfrDef": "Phần trăm đơn bị hủy hoặc trả hàng/hoàn tiền do lỗi người bán.",
+  "healthHintShopeeNfrFormula": "Đơn lỗi người bán / (Đơn thành công + Đơn lỗi người bán). Mục tiêu: < 10% (khuyến nghị < 2%).",
+  "healthHintShopeeNfrPeriod": "Tuần đánh giá gần nhất (T2–CN) · cập nhật thứ Hai hàng tuần.",
+  "healthHintTiktokLdrDef": "Phần trăm đơn chưa chuyển sang Đã gửi trước hạn bàn giao của sàn.",
+  "healthHintTiktokLdrFormula": "(Đơn gửi muộn + Đơn quá hạn chưa gửi) / Tổng đơn hợp lệ. Mục tiêu TikTok VN: < 4%.",
+  "healthHint7Days": "7 ngày theo lịch gần nhất.",
+  "healthHintTiktokSfcrDef": "Phần trăm đơn bị shop hủy hoặc hệ thống tự hủy do quá hạn chuẩn bị hàng.",
+  "healthHintTiktokSfcrFormula": "Đơn hủy lỗi người bán / Tổng đơn đặt trong 7 ngày. Mục tiêu TikTok VN: < 2,5%.",
+  "healthHintTiktokCollectionDef": "Chẩn đoán nội bộ các đơn được hãng vận chuyển lấy hàng sau hạn nhận hàng.",
+  "healthHintTiktokCollectionFormula": "Đơn lấy hàng sau hạn / Tổng đơn trong 7 ngày.",
+  "healthHintDueSoonDef": "Đơn đang chờ chuẩn bị đã quá hạn hoặc sắp đến hạn giao trong 24 giờ.",
+  "healthHintDueSoonFormula": "Đếm các đơn mở có hạn giao ≤ hiện tại + 24 giờ.",
+  "healthHintDueSoonPeriod": "Thời gian thực (hiện tại).",
+  "moreSalesCalendar": "Lịch bán hàng & sự kiện",
+  "moreSalesCalendarSubtitle": "Đợt sale của sàn, sự kiện của shop",
+  "calTitle": "Lịch bán hàng & sự kiện",
+  "calMockNote": "Lịch mẫu, chưa đọc từ máy chủ.",
+  "calLoadFailed": "Không tải được lịch sale & sự kiện",
+  "calPrevMonth": "Tháng trước",
+  "calNextMonth": "Tháng sau",
+  "calMonthTitle": "Tháng {month}, {year}",
+  "@calMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      },
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "calToday": "Hôm nay",
+  "calLegendShopee": "Shopee",
+  "calLegendTiktok": "TikTok Shop",
+  "calLegendBoth": "Cả hai sàn",
+  "calLegendShop": "Sự kiện shop",
+  "calBothPlatforms": "Cả hai sàn",
+  "calMonthEvents": "Sự kiện trong tháng ({count})",
+  "@calMonthEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calDayEvents": "Ngày {date} ({count})",
+  "@calDayEvents": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calNoEvents": "Không có sự kiện trong kỳ.",
+  "calShowMonth": "Xem cả tháng",
+  "calSeasonNotes": "Mốc theo mùa",
+  "calJoin": "Tham gia",
+  "calSkip": "Không tham gia",
+  "calClearDecision": "Bỏ chọn",
+  "calLive": "Đang chạy trên sàn",
+  "calShopCreated": "Shop tạo",
+  "calDetailType": "Loại sự kiện",
+  "calDetailDiscount": "Giảm giá",
+  "calDetailScope": "Phạm vi",
+  "calSelectedSkus": "{count} SKU đã chọn",
+  "@calSelectedSkus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calScopeAll": "Tất cả sản phẩm",
+  "calNotes": "Ghi chú",
+  "calLiveReadonly": "Khuyến mãi đang chạy trên sàn (chỉ đọc, đồng bộ từ Shopee / TikTok Shop). Hãy quản lý hoặc kết thúc trên Kênh Người Bán.",
+  "calPlatformRefNote": "Lịch sale sàn là mốc tham khảo. Xác nhận ngày và điều kiện tham gia trên Kênh Người Bán.",
+  "calJoinHint": "Khi chọn Tham gia, SmartOmni dùng mức dự báo ở trên trong kế hoạch nhập hàng.",
+  "calForecast": "Dự báo nhu cầu",
+  "calForecastCustom": "Dự báo tùy chỉnh",
+  "calForecastNoData": "Chưa đủ dữ liệu",
+  "calForecastUnit": "nhu cầu sản phẩm",
+  "calConfidenceHigh": "Độ tin cậy cao",
+  "calConfidenceMedium": "Độ tin cậy trung bình",
+  "calConfidenceLow": "Ước tính tham khảo",
+  "calBasisSameType": "Dựa trên {count} đợt sale cùng loại gần nhất{names}.",
+  "@calBasisSameType": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "calBasisPeak": "Suy luận từ biên độ tăng đơn những ngày cao điểm gần đây của shop.",
+  "calBasisBenchmark": "Chưa đủ lịch sử đơn hàng cùng loại, đang dùng mốc tham khảo thị trường Việt Nam.",
+  "calManualOverride": "Ghi đè thủ công (SmartOmni dự báo tự động +{pct}).",
+  "@calManualOverride": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calBaselineVsEstimated": "Ngày thường ~{base} sp/ngày → dự kiến ~{est} sp/ngày",
+  "@calBaselineVsEstimated": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "est": {
+        "type": "String"
+      }
+    }
+  },
+  "calPlan": "Kế hoạch tham gia",
+  "calManualToggle": "Tùy chỉnh thủ công (nâng cao)",
+  "calManualCurrent": "Đang đặt +{pct}",
+  "@calManualCurrent": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calManualLabel": "Ghi đè mức tăng nhu cầu (%)",
+  "calManualHint": "Để trống để SmartOmni tự dự báo, 0–500%.",
+  "calManualAuto": "Tự động: +{pct}",
+  "@calManualAuto": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calSaveCustom": "Lưu mức tùy chỉnh",
+  "calResetAuto": "Dùng lại dự báo tự động",
+  "calUpliftInvalid": "Nhập số từ 0 đến 500.",
+  "calDecisionSaved": "Đã lưu kế hoạch tham gia",
+  "calDecisionCleared": "Đã bỏ lựa chọn tham gia",
+  "calDecisionFailed": "Không lưu được kế hoạch tham gia",
+  "calAddEvent": "Thêm sự kiện",
+  "calCreateTitle": "Thêm đợt sale riêng",
+  "calEditTitle": "Chỉnh sửa đợt sale",
+  "calEventName": "Tên đợt sale",
+  "calEventNameHint": "Ví dụ: Livestream ra mắt bộ sưu tập",
+  "calPlatformField": "Sàn áp dụng",
+  "calEventTypeField": "Loại sự kiện",
+  "calTypeLivestream": "Livestream",
+  "calTypePromotion": "Khuyến mãi riêng",
+  "calTypeCampaign": "Chiến dịch sàn",
+  "calTypeLaunch": "Ra mắt sản phẩm",
+  "calTypeOther": "Khác",
+  "calStartDate": "Ngày bắt đầu",
+  "calEndDate": "Ngày kết thúc",
+  "calPickDate": "Chọn ngày",
+  "calSameDay": "Như ngày bắt đầu",
+  "calDiscount": "Mức giảm giá (%) (tùy chọn)",
+  "calScopeField": "Phạm vi sản phẩm",
+  "calScopeSku": "Chọn SKU cụ thể",
+  "calNoSkus": "Chưa có SKU nào trong kho.",
+  "calSkusLoadFailed": "Không tải được danh sách SKU",
+  "calNotesField": "Ghi chú (tùy chọn)",
+  "calNotesHint": "Sản phẩm, ưu đãi hoặc mục tiêu doanh số…",
+  "calFormFootnote": "SmartOmni tự dự báo nhu cầu từ lịch sử đơn hàng; bạn cũng có thể nhập ngày trong quá khứ để đối chiếu hiệu quả bán hàng thực tế.",
+  "calAddToCalendar": "Thêm vào lịch",
+  "calSaveChanges": "Lưu thay đổi",
+  "calErrNoName": "Nhập tên đợt sale",
+  "calErrNameLong": "Tối đa 100 ký tự",
+  "calErrNoStart": "Chọn ngày bắt đầu",
+  "calErrEndBeforeStart": "Ngày kết thúc không được trước ngày bắt đầu",
+  "calErrDiscount": "Nhập số từ 0 đến 100",
+  "calErrNoSkus": "Chọn ít nhất một SKU",
+  "calErrNotesLong": "Tối đa 300 ký tự",
+  "calEventSaved": "Đã thêm sự kiện vào lịch",
+  "calEventUpdated": "Đã cập nhật sự kiện",
+  "calEventDeleted": "Đã xóa sự kiện",
+  "calSaveFailed": "Không lưu được sự kiện của shop",
+  "calDeleteFailed": "Không xóa được sự kiện",
+  "calEditEvent": "Chỉnh sửa",
+  "calDeleteEvent": "Xóa sự kiện",
+  "calDeleteConfirmTitle": "Xóa \"{name}\"?",
+  "@calDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calDeleteConfirmBody": "Sự kiện sẽ bị xóa khỏi lịch và không còn dùng cho dự báo.",
+  "calViewForecast": "Xem dự báo",
+  "calImpactTitle": "Hiệu quả thực tế so với ngày thường",
+  "calImpactLoading": "Đang đối chiếu doanh số thực tế…",
+  "calImpactFailed": "Không tải được hiệu quả thực tế",
+  "calImpactNoBaseline": "Chưa có đơn hàng trong khoảng thời gian sự kiện để đối chiếu.",
+  "calEventRevenue": "Doanh số sự kiện",
+  "calValidOrders": "Đơn hợp lệ",
+  "calValidOrdersValue": "{orders} đơn ({units} sp)",
+  "@calValidOrdersValue": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "calVsNormal": "So với ngày thường",
+  "calDailyCompare": "TB ngày sự kiện {event}/ngày so với nền {days} ngày thường {base}/ngày{partial}.",
+  "@calDailyCompare": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "base": {
+        "type": "String"
+      },
+      "partial": {
+        "type": "String"
+      }
+    }
+  },
+  "calPartialBaseline": "(nền tham khảo)",
+  "calTopSkus": "SKU bán chạy trong sự kiện",
+  "calSkuUnits": "{count} sp",
+  "@calSkuUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calOrdersVsNormal": "Số đơn so với ngày thường"
 }

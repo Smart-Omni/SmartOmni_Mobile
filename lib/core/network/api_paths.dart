@@ -124,6 +124,18 @@ abstract final class ApiPaths {
   /// `?periodDays=7|30|60|90|180|365|730|1095` hoặc `?from=&to=` (Instant).
   static const salesInsights = '/api/v1/ai/insights/sales';
 
+  /// Sức khỏe gian hàng (TENANT_ADMIN, MANAGER).
+  static const shopHealth = '/api/v1/ai/insights/health';
+
+  /// Lịch bán hàng & sự kiện (TENANT_ADMIN, MANAGER).
+  static const calendarMonth = '/api/v1/ai/calendar/month';
+  static const calendarEvents = '/api/v1/ai/calendar/events';
+  static String calendarEvent(int id) => '$calendarEvents/$id';
+  static String calendarDecision(String templateKey) =>
+      '/api/v1/ai/calendar/decisions/${Uri.encodeComponent(templateKey)}';
+  static String calendarImpact(String eventKey) =>
+      '$calendarEvents/${Uri.encodeComponent(eventKey)}/impact';
+
   // Điểm & hạng của khách (C-20, chỉ role CUSTOMER). BE lấy tenant và
   // khách từ JWT, không cần header `X-Tenant-Id`.
   static const loyaltyMe = '/api/v1/loyalty/me';

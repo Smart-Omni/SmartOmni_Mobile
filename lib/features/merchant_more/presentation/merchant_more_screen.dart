@@ -99,6 +99,20 @@ class MerchantMoreScreen extends ConsumerWidget {
         subtitle: l10n.moreForecastSubtitle,
         trailing: const SoAiLabel(),
       ),
+      MoreItem.storeHealth => link(
+        'menu_shop_health',
+        LucideIcons.heartPulse,
+        l10n.moreStoreHealth,
+        Routes.merchantShopHealth,
+        subtitle: l10n.moreStoreHealthSubtitle,
+      ),
+      MoreItem.salesCalendar => link(
+        'menu_sales_calendar',
+        LucideIcons.calendarDays,
+        l10n.moreSalesCalendar,
+        Routes.merchantSalesCalendar,
+        subtitle: l10n.moreSalesCalendarSubtitle,
+      ),
       MoreItem.inbox => const _InboxRow(),
       MoreItem.loyaltyTiers => link(
         'menu_loyalty_tiers',
@@ -134,8 +148,6 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantSupport,
       ),
       MoreItem.language => const LanguageRow(),
-      MoreItem.storeHealth ||
-      MoreItem.salesCalendar ||
       MoreItem.platformVouchers ||
       MoreItem.voucherRequests ||
       MoreItem.tiktokReconciliation ||

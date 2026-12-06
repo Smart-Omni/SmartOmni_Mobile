@@ -42,6 +42,8 @@ import '../../features/store_profile/presentation/store_profile_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/storefront/presentation/storefront_screens.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
+import '../../features/sales_calendar/presentation/sales_calendar_screen.dart';
+import '../../features/shop_health/presentation/shop_health_screen.dart';
 import '../../features/support/domain/support.dart';
 import '../../features/support/presentation/support_screen.dart';
 import '../../features/customer_shop/presentation/customer_shops_screen.dart';
@@ -182,6 +184,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.merchantSupport,
         builder: (_, _) => const SupportScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantShopHealth,
+        builder: (_, _) => const ShopHealthScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantSalesCalendar,
+        builder: (_, _) => const SalesCalendarScreen(),
       ),
       GoRoute(
         path: '/m/support/:id',
