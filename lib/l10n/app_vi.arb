@@ -2557,5 +2557,101 @@
   "calUpliftInvalid": "Nhập số từ 0 đến 500.",
   "calDecisionSaved": "Đã lưu kế hoạch tham gia",
   "calDecisionCleared": "Đã bỏ lựa chọn tham gia",
-  "calDecisionFailed": "Không lưu được kế hoạch tham gia"
+  "calDecisionFailed": "Không lưu được kế hoạch tham gia",
+  "calAddEvent": "Thêm sự kiện",
+  "calCreateTitle": "Thêm đợt sale riêng",
+  "calEditTitle": "Chỉnh sửa đợt sale",
+  "calEventName": "Tên đợt sale",
+  "calEventNameHint": "Ví dụ: Livestream ra mắt bộ sưu tập",
+  "calPlatformField": "Sàn áp dụng",
+  "calEventTypeField": "Loại sự kiện",
+  "calTypeLivestream": "Livestream",
+  "calTypePromotion": "Khuyến mãi riêng",
+  "calTypeCampaign": "Chiến dịch sàn",
+  "calTypeLaunch": "Ra mắt sản phẩm",
+  "calTypeOther": "Khác",
+  "calStartDate": "Ngày bắt đầu",
+  "calEndDate": "Ngày kết thúc",
+  "calPickDate": "Chọn ngày",
+  "calSameDay": "Như ngày bắt đầu",
+  "calDiscount": "Mức giảm giá (%) (tùy chọn)",
+  "calScopeField": "Phạm vi sản phẩm",
+  "calScopeSku": "Chọn SKU cụ thể",
+  "calNoSkus": "Chưa có SKU nào trong kho.",
+  "calSkusLoadFailed": "Không tải được danh sách SKU",
+  "calNotesField": "Ghi chú (tùy chọn)",
+  "calNotesHint": "Sản phẩm, ưu đãi hoặc mục tiêu doanh số…",
+  "calFormFootnote": "SmartOmni tự dự báo nhu cầu từ lịch sử đơn hàng; bạn cũng có thể nhập ngày trong quá khứ để đối chiếu hiệu quả bán hàng thực tế.",
+  "calAddToCalendar": "Thêm vào lịch",
+  "calSaveChanges": "Lưu thay đổi",
+  "calErrNoName": "Nhập tên đợt sale",
+  "calErrNameLong": "Tối đa 100 ký tự",
+  "calErrNoStart": "Chọn ngày bắt đầu",
+  "calErrEndBeforeStart": "Ngày kết thúc không được trước ngày bắt đầu",
+  "calErrDiscount": "Nhập số từ 0 đến 100",
+  "calErrNoSkus": "Chọn ít nhất một SKU",
+  "calErrNotesLong": "Tối đa 300 ký tự",
+  "calEventSaved": "Đã thêm sự kiện vào lịch",
+  "calEventUpdated": "Đã cập nhật sự kiện",
+  "calEventDeleted": "Đã xóa sự kiện",
+  "calSaveFailed": "Không lưu được sự kiện của shop",
+  "calDeleteFailed": "Không xóa được sự kiện",
+  "calEditEvent": "Chỉnh sửa",
+  "calDeleteEvent": "Xóa sự kiện",
+  "calDeleteConfirmTitle": "Xóa \"{name}\"?",
+  "@calDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calDeleteConfirmBody": "Sự kiện sẽ bị xóa khỏi lịch và không còn dùng cho dự báo.",
+  "calViewForecast": "Xem dự báo",
+  "calImpactTitle": "Hiệu quả thực tế so với ngày thường",
+  "calImpactLoading": "Đang đối chiếu doanh số thực tế…",
+  "calImpactFailed": "Không tải được hiệu quả thực tế",
+  "calImpactNoBaseline": "Chưa có đơn hàng trong khoảng thời gian sự kiện để đối chiếu.",
+  "calEventRevenue": "Doanh số sự kiện",
+  "calValidOrders": "Đơn hợp lệ",
+  "calValidOrdersValue": "{orders} đơn ({units} sp)",
+  "@calValidOrdersValue": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "calVsNormal": "So với ngày thường",
+  "calDailyCompare": "TB ngày sự kiện {event}/ngày so với nền {days} ngày thường {base}/ngày{partial}.",
+  "@calDailyCompare": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "base": {
+        "type": "String"
+      },
+      "partial": {
+        "type": "String"
+      }
+    }
+  },
+  "calPartialBaseline": "(nền tham khảo)",
+  "calTopSkus": "SKU bán chạy trong sự kiện",
+  "calSkuUnits": "{count} sp",
+  "@calSkuUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calOrdersVsNormal": "Số đơn so với ngày thường"
 }

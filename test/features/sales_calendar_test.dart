@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smartomni_mobile/app/router/routes.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
 import 'package:smartomni_mobile/core/utils/clock.dart';
+import 'package:smartomni_mobile/features/ai_insights/presentation/ai_screens.dart';
 import 'package:smartomni_mobile/features/sales_calendar/data/calendar_json.dart';
 import 'package:smartomni_mobile/features/sales_calendar/data/sales_calendar_repositories.dart';
 import 'package:smartomni_mobile/features/sales_calendar/domain/sales_calendar.dart';
@@ -35,6 +36,7 @@ CalendarEvent _ev(
 /// Mở M-71 thẳng bằng route (mục menu bật ở Phase 4).
 Future<SalesCalendarMockRepository> _openCalendar(
   WidgetTester tester, {
+  String email = 'staff@demo.vn',
   bool tallView = true,
   List<Override> overrides = const [],
   SalesCalendarMockRepository? repo,
@@ -42,7 +44,7 @@ Future<SalesCalendarMockRepository> _openCalendar(
   final r = repo ?? SalesCalendarMockRepository(clock: () => _now);
   await loginAs(
     tester,
-    'staff@demo.vn',
+    email,
     tallView: tallView,
     overrides: [
       clockProvider.overrideWithValue(() => _now),
@@ -350,5 +352,241 @@ void main() {
     );
     await tapVisible(tester, find.byKey(const Key('cal_manual_toggle')));
     expect(tester.takeException(), isNull);
+  });
+
+  group('sự kiện shop', () {
+    test(
+      'validate: tên, ngày, giảm giá 0–100, mức tăng 0–500, SKU, ghi chú',
+      () {
+        Set<ShopEventError> v({
+          String name = 'A',
+          DateTime? start,
+          DateTime? end,
+          String discount = '',
+          String uplift = '',
+          bool skus = false,
+          List<int> ids = const [],
+          String details = '',
+        }) => ShopEventRules.validate(
+          name: name,
+          start: start ?? DateTime(2026, 12, 20),
+          end: end,
+          discount: discount,
+          uplift: uplift,
+          appliesToSkus: skus,
+          skuIds: ids,
+          details: details,
+        );
+        expect(v(), isEmpty);
+        expect(v(name: '  '), {ShopEventError.noName});
+        expect(v(name: 'x' * 101), {ShopEventError.nameTooLong});
+        expect(v(end: DateTime(2026, 12, 19)), {ShopEventError.endBeforeStart});
+        expect(v(discount: '101'), {ShopEventError.discountRange});
+        expect(v(discount: '15,5'), isEmpty);
+        expect(v(uplift: '600'), {ShopEventError.upliftRange});
+        expect(v(skus: true), {ShopEventError.noSkus});
+        expect(v(skus: true, ids: [1]), isEmpty);
+        expect(v(details: 'x' * 301), {ShopEventError.detailsTooLong});
+        expect(
+          ShopEventRules.validate(
+            name: 'A',
+            start: null,
+            end: null,
+            discount: '',
+            uplift: '',
+            appliesToSkus: false,
+            skuIds: const [],
+            details: '',
+          ),
+          {ShopEventError.noStart},
+        );
+      },
+    );
+
+    test('toJson như web: kết thúc mặc định = bắt đầu, ALL thì bỏ SKU', () {
+      final d = ShopEventDraft(
+        name: '  Live  ',
+        startDate: DateTime(2026, 12, 20),
+        platform: CalendarPlatform.shopee,
+        eventType: ShopEventType.promotion,
+        discountPercent: 15,
+        skuIds: const [1, 2],
+        details: '  ',
+      );
+      expect(d.toJson(calendarDateJson), {
+        'name': 'Live',
+        'platform': 'SHOPEE',
+        'eventType': 'Khuyến mãi riêng',
+        'startDate': '2026-12-20',
+        'endDate': '2026-12-20',
+        'discountPercent': 15.0,
+        'expectedUpliftPct': null,
+        'appliesTo': 'ALL',
+        'skuIds': <int>[],
+        'details': null,
+      });
+      expect(ShopEventType.fromCode('Flash'), ShopEventType.other);
+      expect(ShopEventType.fromCode(null), ShopEventType.promotion);
+    });
+
+    test('remote: tạo, sửa, xóa, hiệu quả', () async {
+      final backend = FakeBackend(
+        (o) async => (
+          200,
+          ok({
+            'state': 'AVAILABLE',
+            'baselineQuality': 'PARTIAL',
+            'baselineDays': 14,
+            'eventRevenue': 1000000,
+            'eventOrders': 3,
+            'eventUnits': 5,
+            'revenueUpliftPct': -12.5,
+            'topSkus': [
+              {'skuId': 1, 'skuCode': 'A', 'name': 'B', 'units': 4},
+            ],
+          }),
+        ),
+      );
+      final repo = SalesCalendarRemoteRepository(fakeDio(backend));
+      final draft = ShopEventDraft(
+        name: 'X',
+        startDate: DateTime(2026, 12, 20),
+        appliesToSkus: true,
+        skuIds: const [7],
+      );
+      await repo.createEvent(draft);
+      expect(backend.requests.last.method, 'POST');
+      expect(backend.requests.last.path, ApiPaths.calendarEvents);
+      expect((backend.requests.last.data as Map)['skuIds'], [7]);
+      await repo.updateEvent(5, draft);
+      expect(backend.requests.last.method, 'PUT');
+      expect(backend.requests.last.path, '/api/v1/ai/calendar/events/5');
+      await repo.deleteEvent(5);
+      expect(backend.requests.last.method, 'DELETE');
+      final impact = await repo.impact('platform:12.12 sale');
+      expect(
+        backend.requests.last.path,
+        '/api/v1/ai/calendar/events/platform%3A12.12%20sale/impact',
+      );
+      expect(impact.available, isTrue);
+      expect(impact.partialBaseline, isTrue);
+      expect(impact.revenueUpliftPct, -12.5);
+      expect(impact.topSkus.single.units, 4);
+    });
+
+    testWidgets('thêm sự kiện cho ngày đang chọn, kiểm form', (tester) async {
+      final repo = await _openCalendar(tester);
+      await tapVisible(tester, find.byKey(const Key('cal_day_2026-12-20')));
+      await tapVisible(tester, find.byKey(const Key('cal_add')));
+      expect(find.text('Thêm đợt sale riêng'), findsOneWidget);
+      expect(find.text('20/12/2026'), findsNWidgets(2));
+
+      await tapVisible(tester, find.byKey(const Key('ev_submit')));
+      expect(find.byKey(const Key('ev_name_error')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('ev_name')),
+        'Sale giữa tháng',
+      );
+      await tapVisible(tester, find.byKey(const Key('ev_platform_SHOPEE')));
+      await tapVisible(tester, find.byKey(const Key('ev_type_promotion')));
+      await tester.enterText(find.byKey(const Key('ev_discount')), '150');
+      await tapVisible(tester, find.byKey(const Key('ev_submit')));
+      expect(find.byKey(const Key('ev_discount_error')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('ev_discount')), '20');
+
+      await tapVisible(tester, find.byKey(const Key('ev_scope_sku')));
+      await tapVisible(tester, find.byKey(const Key('ev_submit')));
+      expect(find.byKey(const Key('ev_sku_error')), findsOneWidget);
+      final firstSku = find
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('ev_sku_') &&
+                (w.key! as ValueKey<String>).value != 'ev_sku_error',
+          )
+          .first;
+      await tapVisible(tester, firstSku);
+      await tapVisible(tester, find.byKey(const Key('ev_submit')));
+
+      expect(find.text('Đã thêm sự kiện vào lịch'), findsOneWidget);
+      final added = repo.shopEvents.last;
+      expect(added.name, 'Sale giữa tháng');
+      expect(added.platform, CalendarPlatform.shopee);
+      expect(added.eventType, 'Khuyến mãi riêng');
+      expect(added.startDate, DateTime(2026, 12, 20));
+      expect(added.discountPercent, 20);
+      expect(added.skuIds, hasLength(1));
+      expect(find.text('Sale giữa tháng'), findsOneWidget);
+    });
+
+    testWidgets('sửa rồi xóa sự kiện shop', (tester) async {
+      final repo = await _openCalendar(tester);
+      const row = Key('cal_event_shop-1');
+      await tapVisible(tester, find.byKey(row));
+      await tapVisible(tester, find.byKey(const Key('cal_edit')));
+      expect(find.text('Chỉnh sửa đợt sale'), findsOneWidget);
+      expect(find.text('Livestream ra mắt bộ sưu tập'), findsWidgets);
+      await tester.enterText(find.byKey(const Key('ev_name')), 'Live Noel');
+      await tapVisible(tester, find.byKey(const Key('ev_submit')));
+      expect(find.text('Đã cập nhật sự kiện'), findsOneWidget);
+      expect(repo.shopEvents.single.name, 'Live Noel');
+      expect(repo.shopEvents.single.discountPercent, 15);
+
+      await tapVisible(tester, find.byKey(row));
+      await tapVisible(tester, find.byKey(const Key('cal_delete')));
+      await tapVisible(tester, find.byKey(const Key('hub_confirm_ok')));
+      expect(find.text('Đã xóa sự kiện'), findsOneWidget);
+      expect(repo.shopEvents, isEmpty);
+      expect(find.byKey(row), findsNothing);
+    });
+
+    testWidgets('hiệu quả thực tế: Manager không thấy số tiền', (tester) async {
+      await _openCalendar(tester);
+      await tapVisible(tester, find.byKey(const Key('cal_prev')));
+      await tapVisible(
+        tester,
+        find.byKey(const Key('cal_event_platform:payday-11')),
+      );
+      expect(find.byKey(const Key('cal_impact')), findsOneWidget);
+      expect(find.text('64 đơn (92 sp)'), findsOneWidget);
+      expect(find.text('+35%'), findsOneWidget);
+      expect(find.text('Doanh số sự kiện'), findsNothing);
+      expect(find.textContaining('₫'), findsNothing);
+      // Đã qua: không còn khối dự báo.
+      expect(find.byKey(const Key('cal_forecast')), findsNothing);
+    });
+
+    testWidgets('hiệu quả thực tế: Admin thấy doanh số', (tester) async {
+      await _openCalendar(tester, email: 'admin@demo.vn');
+      await tapVisible(tester, find.byKey(const Key('cal_prev')));
+      await tapVisible(
+        tester,
+        find.byKey(const Key('cal_event_platform:payday-11')),
+      );
+      expect(find.text('Doanh số sự kiện'), findsOneWidget);
+      expect(find.text('+42%'), findsOneWidget);
+      expect(find.text('SKU bán chạy trong sự kiện'), findsOneWidget);
+    });
+
+    testWidgets('Xem dự báo mở màn Dự báo AI', (tester) async {
+      await _openCalendar(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('cal_event_platform:shopee-12.12')),
+      );
+      await tapVisible(tester, find.byKey(const Key('cal_view_forecast')));
+      expect(find.byType(SkuForecastScreen), findsOneWidget);
+    });
+
+    testWidgets('form vừa 360dp, chữ 130%', (tester) async {
+      useNarrowPhone(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _openCalendar(tester, tallView: false);
+      await tapVisible(tester, find.byKey(const Key('cal_add')));
+      await tapVisible(tester, find.byKey(const Key('ev_scope_sku')));
+      await tapVisible(tester, find.byKey(const Key('ev_uplift_toggle')));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

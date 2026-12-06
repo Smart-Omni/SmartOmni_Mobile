@@ -24,3 +24,9 @@ final calendarMonthProvider = FutureProvider.autoDispose
       (ref, ym) =>
           ref.watch(salesCalendarRepositoryProvider).month(ym.$1, ym.$2),
     );
+
+/// Hiệu quả thực tế của một sự kiện (theo `eventKey`).
+final calendarImpactProvider = FutureProvider.autoDispose
+    .family<EventImpact, String>(
+      (ref, key) => ref.watch(salesCalendarRepositoryProvider).impact(key),
+    );

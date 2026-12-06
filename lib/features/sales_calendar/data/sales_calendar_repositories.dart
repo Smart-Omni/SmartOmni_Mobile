@@ -59,6 +59,36 @@ class SalesCalendarRemoteRepository implements SalesCalendarRepository {
     );
     unwrapResponse(res.data, (_) {});
   });
+
+  @override
+  Future<void> createEvent(ShopEventDraft draft) => _guard(() async {
+    final res = await _dio.post<Object?>(
+      ApiPaths.calendarEvents,
+      data: draft.toJson(calendarDateJson),
+    );
+    unwrapResponse(res.data, (_) {});
+  });
+
+  @override
+  Future<void> updateEvent(int id, ShopEventDraft draft) => _guard(() async {
+    final res = await _dio.put<Object?>(
+      ApiPaths.calendarEvent(id),
+      data: draft.toJson(calendarDateJson),
+    );
+    unwrapResponse(res.data, (_) {});
+  });
+
+  @override
+  Future<void> deleteEvent(int id) => _guard(() async {
+    final res = await _dio.delete<Object?>(ApiPaths.calendarEvent(id));
+    unwrapResponse(res.data, (_) {});
+  });
+
+  @override
+  Future<EventImpact> impact(String eventKey) => _guard(() async {
+    final res = await _dio.get<Object?>(ApiPaths.calendarImpact(eventKey));
+    return unwrapResponse(res.data, eventImpactFromJson);
+  });
 }
 
 /// Dữ liệu mẫu theo tháng đang xem: ngày đôi của Shopee và TikTok Shop (cùng
@@ -249,5 +279,82 @@ class SalesCalendarMockRepository implements SalesCalendarRepository {
   Future<void> clearDecision(String templateKey) async {
     await MockDelay.short();
     _decisions.remove(templateKey);
+  }
+
+  int _nextId = 2;
+
+  CalendarEvent _fromDraft(int id, ShopEventDraft d) => CalendarEvent(
+    eventKey: 'shop-$id',
+    id: id,
+    name: d.name.trim(),
+    source: CalendarSource.shop,
+    platform: d.platform,
+    eventType: d.eventType.code,
+    startDate: CalendarRules.day(d.startDate),
+    endDate: CalendarRules.day(d.endDate ?? d.startDate),
+    discountPercent: d.discountPercent,
+    expectedUpliftPct: d.upliftPct,
+    appliesToSkus: d.appliesToSkus,
+    skuIds: d.appliesToSkus ? d.skuIds : const [],
+    details: d.toJson(calendarDateJson)['details'] as String?,
+    prediction: const UpliftPrediction(
+      predictedUpliftPct: 25,
+      basis: ForecastBasis.peakProfile,
+    ),
+  );
+
+  @override
+  Future<void> createEvent(ShopEventDraft draft) async {
+    await MockDelay.short();
+    _shop.add(_fromDraft(_nextId++, draft));
+  }
+
+  @override
+  Future<void> updateEvent(int id, ShopEventDraft draft) async {
+    await MockDelay.short();
+    final i = _shop.indexWhere((e) => e.id == id);
+    if (i < 0) throw StateError('Không tìm thấy sự kiện shop #$id');
+    _shop[i] = _fromDraft(id, draft);
+  }
+
+  @override
+  Future<void> deleteEvent(int id) async {
+    await MockDelay.short();
+    _shop.removeWhere((e) => e.id == id);
+  }
+
+  /// Sự kiện đã qua / đang diễn ra: doanh số mẫu, tăng 42% so với ngày
+  /// thường; sự kiện shop chưa có đơn: chưa đủ dữ liệu đối chiếu.
+  @override
+  Future<EventImpact> impact(String eventKey) async {
+    await MockDelay.short();
+    if (eventKey.startsWith('shop-')) {
+      return const EventImpact(available: false);
+    }
+    return const EventImpact(
+      available: true,
+      baselineDays: 28,
+      eventRevenue: 18450000,
+      eventOrders: 64,
+      eventUnits: 92,
+      eventDailyRevenue: 6150000,
+      baselineDailyRevenue: 4330000,
+      revenueUpliftPct: 42,
+      ordersUpliftPct: 35,
+      topSkus: [
+        ImpactSku(
+          skuId: 11,
+          skuCode: 'SRM-VC30',
+          name: 'Serum Vitamin C',
+          units: 31,
+        ),
+        ImpactSku(
+          skuId: 12,
+          skuCode: 'KCN-50',
+          name: 'Kem chống nắng',
+          units: 22,
+        ),
+      ],
+    );
   }
 }

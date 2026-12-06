@@ -107,3 +107,31 @@ CalendarMonth calendarMonthFromJson(Object? data, int year, int month) {
     ],
   );
 }
+
+/// `EventImpactResponse`.
+EventImpact eventImpactFromJson(Object? data) {
+  final j = data is JsonMap ? data : const <String, dynamic>{};
+  return EventImpact(
+    available: _text(j['state']) == 'AVAILABLE',
+    partialBaseline: _text(j['baselineQuality']) == 'PARTIAL',
+    baselineDays: Json.asInt(j['baselineDays']) ?? 0,
+    eventRevenue: Json.asDouble(j['eventRevenue']),
+    eventOrders: Json.asInt(j['eventOrders']) ?? 0,
+    eventUnits: Json.asInt(j['eventUnits']) ?? 0,
+    eventDailyRevenue: Json.asDouble(j['eventDailyRevenue']),
+    baselineDailyRevenue: Json.asDouble(j['baselineDailyRevenue']),
+    revenueUpliftPct: Json.asDouble(j['revenueUpliftPct']),
+    ordersUpliftPct: Json.asDouble(j['ordersUpliftPct']),
+    topSkus: [
+      if (j['topSkus'] case final List<Object?> l)
+        for (final s in l.whereType<JsonMap>())
+          ImpactSku(
+            skuId: Json.asInt(s['skuId']),
+            skuCode: _text(s['skuCode']),
+            name: _text(s['name']),
+            units: Json.asInt(s['units']) ?? 0,
+            revenue: Json.asDouble(s['revenue']),
+          ),
+    ],
+  );
+}

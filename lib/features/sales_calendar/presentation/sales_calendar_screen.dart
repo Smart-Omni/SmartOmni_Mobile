@@ -12,6 +12,7 @@ import '../domain/sales_calendar.dart';
 import 'calendar_event_sheet.dart';
 import 'calendar_ui.dart';
 import 'sales_calendar_providers.dart';
+import 'shop_event_form.dart';
 
 /// M-71 Lịch bán hàng & sự kiện (Tenant Admin, Manager), như web
 /// `ApiSalesCalendar.jsx`: chuyển tháng, lưới tháng (chấm màu theo sàn),
@@ -52,10 +53,31 @@ class _SalesCalendarScreenState extends ConsumerState<SalesCalendarScreen> {
   }
 
   Future<void> _open(CalendarEvent e) async {
-    final message = await showCalendarEventSheet(context, e);
-    if (message == null || !mounted) return;
+    final result = await showCalendarEventSheet(context, e);
+    if (result == null || !mounted) return;
+    if (result.edit) return _form(editing: e);
     ref.invalidate(calendarMonthProvider(_ym));
-    showSoToast(context, message);
+    if (result.message case final m?) showSoToast(context, m);
+  }
+
+  /// Thêm (điền sẵn ngày đang chọn) hoặc sửa sự kiện shop; lưu xong lịch
+  /// nhảy tới tháng của ngày bắt đầu (như web).
+  Future<void> _form({CalendarEvent? editing}) async {
+    final saved = await showShopEventForm(
+      context,
+      editing: editing,
+      date: editing == null ? _selected : null,
+    );
+    if (saved == null || !mounted) return;
+    ref.invalidate(calendarMonthProvider(_ym));
+    final start = saved.start;
+    setState(() {
+      _year = start.year;
+      _month = start.month;
+      _selected = null;
+    });
+    ref.invalidate(calendarMonthProvider(_ym));
+    showSoToast(context, saved.message);
   }
 
   @override
@@ -75,7 +97,17 @@ class _SalesCalendarScreenState extends ConsumerState<SalesCalendarScreen> {
 
     return SoScaffold(
       onRefresh: () => ref.refresh(calendarMonthProvider(_ym).future),
-      appBar: SoAppBar(title: l10n.calTitle),
+      appBar: SoAppBar(
+        title: l10n.calTitle,
+        actions: [
+          IconButton(
+            key: const Key('cal_add'),
+            tooltip: l10n.calAddEvent,
+            icon: const Icon(LucideIcons.plus),
+            onPressed: () => _form(),
+          ),
+        ],
+      ),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,

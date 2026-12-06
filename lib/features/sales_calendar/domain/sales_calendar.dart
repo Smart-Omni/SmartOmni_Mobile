@@ -307,4 +307,198 @@ abstract interface class SalesCalendarRepository {
 
   /// `DELETE …/decisions/{templateKey}`.
   Future<void> clearDecision(String templateKey);
+
+  /// `POST /api/v1/ai/calendar/events` → sự kiện vừa tạo.
+  Future<void> createEvent(ShopEventDraft draft);
+
+  /// `PUT …/events/{id}`.
+  Future<void> updateEvent(int id, ShopEventDraft draft);
+
+  /// `DELETE …/events/{id}`.
+  Future<void> deleteEvent(int id);
+
+  /// `GET …/events/{eventKey}/impact`: hiệu quả thực tế so với ngày thường.
+  Future<EventImpact> impact(String eventKey);
+}
+
+/// Loại sự kiện của form (web): giá trị gửi BE luôn tiếng Việt như web.
+enum ShopEventType {
+  livestream('Livestream'),
+  promotion('Khuyến mãi riêng'),
+  campaign('Chiến dịch sàn'),
+  launch('Ra mắt sản phẩm'),
+  other('Khác');
+
+  const ShopEventType(this.code);
+
+  final String code;
+
+  /// Loại lạ (BE nhận chữ tự do) xếp vào "Khác".
+  static ShopEventType fromCode(String? code) =>
+      values.where((t) => t.code == code).firstOrNull ??
+      (code == null ? promotion : other);
+}
+
+/// Dữ liệu form "Thêm đợt sale riêng" / "Chỉnh sửa đợt sale"
+/// (`UpsertShopEventRequest`).
+class ShopEventDraft {
+  const ShopEventDraft({
+    required this.name,
+    required this.startDate,
+    this.endDate,
+    this.platform = CalendarPlatform.both,
+    this.eventType = ShopEventType.livestream,
+    this.discountPercent,
+    this.upliftPct,
+    this.appliesToSkus = false,
+    this.skuIds = const [],
+    this.details,
+  });
+
+  /// Điền sẵn từ sự kiện shop đang sửa.
+  factory ShopEventDraft.of(CalendarEvent e) => ShopEventDraft(
+    name: e.name,
+    startDate: e.startDate,
+    endDate: e.endDate,
+    platform: e.platform,
+    eventType: ShopEventType.fromCode(e.eventType),
+    discountPercent: e.discountPercent,
+    upliftPct: e.expectedUpliftPct,
+    appliesToSkus: e.appliesToSkus,
+    skuIds: e.skuIds,
+    details: e.details,
+  );
+
+  final String name;
+  final DateTime startDate;
+
+  /// Trống: một ngày (= [startDate]).
+  final DateTime? endDate;
+  final CalendarPlatform platform;
+  final ShopEventType eventType;
+  final double? discountPercent;
+  final double? upliftPct;
+  final bool appliesToSkus;
+  final List<int> skuIds;
+  final String? details;
+
+  /// Body như web `saveEvent`.
+  Map<String, Object?> toJson(String Function(DateTime) date) => {
+    'name': name.trim(),
+    'platform': platform.code,
+    'eventType': eventType.code,
+    'startDate': date(startDate),
+    'endDate': date(endDate ?? startDate),
+    'discountPercent': discountPercent,
+    'expectedUpliftPct': upliftPct,
+    'appliesTo': appliesToSkus ? 'SKU' : 'ALL',
+    'skuIds': appliesToSkus ? skuIds : const <int>[],
+    'details': switch (details?.trim()) {
+      final d? when d.isNotEmpty => d,
+      _ => null,
+    },
+  };
+}
+
+/// Lỗi form sự kiện shop (BE cũng chặn các lỗi này).
+enum ShopEventError {
+  noName,
+  nameTooLong,
+  noStart,
+  endBeforeStart,
+  discountRange,
+  upliftRange,
+  noSkus,
+  detailsTooLong,
+}
+
+class ShopEventRules {
+  const ShopEventRules._();
+
+  static const maxName = 100;
+
+  /// Web giới hạn ghi chú 300 ký tự (BE 500).
+  static const maxDetails = 300;
+
+  /// Kiểm form. [discount], [uplift] là chữ trong ô (trống = không gửi).
+  static Set<ShopEventError> validate({
+    required String name,
+    required DateTime? start,
+    required DateTime? end,
+    required String discount,
+    required String uplift,
+    required bool appliesToSkus,
+    required List<int> skuIds,
+    required String details,
+  }) {
+    final n = name.trim();
+    final d = discount.trim().replaceAll(',', '.');
+    final dv = d.isEmpty ? 0.0 : double.tryParse(d);
+    return {
+      if (n.isEmpty) ShopEventError.noName,
+      if (n.length > maxName) ShopEventError.nameTooLong,
+      if (start == null) ShopEventError.noStart,
+      if (start != null && end != null && end.isBefore(start))
+        ShopEventError.endBeforeStart,
+      if (dv == null || dv < 0 || dv > 100) ShopEventError.discountRange,
+      if (CalendarRules.parseUplift(uplift).$2 != null)
+        ShopEventError.upliftRange,
+      if (appliesToSkus && skuIds.isEmpty) ShopEventError.noSkus,
+      if (details.trim().length > maxDetails) ShopEventError.detailsTooLong,
+    };
+  }
+
+  static double? number(String text) {
+    final t = text.trim().replaceAll(',', '.');
+    return t.isEmpty ? null : double.tryParse(t);
+  }
+}
+
+class ImpactSku {
+  const ImpactSku({
+    this.skuId,
+    this.skuCode,
+    this.name,
+    this.units = 0,
+    this.revenue,
+  });
+
+  final int? skuId;
+  final String? skuCode;
+  final String? name;
+  final int units;
+  final double? revenue;
+}
+
+/// Hiệu quả thực tế của sự kiện đã qua / đang diễn ra so với ngày thường
+/// (`EventImpactResponse`).
+class EventImpact {
+  const EventImpact({
+    required this.available,
+    this.partialBaseline = false,
+    this.baselineDays = 0,
+    this.eventRevenue,
+    this.eventOrders = 0,
+    this.eventUnits = 0,
+    this.eventDailyRevenue,
+    this.baselineDailyRevenue,
+    this.revenueUpliftPct,
+    this.ordersUpliftPct,
+    this.topSkus = const [],
+  });
+
+  /// `state = AVAILABLE`; `false`: chưa có đơn trong kỳ để đối chiếu.
+  final bool available;
+
+  /// Nền so sánh chưa đủ ngày (`baselineQuality = PARTIAL`).
+  final bool partialBaseline;
+  final int baselineDays;
+  final double? eventRevenue;
+  final int eventOrders;
+  final int eventUnits;
+  final double? eventDailyRevenue;
+  final double? baselineDailyRevenue;
+  final double? revenueUpliftPct;
+  final double? ordersUpliftPct;
+  final List<ImpactSku> topSkus;
 }
