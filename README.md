@@ -7,12 +7,12 @@ Một app duy nhất, **một màn hình đăng nhập chung**. Sau khi đăng n
 
 | Role (backend) | Khu vực trong app | Chức năng chính |
 |---|---|---|
-| `CUSTOMER` | Customer | Xem sản phẩm → mua trên sàn, claim đơn tích điểm, xem hạng & voucher |
-| `MANAGER` (Staff) | Merchant | Xử lý đơn, sản phẩm, tồn kho, cảnh báo AI |
-| `ADMIN` (Tenant Admin) | Merchant + quản trị | Như Staff + doanh thu, kết nối sàn, (sắp có) nhân viên, voucher, gói SaaS |
+| `CUSTOMER` | Customer | Một tài khoản cho nhiều cửa hàng; xem sản phẩm + chatbot tư vấn → mua trên sàn; claim đơn tích điểm; mốc hạng theo sàn và nhận voucher |
+| `MANAGER` (Staff) | Merchant | Tổng quan (không có số tiền); Trung tâm đơn hàng Shopee/TikTok (chuẩn bị hàng, in vận đơn, bàn giao, hủy); trả hàng & hoàn tiền, kiểm hàng hoàn kho; sản phẩm, tồn kho; hộp thư CSKH; sức khỏe gian hàng, lịch bán hàng, dự báo AI; voucher sàn, yêu cầu voucher; yêu cầu hỗ trợ. Manager mới nhận lời mời của chủ cửa hàng ngay trong app |
+| `ADMIN` (Tenant Admin) | Merchant + quản trị | Như Manager + doanh thu; hồ sơ cửa hàng; kết nối sàn; nhân viên & lời mời Quản lý; mốc hạng loyalty; đối soát TikTok; gói dịch vụ (thanh toán VietQR) |
 | `SUPER_ADMIN` | ❌ Không hỗ trợ trên mobile | Dùng Super Admin Console trên web |
 
-> **Trạng thái:** đây là **khung dự án** (scaffold). Đăng nhập, điều hướng theo role, gọi API, mock dữ liệu, test và CI/CD đã chạy được. Giao diện đang ở mức cơ bản và sẽ được thiết kế lại theo [docs/USER_FLOWS.md](docs/USER_FLOWS.md).
+> **Trạng thái:** bản **1.0.0**. Bản prod gọi BE thật ở `https://smartomni.ap.vn`; giao diện theo [docs/DESIGN.md](docs/DESIGN.md) bản 3 (đồng bộ web), luồng màn ở [docs/USER_FLOWS.md](docs/USER_FLOWS.md). Vài phần BE chưa có API vẫn dùng dữ liệu mẫu và hiện dải "Dữ liệu mẫu" (danh sách ở [docs/API_CONTRACT.md](docs/API_CONTRACT.md) mục 0). Bản dev chạy hoàn toàn bằng dữ liệu mẫu, không cần backend.
 
 ## Chạy nhanh (5 phút)
 
@@ -36,6 +36,7 @@ Tài khoản demo (chế độ mock), mật khẩu chung **`12345678`**:
 | `staff@demo.vn` | Staff |
 | `admin@demo.vn` | Tenant Admin |
 | `superadmin@demo.vn` | Super Admin (để thử thông báo bị từ chối) |
+| `quanly.moi@demo.vn` | Manager chưa thuộc cửa hàng nào (để thử nhận lời mời) |
 
 Hướng dẫn chi tiết từ A-Z (cài Flutter, Android Studio, Xcode, chạy trên iPhone miễn phí, nối backend local): **[docs/SETUP.md](docs/SETUP.md)**.
 
@@ -52,7 +53,7 @@ Hướng dẫn chi tiết từ A-Z (cài Flutter, Android Studio, Xcode, chạy 
 |---|---|
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Yêu cầu nghiệp vụ của dự án, rút ra từ repo backend |
 | [docs/USER_FLOWS.md](docs/USER_FLOWS.md) | Các flow theo role - đầu vào cho bước thiết kế giao diện |
-| [docs/DESIGN.md](docs/DESIGN.md) | Design system SmartOmni + đặc tả màn đợt 1 (nguồn chuẩn khi code giao diện) |
+| [docs/DESIGN.md](docs/DESIGN.md) | Design system SmartOmni bản 3 (Mono + Glass, đồng bộ web) + đặc tả màn (nguồn chuẩn khi code giao diện) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kiến trúc, cấu trúc thư mục, Riverpod, cách thêm 1 feature mới |
 | [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Màn hình ↔ API backend; chỗ nào đang dùng mock; API đề xuất cho backend |
 | [docs/SETUP.md](docs/SETUP.md) | Cài đặt môi trường và chạy app (Android + iOS miễn phí) |
