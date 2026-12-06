@@ -106,6 +106,13 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantShopHealth,
         subtitle: l10n.moreStoreHealthSubtitle,
       ),
+      MoreItem.salesCalendar => link(
+        'menu_sales_calendar',
+        LucideIcons.calendarDays,
+        l10n.moreSalesCalendar,
+        Routes.merchantSalesCalendar,
+        subtitle: l10n.moreSalesCalendarSubtitle,
+      ),
       MoreItem.inbox => const _InboxRow(),
       MoreItem.loyaltyTiers => link(
         'menu_loyalty_tiers',
@@ -141,7 +148,6 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantSupport,
       ),
       MoreItem.language => const LanguageRow(),
-      MoreItem.salesCalendar ||
       MoreItem.platformVouchers ||
       MoreItem.voucherRequests ||
       MoreItem.tiktokReconciliation ||

@@ -2422,5 +2422,140 @@
   "healthHintTiktokCollectionFormula": "Đơn lấy hàng sau hạn / Tổng đơn trong 7 ngày.",
   "healthHintDueSoonDef": "Đơn đang chờ chuẩn bị đã quá hạn hoặc sắp đến hạn giao trong 24 giờ.",
   "healthHintDueSoonFormula": "Đếm các đơn mở có hạn giao ≤ hiện tại + 24 giờ.",
-  "healthHintDueSoonPeriod": "Thời gian thực (hiện tại)."
+  "healthHintDueSoonPeriod": "Thời gian thực (hiện tại).",
+  "moreSalesCalendar": "Lịch bán hàng & sự kiện",
+  "moreSalesCalendarSubtitle": "Đợt sale của sàn, sự kiện của shop",
+  "calTitle": "Lịch bán hàng & sự kiện",
+  "calMockNote": "Lịch mẫu, chưa đọc từ máy chủ.",
+  "calLoadFailed": "Không tải được lịch sale & sự kiện",
+  "calPrevMonth": "Tháng trước",
+  "calNextMonth": "Tháng sau",
+  "calMonthTitle": "Tháng {month}, {year}",
+  "@calMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      },
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "calToday": "Hôm nay",
+  "calLegendShopee": "Shopee",
+  "calLegendTiktok": "TikTok Shop",
+  "calLegendBoth": "Cả hai sàn",
+  "calLegendShop": "Sự kiện shop",
+  "calBothPlatforms": "Cả hai sàn",
+  "calMonthEvents": "Sự kiện trong tháng ({count})",
+  "@calMonthEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calDayEvents": "Ngày {date} ({count})",
+  "@calDayEvents": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calNoEvents": "Không có sự kiện trong kỳ.",
+  "calShowMonth": "Xem cả tháng",
+  "calSeasonNotes": "Mốc theo mùa",
+  "calJoin": "Tham gia",
+  "calSkip": "Không tham gia",
+  "calClearDecision": "Bỏ chọn",
+  "calLive": "Đang chạy trên sàn",
+  "calShopCreated": "Shop tạo",
+  "calDetailType": "Loại sự kiện",
+  "calDetailDiscount": "Giảm giá",
+  "calDetailScope": "Phạm vi",
+  "calSelectedSkus": "{count} SKU đã chọn",
+  "@calSelectedSkus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calScopeAll": "Tất cả sản phẩm",
+  "calNotes": "Ghi chú",
+  "calLiveReadonly": "Khuyến mãi đang chạy trên sàn (chỉ đọc, đồng bộ từ Shopee / TikTok Shop). Hãy quản lý hoặc kết thúc trên Kênh Người Bán.",
+  "calPlatformRefNote": "Lịch sale sàn là mốc tham khảo. Xác nhận ngày và điều kiện tham gia trên Kênh Người Bán.",
+  "calJoinHint": "Khi chọn Tham gia, SmartOmni dùng mức dự báo ở trên trong kế hoạch nhập hàng.",
+  "calForecast": "Dự báo nhu cầu",
+  "calForecastCustom": "Dự báo tùy chỉnh",
+  "calForecastNoData": "Chưa đủ dữ liệu",
+  "calForecastUnit": "nhu cầu sản phẩm",
+  "calConfidenceHigh": "Độ tin cậy cao",
+  "calConfidenceMedium": "Độ tin cậy trung bình",
+  "calConfidenceLow": "Ước tính tham khảo",
+  "calBasisSameType": "Dựa trên {count} đợt sale cùng loại gần nhất{names}.",
+  "@calBasisSameType": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "calBasisPeak": "Suy luận từ biên độ tăng đơn những ngày cao điểm gần đây của shop.",
+  "calBasisBenchmark": "Chưa đủ lịch sử đơn hàng cùng loại, đang dùng mốc tham khảo thị trường Việt Nam.",
+  "calManualOverride": "Ghi đè thủ công (SmartOmni dự báo tự động +{pct}).",
+  "@calManualOverride": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calBaselineVsEstimated": "Ngày thường ~{base} sp/ngày → dự kiến ~{est} sp/ngày",
+  "@calBaselineVsEstimated": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "est": {
+        "type": "String"
+      }
+    }
+  },
+  "calPlan": "Kế hoạch tham gia",
+  "calManualToggle": "Tùy chỉnh thủ công (nâng cao)",
+  "calManualCurrent": "Đang đặt +{pct}",
+  "@calManualCurrent": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calManualLabel": "Ghi đè mức tăng nhu cầu (%)",
+  "calManualHint": "Để trống để SmartOmni tự dự báo, 0–500%.",
+  "calManualAuto": "Tự động: +{pct}",
+  "@calManualAuto": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calSaveCustom": "Lưu mức tùy chỉnh",
+  "calResetAuto": "Dùng lại dự báo tự động",
+  "calUpliftInvalid": "Nhập số từ 0 đến 500.",
+  "calDecisionSaved": "Đã lưu kế hoạch tham gia",
+  "calDecisionCleared": "Đã bỏ lựa chọn tham gia",
+  "calDecisionFailed": "Không lưu được kế hoạch tham gia"
 }
