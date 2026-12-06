@@ -55,9 +55,12 @@ flowchart TD
 | M-60 | Hộp thư CSKH | Staff, Admin | ✅ (mock) |
 | M-70 | Sức khỏe gian hàng: điểm Sao Quả Tạ, LSR, NFR (Shopee), LDR, SFCR, trễ mốc nhận hàng (TikTok, ước tính), đơn sắp hạn | Staff, Admin | ✅ |
 | M-71 | Lịch bán hàng & sự kiện: lưới tháng, mốc sàn (Tham gia / Không tham gia), sự kiện shop (thêm / sửa / xóa), dự báo, hiệu quả thực tế | Staff, Admin | ✅ |
+| M-80 | Voucher sàn: Shopee (danh sách, tạo, kết thúc) và TikTok Shop (danh sách, đồng bộ) | Staff, Admin | ✅ |
+| M-81 | Yêu cầu voucher: khách đã nhận voucher theo mốc hạng | Staff, Admin | ✅ |
 | M-61 | Chi tiết hội thoại | Staff, Admin | ✅ (mock) |
 | T-10 | Kết nối sàn | Admin | ✅ |
-| T-20 | Quản lý nhân viên | Admin | 🟡 |
+| T-20 | Quản lý nhân viên: Nhân viên (khóa / mở khóa) và Lời mời (gửi, trạng thái, thu hồi) | Admin | ✅ |
+| T-70 | Đối soát TikTok Shop: khoảng ngày, ước tính từ đơn, phân trang, đồng bộ, doanh thu đối soát của đơn | Admin | ✅ |
 | T-30 | Mốc hạng theo sàn | Admin | ✅ |
 | T-40 | Gói dịch vụ SaaS | Admin | ✅ (hạn mức mock) |
 | T-50 | Yêu cầu hỗ trợ (danh sách, lọc, chi tiết, tạo) | Admin, Staff | ✅ |
@@ -300,11 +303,11 @@ Thẻ hồ sơ ở đầu (ảnh, họ tên, email, "vai trò · cửa hàng", m
 | Nhóm | Mục | Manager | Tenant Admin |
 |---|---|---|---|
 | Phân tích | Doanh thu (→ M-10 bản Admin), Sức khỏe gian hàng (M-70), Dự báo AI (M-51), Lịch bán hàng & sự kiện (M-71) | Tất cả trừ Doanh thu (không thấy số tiền) | Đủ |
-| Chăm sóc khách | Hộp thư CSKH (M-60), Mốc hạng theo sàn (T-30) | Chỉ Hộp thư | Cả hai |
-| Cửa hàng | Hồ sơ cửa hàng (T-60), Kết nối sàn (T-10), Nhân viên (T-20), Gói dịch vụ (T-40) | Không thấy nhóm | Đủ |
+| Chăm sóc khách | Hộp thư CSKH (M-60), Mốc hạng theo sàn (T-30), Voucher sàn (M-80), Yêu cầu voucher (M-81) | Tất cả trừ Mốc hạng | Đủ |
+| Cửa hàng | Hồ sơ cửa hàng (T-60), Kết nối sàn (T-10), Nhân viên (T-20), Gói dịch vụ (T-40), Đối soát TikTok (T-70) | Không thấy nhóm | Đủ |
 | Khác | Hỗ trợ (T-50), Ngôn ngữ, Đăng xuất | Đủ | Đủ |
 
-Mục của PR sau nằm sau cờ `MoreMenuFlags` (tắt thì **không hiện**, không để "Sắp có"): Voucher sàn, Yêu cầu voucher (PR 8, nhóm Chăm sóc khách); Đối soát TikTok (PR 8, nhóm Cửa hàng). PR 7 đã bật Sức khỏe gian hàng và Lịch bán hàng & sự kiện. Đã bỏ "Danh sách hoàn/trả · Sắp có" (PR 6 đưa vào tab Đơn hàng).
+Cờ `MoreMenuFlags` (tắt thì mục **không hiện**, không để "Sắp có") đã bật hết: PR 7 bật Sức khỏe gian hàng, Lịch bán hàng & sự kiện; PR 8 bật Voucher sàn, Yêu cầu voucher, Đối soát TikTok. Đã bỏ "Danh sách hoàn/trả · Sắp có" (PR 6 đưa vào tab Đơn hàng).
 
 ### Sức khỏe gian hàng (M-70) — PR 7
 
@@ -356,8 +359,41 @@ Có **toàn bộ flow của Staff**, thêm:
 
 > BE `9558375` bỏ kết nối bằng App Key; chỉ OAuth. Staff không thấy nút Kết nối / Ngắt kết nối.
 
-### F-T3. Quản lý nhân viên (T-20) 🟡
-Danh sách Staff (tên, email, trạng thái) → Mời/Tạo Staff (email, mật khẩu tạm) → Vô hiệu hóa / kích hoạt lại. (Chưa chốt Staff có quyền con.)
+### F-T3. Quản lý nhân viên (T-20) ✅
+Chỉ Tenant Admin. Hai phần (segmented):
+
+1. **Nhân viên**: chủ cửa hàng ("Bạn") đầu danh sách; chạm một nhân viên → sheet xác nhận **Khóa** / **Mở khóa** (`PATCH /users/{id}/status`).
+2. **Lời mời** (PR 8, như web `ApiInvitations`): ô "Email tài khoản quản lý" + **Gửi lời mời** (`POST /users/invitations { email chữ thường, role: MANAGER }`). Email phải là tài khoản Quản lý đã đăng ký, chưa thuộc cửa hàng nào; lỗi BE (không tìm thấy tài khoản, đã thuộc cửa hàng khác, đã có lời mời đang chờ) hiện nguyên văn. Danh sách lời mời đã gửi: email, hạn, trạng thái (Chờ phản hồi, Đã tham gia, Đã thu hồi, Đã từ chối, Đã hết hạn = PENDING quá hạn); lời mời còn chờ lên đầu, chạm → **Thu hồi lời mời** (hỏi lại, `DELETE /users/invitations/{id}`).
+3. **Đã bỏ "Thêm nhân viên" bằng mật khẩu tạm** (PR 8): web không còn cho chủ cửa hàng tạo tài khoản (`ApiUsers` chỉ dành cho admin nền tảng), người mới tự đăng ký tài khoản Quản lý rồi nhận lời mời. `StaffRepository.add` (`POST /api/v1/users`) vẫn giữ trong code và test repository, nhưng không còn nút gọi.
+4. Phía Manager nhận lời mời (`/users/me/invitations`, chấp nhận / từ chối) chưa có trên app (chưa nằm trong PR 8).
+
+Chưa chốt Manager có quyền con.
+
+### F-T9. Voucher sàn (M-80) — PR 8
+Tenant Admin và Manager (BE cho cả hai, web cũng vậy). M-50 → nhóm Chăm sóc khách → **Voucher sàn**. Segmented Shopee | TikTok Shop, 3 chỉ số, ô tìm theo tên / mã.
+
+| # | Bước | API |
+|---|---|---|
+| 1 | Shopee: chip Tất cả / Đang diễn ra / Sắp diễn ra / Đã hết hạn (BE lọc). Thẻ: tên, mã, loại (Công khai, Mã riêng tư, Khách hàng thân thiết), mức giảm (% kèm tối đa, hoặc số tiền), đơn tối thiểu, lượt dùng, hết hạn, trạng thái | ✅ `GET …/marketplace-connections/shopee/vouchers?status=` |
+| 2 | Nút **+** trên thanh tiêu đề → **Tạo voucher Shopee** (form như web): tên ≤ 100, mã 1–5 chữ/số (tự viết hoa), loại giảm % (1–100, giảm tối đa tùy chọn) hoặc số tiền (≥ 1.000 ₫), đơn tối thiểu tùy chọn, số lượng ≥ 1, Công khai / Riêng tư, bắt đầu (mặc định bây giờ) và kết thúc (mặc định +30 ngày, phải sau bắt đầu) | ✅ `POST …/shopee/vouchers` |
+| 3 | Chạm voucher → chi tiết (tải lại). Voucher **đang diễn ra** có **Kết thúc voucher** (hỏi lại, không hoàn tác) | ✅ `GET …/vouchers/{id}`, `POST …/vouchers/{id}/end` |
+| 4 | TikTok Shop: chip trạng thái lấy từ dữ liệu, thẻ: tên, mã, mức giảm, đã dùng / giới hạn, hết hạn. Nút **Đồng bộ voucher** trên thanh tiêu đề | ✅ `GET /api/v1/tiktok/vouchers`, `POST …/vouchers/sync` |
+
+TikTok không có form tạo (web cũng không): `POST /api/v1/tiktok/vouchers` của BE cấp một mã cho một khách trong luồng mốc hạng, không phải tạo voucher của shop. Lô mã (`/batches`) đã dùng ở T-30.
+
+### F-T10. Yêu cầu voucher (M-81) — PR 8
+Tenant Admin và Manager. M-50 → **Yêu cầu voucher** → các lần khách nhận voucher theo mốc hạng (`GET /api/v1/loyalty/reward-requests`), như web `MerchantVoucherRequests`: thẻ gồm mốc / chiến dịch, sàn · gian hàng, mã khách ("Khách #id", BE không trả tên), % giảm, mã voucher đã cấp, trạng thái (Đang chờ, Đang xử lý, Đã cấp = ISSUED / SUCCESS / FULFILLED, Thất bại, Đã từ chối), giờ yêu cầu / giờ cấp, lý do lỗi. 3 chỉ số (trong danh sách, đang chờ / xử lý, đã cấp), tìm, lọc trạng thái và sàn. Chỉ xem. Danh sách chiến dịch (`/loyalty/campaigns`) web không hiện kèm nên app cũng không.
+
+### F-T11. Đối soát TikTok Shop (T-70) — PR 8
+**Chỉ Tenant Admin** như web (BE cho cả Manager; app chặn ở `resolveRedirect`, `Routes.tenantAdminOnly`). M-50 → nhóm Cửa hàng → **Đối soát TikTok**.
+
+| # | Bước | API |
+|---|---|---|
+| 1 | Từ ngày / Đến ngày (mặc định 30 ngày gần nhất) → **Áp dụng**; bắt đầu sau kết thúc thì báo lỗi. Gửi giây epoch 00:00:00 ngày đầu đến 23:59:59 ngày cuối (giờ máy) | ✅ `GET /api/v1/tiktok/finance/settlements?fromDate&toDate&pageSize=20&pageToken` |
+| 2 | BE ước tính từ đơn (`estimated`, TikTok không cho đọc sao kê): nhãn **Ước tính** + ghi chú, ô Đơn hàng / Tổng tiền từ `totals`. Mỗi dòng: mã (mã đơn khi ước tính), thời gian, số tiền, trạng thái, giờ thanh toán. **Trang trước / Trang sau** theo `pageToken` | |
+| 3 | Dòng ước tính (mã = mã đơn) chạm được → **Chi tiết doanh thu đối soát** của đơn (như hộp thoại tiền về đơn TikTok của web); TikTok không trả phí thì ghi chú | ✅ `GET /api/v1/tiktok/finance/escrow/{orderId}` |
+| 4 | Nút **Đồng bộ đối soát** trên thanh tiêu đề (web chưa có ở trang này) → báo số khoản đã / chưa đối soát, số lỗi | ✅ `POST /api/v1/tiktok/finance/sync?fromDate&toDate` |
+| 5 | BE `409 TIKTOK_NOT_CONNECTED` → "TikTok Shop chưa được kết nối" + **Kết nối TikTok Shop** (T-10) | |
 
 ### F-T4. Mốc hạng theo sàn (T-30) ✅
 Thay luồng "Tenant Admin chủ động phát voucher theo đợt" (đã bỏ). Chỉ Tenant Admin.

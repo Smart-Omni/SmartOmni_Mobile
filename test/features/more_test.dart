@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:smartomni_mobile/features/marketplace_vouchers/presentation/vouchers_screen.dart';
+import 'package:smartomni_mobile/features/tiktok_settlements/presentation/settlements_screen.dart';
+import 'package:smartomni_mobile/features/voucher_requests/presentation/voucher_requests_screen.dart';
 import 'package:smartomni_mobile/core/auth/user_role.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/dashboard/presentation/dashboard_screen.dart';
@@ -30,7 +34,7 @@ void main() {
       MoreMenuFlags flags = moreMenuFlags,
     ]) => {for (final (g, items) in moreMenuFor(role, flags: flags)) g: items};
 
-    test('Tenant Admin: đủ 4 nhóm, mục PR 8 đang ẩn', () {
+    test('Tenant Admin: đủ 4 nhóm, đủ mục PR 7 và PR 8', () {
       final m = menu(UserRole.tenantAdmin);
       expect(m.keys, [
         MoreGroup.analytics,
@@ -47,12 +51,15 @@ void main() {
       expect(m[MoreGroup.customerCare], [
         MoreItem.inbox,
         MoreItem.loyaltyTiers,
+        MoreItem.platformVouchers,
+        MoreItem.voucherRequests,
       ]);
       expect(m[MoreGroup.store], [
         MoreItem.storeProfile,
         MoreItem.marketplace,
         MoreItem.staff,
         MoreItem.subscription,
+        MoreItem.tiktokReconciliation,
       ]);
       expect(m[MoreGroup.other], [
         MoreItem.support,
@@ -61,7 +68,8 @@ void main() {
       ]);
     });
 
-    test('Manager: không có nhóm Cửa hàng, Mốc hạng, Doanh thu', () {
+    test('Manager: không có nhóm Cửa hàng (gồm Đối soát TikTok), Mốc hạng, '
+        'Doanh thu', () {
       final m = menu(UserRole.staff);
       expect(m.keys, [
         MoreGroup.analytics,
@@ -73,7 +81,28 @@ void main() {
         MoreItem.aiForecast,
         MoreItem.salesCalendar,
       ]);
-      expect(m[MoreGroup.customerCare], [MoreItem.inbox]);
+      expect(m[MoreGroup.customerCare], [
+        MoreItem.inbox,
+        MoreItem.platformVouchers,
+        MoreItem.voucherRequests,
+      ]);
+    });
+
+    test('tắt cờ thì mục không hiện (không để "Sắp có")', () {
+      const off = MoreMenuFlags(
+        platformVouchers: false,
+        voucherRequests: false,
+        tiktokReconciliation: false,
+      );
+      final admin = menu(UserRole.tenantAdmin, off);
+      expect(admin[MoreGroup.customerCare], [
+        MoreItem.inbox,
+        MoreItem.loyaltyTiers,
+      ]);
+      expect(
+        admin[MoreGroup.store],
+        isNot(contains(MoreItem.tiktokReconciliation)),
+      );
     });
 
     test('bật cờ thì mục PR sau hiện đúng chỗ, vẫn theo role', () {
@@ -230,5 +259,33 @@ void main() {
     );
     await tapVisible(tester, find.byKey(const Key('menu_revenue')));
     expect(find.byType(DashboardScreen), findsOneWidget);
+  });
+
+  testWidgets('PR 8: Manager mở Voucher sàn, Yêu cầu voucher; không thấy Đối '
+      'soát TikTok', (tester) async {
+    await _openMore(tester, 'staff@demo.vn');
+    expect(find.byKey(const Key('menu_settlements')), findsNothing);
+    await tapVisible(tester, find.byKey(const Key('menu_vouchers')));
+    expect(find.byType(VouchersScreen), findsOneWidget);
+    final ctx = tester.element(find.byType(VouchersScreen));
+    GoRouter.of(ctx).pop();
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('menu_voucher_requests')));
+    expect(find.byType(VoucherRequestsScreen), findsOneWidget);
+  });
+
+  testWidgets('PR 8: Tenant Admin mở Đối soát TikTok từ nhóm Cửa hàng', (
+    tester,
+  ) async {
+    await _openMore(tester, 'admin@demo.vn');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('more_group_store')),
+        matching: find.byKey(const Key('menu_settlements')),
+      ),
+      findsOneWidget,
+    );
+    await tapVisible(tester, find.byKey(const Key('menu_settlements')));
+    expect(find.byType(SettlementsScreen), findsOneWidget);
   });
 }
