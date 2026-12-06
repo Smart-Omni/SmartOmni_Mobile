@@ -7,7 +7,6 @@ enum ApiFeature {
   register,
   account,
   staff,
-  orders,
   products,
 
   /// M-30/M-31 catalog hợp nhất (`/products/unified`), giá vốn, đồng bộ và
@@ -81,7 +80,6 @@ const connectedFeatures = {
   ApiFeature.products,
   ApiFeature.catalog,
   ApiFeature.inventory,
-  ApiFeature.orders,
   ApiFeature.aiForecast,
   ApiFeature.salesInsights,
   ApiFeature.marketplace,

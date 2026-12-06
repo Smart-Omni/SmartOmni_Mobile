@@ -11,10 +11,10 @@ import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/features/inbox/data/inbox_mock_repository.dart';
 import 'package:smartomni_mobile/features/inbox/domain/inbox.dart';
 import 'package:smartomni_mobile/features/inbox/presentation/inbox_providers.dart';
-import 'package:smartomni_mobile/features/orders/domain/order.dart';
+import 'package:smartomni_mobile/features/order_hub/domain/hub_order.dart';
+import 'package:smartomni_mobile/features/order_hub/presentation/hub_order_detail_screen.dart';
 import 'package:smartomni_mobile/features/inbox/presentation/conversation_screen.dart';
 import 'package:smartomni_mobile/features/inbox/presentation/inbox_screen.dart';
-import 'package:smartomni_mobile/features/orders/presentation/order_detail_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -50,7 +50,7 @@ class _FailingAttachRepository extends InboxMockRepository {
   _FailingAttachRepository() : super(clock: () => _now);
 
   @override
-  Future<void> attachOrder(int conversationId, Order order) async =>
+  Future<void> attachOrder(int conversationId, HubOrder order) async =>
       throw const ApiException(
         type: ApiErrorType.server,
         message: 'Sàn đang bận, thử lại sau.',
@@ -237,7 +237,7 @@ void main() {
     expect(find.byType(ConversationScreen), findsOneWidget);
     expect(find.byType(SoMockBanner), findsOneWidget);
     expect(find.text('Khiếu nại · phản hồi trước 16:30'), findsOneWidget);
-    expect(find.text('241014ABCD12'), findsOneWidget);
+    expect(find.text('2612060001SPE'), findsOneWidget);
     expect(find.text('Không xem được nội dung này'), findsOneWidget);
     expect(
       find.text('Chưa rõ đã gửi chưa · đối soát trước khi gửi lại'),
@@ -265,33 +265,44 @@ void main() {
     expect(find.text('Gửi ảnh sắp có'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 5));
 
-    // Chạm thẻ đơn → M-21.
+    // Chạm thẻ đơn → chi tiết đơn của Trung tâm đơn hàng.
     await tapVisible(tester, find.byKey(const Key('conversation_order')));
-    expect(find.byType(OrderDetailScreen), findsOneWidget);
+    expect(find.byType(HubOrderDetailScreen), findsOneWidget);
   });
 
-  testWidgets('mock: Chuẩn bị hàng ở M-21 thì thẻ đơn trong hội thoại thấy '
-      'ngay (dùng chung đơn với M-20)', (tester) async {
-    await _openInbox(tester);
-    await tapVisible(tester, find.byKey(const Key('conversation_1')));
-    final card = find.byKey(const Key('conversation_order'));
-    expect(
-      find.descendant(of: card, matching: find.text('Chờ xử lý')),
-      findsOneWidget,
-    );
+  testWidgets(
+    'thẻ đơn mở chi tiết đơn của Trung tâm đơn hàng; Chuẩn bị '
+    'hàng ở đó thì thẻ trong hội thoại thấy ngay (dùng chung danh sách đơn)',
+    (tester) async {
+      await _openInbox(tester);
+      await tapVisible(tester, find.byKey(const Key('conversation_1')));
+      final card = find.byKey(const Key('conversation_order'));
+      expect(
+        find.descendant(of: card, matching: find.text('2612060001SPE')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Chờ chuẩn bị')),
+        findsOneWidget,
+      );
 
-    await tapVisible(tester, card);
-    expect(find.byType(OrderDetailScreen), findsOneWidget);
-    await tester.tap(find.byKey(const Key('order_prepare')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('so_app_bar_leading')));
-    await tester.pumpAndSettle();
+      await tapVisible(tester, card);
+      expect(find.byType(HubOrderDetailScreen), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('hub_prepare')));
+      await tapVisible(tester, find.byKey(const Key('ship_branch_201')));
+      await tapVisible(tester, find.byKey(const Key('ship_submit')));
+      await tester.tap(find.byKey(const Key('so_app_bar_leading')));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(of: card, matching: find.text('Chờ giao')),
-      findsOneWidget,
-    );
-  });
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('Đã chuẩn bị · Chờ bàn giao'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('M-61 thường: không banner, chưa gắn đơn có Tìm đơn', (
     tester,
@@ -343,11 +354,12 @@ void main() {
   });
 
   test('gắn đơn: chỉ cùng sàn; ô mã khớp một phần, không phân biệt hoa', () {
-    const o = Order(
-      id: 1,
+    final o = HubOrder(
+      id: '241014ABCD12',
       platform: Platform.shopee,
-      platformOrderId: '241014ABCD12',
-      status: OrderStatus.pending,
+      rawStatus: 'READY_TO_SHIP',
+      createdAt: _now,
+      updatedAt: _now,
       totalAmount: 0,
     );
     expect(canAttachOrder(_conv(), o), isTrue);
@@ -364,8 +376,11 @@ void main() {
 
     expect(find.text('Gắn đơn vào hội thoại'), findsOneWidget);
     // Hội thoại TikTok Shop: chỉ đơn TikTok Shop.
-    expect(find.byKey(const Key('attach_order_1006')), findsOneWidget);
-    expect(find.byKey(const Key('attach_order_1001')), findsNothing);
+    expect(
+      find.byKey(const Key('attach_order_577001234567890001')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('attach_order_2612060001SPE')), findsNothing);
     SoButton submit() =>
         tester.widget<SoButton>(find.byKey(const Key('attach_submit')));
     expect(submit().onPressed, isNull);
@@ -374,14 +389,19 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('attach_empty')), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('attach_code')), '112233');
+    await tester.enterText(find.byKey(const Key('attach_code')), '890003');
     await tester.pump();
-    expect(find.byKey(const Key('attach_order_1006')), findsNothing);
-    await tester.tap(find.byKey(const Key('attach_order_1002')));
+    expect(
+      find.byKey(const Key('attach_order_577001234567890001')),
+      findsNothing,
+    );
+    await tester.tap(find.byKey(const Key('attach_order_577001234567890003')));
     await tester.pump();
     expect(
       tester
-          .widget<SoOrderRow>(find.byKey(const Key('attach_order_1002')))
+          .widget<SoOrderRow>(
+            find.byKey(const Key('attach_order_577001234567890003')),
+          )
           .selected,
       isTrue,
     );
@@ -389,9 +409,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Gắn đơn vào hội thoại'), findsNothing);
-    expect(find.text('Đã gắn đơn 5779112233445566'), findsOneWidget);
+    expect(find.text('Đã gắn đơn 577001234567890003'), findsOneWidget);
     expect(find.byKey(const Key('conversation_order')), findsOneWidget);
-    expect(find.text('5779112233445566'), findsOneWidget);
+    expect(find.text('577001234567890003'), findsOneWidget);
   });
 
   testWidgets('sheet từ Đổi: chọn sẵn đơn đang gắn, Gắn đơn khóa', (
@@ -406,7 +426,9 @@ void main() {
 
     expect(
       tester
-          .widget<SoOrderRow>(find.byKey(const Key('attach_order_1001')))
+          .widget<SoOrderRow>(
+            find.byKey(const Key('attach_order_2612060001SPE')),
+          )
           .selected,
       isTrue,
     );
@@ -421,7 +443,7 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('conversation_2')));
     await tapVisible(tester, find.byKey(const Key('conversation_find_order')));
 
-    await tester.tap(find.byKey(const Key('attach_order_1002')));
+    await tester.tap(find.byKey(const Key('attach_order_577001234567890003')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('attach_submit')));
     await tester.pumpAndSettle();
@@ -431,7 +453,7 @@ void main() {
     expect(find.text('Sàn đang bận, thử lại sau.'), findsOneWidget);
 
     // Chọn đơn khác thì lỗi cũ mất.
-    await tester.tap(find.byKey(const Key('attach_order_1006')));
+    await tester.tap(find.byKey(const Key('attach_order_577001234567890001')));
     await tester.pump();
     expect(find.byKey(const Key('attach_error')), findsNothing);
   });
@@ -465,11 +487,14 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('conversation_2')));
     await tapVisible(tester, find.byKey(const Key('conversation_find_order')));
 
-    await tester.tap(find.byKey(const Key('attach_order_1002')));
+    await tester.tap(find.byKey(const Key('attach_order_577001234567890003')));
     await tester.pump();
-    await tester.enterText(find.byKey(const Key('attach_code')), '6677');
+    await tester.enterText(find.byKey(const Key('attach_code')), '890001');
     await tester.pump();
-    expect(find.byKey(const Key('attach_order_1002')), findsNothing);
+    expect(
+      find.byKey(const Key('attach_order_577001234567890003')),
+      findsNothing,
+    );
     expect(
       tester.widget<SoButton>(find.byKey(const Key('attach_submit'))).onPressed,
       isNull,

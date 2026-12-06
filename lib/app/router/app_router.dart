@@ -26,15 +26,12 @@ import '../../features/loyalty/presentation/claim_result_screen.dart';
 import '../../features/loyalty/presentation/loyalty_screen.dart';
 import '../../features/marketplace/presentation/marketplace_screen.dart';
 import '../../features/merchant_more/presentation/merchant_more_screen.dart';
-import '../../features/orders/domain/order.dart';
-import '../../features/orders/presentation/order_detail_screen.dart';
 import '../../features/order_hub/domain/hub_order.dart';
 import '../../features/order_hub/presentation/hub_label_screen.dart';
 import '../../features/order_hub/presentation/hub_order_detail_screen.dart';
 import '../../features/order_hub/presentation/order_hub_screen.dart';
 import '../../features/returns/domain/shopee_return.dart';
 import '../../features/returns/presentation/return_detail_screen.dart';
-import '../../features/orders/presentation/shipping_label_screen.dart';
 import '../../features/products/presentation/import_runs_screen.dart';
 import '../../features/products/presentation/product_detail_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
@@ -113,13 +110,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
-        path: Routes.merchantOrderDetail,
-        builder: (_, state) => OrderDetailScreen(order: state.extra! as Order),
-        // Mở lại app ở route này mà mất `extra` -> quay về danh sách.
-        redirect: (_, state) =>
-            state.extra is Order ? null : Routes.merchantOrders,
-      ),
-      GoRoute(
         path: Routes.merchantHubOrder,
         builder: (_, state) =>
             HubOrderDetailScreen(order: state.extra! as HubOrder),
@@ -138,13 +128,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ReturnDetailScreen(item: state.extra! as ShopeeReturn),
         redirect: (_, state) =>
             state.extra is ShopeeReturn ? null : Routes.merchantOrders,
-      ),
-      GoRoute(
-        path: Routes.merchantShippingLabel,
-        builder: (_, state) =>
-            ShippingLabelScreen.legacy(order: state.extra! as Order),
-        redirect: (_, state) =>
-            state.extra is Order ? null : Routes.merchantOrders,
       ),
       GoRoute(
         path: '/m/product/:id',

@@ -6,12 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/utils/pdf_tools.dart';
-import 'package:smartomni_mobile/features/orders/data/shipping_label_mock_repository.dart';
-import 'package:smartomni_mobile/features/orders/domain/order.dart';
-import 'package:smartomni_mobile/features/orders/domain/order_rules.dart';
-import 'package:smartomni_mobile/features/orders/domain/shipping_label_repository.dart';
-import 'package:smartomni_mobile/features/orders/presentation/orders_providers.dart';
-import 'package:smartomni_mobile/features/orders/presentation/shipping_label_screen.dart';
+import 'package:smartomni_mobile/core/utils/clock.dart';
+import 'package:smartomni_mobile/core/utils/mock_delay.dart';
+import 'package:smartomni_mobile/features/order_hub/data/order_hub_repositories.dart';
+import 'package:smartomni_mobile/features/order_hub/presentation/order_hub_providers.dart';
+import 'package:smartomni_mobile/features/order_hub/presentation/shipping_label_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -42,24 +41,29 @@ class _FakePdfTools implements PdfTools {
   }
 }
 
+/// Đơn Shopee mẫu "Đã chuẩn bị" (có vận đơn).
+const _sn = '2612050004SPE';
+
+final _now = DateTime(2026, 12, 6, 14);
+
 /// Tem lấy từ [load]; mặc định trả vài byte giả.
-class _FakeLabels implements ShippingLabelRepository {
-  _FakeLabels([this.load]);
+class _FakeHub extends OrderHubMockRepository {
+  _FakeHub([this.load]) : super(clock: () => _now);
 
   final Future<Uint8List> Function()? load;
   var calls = 0;
 
   @override
-  Future<Uint8List> fetchLabel(int orderId) {
+  Future<Uint8List> shippingDocument(String orderSn) {
     calls++;
     return load?.call() ?? Future.value(Uint8List.fromList([1, 2, 3]));
   }
 }
 
-Future<_FakePdfTools> _openOrder(
-  WidgetTester tester,
-  int orderId, {
-  _FakeLabels? labels,
+/// M-20 → chi tiết đơn Shopee → In vận đơn (M-22).
+Future<_FakePdfTools> _openLabel(
+  WidgetTester tester, {
+  _FakeHub? hub,
   _FakePdfTools? tools,
 }) async {
   final pdf = tools ?? _FakePdfTools();
@@ -68,59 +72,42 @@ Future<_FakePdfTools> _openOrder(
     'staff@demo.vn',
     tallView: true,
     overrides: [
-      shippingLabelRepositoryProvider.overrideWithValue(
-        labels ?? _FakeLabels(),
-      ),
+      clockProvider.overrideWithValue(() => _now),
+      orderHubRepositoryProvider.overrideWithValue(hub ?? _FakeHub()),
       pdfToolsProvider.overrideWithValue(pdf),
     ],
   );
-  await openLegacyOrder(tester, orderId);
+  await tester.tap(find.byKey(const Key('nav_orders')));
+  await tester.pumpAndSettle();
+  await tapVisible(tester, find.byKey(const Key('hub_order_$_sn')));
+  await revealCentered(tester, find.byKey(const Key('hub_print')));
+  await tester.tap(find.byKey(const Key('hub_print')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
   return pdf;
 }
-
-SoListRow _labelRow(WidgetTester tester) =>
-    tester.widget<SoListRow>(find.byKey(const Key('order_label')));
 
 VoidCallback? _onPressed(WidgetTester tester, String key) =>
     tester.widget<SoButton>(find.byKey(Key(key))).onPressed;
 
 void main() {
-  test('labelAvailability: tem có sau khi Chuẩn bị hàng', () {
-    expect(
-      labelAvailability(OrderStatus.pending),
-      LabelAvailability.afterPrepare,
-    );
-    for (final s in [
-      OrderStatus.toShip,
-      OrderStatus.shipped,
-      OrderStatus.delivering,
-    ]) {
-      expect(labelAvailability(s), LabelAvailability.ready, reason: '$s');
-    }
-    for (final s in [
-      OrderStatus.completed,
-      OrderStatus.cancelled,
-      OrderStatus.returned,
-    ]) {
-      expect(labelAvailability(s), LabelAvailability.none, reason: '$s');
-    }
-  });
+  setUp(() => MockDelay.enabled = false);
 
   testWidgets('mock trả file PDF tem mẫu', (tester) async {
     final pdf = await tester.runAsync(
-      () => const ShippingLabelMockRepository().fetchLabel(1),
+      () => OrderHubMockRepository().shippingDocument(_sn),
     );
     expect(ascii.decode(pdf!.sublist(0, 4)), '%PDF');
   });
 
-  testWidgets('M-21 Chờ giao -> M-22: xem trước, chia sẻ, in', (tester) async {
-    final tools = await _openOrder(tester, 1002);
-    expect(_labelRow(tester).enabled, isTrue);
-
-    await tapVisible(tester, find.byKey(const Key('order_label')));
+  testWidgets('chi tiết đơn Shopee -> M-22: xem trước, chia sẻ, in', (
+    tester,
+  ) async {
+    final tools = await _openLabel(tester);
+    await tester.pumpAndSettle();
     expect(find.byType(ShippingLabelScreen), findsOneWidget);
     expect(find.text('In vận đơn'), findsOneWidget);
-    expect(find.text('5779112233445566'), findsOneWidget);
+    expect(find.text(_sn), findsOneWidget);
     expect(find.byType(SoMockBanner), findsOneWidget);
     expect(find.byKey(const Key('label_preview')), findsOneWidget);
     expect(find.byType(InteractiveViewer), findsOneWidget);
@@ -129,40 +116,16 @@ void main() {
 
     await tester.tap(find.byKey(const Key('label_share')));
     await tester.pumpAndSettle();
-    expect(tools.shared, ['van-don-5779112233445566.pdf']);
+    expect(tools.shared, ['van-don-$_sn.pdf']);
 
     await tester.tap(find.byKey(const Key('label_print')));
     await tester.pumpAndSettle();
-    expect(tools.printed, ['Vận đơn 5779112233445566']);
-  });
-
-  testWidgets('M-21 Chờ xử lý: hàng In vận đơn mờ, mở được sau Chuẩn bị hàng', (
-    tester,
-  ) async {
-    await _openOrder(tester, 1001);
-    expect(_labelRow(tester).enabled, isFalse);
-    expect(find.text('Có sau khi Chuẩn bị hàng'), findsOneWidget);
-    await tapVisible(tester, find.byKey(const Key('order_label')));
-    expect(find.byType(ShippingLabelScreen), findsNothing);
-
-    await tapVisible(tester, find.byKey(const Key('order_prepare')));
-    expect(_labelRow(tester).enabled, isTrue);
-  });
-
-  testWidgets('M-21 Hoàn tất / Đã hủy: không có hàng In vận đơn', (
-    tester,
-  ) async {
-    await _openOrder(tester, 1004);
-    expect(find.byKey(const Key('order_label')), findsNothing);
+    expect(tools.printed, ['Vận đơn $_sn']);
   });
 
   testWidgets('M-22 đang tải: skeleton, hai nút khóa', (tester) async {
     final pending = Completer<Uint8List>();
-    await _openOrder(tester, 1002, labels: _FakeLabels(() => pending.future));
-    await revealCentered(tester, find.byKey(const Key('order_label')));
-    await tester.tap(find.byKey(const Key('order_label')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _openLabel(tester, hub: _FakeHub(() => pending.future));
 
     expect(find.byType(SoSkeleton), findsOneWidget);
     expect(_onPressed(tester, 'label_share'), isNull);
@@ -174,42 +137,27 @@ void main() {
     expect(_onPressed(tester, 'label_print'), isNotNull);
   });
 
-  testWidgets('M-22 sàn chưa tạo tem: trạng thái riêng, nút khóa', (
-    tester,
-  ) async {
-    await _openOrder(
-      tester,
-      1002,
-      labels: _FakeLabels(() => Future.error(const LabelNotReadyException())),
-    );
-    await tapVisible(tester, find.byKey(const Key('order_label')));
-
-    expect(find.byKey(const Key('label_not_ready')), findsOneWidget);
-    expect(find.byKey(const Key('label_error')), findsNothing);
-    expect(_onPressed(tester, 'label_print'), isNull);
-  });
-
   testWidgets('M-22 lỗi mạng: Thử lại tải lại tem', (tester) async {
-    late final _FakeLabels labels;
-    labels = _FakeLabels(
-      () => labels.calls == 1
+    late final _FakeHub hub;
+    hub = _FakeHub(
+      () => hub.calls == 1
           ? Future.error(Exception('mất mạng'))
           : Future.value(Uint8List(1)),
     );
-    await _openOrder(tester, 1002, labels: labels);
-    await tapVisible(tester, find.byKey(const Key('order_label')));
+    await _openLabel(tester, hub: hub);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('label_error')), findsOneWidget);
 
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
-    expect(labels.calls, 2);
+    expect(hub.calls, 2);
     expect(find.byKey(const Key('label_error')), findsNothing);
     expect(find.byType(InteractiveViewer), findsOneWidget);
   });
 
   testWidgets('M-22 in lỗi: báo toast, nút bấm lại được', (tester) async {
-    await _openOrder(tester, 1002, tools: _FakePdfTools(failPrint: true));
-    await tapVisible(tester, find.byKey(const Key('order_label')));
+    await _openLabel(tester, tools: _FakePdfTools(failPrint: true));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('label_print')));
     await tester.pumpAndSettle();
@@ -218,8 +166,7 @@ void main() {
   });
 
   testWidgets('M-22 vừa bề rộng 360dp', (tester) async {
-    await _openOrder(tester, 1002);
-    await tapVisible(tester, find.byKey(const Key('order_label')));
+    await _openLabel(tester);
     tester.view.physicalSize = const Size(360, 740);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

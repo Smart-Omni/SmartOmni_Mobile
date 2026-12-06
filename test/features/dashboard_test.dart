@@ -4,8 +4,6 @@ import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/utils/formatters.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
-import 'package:smartomni_mobile/features/orders/domain/order.dart';
-import 'package:smartomni_mobile/features/orders/presentation/order_ui.dart';
 import 'package:smartomni_mobile/features/order_hub/presentation/order_hub_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -57,31 +55,6 @@ void main() {
       expect(Formatters.percent(0.634), '63%');
       expect(Formatters.percent(0), '0%');
     });
-  });
-
-  test('trạng thái đơn -> tông nhãn theo DESIGN.md', () {
-    expect(OrderStatus.pending.soStatus, SoStatus.warning);
-    expect(OrderStatus.toShip.soStatus, SoStatus.brand);
-    expect(OrderStatus.shipped.soStatus, SoStatus.info);
-    expect(OrderStatus.delivering.soStatus, SoStatus.info);
-    expect(OrderStatus.completed.soStatus, SoStatus.success);
-    expect(OrderStatus.cancelled.soStatus, SoStatus.neutral);
-    expect(OrderStatus.returned.soStatus, SoStatus.danger);
-  });
-
-  test('productSummary gộp nhiều sản phẩm', () {
-    const item = OrderItem(skuCode: 'A', name: 'Áo', quantity: 1, unitPrice: 1);
-    Order order(List<OrderItem> items) => Order(
-      id: 1,
-      platform: Platform.shopee,
-      platformOrderId: 'X',
-      status: OrderStatus.pending,
-      totalAmount: 1,
-      items: items,
-    );
-    expect(order([item]).productSummary, 'Áo');
-    expect(order([item, item]).productSummary, 'Áo và 1 sản phẩm khác');
-    expect(order([]).productSummary, 'Chưa có thông tin sản phẩm');
   });
 
   testWidgets('Manager: khối 1, 2, 3, 5 + bán chạy theo số lượng, không có '
