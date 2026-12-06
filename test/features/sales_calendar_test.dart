@@ -59,6 +59,34 @@ Future<SalesCalendarMockRepository> _openCalendar(
 }
 
 void main() {
+  test('Tổng quan "Sắp tới": sự kiện gần nhất chưa kết thúc, đang diễn ra '
+      'trước, bỏ mốc Không tham gia và sự kiện đã qua', () {
+    final past = _ev('past', DateTime(2026, 12, 1), DateTime(2026, 12, 3));
+    final ongoing = _ev(
+      'ongoing',
+      DateTime(2026, 12, 5),
+      DateTime(2026, 12, 8),
+    );
+    final later = _ev('later', DateTime(2026, 12, 12));
+    final skipped = CalendarEvent(
+      eventKey: 'skip',
+      name: 'skip',
+      source: CalendarSource.platform,
+      startDate: DateTime(2026, 12, 7),
+      endDate: DateTime(2026, 12, 7),
+      decision: CalendarDecision.skip,
+    );
+    expect(CalendarRules.next([later, skipped, past, ongoing], _now), ongoing);
+    expect(CalendarRules.next([later, skipped, past], _now), later);
+    expect(CalendarRules.next([past, skipped], _now), isNull);
+    expect(CalendarRules.daysUntil(later, _now), 6);
+    expect(
+      CalendarRules.daysUntil(_ev('t', DateTime(2026, 12, 6, 20)), _now),
+      0,
+    );
+    expect(CalendarRules.daysUntil(ongoing, _now), -1);
+  });
+
   group('CalendarRules', () {
     test('cells: tuần bắt đầu thứ Hai, đủ hàng 7 ô', () {
       // 01/12/2026 là thứ Ba.

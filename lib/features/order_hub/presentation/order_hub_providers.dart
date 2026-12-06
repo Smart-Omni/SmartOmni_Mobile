@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,10 +7,11 @@ import '../../../app/config/api_availability.dart';
 import '../../../app/config/app_config.dart';
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/state/nav_intent.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/pdf_tools.dart';
-import '../../orders/presentation/orders_providers.dart' show ShippingLabel;
 import '../../products/domain/catalog.dart' show SyncStillRunning;
+import '../../returns/domain/shopee_return.dart' show ReturnStage;
 import '../data/order_hub_repositories.dart';
 import '../domain/fulfilment.dart';
 import '../domain/hub_order.dart';
@@ -278,6 +280,14 @@ final hubShippingParameterProvider = FutureProvider.autoDispose
           ref.watch(orderHubRepositoryProvider).shippingParameter(orderSn),
     );
 
+/// Tem vận đơn (M-22): file PDF + ảnh từng trang để xem trước.
+class ShippingLabel {
+  const ShippingLabel({required this.pdf, required this.pages});
+
+  final Uint8List pdf;
+  final List<PdfPageImage> pages;
+}
+
 /// Tem vận đơn Shopee (`shipping-document`): PDF + ảnh từng trang.
 final hubLabelProvider = FutureProvider.autoDispose
     .family<ShippingLabel, String>((ref, orderSn) async {
@@ -299,4 +309,18 @@ final hubTiktokOrderProvider = FutureProvider.autoDispose
 final hubEscrowProvider = FutureProvider.autoDispose
     .family<EscrowDetail, String>(
       (ref, orderSn) => ref.watch(orderHubRepositoryProvider).escrow(orderSn),
+    );
+
+/// Mở M-20 đã lọc sẵn (từ Tổng quan): tab Đơn hàng ở [platform] + [stage],
+/// hoặc tab Trả hàng & hoàn tiền ở [returnStage].
+typedef OrderHubIntent = ({
+  bool returns,
+  Platform platform,
+  HubStage stage,
+  ReturnStage returnStage,
+});
+
+final orderHubIntentProvider =
+    NotifierProvider<NavIntentNotifier<OrderHubIntent>, OrderHubIntent?>(
+      NavIntentNotifier.new,
     );

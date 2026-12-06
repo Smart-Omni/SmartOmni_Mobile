@@ -11,9 +11,9 @@ import '../../../core/design/design.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/state_views.dart';
-import '../../orders/domain/order.dart';
-import '../../orders/presentation/order_ui.dart';
-import '../../orders/presentation/orders_providers.dart';
+import '../../order_hub/domain/hub_order.dart';
+import '../../order_hub/presentation/hub_ui.dart';
+import '../../order_hub/presentation/order_hub_providers.dart';
 import '../domain/inbox.dart';
 import 'attach_order_sheet.dart';
 import 'inbox_providers.dart';
@@ -131,7 +131,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final order = await showAttachOrderSheet(context, conv);
     if (order == null || !mounted) return;
     ref.invalidate(conversationProvider(_id));
-    showSoToast(context, context.l10n.inboxOrderLinked(order.platformOrderId));
+    showSoToast(context, context.l10n.inboxOrderLinked(order.id));
   }
 
   @override
@@ -187,7 +187,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   const SizedBox(height: SoSpace.cardGap),
                 ],
                 _RelatedOrder(
-                  orderId: conv.orderId,
+                  conversation: conv,
                   onAttach: () => _attach(conv),
                 ),
                 const SizedBox(height: SoSpace.group),
@@ -223,45 +223,38 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
 /// Thẻ đơn liên quan (mã, trạng thái, sản phẩm) + "Đổi"; chưa gắn đơn thì
 /// thẻ viền nét đứt + "Tìm đơn".
 class _RelatedOrder extends ConsumerWidget {
-  const _RelatedOrder({required this.orderId, required this.onAttach});
+  const _RelatedOrder({required this.conversation, required this.onAttach});
 
-  final int? orderId;
+  final Conversation conversation;
 
   /// Mở sheet gắn đơn ("Đổi" / "Tìm đơn").
   final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final orderId = conversation.orderId;
     if (orderId == null) return _NoOrderCard(onAttach: onAttach);
-    final async = ref.watch(inboxOrdersProvider);
-    return switch (async) {
-      AsyncData(:final value) => switch (value.items.where(
-        (o) => o.id == orderId,
-      )) {
-        final found when found.isNotEmpty => _OrderCard(
-          order: found.first,
-          onAttach: onAttach,
-        ),
-        _ => _NoOrderCard(onAttach: onAttach),
-      },
-      AsyncError() => _NoOrderCard(onAttach: onAttach),
-      _ => const SoListGroup(children: [SoSkeletonList(count: 1)]),
-    };
+    // Cùng danh sách với Trung tâm đơn hàng (không gọi thêm API): thao tác ở
+    // chi tiết đơn thì thẻ ở đây cập nhật theo.
+    final list = ref.watch(hubListProvider(conversation.platform));
+    final found = list.orders.where((o) => o.id == orderId).firstOrNull;
+    if (found != null) return _OrderCard(order: found, onAttach: onAttach);
+    if (list.loading) {
+      return const SoListGroup(children: [SoSkeletonList(count: 1)]);
+    }
+    return _NoOrderCard(onAttach: onAttach);
   }
 }
 
 class _OrderCard extends ConsumerWidget {
   const _OrderCard({required this.order, required this.onAttach});
 
-  final Order order;
+  final HubOrder order;
   final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.soColors;
-    // Đơn ở đây là đơn mẫu. Khi M-21 đã gọi BE thật, không mở M-21 từ đây:
-    // "Chuẩn bị hàng" sẽ gửi id đơn mẫu lên BE.
-    final canOpen = !ref.watch(ordersUseRemoteProvider);
     return Container(
       key: const Key('conversation_order'),
       clipBehavior: Clip.antiAlias,
@@ -269,9 +262,7 @@ class _OrderCard extends ConsumerWidget {
       child: Material(
         color: c.surface,
         child: InkWell(
-          onTap: canOpen
-              ? () => context.push(Routes.merchantOrderDetail, extra: order)
-              : null,
+          onTap: () => context.push(Routes.merchantHubOrder, extra: order),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               SoSpace.s16,
@@ -292,11 +283,11 @@ class _OrderCard extends ConsumerWidget {
                       const SizedBox(height: SoSpace.s4),
                       Row(
                         children: [
-                          Flexible(child: SoCodeTag(order.platformOrderId)),
+                          Flexible(child: SoCodeTag(order.id)),
                           const SizedBox(width: SoSpace.s8),
                           SoStatusTag(
-                            label: order.status.label,
-                            status: order.status.soStatus,
+                            label: hubStatusLabel(context.l10n, order),
+                            status: order.meta.tone.soStatus,
                           ),
                         ],
                       ),

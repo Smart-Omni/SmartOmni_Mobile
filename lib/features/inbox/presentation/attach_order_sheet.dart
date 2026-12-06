@@ -3,27 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/clock.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/l10n.dart';
-import '../../orders/domain/order.dart';
-import '../../orders/presentation/order_ui.dart';
+import '../../order_hub/domain/hub_order.dart';
+import '../../order_hub/presentation/hub_ui.dart';
+import '../../order_hub/presentation/order_hub_providers.dart';
 import '../domain/inbox.dart';
 import 'inbox_providers.dart';
 
 /// Mở sheet "Gắn đơn vào hội thoại" (M-61). Trả về đơn vừa gắn, `null` nếu
 /// hủy.
-Future<Order?> showAttachOrderSheet(
+Future<HubOrder?> showAttachOrderSheet(
   BuildContext context,
   Conversation conversation,
-) => showSoBottomSheet<Order>(
+) => showSoBottomSheet<HubOrder>(
   context: context,
   builder: (_) => AttachOrderSheet(conversation: conversation),
 );
 
 /// Ô mã đơn (mono) lọc danh sách `SoOrderRow` cùng sàn, chọn một → Gắn đơn.
 ///
-/// Danh sách lấy từ trang đơn đầu đã tải. Khi có API tin nhắn thật, ô mã đơn
-/// nên gọi tìm kiếm trên server.
+/// Danh sách là các đơn đã tải của sàn đó ở Trung tâm đơn hàng
+/// (`hubListProvider`, không gọi thêm API). Khi có API tin nhắn thật, ô mã
+/// đơn nên gọi tìm kiếm trên server.
 class AttachOrderSheet extends ConsumerStatefulWidget {
   const AttachOrderSheet({super.key, required this.conversation});
 
@@ -35,7 +38,7 @@ class AttachOrderSheet extends ConsumerStatefulWidget {
 
 class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
   final _code = TextEditingController();
-  late int? _selected = widget.conversation.orderId;
+  late String? _selected = widget.conversation.orderId;
   bool _busy = false;
 
   /// Lỗi khi gắn: hiện ngay trong sheet (toast sẽ nằm sau sheet).
@@ -47,7 +50,7 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
     super.dispose();
   }
 
-  Future<void> _submit(Order order) async {
+  Future<void> _submit(HubOrder order) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -70,16 +73,13 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final async = ref.watch(inboxOrdersProvider);
-    final candidates =
-        [
-          for (final o in async.value?.items ?? const <Order>[])
-            if (canAttachOrder(widget.conversation, o)) o,
-        ]..sort(
-          (a, b) => (b.createdAt ?? DateTime(0)).compareTo(
-            a.createdAt ?? DateTime(0),
-          ),
-        );
+    final platform = widget.conversation.platform;
+    final list = ref.watch(hubListProvider(platform));
+    final now = ref.watch(clockProvider)();
+    final candidates = [
+      for (final o in list.orders)
+        if (canAttachOrder(widget.conversation, o)) o,
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final shown = candidates
         .where((o) => orderCodeMatches(o, _code.text))
         .toList();
@@ -133,8 +133,18 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
                   minWidth: double.infinity,
                   maxHeight: MediaQuery.sizeOf(context).height * 0.4,
                 ),
-                child: switch (async) {
-                  AsyncData() when shown.isEmpty => Padding(
+                child: switch (list) {
+                  HubListState(loading: true) when list.orders.isEmpty =>
+                    const SoSkeletonList(count: 3),
+                  HubListState(:final error?) when list.orders.isEmpty =>
+                    SoEmptyState.error(
+                      title: context.l10n.inboxAttachLoadFailed,
+                      message: AsyncValueView.errorMessage(error),
+                      onAction: () => ref
+                          .read(hubListProvider(platform).notifier)
+                          .refresh(),
+                    ),
+                  _ when shown.isEmpty => Padding(
                     padding: SoSpace.card,
                     child: Text(
                       candidates.isEmpty
@@ -146,7 +156,7 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
                       style: context.textTheme.bodyMedium,
                     ),
                   ),
-                  AsyncData() => SingleChildScrollView(
+                  _ => SingleChildScrollView(
                     child: Column(
                       children: [
                         for (final (i, o) in shown.indexed) ...[
@@ -154,12 +164,12 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
                           SoOrderRow(
                             key: Key('attach_order_${o.id}'),
                             platform: o.platform,
-                            orderCode: o.platformOrderId,
+                            orderCode: o.id,
                             amount: o.totalAmount,
                             productSummary: o.productSummary,
-                            statusLabel: o.status.label,
-                            status: o.status.soStatus,
-                            meta: o.rowMeta.isEmpty ? null : o.rowMeta,
+                            statusLabel: hubStatusLabel(context.l10n, o),
+                            status: o.meta.tone.soStatus,
+                            meta: hubRowMeta(context.l10n, o, now),
                             selected: o.id == _selected,
                             onTap: _busy
                                 ? null
@@ -172,12 +182,6 @@ class _AttachOrderSheetState extends ConsumerState<AttachOrderSheet> {
                       ],
                     ),
                   ),
-                  AsyncError(:final error) => SoEmptyState.error(
-                    title: context.l10n.inboxAttachLoadFailed,
-                    message: AsyncValueView.errorMessage(error),
-                    onAction: () => ref.invalidate(inboxOrdersProvider),
-                  ),
-                  _ => const SoSkeletonList(count: 3),
                 },
               ),
             ],

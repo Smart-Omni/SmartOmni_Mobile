@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../orders/presentation/shipping_label_screen.dart';
+import 'shipping_label_screen.dart';
 import 'order_hub_providers.dart';
 
 /// In vận đơn Shopee: dùng lại M-22 (xem trước, Chia sẻ PDF, In) với PDF

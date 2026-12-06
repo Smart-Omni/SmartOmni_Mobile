@@ -12,7 +12,7 @@ import 'package:smartomni_mobile/core/utils/pdf_tools.dart';
 import 'package:smartomni_mobile/features/order_hub/data/order_hub_repositories.dart';
 import 'package:smartomni_mobile/features/order_hub/domain/fulfilment.dart';
 import 'package:smartomni_mobile/features/order_hub/presentation/order_hub_providers.dart';
-import 'package:smartomni_mobile/features/orders/presentation/shipping_label_screen.dart';
+import 'package:smartomni_mobile/features/order_hub/presentation/shipping_label_screen.dart';
 
 import '../helpers/fake_backend.dart';
 import '../helpers/test_app.dart';

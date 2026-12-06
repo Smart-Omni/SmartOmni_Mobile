@@ -30,3 +30,19 @@ final calendarImpactProvider = FutureProvider.autoDispose
     .family<EventImpact, String>(
       (ref, key) => ref.watch(salesCalendarRepositoryProvider).impact(key),
     );
+
+/// Khối "Sắp tới" của Tổng quan: sự kiện gần nhất của tháng này, không có
+/// thì tháng sau. Dùng lại [calendarMonthProvider] (cùng tháng với M-71 thì
+/// không gọi lại API).
+final nextCalendarEventProvider = FutureProvider.autoDispose<CalendarEvent?>((
+  ref,
+) async {
+  final now = ref.watch(clockProvider)();
+  final current = await ref.watch(
+    calendarMonthProvider((now.year, now.month)).future,
+  );
+  if (CalendarRules.next(current.events, now) case final e?) return e;
+  final (y, m) = CalendarRules.shift(now.year, now.month, 1);
+  final following = await ref.watch(calendarMonthProvider((y, m)).future);
+  return CalendarRules.next(following.events, now);
+});

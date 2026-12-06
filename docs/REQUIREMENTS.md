@@ -53,10 +53,10 @@ Quyết định cho mobile:
 ### 3.3 Staff
 | Mã | Yêu cầu |
 |---|---|
-| STF-1 | Xem danh sách đơn đa kênh, lọc theo trạng thái, xem chi tiết |
-| STF-2 | Xử lý luồng đơn nội bộ (vd: chuẩn bị hàng). **Không** tự đánh dấu hoàn tất / trả hàng (lấy từ sàn) |
+| STF-1 | Xem danh sách đơn đa kênh (Trung tâm đơn hàng M-20, đơn lấy từ API sàn Shopee/TikTok), lọc theo trạng thái, xem chi tiết đơn sàn |
+| STF-2 | Xử lý đơn theo trạng thái sàn: chuẩn bị hàng → in vận đơn → bàn giao; hủy đơn / xử lý yêu cầu hủy của người mua. **Không** tự đánh dấu hoàn tất / trả hàng (lấy từ sàn) |
 | STF-3 | In vận đơn PDF |
-| STF-4 | Ghi nhận hoàn/trả (`POST /api/returns`) |
+| STF-4 | Xử lý yêu cầu trả hàng & hoàn tiền từ sàn (chấp nhận, đề xuất hoàn một phần, khiếu nại kèm ảnh) và kiểm hàng hoàn về kho. Đã bỏ "Ghi nhận hoàn/trả" nhập tay (`POST /api/v1/returns`) cùng màn chi tiết đơn cũ M-21 |
 | STF-5 | Tạo / sửa sản phẩm, SKU, ảnh, dán URL sản phẩm trên sàn |
 | STF-6 | Xem và điều chỉnh tồn kho theo SKU; thay đổi được đồng bộ ngược lên sàn (outbox) |
 | STF-7 | Nhận cảnh báo AI (sắp hết hàng, giá bất thường, nhu cầu tăng); xem dự báo nhu cầu theo SKU |
@@ -89,9 +89,11 @@ Quyết định cho mobile:
 
 ## 5. Phạm vi backend hiện tại (14/10/2026)
 
-Backend mới có **khung** 7 service. API đủ cho: đăng nhập, đơn hàng (danh sách, đổi trạng thái), tạo/xem sản phẩm, điều chỉnh tồn, kết nối sàn, dự báo AI theo SKU, onboarding tenant.
+Backend mới có **khung** 7 service. API đủ cho: đăng nhập, đơn hàng (danh sách, đổi trạng thái; app không còn dùng `/api/v1/orders` từ PR 9, đơn lấy qua API sàn ở Trung tâm đơn hàng), tạo/xem sản phẩm, điều chỉnh tồn, kết nối sàn, dự báo AI theo SKU, onboarding tenant.
 
 **Chưa có API** (app dùng mock): danh sách sản phẩm, danh sách tồn kho, dashboard, cảnh báo AI tổng hợp, danh sách kết nối sàn, toàn bộ Customer Portal (đăng nhập khách, claim, điểm, voucher), hộp thư CSKH, quản lý Staff, gói SaaS/thanh toán, in vận đơn.
+
+**Cập nhật 06/12/2026:** in vận đơn đã có API (Shopee `shipping-document`, trả PDF tem, dùng ở M-22 In vận đơn, mở từ đơn Shopee của Trung tâm đơn hàng). Hai đoạn trên giữ nguyên làm ảnh chụp ngày 14/10/2026.
 
 Chi tiết từng endpoint: [API_CONTRACT.md](API_CONTRACT.md).
 

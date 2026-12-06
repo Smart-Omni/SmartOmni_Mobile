@@ -2,9 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
 import '../../../core/utils/formatters.dart';
@@ -247,173 +245,18 @@ class _LinePainter extends CustomPainter {
       old.points != points || old.max != max || old.colors != colors;
 }
 
-/// Thẻ một sàn: doanh thu, số đơn, tỷ lệ hủy, so với kỳ trước, dự kiến
-/// nhận ("ước tính" khi BE báo `estimated`). Sàn chưa kết nối: nhãn "Chưa
-/// kết nối" (và số liệu nếu kỳ này vẫn còn đơn từ lần kết nối trước).
-class ChannelInsightsCard extends StatelessWidget {
-  const ChannelInsightsCard({
+/// Top sản phẩm bán chạy (đã gộp hai sàn): tên, mã SKU hoặc "chưa liên kết
+/// SKU", số đã bán, doanh thu. [showSales] `false` (bản Manager): không có
+/// số tiền, số đã bán đứng bên phải.
+class TopProductsList extends StatelessWidget {
+  const TopProductsList({
     super.key,
-    required this.platform,
-    required this.channel,
-    this.canConnect = false,
+    required this.products,
+    this.showSales = true,
   });
 
-  final Platform platform;
-  final ChannelInsights channel;
-
-  /// Hiện nút "Kết nối sàn" (chỉ Tenant Admin được kết nối).
-  final bool canConnect;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.soColors;
-    final ch = channel;
-    final name = platform.name;
-    final trend = ch.trendPct;
-    final received = ch.deductions?.receivedEstimate;
-    final estimated = ch.deductions?.estimated ?? false;
-
-    return DashboardCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: SoChannelTag(platform: platform)),
-              if (!ch.connected)
-                SoStatusTag(
-                  key: Key('channel_disconnected_$name'),
-                  label: context.l10n.notConnected,
-                  status: SoStatus.neutral,
-                ),
-            ],
-          ),
-          if (ch.connected && ch.shopName != null) ...[
-            const SizedBox(height: SoSpace.s4),
-            Text(
-              ch.shopName!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.textTheme.titleMedium,
-            ),
-          ],
-          if (!ch.connected && !ch.hasData) ...[
-            const SizedBox(height: SoSpace.s8),
-            Text(
-              context.l10n.dashConnectToSee(platform.label),
-              style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
-            ),
-            if (canConnect)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  key: Key('channel_connect_$name'),
-                  onPressed: () => context.push(Routes.merchantMarketplace),
-                  child: Text(context.l10n.connectMarketplace),
-                ),
-              ),
-          ] else ...[
-            const SizedBox(height: SoSpace.s12),
-            _Metric(
-              label: context.l10n.dashRevenue,
-              value: Text(
-                Formatters.vnd(ch.sales),
-                key: Key('channel_sales_$name'),
-                style: context.soText.money,
-              ),
-            ),
-            _Metric(
-              label: context.l10n.dashOrders,
-              value: _value(
-                context,
-                Formatters.number(ch.orders),
-                Key('channel_orders_$name'),
-              ),
-            ),
-            _Metric(
-              label: context.l10n.dashCancelRate,
-              value: _value(
-                context,
-                Formatters.percentValue(ch.cancelRate),
-                Key('channel_cancel_$name'),
-              ),
-            ),
-            _Metric(
-              label: context.l10n.dashVsPrevious,
-              value: _value(
-                context,
-                Formatters.percentValue(trend, signed: true),
-                Key('channel_trend_$name'),
-                color: trend == null || trend == 0
-                    ? null
-                    : trend > 0
-                    ? c.success
-                    : c.danger,
-              ),
-            ),
-            _Metric(
-              // BE báo phí còn ước tính (hoặc chưa có phí từ sàn).
-              label: estimated && received != null
-                  ? context.l10n.dashReceivedEstimated
-                  : context.l10n.dashReceived,
-              value: _value(
-                context,
-                Formatters.vnd(received),
-                Key('channel_received_$name'),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _value(BuildContext context, String text, Key key, {Color? color}) =>
-      Text(
-        text,
-        key: key,
-        style: context.textTheme.bodyLarge?.copyWith(
-          color: color,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      );
-}
-
-/// Nhãn footnote ink2 bên trái, số căn phải.
-class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
-
-  final String label;
-  final Widget value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SoSpace.s4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: context.soColors.ink2,
-              ),
-            ),
-          ),
-          const SizedBox(width: SoSpace.s12),
-          value,
-        ],
-      ),
-    );
-  }
-}
-
-/// Top sản phẩm bán chạy (đã gộp hai sàn): tên, mã SKU hoặc "chưa liên kết
-/// SKU", số đã bán, doanh thu.
-class TopProductsList extends StatelessWidget {
-  const TopProductsList({super.key, required this.products});
-
   final List<TopProduct> products;
+  final bool showSales;
 
   @override
   Widget build(BuildContext context) {
@@ -453,7 +296,14 @@ class TopProductsList extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: SoSpace.s12),
-                    Text(Formatters.vnd(p.sales), style: context.soText.money),
+                    if (showSales)
+                      Text(Formatters.vnd(p.sales), style: context.soText.money)
+                    else
+                      Text(
+                        context.l10n.dashUnitsSold(Formatters.number(p.units)),
+                        key: Key('top_units_$i'),
+                        style: context.soText.metricSm,
+                      ),
                   ],
                 ),
                 const SizedBox(height: SoSpace.s4),
@@ -470,12 +320,13 @@ class TopProductsList extends StatelessWidget {
                         label: context.l10n.dashSkuNotLinked,
                         status: SoStatus.warning,
                       ),
-                    Text(
-                      context.l10n.dashUnitsSold(Formatters.number(p.units)),
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: c.ink2,
+                    if (showSales)
+                      Text(
+                        context.l10n.dashUnitsSold(Formatters.number(p.units)),
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: c.ink2,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

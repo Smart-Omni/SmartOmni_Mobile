@@ -45,6 +45,26 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
   void initState() {
     super.initState();
     _scroll.addListener(_maybeLoadMore);
+    _applyIntent(ref.read(orderHubIntentProvider));
+  }
+
+  /// Ý định lọc từ Tổng quan ("Cần xử lý ngay"): chọn tab, sàn, nhóm; tab
+  /// Trả hàng bỏ lọc trạng thái máy chủ. Dùng một lần rồi xóa.
+  void _applyIntent(OrderHubIntent? intent) {
+    if (intent == null) return;
+    _tab = intent.returns ? _Tab.returns : _Tab.orders;
+    _channel = intent.platform;
+    _stage = intent.stage;
+    _returnStage = intent.returnStage;
+    _searching = false;
+    _searchCtrl.clear();
+    Future.microtask(() {
+      ref.read(orderHubIntentProvider.notifier).clear();
+      if (intent.returns && ref.read(returnsListProvider).status != null) {
+        ref.read(returnsListProvider.notifier).setStatus(null);
+      }
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    });
   }
 
   @override
@@ -74,6 +94,9 @@ class _OrderHubScreenState extends ConsumerState<OrderHubScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    ref.listen(orderHubIntentProvider, (_, next) {
+      if (next != null) setState(() => _applyIntent(next));
+    });
     final orders = _tab == _Tab.orders;
     final list = ref.watch(hubListProvider(_channel));
     final returns = orders ? null : ref.watch(returnsListProvider);

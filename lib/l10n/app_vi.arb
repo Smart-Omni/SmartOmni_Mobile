@@ -341,18 +341,7 @@
     }
   },
   "notConnected": "Chưa kết nối",
-  "dashConnectToSee": "Kết nối sàn để xem doanh thu và đơn của {label}.",
-  "@dashConnectToSee": {
-    "placeholders": {
-      "label": {}
-    }
-  },
   "connectMarketplace": "Kết nối sàn",
-  "dashOrders": "Số đơn",
-  "dashCancelRate": "Tỷ lệ hủy",
-  "dashVsPrevious": "So với kỳ trước",
-  "dashReceivedEstimated": "Dự kiến nhận (ước tính)",
-  "dashReceived": "Dự kiến nhận",
   "dashNoProductsSold": "Chưa có sản phẩm bán ra trong kỳ này.",
   "productFallbackName": "Sản phẩm",
   "dashSkuNotLinked": "chưa liên kết SKU",
@@ -365,29 +354,10 @@
   "dashTitleAdmin": "Tổng quan cửa hàng",
   "dashTitleStaff": "Việc hôm nay",
   "dashMockNote": "Số liệu tổng quan và cảnh báo AI là dữ liệu mẫu.",
-  "dashOrdersToHandle": "Đơn cần xử lý",
-  "seeAll": "Xem tất cả",
-  "dashAiAlerts": "Cảnh báo AI",
-  "dashAiAlertsSubtitle": "Sắp hết hàng, giá chênh giữa sàn, nhu cầu tăng",
-  "loadFailedShort": "Không tải được",
-  "dashOrdersToday": "Đơn hôm nay",
-  "dashPending": "Chờ xử lý",
-  "dashPendingNote": "Cần chuẩn bị hàng",
-  "dashPendingNone": "Đã xử lý hết",
-  "dashSeeInOrders": "Xem trong Đơn hàng",
-  "dashToShip": "Chờ giao",
-  "dashLowStock": "SKU sắp hết",
-  "dashLowStockNote": "Xem ở Tồn kho",
   "dashRevenueToday": "Doanh thu hôm nay",
   "dashRevenueLoadFailed": "Không tải được doanh thu",
-  "dashAov": "Giá trị TB đơn",
-  "dashRefunds": "Hoàn tiền",
-  "dashDailyRevenue": "Doanh thu theo ngày",
-  "dashByMarketplace": "Theo sàn",
   "dashTopProducts": "Sản phẩm bán chạy",
-  "dashNoPendingOrders": "Không có đơn nào đang chờ xử lý.",
   "ordersLoadFailed": "Không tải được đơn hàng",
-  "dashNoAlerts": "Chưa có cảnh báo nào.",
   "periodDays": "{days} ngày",
   "@periodDays": {
     "placeholders": {
@@ -395,22 +365,8 @@
     }
   },
   "dashRevenue": "Doanh thu",
-  "orderMovedTo": "Đã chuyển sang {label}",
-  "@orderMovedTo": {
-    "placeholders": {
-      "label": {}
-    }
-  },
   "orderDetailTitle": "Chi tiết đơn",
-  "orderPrepare": "Chuẩn bị hàng",
-  "orderDetailMockNote": "Đơn hàng và hoàn/trả đang là dữ liệu mẫu.",
-  "orderPendingBannerTitle": "Đơn đang chờ xử lý",
-  "orderPendingBannerMessage": "Soạn hàng xong, bấm \"Chuẩn bị hàng\" để chuyển sang Chờ giao.",
-  "orderOnHoldBannerTitle": "Sàn đang tạm giữ đơn",
-  "orderOnHoldBannerMessage": "Thường do khách yêu cầu hủy hoặc đang xử lý trả hàng. Chờ sàn cập nhật, bạn không cần thao tác.",
   "orderProducts": "Sản phẩm",
-  "orderCustomer": "Khách hàng",
-  "orderProgress": "Tiến trình",
   "orderPlacedAt": "Đặt lúc {value}",
   "@orderPlacedAt": {
     "placeholders": {
@@ -418,24 +374,10 @@
     }
   },
   "orderTotal": "Tổng tiền",
-  "orderItemsLoadFailed": "Không tải được danh sách sản phẩm.",
-  "orderNoItems": "Chưa có danh sách sản phẩm cho đơn này.",
   "orderCustomerName": "Tên",
   "orderCustomerPhone": "Điện thoại",
   "orderCustomerAddress": "Địa chỉ",
   "orderPrintLabel": "In vận đơn",
-  "orderPrintLabelAfterPack": "Có sau khi Chuẩn bị hàng",
-  "orderNoProductInfo": "Chưa có thông tin sản phẩm",
-  "orderProductSummaryMore": "{first} và {value} sản phẩm khác",
-  "@orderProductSummaryMore": {
-    "placeholders": {
-      "first": {},
-      "value": {}
-    }
-  },
-  "orderStepByStaff": "Nhân viên chuẩn bị hàng",
-  "orderStepByMarketplace": "Sàn tự cập nhật",
-  "dateUnknown": "Không rõ ngày",
   "today": "Hôm nay",
   "yesterday": "Hôm qua",
   "ordersTitle": "Đơn hàng",
@@ -458,8 +400,6 @@
   "labelPrintFailed": "Không mở được hộp thoại in. Thử lại.",
   "labelSharePdf": "Chia sẻ PDF",
   "labelMockNote": "Tem mẫu, chưa phải tem thật của sàn.",
-  "labelNotReady": "Sàn chưa tạo tem cho đơn này",
-  "labelNotReadyHint": "Thường mất vài phút sau khi chuẩn bị hàng.",
   "labelLoadFailed": "Không tải được tem vận đơn",
   "labelPreviewSemantics": "Xem trước tem vận đơn {orderCode}",
   "@labelPreviewSemantics": {
@@ -475,16 +415,6 @@
       "length": {}
     }
   },
-  "orderOnlyToShip": "Chỉ được chuyển sang TO_SHIP",
-  "orderNotFound": "Đơn hàng không tồn tại",
-  "orderStatusPending": "Chờ xử lý",
-  "orderStatusToShip": "Chờ giao",
-  "orderStatusShipped": "Đã giao cho ĐVVC",
-  "orderStatusDelivering": "Đang giao",
-  "orderStatusCompleted": "Hoàn tất",
-  "orderStatusCancelled": "Đã hủy",
-  "orderStatusReturned": "Trả hàng",
-  "orderStatusOnHold": "Tạm giữ",
   "productDescription": "Mô tả",
   "productVariant": "Phân loại",
   "productDetailTitle": "Chi tiết sản phẩm",
@@ -3014,5 +2944,56 @@
   "myInvLoadFailed": "Không tải được lời mời",
   "myInvSessionChanged": "Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại để vào cửa hàng.",
   "managerInvitedQuestion": "Bạn được mời làm Quản lý?",
-  "managerCreateAccount": "Tạo tài khoản"
+  "managerCreateAccount": "Tạo tài khoản",
+  "dashGreetMorning": "Chào buổi sáng",
+  "dashGreetNoon": "Chào buổi trưa",
+  "dashGreetAfternoon": "Chào buổi chiều",
+  "dashGreetEvening": "Chào buổi tối",
+  "dashGreetNamed": "{greeting}, {name}",
+  "@dashGreetNamed": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashActNow": "Cần xử lý ngay",
+  "dashActPrepare": "Đơn chờ chuẩn bị (Shopee)",
+  "dashActCancel": "Yêu cầu hủy của người mua",
+  "dashActReturns": "Trả hàng chờ phản hồi",
+  "dashActLowStock": "SKU sắp hết",
+  "dashActRetry": "Không tải được · chạm để thử lại",
+  "dashAllDone": "Mọi thứ đã xong",
+  "dashAllDoneHint": "Không có đơn, yêu cầu hay SKU nào cần xử lý.",
+  "dashUpcoming": "Sắp tới",
+  "dashSeeCalendar": "Xem lịch",
+  "dashNoUpcoming": "Chưa có sự kiện nào trong tháng này và tháng sau.",
+  "dashUpcomingLoadFailed": "Không tải được lịch bán hàng",
+  "dashDaysLeft": "Còn {n} ngày",
+  "@dashDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashStartsToday": "Bắt đầu hôm nay",
+  "dashOngoing": "Đang diễn ra",
+  "dashPeriodRevenue": "Doanh thu kỳ",
+  "dashOrdersCount": "{n} đơn",
+  "@dashOrdersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashHealth": "Sức khỏe gian hàng",
+  "dashDetails": "Chi tiết",
+  "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
+  "dashTopByUnits": "Bán chạy theo số lượng",
+  "dashTopLoadFailed": "Không tải được danh sách bán chạy"
 }

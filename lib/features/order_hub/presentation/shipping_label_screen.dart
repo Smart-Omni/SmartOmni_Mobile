@@ -6,9 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/utils/pdf_tools.dart';
-import '../domain/order.dart';
-import '../domain/shipping_label_repository.dart';
-import 'orders_providers.dart';
+import 'order_hub_providers.dart';
 import '../../../l10n/l10n.dart';
 
 enum _Action { share, print }
@@ -16,8 +14,8 @@ enum _Action { share, print }
 /// M-22 In vận đơn: xem trước tem PDF do sàn tạo, Chia sẻ PDF / In bằng hộp
 /// thoại của hệ điều hành. Không chọn khổ giấy (tem của sàn có khổ cố định).
 ///
-/// Mở từ M-21 khi đơn đã "Chuẩn bị hàng": đơn hợp nhất (tem mẫu, [mock])
-/// hoặc đơn Shopee của Trung tâm đơn hàng (PDF thật `shipping-document`).
+/// Mở từ chi tiết đơn Shopee của Trung tâm đơn hàng (PDF thật
+/// `shipping-document`; bản mock là tem mẫu, [mock]).
 class ShippingLabelScreen extends ConsumerStatefulWidget {
   const ShippingLabelScreen({
     super.key,
@@ -25,15 +23,6 @@ class ShippingLabelScreen extends ConsumerStatefulWidget {
     required this.label,
     this.mock = false,
   });
-
-  /// M-21 đơn hợp nhất: tem mẫu.
-  ShippingLabelScreen.legacy({Key? key, required Order order})
-    : this(
-        key: key,
-        orderCode: order.platformOrderId,
-        label: shippingLabelProvider(order.id),
-        mock: true,
-      );
 
   final String orderCode;
   final FutureProvider<ShippingLabel> label;
@@ -121,14 +110,6 @@ class _ShippingLabelScreenState extends ConsumerState<ShippingLabelScreen> {
                   onZoomChanged: (z) {
                     if (z != _zoomed) setState(() => _zoomed = z);
                   },
-                ),
-                AsyncError(error: LabelNotReadyException()) => SoEmptyState(
-                  key: const Key('label_not_ready'),
-                  icon: LucideIcons.fileClock,
-                  title: context.l10n.labelNotReady,
-                  message: context.l10n.labelNotReadyHint,
-                  actionLabel: context.l10n.retry,
-                  onAction: () => ref.invalidate(provider),
                 ),
                 AsyncError() => SoEmptyState.error(
                   key: const Key('label_error'),

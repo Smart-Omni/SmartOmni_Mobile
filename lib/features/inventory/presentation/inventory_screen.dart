@@ -22,6 +22,21 @@ class InventoryScreen extends ConsumerStatefulWidget {
 class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   InventoryFilter _filter = InventoryFilter.all;
 
+  @override
+  void initState() {
+    super.initState();
+    _filter = _takeIntent(ref.read(inventoryFilterIntentProvider)) ?? _filter;
+  }
+
+  /// Ý định lọc từ Tổng quan: dùng một lần rồi xóa.
+  InventoryFilter? _takeIntent(InventoryFilter? intent) {
+    if (intent == null) return null;
+    Future.microtask(
+      () => ref.read(inventoryFilterIntentProvider.notifier).clear(),
+    );
+    return intent;
+  }
+
   Future<void> _adjust(InventoryItem item) async {
     final saved = await showStockSheet(context, item);
     if (saved == null || !mounted) return;
@@ -32,6 +47,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(inventoryListProvider);
+    ref.listen(inventoryFilterIntentProvider, (_, next) {
+      if (_takeIntent(next) case final f?) setState(() => _filter = f);
+    });
     return SoScaffold(
       appBar: SoAppBar.root(title: context.l10n.inventoryTitle),
       onRefresh: async.hasValue

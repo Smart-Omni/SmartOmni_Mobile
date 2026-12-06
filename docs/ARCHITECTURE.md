@@ -51,7 +51,6 @@ lib/
 │   ├── auth/                 # đăng nhập, quên mật khẩu, AuthController (phiên)
 │   ├── dashboard/            # Merchant: tổng quan
 │   ├── order_hub/            # Merchant: tab Đơn hàng (Trung tâm đơn hàng: đơn Shopee/TikTok từ sàn, giao hàng, hủy, tiền về)
-│   ├── orders/               # Merchant: đơn hợp nhất cũ (M-21 từ Tổng quan / Hộp thư, PENDING → TO_SHIP)
 │   ├── returns/              # Merchant: tab Trả hàng & hoàn tiền (M-20) + M-23 (chấp nhận, đề xuất, khiếu nại kèm ảnh, kiểm hàng kho)
 │   ├── products/             # Merchant: sản phẩm (catalog hợp nhất, đồng bộ từ sàn)
 │   ├── inventory/            # Merchant: tồn kho
@@ -76,9 +75,9 @@ Mỗi feature chia 3 lớp:
 
 | Lớp | Chứa gì | Ví dụ |
 |---|---|---|
-| `domain/` | Model + interface repository + **quy tắc nghiệp vụ** (thuần Dart, dễ test) | `order.dart`, `loyalty_rules.dart` |
-| `data/` | Cài đặt repository: Remote (Dio) và Mock | `orders_repositories.dart` |
-| `presentation/` | Provider + màn hình + widget | `orders_providers.dart`, `order_detail_screen.dart` |
+| `domain/` | Model + interface repository + **quy tắc nghiệp vụ** (thuần Dart, dễ test) | `hub_order.dart`, `loyalty_rules.dart` |
+| `data/` | Cài đặt repository: Remote (Dio) và Mock | `order_hub_repositories.dart` |
+| `presentation/` | Provider + màn hình + widget | `order_hub_providers.dart`, `hub_order_detail_screen.dart` |
 
 ## 3. Riverpod trong 5 phút
 
@@ -86,19 +85,19 @@ Riverpod = cách "đăng ký" và "lấy" dữ liệu ở bất kỳ đâu trong
 
 ```dart
 // 1) Khai báo provider (thường ở presentation/xxx_providers.dart)
-final ordersPageProvider = FutureProvider.autoDispose<PageResult<Order>>(
-  (ref) => ref.watch(ordersRepositoryProvider).fetchOrders(),
+final shopHealthProvider = FutureProvider.autoDispose<ShopHealth>(
+  (ref) => ref.watch(shopHealthRepositoryProvider).fetch(),
 );
 
 // 2) Dùng trong màn hình: kế thừa ConsumerWidget, nhận thêm `ref`
-class OrdersScreen extends ConsumerWidget {
+class ShopHealthScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final orders = ref.watch(ordersPageProvider); // AsyncValue: loading / error / data
+    final health = ref.watch(shopHealthProvider); // AsyncValue: loading / error / data
     return AsyncValueView(
-      value: orders,
-      onRetry: () => ref.invalidate(ordersPageProvider), // tải lại
-      data: (page) => ListView(...),
+      value: health,
+      onRetry: () => ref.invalidate(shopHealthProvider), // tải lại
+      data: (h) => ListView(...),
     );
   }
 }
@@ -115,6 +114,8 @@ Loại provider đang dùng:
 - `Provider` - giá trị cố định/được tính (repository, config).
 - `FutureProvider` - dữ liệu tải bất đồng bộ (danh sách đơn). `.autoDispose` = tự hủy khi rời màn hình. `.family` = có tham số (id).
 - `NotifierProvider` - trạng thái có hành động (AuthController: login, logout).
+
+**Mở một tab đã lọc sẵn (PR 9).** Các tab dưới là nhánh `StatefulShellRoute`, dựng một lần và giữ trạng thái, nên không truyền bộ lọc qua route được. Màn gửi (vd. Tổng quan) đặt một "ý định" dùng một lần (`NavIntentNotifier<T>` ở `lib/core/state/nav_intent.dart`, vd. `orderHubIntentProvider`, `inventoryFilterIntentProvider`) rồi `context.go(tab)`. Màn đích đọc ý định trong `initState` (lần đầu dựng) và `ref.listen` trong `build` (tab đã dựng), áp bộ lọc rồi xóa ý định.
 
 ## 4. Đăng nhập và phân quyền theo role
 

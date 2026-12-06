@@ -28,8 +28,6 @@ class Routes {
   static const merchantMore = '/m/more';
 
   // Merchant - màn hình con (mở toàn màn hình, che bottom navigation)
-  static const merchantOrderDetail = '/m/order-detail';
-  static const merchantShippingLabel = '/m/order-detail/label';
 
   /// Chi tiết đơn của Trung tâm đơn hàng (đơn sàn, `extra: HubOrder`).
   static const merchantHubOrder = '/m/hub-order';

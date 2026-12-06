@@ -116,6 +116,26 @@ Future<void> showHealthHint(BuildContext context, HealthCheck c) {
 
 String _pct(double? v) => Formatters.percentValue(v);
 
+/// Giá trị hiện của chỉ số [c] (điểm phạt, %, số đơn sắp hạn); dùng ở M-70
+/// và khối Sức khỏe của Tổng quan.
+String healthValueText(
+  AppLocalizations l10n,
+  ShopHealth health,
+  HealthCheck c,
+) {
+  final s = health.shopee;
+  final t = health.tiktok;
+  return switch (c) {
+    HealthCheck.shopeePenalty => l10n.healthPoints(s?.penaltyPoints ?? 0),
+    HealthCheck.shopeeLsr => _pct(s?.lsr?.current),
+    HealthCheck.shopeeNfr => _pct(s?.nfr?.current),
+    HealthCheck.tiktokLdr => _pct(t?.estimatedLdr),
+    HealthCheck.tiktokSfcr => _pct(t?.estimatedSfcr),
+    HealthCheck.tiktokCollection => _pct(t?.collectionDelayRate),
+    HealthCheck.dueSoon => Formatters.number(health.totalDueSoon),
+  };
+}
+
 /// M-70 Sức khỏe gian hàng (Tenant Admin, Manager), như web
 /// `ApiShopHealth.jsx`: mục "Cần chú ý" lên đầu (nguy cơ → chú ý), rồi thẻ
 /// Shopee và TikTok Shop (thẻ có mục nặng hơn lên trước). Chạm (i) để xem
@@ -207,21 +227,6 @@ class _AttentionCard extends StatelessWidget {
   final List<HealthReading> readings;
   final ShopHealth health;
 
-  String _value(BuildContext context, HealthCheck c) {
-    final l10n = context.l10n;
-    final s = health.shopee;
-    final t = health.tiktok;
-    return switch (c) {
-      HealthCheck.shopeePenalty => l10n.healthPoints(s?.penaltyPoints ?? 0),
-      HealthCheck.shopeeLsr => _pct(s?.lsr?.current),
-      HealthCheck.shopeeNfr => _pct(s?.nfr?.current),
-      HealthCheck.tiktokLdr => _pct(t?.estimatedLdr),
-      HealthCheck.tiktokSfcr => _pct(t?.estimatedSfcr),
-      HealthCheck.tiktokCollection => _pct(t?.collectionDelayRate),
-      HealthCheck.dueSoon => Formatters.number(health.totalDueSoon),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -271,7 +276,7 @@ class _AttentionCard extends StatelessWidget {
                   ),
                   const SizedBox(width: SoSpace.s12),
                   Text(
-                    _value(context, r.check),
+                    healthValueText(context.l10n, health, r.check),
                     style: context.soText.metricSm.copyWith(
                       color: r.tone.color(context.soColors),
                     ),

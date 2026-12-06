@@ -45,9 +45,9 @@ flowchart TD
 | C-20 | Điểm & hạng: mốc theo sàn, nhận voucher, lịch sử | Customer | ✅ |
 | C-30 | Claim đơn | Customer | ✅ |
 | C-40 | Tài khoản | Customer | ✅ (khung) |
-| M-10 | Tổng quan (Staff: việc hôm nay / Admin: tổng quan cửa hàng) | Staff, Admin | ✅ (cảnh báo AI: Sắp có) |
+| M-10 | Tổng quan ưu tiên việc cần làm (PR 9): chào + cửa hàng, Cần xử lý ngay, Sắp tới, Doanh thu (Admin) / Bán chạy theo số lượng (Manager), Sức khỏe gian hàng | Staff, Admin | ✅ |
 | M-20 | Đơn hàng (Trung tâm đơn hàng như web): segmented Đơn hàng / Trả hàng & hoàn tiền, đơn Shopee + TikTok Shop đọc thẳng từ sàn | Staff, Admin | ✅ |
-| M-21 | Chi tiết đơn sàn: Chuẩn bị hàng, Bàn giao, In vận đơn, xử lý yêu cầu hủy, Hủy đơn, Tiền về (Shopee); chỉ xem + Đồng bộ (TikTok). Bản cũ (đơn hợp nhất `/api/v1/orders`) vẫn mở từ M-10 và Hộp thư | Staff, Admin | ✅ |
+| M-21 | Chi tiết đơn sàn: Chuẩn bị hàng, Bàn giao, In vận đơn, xử lý yêu cầu hủy, Hủy đơn, Tiền về (Shopee); chỉ xem + Đồng bộ (TikTok). Mở từ M-20, M-10 (qua M-20 đã lọc) và thẻ đơn ở Hộp thư. Bản cũ (đơn hợp nhất `/api/v1/orders`) đã bỏ ở PR 9 | Staff, Admin | ✅ |
 | M-23 | Chi tiết yêu cầu trả hàng / hoàn tiền Shopee: chấp nhận, đề xuất hoàn một phần, khiếu nại kèm ảnh, kiểm hàng tại kho | Staff, Admin | ✅ |
 | M-22 | In vận đơn: PDF thật của Shopee (`shipping-document`); đơn hợp nhất cũ vẫn tem mẫu | Staff, Admin | ✅ (Shopee) / 🟡 (đơn cũ) |
 | M-30 | Danh sách sản phẩm (catalog hợp nhất, như web) + sheet Đồng bộ từ sàn | Staff, Admin | ✅ |
@@ -199,11 +199,19 @@ A-02 → "Chưa có tài khoản? Đăng ký" → A-05: họ tên, email, SĐT, 
 
 Thanh điều hướng dưới: **Tổng quan · Đơn hàng · Sản phẩm · Tồn kho · Thêm**.
 
-### F-S1. Bắt đầu ngày làm việc (M-10 "Việc hôm nay")
-- Thẻ số liệu: Đơn hôm nay, **Chờ xử lý**, SKU sắp hết. (Staff **không** thấy doanh thu.)
-- **Cảnh báo AI**: sắp hết hàng, giá chênh lệch bất thường giữa sàn, nhu cầu tăng. Bấm cảnh báo → màn liên quan (SKU / sản phẩm) - *cần thiết kế điều hướng*.
-- (Sau) Banner cảnh báo **kết nối sàn lỗi / hết quyền**.
-- API: ✅ `GET /api/v1/orders`, `GET /api/v1/inventory` (đếm ô), 🟡 `GET /api/v1/ai/alerts` (chưa có: "Sắp có").
+### F-S1. Bắt đầu ngày làm việc (M-10 Tổng quan, ưu tiên việc cần làm - PR 9)
+Cùng bố cục cho Manager (Staff) và Tenant Admin, từ trên xuống. Mỗi khối dùng lại provider của màn gốc (PR 4–8, mở màn đó không gọi lại API), tải và báo lỗi **riêng** (lỗi khối nào chỉ khối đó báo lỗi + Thử lại); **kéo để tải lại** mọi khối.
+
+| # | Khối | Nội dung | Nguồn |
+|---|---|---|---|
+| 1 | Lời chào | "Chào buổi sáng/trưa/chiều/tối, <tên>" + tên cửa hàng, logo storefront nếu có | `GET /tenants/me`, `GET /users/me` |
+| 2 | **Cần xử lý ngay** | 4 ô: **Đơn chờ chuẩn bị (Shopee)**, **Yêu cầu hủy của người mua**, **Trả hàng chờ phản hồi**, **SKU sắp hết**. Chạm ô → mở đúng màn đã lọc sẵn: M-20 Shopee · Chờ chuẩn bị / Yêu cầu hủy; tab "Trả hàng & hoàn tiền" · Cần xử lý; Tồn kho · Cần chú ý. Cả 4 bằng 0 → một dòng "Mọi thứ đã xong". Ô lỗi ghi "Không tải được · chạm để thử lại", chạm thì tải lại (không mở màn) | Danh sách đơn Shopee của M-20 (`statusCounts`), danh sách trả hàng (trang đầu; còn trang sau thì "N+"), tồn kho |
+| 3 | **Sắp tới** | Sự kiện gần nhất chưa kết thúc từ Lịch bán hàng (tháng này, không có thì tháng sau; bỏ sự kiện đã qua và mốc sàn đã chọn "Không tham gia"): tên, ngày, "Còn N ngày" / "Bắt đầu hôm nay" / "Đang diễn ra" → mở chi tiết sự kiện; "Xem lịch" → M-71 | `GET /ai/calendar?year&month` |
+| 4 | Admin: **Doanh thu** | Hôm nay + kỳ 7 / 30 / 90 ngày (doanh thu, số đơn), biểu đồ 2 sàn, top 5 bán chạy (gộp 2 sàn, theo doanh thu) | `GET /ai/insights/sales` |
+| 4 | Manager: **Bán chạy theo số lượng** | Top 5 theo số lượng (gộp 2 sàn), chọn 7 / 30 / 90 ngày. **Không có số tiền**, không gọi doanh thu hôm nay | `GET /ai/insights/sales?periodDays=` (BE cho MANAGER, chỉ dùng `units`) |
+| 5 | **Sức khỏe gian hàng** | "N chỉ số cần chú ý" + tối đa 3 chỉ số nặng nhất (logic M-70; web không có điểm tổng) → M-70 | `GET /ai/insights/health` |
+
+Đã bỏ ở PR 9: ô "Đơn hôm nay / Chờ xử lý / Chờ giao" và danh sách "Đơn cần xử lý" đếm từ `/api/v1/orders` (mở M-21 cũ), nhóm "Cảnh báo AI" (BE chưa có API), thẻ theo sàn, Giá trị TB đơn, Hoàn tiền (gọn lại).
 
 ### F-S2. Xử lý đơn hàng (Trung tâm đơn hàng, như web `OrderHubDemo`)
 
@@ -246,7 +254,7 @@ Quy tắc:
 - Trạng thái chỉ đổi qua thao tác của sàn ở trên; Hoàn tất / Trả hàng do sàn cập nhật.
 - Tồn đọng: chờ lấy hàng ≥ 24 giờ sau bàn giao, hoặc đang giao không cập nhật ≥ 72 giờ.
 
-**M-21 cũ (đơn hợp nhất `/api/v1/orders`)**: vẫn mở từ M-10 ("Đơn cần xử lý") và Hộp thư. Giữ quy tắc chỉ chuyển **PENDING → TO_SHIP** (`PATCH /api/v1/orders/{id}/status`), M-22 tem mẫu. Web chỉ còn gọi `PATCH …/status` trong `InternalOrderActions` của `ShopeeOrders.jsx`, file không gắn route nào.
+**Đã bỏ (PR 9): M-21 cũ (đơn hợp nhất `/api/v1/orders`)**. Hai nơi còn mở nó đã chuyển sang chi tiết đơn sàn của M-20: M-10 (ô Cần xử lý mở M-20 đã lọc) và thẻ đơn ở Hộp thư. Không còn ai dùng nên đã xóa route `/m/order-detail` (+ `/label`), màn, model / quy tắc / repository đơn cũ (gồm quy tắc PENDING → TO_SHIP, `PATCH /api/v1/orders/{id}/status`), đơn mẫu, tem mẫu và chuỗi thừa. M-22 In vận đơn vẫn giữ, chỉ mở từ đơn Shopee của M-20 (PDF thật `shipping-document`). Web cũng chỉ còn gọi `PATCH …/status` trong `InternalOrderActions` của `ShopeeOrders.jsx`, file không gắn route nào.
 
 **Đã bỏ (PR 6): nút "Hoàn/trả" + sheet "Ghi nhận hoàn/trả" ở M-21 cũ** (`POST /api/v1/returns { orderId, reason }`). Lý do: trùng mục đích với tab Trả hàng & hoàn tiền mới (yêu cầu trả hàng đến từ sàn, kho kiểm và nhập lại tồn từ bản ghi sàn tạo ra); ghi tay một bản `REQUESTED` không gắn yêu cầu sàn nào và không kiểm được ở tab mới; web không còn màn nào gọi `returnsApi.create` (chỉ khai báo trong `operations.js`). M-22 **không** bỏ: in vận đơn không trùng tính năng trả hàng.
 
@@ -299,7 +307,7 @@ flowchart LR
     Conv --> Resolve["Đánh dấu Đã giải quyết → đóng phiên"]
 ```
 - Mỗi hội thoại gắn nhãn AI: **Bình thường** / **Khiếu nại (khóa)** / **Cần kiểm tra**. AI **không** soạn hay gửi thay.
-- Hiển thị đơn liên quan của khách (cùng sàn + shop) nếu xác minh được ID.
+- Hiển thị đơn liên quan của khách (cùng sàn + shop) nếu xác minh được ID. Đơn liên quan là đơn sàn của M-20 (mã `orderSn` / TikTok `order_id`), lấy từ cùng danh sách đơn đã tải của sàn đó; chạm thẻ → chi tiết đơn sàn (M-21). Sheet "Gắn đơn" lọc theo mã trong các đơn đã tải của sàn đó (PR 9).
 - Nội dung: văn bản, ảnh, video, tệp, sticker, thẻ sản phẩm, thẻ đơn - loại nào sàn không hỗ trợ thì hiện "Không xem được nội dung này".
 - Nhiều Staff cùng mở được; mỗi tin ghi người gửi + thời gian.
 
@@ -350,10 +358,9 @@ Ghi chú: `impact` của BE là hiệu quả **thực tế** (doanh số, đơn,
 Có **toàn bộ flow của Staff**, thêm:
 
 ### F-T1. Tổng quan cửa hàng (M-10 bản Admin)
-- Thẻ số liệu như Staff + **Doanh thu hôm nay** (thay ô Chờ giao).
-- Doanh thu theo kỳ **7 / 30 / 90 ngày**: doanh thu, số đơn, giá trị TB đơn, hoàn tiền; biểu đồ 2 đường Shopee / TikTok Shop; theo sàn (tỷ lệ hủy, so với kỳ trước, dự kiến nhận); top 5 sản phẩm.
+- Bố cục như F-S1; khối 4 là **Doanh thu**: ô Doanh thu hôm nay (nổi bật) + Doanh thu theo kỳ **7 / 30 / 90 ngày** (kèm số đơn), biểu đồ 2 đường Shopee / TikTok Shop, top 5 sản phẩm.
 - (Sau) **AI tư vấn chiến lược kinh doanh**.
-- API ✅ `GET /api/v1/ai/insights/sales?periodDays=` (BE `ae83b09`).
+- API ✅ `GET /api/v1/ai/insights/sales?periodDays=` và `?from=&to=` (BE `ae83b09`).
 
 ### F-T2. Kết nối sàn (T-10)
 | Bước | Nội dung | API |
