@@ -167,19 +167,9 @@ void main() {
     );
   });
 
-  testWidgets('T-20 BE thật: không có banner mẫu, danh sách từ API, thêm '
-      'nhân viên có họ tên', (tester) async {
-    final users = [..._users];
-    final backend = FakeBackend((o) async {
-      if (o.method == 'POST') {
-        final body = o.data as Map;
-        final created = _user(7, 'MANAGER', name: body['full_name'] as String)
-          ..['email'] = body['email'];
-        users.add(created);
-        return (200, ok(created));
-      }
-      return (200, _page(users));
-    });
+  testWidgets('T-20 BE thật: không có banner mẫu, danh sách từ API, không '
+      'có nút thêm bằng mật khẩu tạm', (tester) async {
+    final backend = FakeBackend((o) async => (200, _page(_users)));
     await loginAs(
       tester,
       'admin@demo.vn',
@@ -200,23 +190,7 @@ void main() {
     expect(find.text('Khách lạc vào'), findsNothing);
     // Nhân viên role STAFF cũ (id 10) vẫn hiện.
     expect(find.text('Nhân viên · 3'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('staff_add')));
-    await tester.pumpAndSettle();
-    // Họ tên tối đa 100 ký tự.
-    await tester.enterText(find.byKey(const Key('staff_name')), 'a' * 120);
-    expect(find.text('a' * 100), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('staff_name')), 'Nguyễn Mới');
-    await tester.enterText(find.byKey(const Key('staff_email')), 'moi@shop.vn');
-    await tester.enterText(
-      find.byKey(const Key('staff_password')),
-      'tam123456',
-    );
-    await tester.tap(find.byKey(const Key('staff_add_submit')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(SoBottomSheet), findsNothing);
-    expect(find.text('Nguyễn Mới'), findsOneWidget);
-    expect(find.text('Nhân viên · 4'), findsOneWidget);
+    expect(find.byKey(const Key('staff_add')), findsNothing);
+    expect(backend.requests.where((r) => r.method == 'POST'), isEmpty);
   });
 }

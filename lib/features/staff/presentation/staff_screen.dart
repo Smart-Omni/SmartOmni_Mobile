@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/design/design.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/utils/validators.dart';
 import '../../account/presentation/account_widgets.dart';
 import '../domain/staff.dart';
+import 'invitations_section.dart';
 import 'staff_providers.dart';
 import '../../../l10n/l10n.dart';
 
 /// T-20 Quản lý nhân viên (chỉ Tenant Admin, chặn ở `resolveRedirect`).
 ///
-/// Chủ cửa hàng ("Bạn") đứng đầu, không bấm được. Chạm một nhân viên để khóa
-/// / mở khóa qua sheet xác nhận. Thanh dưới: Thêm nhân viên (họ tên + email +
-/// mật khẩu tạm). Chưa có phân quyền con (USER_FLOWS F-T3).
+/// Hai phần: **Nhân viên**: chủ cửa hàng ("Bạn") đứng đầu, không bấm được;
+/// chạm một nhân viên để khóa / mở khóa qua sheet xác nhận. **Lời mời** (như
+/// web `ApiInvitations`): gửi lời mời tới email tài khoản Quản lý, trạng
+/// thái, thu hồi lời mời còn chờ. Web đã bỏ "tạo nhân viên bằng mật khẩu
+/// tạm" cho chủ cửa hàng nên app cũng ẩn. Chưa có phân quyền con (F-T3).
 class StaffScreen extends ConsumerStatefulWidget {
   const StaffScreen({super.key});
 
@@ -26,6 +27,7 @@ class StaffScreen extends ConsumerStatefulWidget {
 class _StaffScreenState extends ConsumerState<StaffScreen> {
   /// Đang gửi khóa / mở khóa: chặn chạm thêm cho tới khi xong.
   bool _busy = false;
+  _Part _part = _Part.members;
 
   Future<void> _toggle(StaffMember m) async {
     if (_busy) return;
@@ -91,32 +93,18 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     }
   }
 
-  Future<void> _add() async {
-    final added = await showSoBottomSheet<StaffMember>(
-      context: context,
-      builder: (_) => const _AddStaffSheet(),
-    );
-    if (added != null && mounted) {
-      showSoToast(context, context.l10n.staffAdded(added.email));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(staffListProvider);
     final staff = async.value;
 
+    final invitations = _part == _Part.invitations;
+
     return SoScaffold(
-      scrollable: staff != null || async.hasError,
+      onRefresh: () => invitations
+          ? ref.refresh(invitationListProvider.future)
+          : ref.refresh(staffListProvider.future),
       appBar: SoAppBar(title: context.l10n.roleStaff),
-      bottomBar: SoActionBar(
-        primary: SoButton(
-          key: const Key('staff_add'),
-          label: context.l10n.staffAdd,
-          icon: LucideIcons.userPlus,
-          onPressed: staff == null ? null : _add,
-        ),
-      ),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
@@ -126,7 +114,25 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                 SoMockBanner(message: context.l10n.staffMockNote),
                 const SizedBox(height: SoSpace.s16),
               ],
-              if (staff != null)
+              SoSegmented<_Part>(
+                key: const Key('staff_part'),
+                segments: [
+                  SoSegment(
+                    value: _Part.members,
+                    label: context.l10n.staffPartMembers,
+                  ),
+                  SoSegment(
+                    value: _Part.invitations,
+                    label: context.l10n.staffPartInvitations,
+                  ),
+                ],
+                selected: _part,
+                onChanged: (p) => setState(() => _part = p),
+              ),
+              const SizedBox(height: SoSpace.s16),
+              if (invitations)
+                const InvitationsSection()
+              else if (staff != null)
                 _Body(members: staff, onTap: _busy ? null : _toggle)
               else if (async.hasError && !async.isLoading)
                 SoEmptyState.error(
@@ -227,152 +233,4 @@ class _StaffRow extends StatelessWidget {
   }
 }
 
-/// Sheet "Thêm nhân viên": họ tên (≤ 100 ký tự) + email + mật khẩu tạm
-/// (6–100 ký tự).
-class _AddStaffSheet extends ConsumerStatefulWidget {
-  const _AddStaffSheet();
-
-  @override
-  ConsumerState<_AddStaffSheet> createState() => _AddStaffSheetState();
-}
-
-class _AddStaffSheetState extends ConsumerState<_AddStaffSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _obscure = true;
-  bool _busy = false;
-  String? _emailError;
-  String? _error;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_busy) return;
-    setState(() {
-      _emailError = null;
-      _error = null;
-    });
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _busy = true);
-    try {
-      final added = await ref
-          .read(staffRepositoryProvider)
-          .add(
-            name: _name.text,
-            email: _email.text.trim(),
-            password: _password.text,
-          );
-      ref.invalidate(staffListProvider);
-      if (mounted) Navigator.pop(context, added);
-    } on DuplicateStaffEmailException {
-      if (mounted) {
-        setState(() => _emailError = context.l10n.staffEmailTaken);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(
-          () => _error = e is ApiException
-              ? e.message
-              : context.l10n.errCheckConnection,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: SoBottomSheet(
-        title: context.l10n.staffAdd,
-        secondary: SoButton.secondary(
-          key: const Key('staff_add_cancel'),
-          label: context.l10n.cancel,
-          onPressed: _busy ? null : () => Navigator.pop(context),
-        ),
-        primary: SoButton(
-          key: const Key('staff_add_submit'),
-          label: context.l10n.staffAdd,
-          loading: _busy,
-          onPressed: _submit,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_error != null) ...[
-              SoBanner(
-                key: const Key('staff_add_error'),
-                tone: SoBannerTone.danger,
-                title: context.l10n.staffAddFailed,
-                message: _error,
-              ),
-              const SizedBox(height: SoSpace.s16),
-            ],
-            SoTextField(
-              key: const Key('staff_name'),
-              label: context.l10n.registerFullName,
-              controller: _name,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.name],
-              inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              validator: (v) =>
-                  Validators.required(v, field: context.l10n.registerFullName),
-            ),
-            const SizedBox(height: SoSpace.s16),
-            SoTextField(
-              key: const Key('staff_email'),
-              label: 'Email',
-              controller: _email,
-              errorText: _emailError,
-              onChanged: (_) {
-                if (_emailError != null) setState(() => _emailError = null);
-              },
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.email],
-              validator: Validators.email,
-            ),
-            const SizedBox(height: SoSpace.s16),
-            SoTextField(
-              key: const Key('staff_password'),
-              label: context.l10n.staffTempPassword,
-              helper: context.l10n.staffTempPasswordHelp,
-              controller: _password,
-              obscureText: _obscure,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              validator: Validators.newPassword,
-              suffix: IconButton(
-                key: const Key('staff_password_toggle'),
-                tooltip: _obscure
-                    ? context.l10n.passwordShow
-                    : context.l10n.passwordHide,
-                icon: Icon(
-                  _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
-                  color: context.soColors.ink2,
-                ),
-                onPressed: () => setState(() => _obscure = !_obscure),
-              ),
-            ),
-            const SizedBox(height: SoSpace.s16),
-            SoBanner(
-              tone: SoBannerTone.info,
-              title: context.l10n.staffSendCredentials,
-              message: context.l10n.staffSendCredentialsHelp,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+enum _Part { members, invitations }

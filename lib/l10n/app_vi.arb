@@ -1237,13 +1237,6 @@
       "reason": {}
     }
   },
-  "staffAdded": "Đã thêm {email}",
-  "@staffAdded": {
-    "placeholders": {
-      "email": {}
-    }
-  },
-  "staffAdd": "Thêm nhân viên",
   "staffMockNote": "Danh sách mẫu, backend chưa có API nhân viên.",
   "staffLoadFailed": "Không tải được danh sách nhân viên",
   "staffCount": "Nhân viên · {length}",
@@ -1252,17 +1245,11 @@
       "length": {}
     }
   },
-  "staffEmpty": "Chưa có nhân viên. Bấm Thêm nhân viên để mời người cùng xử lý đơn.",
+  "staffEmpty": "Chưa có nhân viên. Mở phần Lời mời để mời tài khoản Quản lý cùng xử lý đơn.",
   "staffActive": "Đang hoạt động",
   "staffLockedStatus": "Đã khóa",
-  "staffEmailTaken": "Email này đã có trong cửa hàng",
-  "staffAddFailed": "Chưa thêm được nhân viên",
-  "staffTempPassword": "Mật khẩu tạm",
-  "staffTempPasswordHelp": "Từ 6 đến 100 ký tự",
   "passwordShow": "Hiện mật khẩu",
   "passwordHide": "Ẩn mật khẩu",
-  "staffSendCredentials": "Gửi thông tin đăng nhập",
-  "staffSendCredentialsHelp": "Gửi email và mật khẩu tạm cho nhân viên để họ đăng nhập.",
   "supportCreate": "Tạo yêu cầu",
   "supportLoadFailed": "Không tải được yêu cầu hỗ trợ",
   "supportEmptyHint": "Gặp vấn đề thì bấm Tạo yêu cầu.",
@@ -2208,6 +2195,63 @@
         "type": "String"
       },
       "status": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPartMembers": "Nhân viên",
+  "staffPartInvitations": "Lời mời",
+  "inviteStatusPending": "Chờ phản hồi",
+  "inviteStatusAccepted": "Đã tham gia",
+  "inviteStatusCancelled": "Đã thu hồi",
+  "inviteStatusDeclined": "Đã từ chối",
+  "inviteStatusExpired": "Đã hết hạn",
+  "inviteStatusUnknown": "Không rõ",
+  "inviteSendTitle": "Gửi lời mời",
+  "inviteEmailLabel": "Email tài khoản quản lý",
+  "inviteEmailHint": "Nhập email của tài khoản Quản lý chưa tham gia không gian làm việc nào.",
+  "inviteSent": "Đã gửi lời mời.",
+  "inviteSendFailed": "Chưa gửi được lời mời",
+  "inviteSentCount": "Lời mời đã gửi · {count}",
+  "@inviteSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteEmpty": "Chưa có lời mời nào.",
+  "inviteLoadFailed": "Không tải được lời mời",
+  "inviteExpires": "Hết hạn {time}",
+  "@inviteExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoke": "Thu hồi lời mời",
+  "inviteRevokeTitle": "Thu hồi lời mời?",
+  "inviteRevokeMessage": "{email} sẽ không dùng được lời mời này để tham gia cửa hàng.",
+  "@inviteRevokeMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoked": "Đã thu hồi lời mời của {email}",
+  "@inviteRevoked": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevokeFailed": "Chưa thu hồi được. {reason}",
+  "@inviteRevokeFailed": {
+    "placeholders": {
+      "reason": {
         "type": "String"
       }
     }
