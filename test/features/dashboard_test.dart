@@ -1,10 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/utils/formatters.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
+import 'package:smartomni_mobile/features/order_hub/data/order_hub_repositories.dart';
+import 'package:smartomni_mobile/features/order_hub/domain/hub_order.dart';
+import 'package:smartomni_mobile/features/order_hub/presentation/order_hub_providers.dart';
 import 'package:smartomni_mobile/features/order_hub/presentation/order_hub_screen.dart';
+import 'package:smartomni_mobile/features/sales_calendar/data/sales_calendar_repositories.dart';
+import 'package:smartomni_mobile/features/sales_calendar/domain/sales_calendar.dart';
+import 'package:smartomni_mobile/features/sales_calendar/presentation/sales_calendar_providers.dart';
+import 'package:smartomni_mobile/features/shop_health/data/shop_health_repositories.dart';
+import 'package:smartomni_mobile/features/shop_health/domain/shop_health.dart';
+import 'package:smartomni_mobile/features/shop_health/presentation/shop_health_providers.dart';
 
 import '../helpers/test_app.dart';
 
@@ -41,6 +52,45 @@ String? _tileValue(WidgetTester tester, String key) => tester
     )
     .elementAt(1)
     .data;
+
+/// Kéo để tải lại M-10: chạy đúng `onRefresh` của RefreshIndicator bọc
+/// màn Tổng quan (kéo bằng tester.drag bị các tab khác che mất).
+Future<void> _pullToRefresh(WidgetTester tester) async {
+  final indicator = find.ancestor(
+    of: find.byKey(const Key('dash_greeting')),
+    matching: find.byType(RefreshIndicator),
+  );
+  unawaited(tester.state<RefreshIndicatorState>(indicator).show());
+  await tester.pumpAndSettle();
+}
+
+/// Lỗi giả cho một khối: [fail] bật thì ném lỗi; đếm số lần gọi.
+mixin _Flaky {
+  bool fail = false;
+  int calls = 0;
+
+  Future<T> run<T>(Future<T> Function() body) {
+    calls++;
+    return fail ? Future.error(Exception('mất mạng')) : body();
+  }
+}
+
+class _FlakyHealth extends ShopHealthMockRepository with _Flaky {
+  @override
+  Future<ShopHealth> fetch() => run(super.fetch);
+}
+
+class _FlakyCalendar extends SalesCalendarMockRepository with _Flaky {
+  @override
+  Future<CalendarMonth> month(int year, int month) =>
+      run(() => super.month(year, month));
+}
+
+class _FlakyHub extends OrderHubMockRepository with _Flaky {
+  @override
+  Future<HubPage> fetchPage(Platform platform, {String? cursor}) =>
+      run(() => super.fetchPage(platform, cursor: cursor));
+}
 
 void main() {
   group('Formatters', () {
@@ -246,4 +296,124 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('M-10: mỗi khối tải độc lập', () {
+    late _FlakyHealth health;
+    late _FlakyCalendar calendar;
+    late _FlakyHub hub;
+
+    Future<void> open(WidgetTester tester, String email) async {
+      health = _FlakyHealth();
+      calendar = _FlakyCalendar();
+      hub = _FlakyHub();
+      await loginAs(
+        tester,
+        email,
+        tallView: true,
+        overrides: [
+          shopHealthRepositoryProvider.overrideWithValue(health),
+          salesCalendarRepositoryProvider.overrideWithValue(calendar),
+          orderHubRepositoryProvider.overrideWithValue(hub),
+        ],
+      );
+    }
+
+    /// Chỉ khối có lỗi mới báo lỗi; các khối khác vẫn có số.
+    void expectOthersFine(WidgetTester tester, {required String except}) {
+      if (except != 'hub') expect(_tileValue(tester, 'act_prepare'), '3');
+      expect(_tileValue(tester, 'act_low_stock'), '4');
+      if (except != 'calendar') {
+        expect(find.byKey(const Key('dash_upcoming_event')), findsOneWidget);
+        expect(find.byKey(const Key('dash_upcoming_error')), findsNothing);
+      }
+      if (except != 'health') {
+        expect(find.byKey(const Key('dash_health')), findsOneWidget);
+        expect(find.byKey(const Key('dash_health_error')), findsNothing);
+      }
+    }
+
+    for (final email in ['admin@demo.vn', 'staff@demo.vn']) {
+      testWidgets('$email: Sức khỏe lỗi → chỉ khối đó báo lỗi, Thử lại tải '
+          'lại', (tester) async {
+        await open(tester, email);
+        health.fail = true;
+        // Lần đầu đã tải xong (thành công): làm lỗi rồi tải lại riêng khối.
+        await _pullToRefresh(tester);
+        expect(find.byKey(const Key('dash_health_error')), findsOneWidget);
+        expectOthersFine(tester, except: 'health');
+
+        health.fail = false;
+        final before = health.calls;
+        await tapVisible(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('dash_health_error')),
+            matching: find.text('Thử lại'),
+          ),
+        );
+        expect(health.calls, before + 1);
+        expect(find.byKey(const Key('dash_health_error')), findsNothing);
+        expect(find.byKey(const Key('dash_health')), findsOneWidget);
+      });
+    }
+
+    testWidgets('Lịch lỗi → chỉ "Sắp tới" báo lỗi, Thử lại tải lại', (
+      tester,
+    ) async {
+      await open(tester, 'admin@demo.vn');
+      calendar.fail = true;
+      await _pullToRefresh(tester);
+      expect(find.byKey(const Key('dash_upcoming_error')), findsOneWidget);
+      expect(find.byKey(const Key('dash_upcoming_event')), findsNothing);
+      expectOthersFine(tester, except: 'calendar');
+      expect(find.byKey(const Key('tile_revenue_today')), findsOneWidget);
+
+      calendar.fail = false;
+      await tapVisible(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('dash_upcoming_error')),
+          matching: find.text('Thử lại'),
+        ),
+      );
+      expect(find.byKey(const Key('dash_upcoming_event')), findsOneWidget);
+    });
+
+    testWidgets('Đơn sàn lỗi → 2 ô đơn báo "chạm để thử lại", ô trả hàng / '
+        'tồn kho vẫn có số; chạm ô thì tải lại, không mở màn', (tester) async {
+      await open(tester, 'admin@demo.vn');
+      hub.fail = true;
+      await _pullToRefresh(tester);
+      for (final key in ['act_prepare', 'act_cancel']) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.textContaining('chạm để thử lại'),
+          ),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      expect(_tileValue(tester, 'act_returns'), '5+');
+      expectOthersFine(tester, except: 'hub');
+
+      hub.fail = false;
+      await tapVisible(tester, find.byKey(const Key('act_prepare')));
+      expect(find.byType(OrderHubScreen), findsNothing);
+      expect(_tileValue(tester, 'act_prepare'), '3');
+      expect(find.textContaining('chạm để thử lại'), findsNothing);
+    });
+
+    testWidgets('kéo để tải lại: gọi lại mọi khối (đơn sàn, lịch, sức '
+        'khỏe)', (tester) async {
+      await open(tester, 'admin@demo.vn');
+      final calls = (hub.calls, calendar.calls, health.calls);
+      await _pullToRefresh(tester);
+      expect(hub.calls, greaterThan(calls.$1));
+      expect(calendar.calls, greaterThan(calls.$2));
+      expect(health.calls, greaterThan(calls.$3));
+      expect(find.byKey(const Key('dash_health')), findsOneWidget);
+      expect(_tileValue(tester, 'act_prepare'), '3');
+    });
+  });
 }

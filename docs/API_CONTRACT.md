@@ -29,10 +29,9 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 |---|---|---|---|
 | A-05 Đăng ký (`register_screen`) | `register` | Có | Banner chỉ khi mock (đã đúng) |
 | A-05 OTP (`register_otp_screen`) | `register` | Có, nhưng BE không có OTP | Giữ banner: màn chỉ mở được ở chế độ mock |
-| M-10 Tổng quan Staff/Admin (`dashboard_screen`) | `salesInsights` + `orders` + `inventory` | Có (nhánh `feature/api-overview-m10`) | **Bỏ banner** khi BE thật. Ô đếm đơn từ `/orders`, "SKU sắp hết" từ `/inventory`, doanh thu từ `/ai/insights/sales`. Cảnh báo AI chưa có API → dòng tắt "Sắp có" tại nhóm đó. Banner chỉ khi cả 3 chức năng đều mock |
+| M-10 Tổng quan Staff/Admin (`dashboard_screen`, `dashboard_blocks`) | `orderHub` + `returns` + `inventory` + `salesInsights` + `salesCalendar` + `shopHealth` | Có | Banner chỉ khi **mọi** chức năng các khối dùng đều mock. Mỗi khối tải / lỗi riêng (PR 9) |
 | M-20 Đơn hàng (`order_hub_screen`) | `orderHub` | Có | Banner chỉ khi mock |
 | M-21 Chi tiết đơn sàn (`hub_order_detail_screen`) + sheet Chuẩn bị hàng, Hủy đơn, Tiền về | `orderHub` | Có | Banner chỉ khi mock |
-| M-21 cũ, đơn hợp nhất (`order_detail_screen`, mở từ M-10 / Hộp thư) | `orders` | Có | Banner chỉ khi mock (đã đúng) |
 | M-20 tab Trả hàng, M-23 Chi tiết yêu cầu trả hàng + sheet đề xuất, khiếu nại, kiểm hàng (`features/returns`) | `returns` | Có | Banner chỉ khi mock |
 | M-22 Tem vận đơn đơn sàn (`hub_label_screen`) | `orderHub` | Có (`shipping-document`) | Banner chỉ khi mock |
 | M-22 Tem vận đơn đơn cũ (`shipping_label_screen`) | không có | Không | Giữ banner |
@@ -88,9 +87,9 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | M-23 Chấp nhận, đề xuất | `POST …/returns/{returnSn}/confirm` → `{ confirmed }`; `POST …/offer` `{ offerAmount (số nguyên VND), offerReason }` → `{ offered }` | `false` → "Shopee không chấp nhận…" |
 | M-23 Khiếu nại kèm ảnh | `GET …/dispute-reasons` → `[{ reasonId, reasonText, … }]` (bỏ id 0); `POST …/returns/convert-image` multipart `file` + `returnSn` → `{ url, thumbnail }`; `POST …/dispute` `{ disputeReasonId, disputeTextReason, email, proofImages: [url] }` → `{ disputed }`; `POST …/upload-proof` `{ description, photos: [{ url, thumbnail }] }` → `{ uploaded }`; `GET …/proof` | Luồng như web (convert-image từng ảnh rồi dispute). `upload-proof` app gọi thêm sau dispute, web không gọi |
 | M-23 Kiểm hàng hoàn kho | `GET /api/v1/returns?page&size=100&sort=id,desc` → `Page<ReturnDetailDto>` (snake_case: `id, external_return_id, platform, return_type, status, inspection_result, restocked, video_evidence_url, items[{ sku_id, item_name, quantity_returned, quantity_inspected }]`); `GET /api/v1/returns/{id}`; `POST /api/v1/returns/{id}/inspection` `{ result: MATCHED\|DAMAGED\|SWAPPED\|MISSING_ITEMS, video_evidence_url? }` | API không lọc theo mã hoàn nên đọc hết các trang (như web), giữ `SHOPEE` + `PHYSICAL_RETURN`. BE không giới hạn role |
-| M-21 cũ: đơn hợp nhất (mở từ M-10, Hộp thư) | `GET /api/v1/orders`, `GET /api/v1/orders/{id}`, `PATCH /api/v1/orders/{id}/status?status=TO_SHIP` (PR 6 bỏ `POST /api/v1/returns`, xem USER_FLOWS) | M-21 hiện ngay dữ liệu từ danh sách, sản phẩm tải ở `GET /orders/{id}` (đang tải: khung xám; lỗi: "Không tải được danh sách sản phẩm." + Thử lại). BE chưa điền `skuCode`, `productName` nên tạm hiện "SKU #id". App chỉ cho chuyển sang `TO_SHIP` (chặn cả ở repository). Hộp thư (còn mock) dùng đơn mẫu riêng và không mở M-21 từ thẻ đơn |
+| ~~M-21 cũ: đơn hợp nhất~~ (đã bỏ ở PR 9) | App **không còn gọi** `GET /api/v1/orders`, `GET /api/v1/orders/{id}`, `PATCH /api/v1/orders/{id}/status` | M-10 và Hộp thư chuyển sang đơn sàn của M-20. Xem USER_FLOWS (F-S2) |
 | T-10 Kết nối sàn | `GET /api/v1/marketplace-connections/{shopee,tiktok-shop}`, `POST …/authorization`, `POST …/callback`, `POST …/disconnect`, `PATCH …/shopee/settings` | Kết nối qua OAuth (xem "Cách thử OAuth T-10"), ngắt kết nối, công tắc tự nhập Shopee. TikTok chưa có API settings: thay công tắc bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (BE tự nhập ngay sau khi kết nối). Staff không thấy nút Kết nối / Ngắt kết nối |
-| M-10 Tổng quan (Admin: doanh thu; Staff: ô việc) | `GET /api/v1/ai/insights/sales?periodDays=7\|30\|90` và `?from=&to=` (ô Doanh thu hôm nay) (BE `ae83b09`, ai-service, `TENANT_ADMIN` và `MANAGER`), `GET /api/v1/orders?size=100`, `GET /api/v1/inventory` | Xem "M-10 doanh thu (BE `ae83b09`)" bên dưới |
+| M-10 Tổng quan (PR 9, ưu tiên việc cần làm) | Không có API riêng: dùng lại lời gọi của màn gốc. Khối 1 `GET /tenants/me`, `GET /users/me`; khối 2 trang đầu `…/shopee/orders/page` (`statusCounts`: `READY_TO_SHIP`, `IN_CANCEL`), `…/shopee/returns/enriched`, `GET /api/v1/inventory`; khối 3 `GET /ai/calendar?year&month` (tháng này, cần thì tháng sau); khối 4 `GET /ai/insights/sales?periodDays=7\|30\|90` (+ `?from=&to=` ô hôm nay, chỉ Admin); khối 5 `GET /ai/insights/health` | Mở màn đích (M-20, Trả hàng, Tồn kho, M-71, M-70) không gọi lại vì chung provider. Manager: khối 4 chỉ đọc `units` (top bán chạy theo số lượng), không hiện số tiền. Xem "M-10 doanh thu (BE `ae83b09`)" bên dưới |
 | C-10 / C-11 Storefront (khách) | `GET /api/v1/products/public/by-subdomain/{subdomain}`, `…/{subdomain}/{productId}` (catalog-service, không cần đăng nhập) | Xem "Storefront công khai (BE `ae83b09`)" bên dưới |
 | C-00 Cửa hàng của bạn (khách dùng chung mọi cửa hàng) | `GET /api/v1/loyalty/me/shops`, `GET /api/v1/tenants/public/by-subdomain/{subdomain}`, `POST /api/v1/auth/switch-shop` | Xem "Khách dùng chung mọi cửa hàng (V37)" bên dưới |
 | M-70 Sức khỏe gian hàng | `GET /api/v1/ai/insights/health` → `ShopHealthInsightsResponse { updatedAt, totalDueSoon, shopee { state, unavailableReason, quarterLabel, weekLabel, penaltyPoints, penaltyEvents[{ referenceId, label, points, issueTimeEpochSec }], ongoingPunishments[], lsr, nfr: { currentPeriod, lastPeriod, targetValue, targetComparator, affectedCount }, dueSoon, lateOrdersCount }, tiktok { state, connected, windowLabel, checkedOrders, estimatedLdr, lateDispatchCount, sfcrState, estimatedSfcr, sfcrOrders, collectionDelayState, collectionDelayRate, lateCollectionCount, dueSoon } }` | `TENANT_ADMIN`, `MANAGER`. Shopee dùng được khi `state = AVAILABLE`; TikTok khi `connected` và `state ≠ UNAVAILABLE`; SFCR / trễ nhận hàng chỉ khi `…State = ESTIMATED`. `overallRating` của Shopee web không dùng nên app cũng bỏ |
@@ -179,7 +178,7 @@ Mã C2–C8, B4, B5 theo `TAILIEU_SUA_LOI_SHOPEE_VA_NEN_TANG.md` của BE. Đọ
 - Chưa có ảnh chụp phí từ sàn (`snapshotCoverageCount = 0`): BE để **`null`** `platformFees`, `sellerShippingCost`, `reverseShippingFee`, `otherAdjustments` và `estimated = true`. App giữ `null` → "—", không coi là 0; số tiền dự kiến nhận ghi "(ước tính)" khi `estimated`.
 - Doanh thu / số đơn của BE bỏ đơn `pending` và `cancelled`; `aov` tổng không có, app tự tính `totalSales / totalOrders` (không có đơn → "—").
 - Top 5 ở app: gộp `products` hai sàn (cùng `skuId` thì cộng), xếp theo `sales`. `mapped = false` → "chưa liên kết SKU". BE đã tách dòng không nhận ra được sang `unmappedSkuUnits/Sales` (app chưa hiện).
-- Ô "Đơn hôm nay", "Chờ xử lý", "Chờ giao" (Staff), "SKU sắp hết": BE chưa có API đếm theo trạng thái / ngày, app đếm trên 100 đơn mới nhất của `/orders` (còn trang sau thì ghi "n+"). Staff không hiện doanh thu nên **không gọi** `/ai/insights/sales` dù BE cho `MANAGER`.
+- PR 9: bỏ các ô đếm từ `/orders`. "Đơn chờ chuẩn bị" / "Yêu cầu hủy" lấy từ `statusCounts` của trang đầu đơn Shopee (đúng cho mọi trang); "Trả hàng chờ phản hồi" đếm trên trang đầu danh sách trả hàng (còn trang sau thì "N+"). Manager gọi `/ai/insights/sales?periodDays=` chỉ để xếp top bán chạy theo `units`; không gọi ô hôm nay.
 - Chưa có: API cảnh báo AI (`/api/v1/ai/alerts`) → nhóm "Cảnh báo AI" là dòng tắt "Sắp có".
 
 ### BE mới có, app chưa dùng
@@ -282,9 +281,8 @@ DTO app đọc:
 
 | Màn trong app | API | Lỗi | Nguyên nhân |
 |---|---|---|---|
-| M-10 Cảnh báo AI, M-60/61 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`; T-50, C-12 đã nối) |
+| M-60/61 | - | Chưa có API | BE chưa làm các chức năng này (M-10 doanh thu, C-10 / C-11 đã nối ở `ae83b09`; T-50, C-12 đã nối) |
 | Mọi màn cần đăng nhập | `POST /api/v1/auth/refresh` | Không phân biệt phiên bị thu hồi với hết hạn | API refresh nên trả mã riêng (vd. `TOKEN_REVOKED`) khi refresh token bị thu hồi do khóa/đổi quyền, để app phân biệt với hết hạn thường. Hiện trả 401 `INVALID_TOKEN` cho cả hai |
-| M-21 Chi tiết đơn | `GET /api/v1/orders/{id}` | Sản phẩm không có mã SKU, tên | `OrderItemDto` khai báo `skuCode`, `productName` nhưng `OrderService.getOrderDetail` không điền (entity `OrderItem` chỉ có `skuId`), nên luôn `null`. App tạm hiện "SKU #<skuId>". Đề xuất điền từ `product_skus` + `products` |
 | T-10 Công tắc tự nhập (TikTok) | `GET /api/v1/marketplace-connections/tiktok-shop` | Không có `autoImportProducts` | `3eb89ec` chỉ thêm cho Shopee (`ShopeeConnectionDto` + `PATCH …/shopee/settings`); `TiktokConnectionDto` chưa có. BE thật: app thay công tắc TikTok bằng dòng "Tự nhập sau khi kết nối" + chip "Sắp có" (mục 0.1); chế độ mock giữ công tắc mẫu |
 | Lịch sử đồng bộ (M-30) | `POST /api/v1/tiktok/catalog/auto-import` | Lần đồng bộ TikTok không có trong lịch sử | `auto-import` không ghi `import-runs`; `GET /api/v1/tiktok/products/import-runs` chỉ có các lần chạy của `/tiktok/products/import`. **Đề xuất BE: auto-import TikTok nên ghi import-runs.** App tạm giữ kết quả lần gần nhất trong bộ nhớ phiên và hiện ở đầu Lịch sử, kèm ghi chú dưới tiêu đề |
 | Chạy thử | - | Không có sẵn tài khoản | BE chưa có dữ liệu demo. Phải tự tạo: mở cửa hàng qua web FE (`/api/v1/tenants/onboarding`) và đăng ký khách qua app |
@@ -335,11 +333,9 @@ JWT payload: `{ sub: "<userId>", role, tenantId?, tenant_id?, subdomain?, iat, e
 | Màn hình | Method & Path | Body / Query | Trạng thái | Repository |
 |---|---|---|---|---|
 | Tổng quan | - | - | 🟡 | `dashboardSummaryProvider` |
-| Danh sách đơn | `GET /api/v1/orders?page=0&size=20&sort=createdAt,desc` | → `Page<Order>` (camelCase: `platform, platformOrderId, status, customerName, customerPhone, shippingAddress, totalAmount, trackingNumber, slaDeadline, source, createdAt`) | ✅ | `OrdersRemoteRepository.fetchOrders` |
-| Chi tiết đơn | `GET /api/v1/orders/{id}` | → `OrderDetailDto` (camelCase: các trường của `Order` + `shippingMethod, courierScannedAt, returnReason, rejectReason, restockStatus, items: [{ id, skuId, skuCode, productName, quantity, unitPrice, subtotal, imageUrl }]`) | ✅ | `OrdersRemoteRepository.getOrder`, `orderDetailProvider`. Chỉ gọi khi đơn hàng nối BE thật |
-| Chuyển trạng thái đơn | `PATCH /api/v1/orders/{id}/status` | `?status=TO_SHIP` | ✅ | App chỉ cho `PENDING → TO_SHIP` |
+| ~~Đơn hợp nhất (danh sách, chi tiết, chuyển trạng thái)~~ | `GET /api/v1/orders`, `GET /api/v1/orders/{id}`, `PATCH /api/v1/orders/{id}/status` | - | ⛔ bỏ ở PR 9 | Đơn đọc thẳng từ sàn (Trung tâm đơn hàng) |
 | ~~Ghi nhận hoàn/trả~~ | `POST /api/v1/returns` | `CreateReturnRequest { orderId, reason }` | ⛔ bỏ ở PR 6 | Thay bằng tab Trả hàng & hoàn tiền |
-| In vận đơn | - | - | 🟡 | Đề xuất `GET /api/v1/orders/{id}/shipping-label` (PDF); app dùng tem mẫu |
+| In vận đơn | `GET …/shopee/orders/{orderSn}/shipping-document` | → PDF | ✅ | `OrderHubRemoteRepository.shippingDocument` (chỉ đơn Shopee của M-20) |
 | Danh sách sản phẩm | `GET /api/v1/products?page=0&size=100&sort=createdAt,desc` | → `Page<Product>` (camelCase: `id, name, description, status: ACTIVE\|HIDDEN`); SKU của cả trang lấy một lần `GET /api/v1/products/skus?productIds=1,2,3` → `[ProductSku { id, productId, skuCode, variantName, basePrice }]`, ghép theo `productId` | ✅ | `ProductsRemoteRepository.listProducts`. Chỉ tải trang đầu 100 |
 | Chi tiết sản phẩm | `GET /api/v1/products/{id}` + `GET /api/v1/products/{id}/skus` | - | ✅ | |
 | Tạo sản phẩm | `POST /api/v1/products` | `CreateProductRequest { name, description?, skus: [{ skuCode, variantName?, basePrice? }] }` | ✅ | |
@@ -396,10 +392,6 @@ Quy ước chung: response `{ success, message, data, timestamp }`, enum viết 
 
 | Màn hình | Endpoint đề xuất | Mock đang thay thế |
 |---|---|---|
-| M-10 Đếm đơn theo trạng thái / hôm nay | `GET /api/v1/orders?status=PENDING` hoặc `GET /api/v1/orders/counts` → `{ today, pending, toShip }` | `countOrders` (`dashboard/domain/today_counts.dart`) đếm trên 100 đơn mới nhất |
-| M-10 Cảnh báo AI | `GET /api/v1/ai/alerts` → `[{ skuId, skuCode, productName, type, message }]` | `mockAiAlerts` (`dashboard_data.dart`, chỉ chế độ mock); BE thật: "Sắp có" |
-| M-21 Chi tiết đơn | Đã nối `GET /api/v1/orders/{id}` (mục 2). Còn đề xuất: điền `skuCode`, `productName` và thêm `variantName` cho `items` | `OrdersMockRepository` (chỉ chế độ mock) |
-| M-22 In vận đơn | `GET /api/v1/orders/{id}/shipping-label` → `application/pdf`; `409` + `errorCode: LABEL_NOT_READY` khi sàn chưa tạo tem | `ShippingLabelMockRepository` (tem mẫu PDF) |
 | M-30/M-31 Sản phẩm | Đã nối `/products/unified` (mục 2). Còn đề xuất: `GET /api/v1/products/unified/{id}` cho M-31 mở thẳng | `CatalogMockRepository` (chỉ chế độ mock) |
 | M-40 Tồn kho | Đã nối `GET /api/v1/inventory` (mục 2). Còn đề xuất: lọc `?lowStock=true`, trả kèm `variantName` | `InventoryMockRepository` (chỉ chế độ mock) |
 | M-60 Hộp thư CSKH | `GET /api/conversations?filter=ALL\|COMPLAINT\|UNREPLIED&platform=` | `InboxMockRepository.listConversations` |
