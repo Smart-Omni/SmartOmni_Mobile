@@ -16,6 +16,9 @@ flowchart TD
     Login -->|đúng| Role
     Login -->|Quên mật khẩu| Forgot["A-03 Quên mật khẩu"]
     Role -->|CUSTOMER| CHome["Khu Customer<br/>tab: Sản phẩm · Điểm & hạng · Claim đơn · Tài khoản"]
+    Welcome -->|Được mời làm Quản lý? Tạo tài khoản| WebMgr["Web smartomni.ap.vn/auth/register/manager<br/>(trình duyệt ngoài)"]
+    Role -->|MANAGER chưa có cửa hàng| Invites["A-06 Lời mời của bạn"]
+    Invites -->|Chấp nhận| MHome
     Role -->|MANAGER| MHome["Khu Merchant<br/>tab: Tổng quan · Đơn hàng · Sản phẩm · Tồn kho · Thêm"]
     Role -->|ADMIN = Tenant Admin| MHome
     Role -->|SUPER_ADMIN| Deny["Báo lỗi: dùng Super Admin Console trên web"]
@@ -33,6 +36,7 @@ flowchart TD
 | A-03 | Quên mật khẩu (gửi email) | Tất cả | ✅ |
 | A-04 | Đặt lại mật khẩu (mã + mật khẩu mới) | Tất cả | ✅ |
 | A-05 | Đăng ký tài khoản khách (+ OTP email) | Customer | ✅ (mock) |
+| A-06 | Lời mời của bạn: Manager chưa thuộc cửa hàng chấp nhận / từ chối lời mời | Staff (chưa có cửa hàng) | ✅ |
 | A-40 | Hồ sơ cá nhân (họ tên, SĐT, link ảnh đại diện, đổi mật khẩu) | Tất cả | ✅ |
 | C-00 | Chọn cửa hàng / thêm cửa hàng (1 khách nhiều cửa hàng) | Customer | ✅ (mock) |
 | C-10 | Storefront - danh sách sản phẩm | Customer | ✅ |
@@ -85,7 +89,7 @@ Nội dung (cuộn dọc, nền ambient, thẻ trắng):
 3. "Bạn muốn mua sắm?" + nút **Đăng ký khách hàng** → A-05.
 4. Tính năng cốt lõi: 4 thẻ (Danh mục & SKU, Đơn hàng, Tồn kho, Quản lý & Phân quyền).
 5. Cách hoạt động: 5 bước đánh số.
-6. Cuối trang: nút **Đăng nhập** lớn + nút đổi ngôn ngữ VI/EN.
+6. Cuối trang: nút **Đăng nhập** lớn, link nhỏ "Bạn được mời làm Quản lý? **Tạo tài khoản**" (mở `https://smartomni.ap.vn/auth/register/manager` bằng trình duyệt ngoài, xem F-T3b), nút đổi ngôn ngữ VI/EN.
 
 Không gọi API.
 
@@ -100,7 +104,9 @@ Không gọi API.
 | 3d | | Tài khoản bị vô hiệu / tenant bị khóa → thông báo tương ứng |
 | 3e | | Super Admin → "Tài khoản này không dùng được trên app mobile…" |
 
-Cần thiết kế: logo, ô nhập có icon hiện/ẩn mật khẩu, link "Quên mật khẩu?", vùng thông báo lỗi, link "Đăng ký tài khoản khách".
+| 3f | | Manager chưa thuộc cửa hàng (`tenant_id` null) → vào A-06 "Lời mời của bạn" (F-T3b), không vào khu Merchant |
+
+Cần thiết kế: logo, ô nhập có icon hiện/ẩn mật khẩu, link "Quên mật khẩu?", vùng thông báo lỗi, link "Đăng ký tài khoản khách", link nhỏ "Bạn được mời làm Quản lý? **Tạo tài khoản**" (như A-00).
 
 **Nút Google** (bản 3, giống web): dưới nút Đăng nhập là đường chia có chữ "hoặc tiếp tục với", rồi nút viền **Tiếp tục với Google** (logo Google 4 màu). BE chưa có đăng nhập Google ⚪: bấm nút **không gọi API**, chỉ hiện thông báo "Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập."
 
@@ -365,9 +371,24 @@ Chỉ Tenant Admin. Hai phần (segmented):
 1. **Nhân viên**: chủ cửa hàng ("Bạn") đầu danh sách; chạm một nhân viên → sheet xác nhận **Khóa** / **Mở khóa** (`PATCH /users/{id}/status`).
 2. **Lời mời** (PR 8, như web `ApiInvitations`): ô "Email tài khoản quản lý" + **Gửi lời mời** (`POST /users/invitations { email chữ thường, role: MANAGER }`). Email phải là tài khoản Quản lý đã đăng ký, chưa thuộc cửa hàng nào; lỗi BE (không tìm thấy tài khoản, đã thuộc cửa hàng khác, đã có lời mời đang chờ) hiện nguyên văn. Danh sách lời mời đã gửi: email, hạn, trạng thái (Chờ phản hồi, Đã tham gia, Đã thu hồi, Đã từ chối, Đã hết hạn = PENDING quá hạn); lời mời còn chờ lên đầu, chạm → **Thu hồi lời mời** (hỏi lại, `DELETE /users/invitations/{id}`).
 3. **Đã bỏ "Thêm nhân viên" bằng mật khẩu tạm** (PR 8): web không còn cho chủ cửa hàng tạo tài khoản (`ApiUsers` chỉ dành cho admin nền tảng), người mới tự đăng ký tài khoản Quản lý rồi nhận lời mời. `StaffRepository.add` (`POST /api/v1/users`) vẫn giữ trong code và test repository, nhưng không còn nút gọi.
-4. Phía Manager nhận lời mời (`/users/me/invitations`, chấp nhận / từ chối) chưa có trên app (chưa nằm trong PR 8).
+4. Phía Manager nhận lời mời: xem F-T3b.
 
 Chưa chốt Manager có quyền con.
+
+### F-T3b. Mời Manager: luồng đầy đủ (PR 8, như web)
+App không tạo tài khoản Quản lý (đã bỏ mật khẩu tạm), nên người được mời đi trọn luồng của web:
+
+| # | Ai | Bước | API |
+|---|---|---|---|
+| 1 | Người được mời | A-00 hoặc A-02 → link "Bạn được mời làm Quản lý? **Tạo tài khoản**" → trang đăng ký Quản lý trên web (trình duyệt ngoài), xác minh email | Web `/auth/register/manager` |
+| 2 | Tenant Admin | T-20 → Lời mời → nhập email tài khoản vừa đăng ký → **Gửi lời mời** (hạn 7 ngày) | `POST /api/v1/users/invitations` |
+| 3 | Người được mời | Đăng nhập app (A-02). Tài khoản `MANAGER` chưa có `tenant_id` → vào **A-06 Lời mời của bạn** (như web: `AuthForm` đưa Manager không cửa hàng về `/merchant/invitations`). Router (`resolveRedirect`, `awaitsInvitation`) chỉ cho ở A-06: mọi đường khác (kể cả link thẳng vào `/m/...`) đưa về A-06, không gọi API của cửa hàng (BE trả 403 `MANAGER_NO_TENANT`). Mở lại app: phiên vẫn được khôi phục và về A-06 | `GET /api/v1/users/me/invitations` |
+| 4 | | A-06: mỗi lời mời một thẻ: tên cửa hàng (không có thì mã), "Chủ cửa hàng mời bạn làm Quản lý" (BE chỉ trả id người mời, người mời luôn là chủ cửa hàng), mã cửa hàng, hạn, trạng thái (PENDING quá hạn = Đã hết hạn). Lời mời còn chờ lên đầu, có **Từ chối** / **Chấp nhận** | |
+| 5 | | **Chấp nhận** → BE trả `AuthResponse` (token mới mang cửa hàng) → `sessionFromAuthResponse` → kiểm phiên mới cùng tài khoản (như web; khác thì báo "Phiên đăng nhập đã thay đổi…") → `signIn` → router rời A-06 vào Tổng quan, báo "Đã tham gia <cửa hàng>" | `POST /api/v1/users/me/invitations/{id}/accept` |
+| 6 | | **Từ chối** → hỏi lại → BE chuyển DECLINED, danh sách tải lại | `POST /api/v1/users/me/invitations/{id}/decline` |
+| 7 | | Không có lời mời: "Chưa có lời mời nào" + "Nhờ chủ cửa hàng gửi lời mời tới <email đang đăng nhập>." + **Tải lại**. Nút **Đăng xuất** luôn ở cuối màn (về A-00). Lỗi tải → **Thử lại** | |
+
+Mock: đăng nhập `quanly.moi@demo.vn` (mật khẩu chung) có một lời mời của Shop Demo còn hạn và một lời mời đã hết hạn. Mock auth không nhớ việc đã tham gia: đăng nhập lại vẫn vào A-06.
 
 ### F-T9. Voucher sàn (M-80) — PR 8
 Tenant Admin và Manager (BE cho cả hai, web cũng vậy). M-50 → nhóm Chăm sóc khách → **Voucher sàn**. Segmented Shopee | TikTok Shop, 3 chỉ số, ô tìm theo tên / mã.

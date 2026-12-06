@@ -50,6 +50,7 @@ import '../../features/customer_shop/presentation/customer_shops_screen.dart';
 import '../../features/marketplace_vouchers/presentation/vouchers_screen.dart';
 import '../../features/voucher_requests/presentation/voucher_requests_screen.dart';
 import '../../features/tiktok_settlements/presentation/settlements_screen.dart';
+import '../../features/staff/presentation/my_invitations_screen.dart';
 import '../config/app_config.dart';
 import 'routes.dart';
 import 'shells.dart';
@@ -81,6 +82,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: Routes.managerInvitations,
+        builder: (_, _) => const MyInvitationsScreen(),
+      ),
       GoRoute(
         path: Routes.forgotPassword,
         builder: (_, _) => const ForgotPasswordScreen(),

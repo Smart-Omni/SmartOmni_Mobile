@@ -5,6 +5,7 @@ import '../../../app/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/clock.dart';
 import '../data/invitation_repositories.dart';
+import '../data/my_invitation_repositories.dart';
 import '../data/staff_mock_repository.dart';
 import '../data/staff_remote_repository.dart';
 import '../domain/invitation.dart';
@@ -36,5 +37,18 @@ final invitationRepositoryProvider = Provider<InvitationRepository>(
 final invitationListProvider =
     FutureProvider.autoDispose<List<ManagerInvitation>>((ref) async {
       final list = await ref.watch(invitationRepositoryProvider).list();
+      return InvitationRules.sorted(list, ref.read(clockProvider)());
+    });
+
+/// Lời mời gửi tới tài khoản đang đăng nhập (A-06), cùng cờ `staff`.
+final myInvitationRepositoryProvider = Provider<MyInvitationRepository>(
+  (ref) => ref.watch(staffUseRemoteProvider)
+      ? MyInvitationRemoteRepository(ref.watch(dioProvider))
+      : MyInvitationMockRepository(clock: ref.watch(clockProvider)),
+);
+
+final myInvitationListProvider =
+    FutureProvider.autoDispose<List<ManagerInvitation>>((ref) async {
+      final list = await ref.watch(myInvitationRepositoryProvider).list();
       return InvitationRules.sorted(list, ref.read(clockProvider)());
     });

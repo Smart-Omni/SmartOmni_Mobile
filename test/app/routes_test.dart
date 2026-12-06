@@ -218,6 +218,45 @@ void main() {
       );
     });
 
+    test('A-06: Manager chưa thuộc cửa hàng chỉ ở màn Lời mời của bạn', () {
+      const noShop = Authenticated(
+        Session(accessToken: 't', userId: 6, role: UserRole.staff),
+      );
+      for (final loc in [
+        Routes.splash,
+        Routes.login,
+        Routes.welcome,
+        Routes.merchantDashboard,
+        Routes.merchantOrders,
+        Routes.merchantMore,
+        Routes.customerShop,
+        Routes.devGallery,
+      ]) {
+        expect(
+          resolveRedirect(noShop, loc),
+          Routes.managerInvitations,
+          reason: loc,
+        );
+      }
+      expect(resolveRedirect(noShop, Routes.managerInvitations), isNull);
+      // Đã có cửa hàng (vừa chấp nhận) hoặc role khác: rời A-06 về trang chủ.
+      expect(
+        resolveRedirect(_as(UserRole.staff), Routes.managerInvitations),
+        Routes.merchantDashboard,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.customer), Routes.managerInvitations),
+        Routes.customerShop,
+      );
+      // Chủ cửa hàng / khách không có tenant không bị đưa vào A-06.
+      const adminNoShop = Authenticated(
+        Session(accessToken: 't', userId: 1, role: UserRole.tenantAdmin),
+      );
+      expect(resolveRedirect(adminNoShop, Routes.merchantDashboard), isNull);
+      // Chấp nhận lời mời đổi khóa điều hướng để router chạy lại redirect.
+      expect(routeKeyOf(noShop), isNot(routeKeyOf(_as(UserRole.staff))));
+    });
+
     test('T-20 Quản lý nhân viên: chỉ Tenant Admin', () {
       expect(
         resolveRedirect(_as(UserRole.staff), Routes.merchantStaff),

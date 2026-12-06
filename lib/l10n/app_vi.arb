@@ -2953,5 +2953,66 @@
   "stlShippingFee": "Phí vận chuyển",
   "stlPaymentMethod": "Phương thức thanh toán",
   "stlEscrowNoFees": "TikTok không cung cấp phí sàn hoặc số tiền thực nhận qua API.",
-  "moreSettlementsSubtitle": "Doanh thu đã và sắp về từ TikTok Shop"
+  "moreSettlementsSubtitle": "Doanh thu đã và sắp về từ TikTok Shop",
+  "myInvTitle": "Lời mời của bạn",
+  "myInvMockNote": "Lời mời mẫu. Bản BE thật đọc lời mời gửi tới tài khoản của bạn.",
+  "myInvIntro": "Chủ cửa hàng mời {email} làm Quản lý. Chấp nhận để vào cửa hàng.",
+  "@myInvIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvFromOwner": "Chủ cửa hàng mời bạn làm Quản lý",
+  "myInvShopCode": "Mã cửa hàng: {code}",
+  "@myInvShopCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvExpires": "Hết hạn {time}",
+  "@myInvExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvAccept": "Chấp nhận",
+  "myInvDecline": "Từ chối",
+  "myInvDeclineTitle": "Từ chối lời mời?",
+  "myInvDeclineMessage": "Bạn sẽ không tham gia {shop}. Chủ cửa hàng cần gửi lời mời mới nếu bạn đổi ý.",
+  "@myInvDeclineMessage": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvDeclined": "Đã từ chối lời mời",
+  "myInvJoined": "Đã tham gia {shop}",
+  "@myInvJoined": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvEmptyTitle": "Chưa có lời mời nào",
+  "myInvEmptyBody": "Nhờ chủ cửa hàng gửi lời mời tới {email}.",
+  "@myInvEmptyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvReload": "Tải lại",
+  "myInvLoadFailed": "Không tải được lời mời",
+  "myInvSessionChanged": "Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại để vào cửa hàng.",
+  "managerInvitedQuestion": "Bạn được mời làm Quản lý?",
+  "managerCreateAccount": "Tạo tài khoản"
 }

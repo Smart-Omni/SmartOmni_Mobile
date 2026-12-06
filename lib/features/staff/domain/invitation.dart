@@ -1,3 +1,4 @@
+import '../../../core/auth/session.dart';
 import '../../../core/network/api_response.dart';
 
 /// Trạng thái lời mời Manager (`InvitationStatus` của BE). Lời mời PENDING đã
@@ -29,6 +30,9 @@ class ManagerInvitation {
     required this.status,
     this.expiresAt,
     this.createdAt,
+    this.tenantId,
+    this.companyName,
+    this.subdomain,
   });
 
   /// BE trả camelCase; đọc thêm snake_case phòng cấu hình Jackson đổi.
@@ -38,13 +42,38 @@ class ManagerInvitation {
     status: InvitationStatus.fromCode(j['status'] as String?),
     expiresAt: Json.asDate(j['expiresAt'] ?? j['expires_at']),
     createdAt: Json.asDate(j['createdAt'] ?? j['created_at']),
+    tenantId: Json.asInt(j['tenantId'] ?? j['tenant_id']),
+    companyName: _text(j['companyName'] ?? j['company_name']),
+    subdomain: _text(j['subdomain']),
   );
+
+  static String? _text(Object? v) =>
+      v is String && v.trim().isNotEmpty ? v.trim() : null;
 
   final int id;
   final String email;
   final InvitationStatus status;
   final DateTime? expiresAt;
   final DateTime? createdAt;
+
+  /// Cửa hàng mời (chỉ có ở lời mời nhận được, `/me/invitations`).
+  final int? tenantId;
+  final String? companyName;
+  final String? subdomain;
+
+  /// Tên cửa hàng để hiện (như web: tên, không có thì mã cửa hàng).
+  String get shopLabel => companyName ?? subdomain ?? '#${tenantId ?? id}';
+
+  ManagerInvitation withStatus(InvitationStatus s) => ManagerInvitation(
+    id: id,
+    email: email,
+    status: s,
+    expiresAt: expiresAt,
+    createdAt: createdAt,
+    tenantId: tenantId,
+    companyName: companyName,
+    subdomain: subdomain,
+  );
 }
 
 /// Quy tắc lời mời (chép từ web `ApiInvitations.jsx`).
@@ -91,4 +120,17 @@ abstract interface class InvitationRepository {
 
   /// Thu hồi (BE chuyển sang CANCELLED).
   Future<void> revoke(int id);
+}
+
+/// Lời mời gửi tới tài khoản đang đăng nhập (Manager chưa thuộc cửa hàng),
+/// web `ApiInvitations` (không `manage`): `/api/v1/users/me/invitations`.
+abstract interface class MyInvitationRepository {
+  Future<List<ManagerInvitation>> list();
+
+  /// Chấp nhận: BE gắn tài khoản vào cửa hàng và trả phiên mới (token mang
+  /// tenant). [current] là phiên đang dùng: phiên trả về phải cùng tài khoản.
+  Future<Session> accept(int id, {required Session current});
+
+  /// Từ chối (BE chuyển sang DECLINED).
+  Future<void> decline(int id);
 }

@@ -73,6 +73,11 @@ abstract final class ApiPaths {
   static String userStatus(int id) => '/api/v1/users/$id/status';
   static const invitations = '/api/v1/users/invitations';
   static String invitation(int id) => '/api/v1/users/invitations/$id';
+  static const myInvitations = '/api/v1/users/me/invitations';
+  static String myInvitationAccept(int id) =>
+      '/api/v1/users/me/invitations/$id/accept';
+  static String myInvitationDecline(int id) =>
+      '/api/v1/users/me/invitations/$id/decline';
 
   // Đơn hàng
   static const orders = '/api/v1/orders';
