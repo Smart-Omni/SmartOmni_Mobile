@@ -234,6 +234,35 @@ class SalesPoint {
 /// gộp theo mã + tên. Doanh thu `null` cộng như "không biết": cả nhóm đều
 /// `null` thì giữ `null` và xếp cuối.
 List<TopProduct> topProducts(SalesInsights insights, {int limit = 5}) {
+  final list = _mergeProducts(insights)
+    ..sort((a, b) {
+      final sa = a.sales;
+      final sb = b.sales;
+      if (sa == null || sb == null) {
+        if (sa == sb) return b.units.compareTo(a.units);
+        return sa == null ? 1 : -1;
+      }
+      final bySales = sb.compareTo(sa);
+      return bySales != 0 ? bySales : b.units.compareTo(a.units);
+    });
+  return list.take(limit).toList();
+}
+
+/// Top [limit] theo **số lượng** đã bán (bản Manager, không có số tiền):
+/// gộp hai sàn như [topProducts], nhiều trước, cùng số theo tên.
+List<TopProduct> topProductsByUnits(SalesInsights insights, {int limit = 5}) {
+  final list = _mergeProducts(insights)
+    ..sort((a, b) {
+      final byUnits = b.units.compareTo(a.units);
+      if (byUnits != 0) return byUnits;
+      return (a.name ?? a.sku ?? '').toLowerCase().compareTo(
+        (b.name ?? b.sku ?? '').toLowerCase(),
+      );
+    });
+  return list.take(limit).toList();
+}
+
+List<TopProduct> _mergeProducts(SalesInsights insights) {
   final merged = <String, TopProduct>{};
   for (final p in [...insights.shopee.products, ...insights.tiktok.products]) {
     final key = p.mapped && p.skuId != null
@@ -253,18 +282,7 @@ List<TopProduct> topProducts(SalesInsights insights, {int limit = 5}) {
             mapped: prev.mapped,
           );
   }
-  final list = merged.values.toList()
-    ..sort((a, b) {
-      final sa = a.sales;
-      final sb = b.sales;
-      if (sa == null || sb == null) {
-        if (sa == sb) return b.units.compareTo(a.units);
-        return sa == null ? 1 : -1;
-      }
-      final bySales = sb.compareTo(sa);
-      return bySales != 0 ? bySales : b.units.compareTo(a.units);
-    });
-  return list.take(limit).toList();
+  return merged.values.toList();
 }
 
 /// Giờ Việt Nam (Asia/Ho_Chi_Minh) luôn là UTC+7, không đổi giờ mùa hè.

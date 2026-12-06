@@ -1486,5 +1486,6 @@
   "dashHealth": "Shop health",
   "dashDetails": "Details",
   "dashHealthLoadFailed": "Couldn't load shop health",
-  "dashTopByUnits": "Best sellers by units"
+  "dashTopByUnits": "Best sellers by units",
+  "dashTopLoadFailed": "Couldn't load best sellers"
 }

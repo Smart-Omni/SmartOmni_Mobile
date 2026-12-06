@@ -527,6 +527,74 @@ class DashRevenue extends ConsumerWidget {
   }
 }
 
+/// Khối 4 bản Manager: top 5 bán chạy theo **số lượng**, chọn kỳ 7/30/90
+/// ngày; không có số tiền (`GET /ai/insights/sales`, BE cho MANAGER, chỉ
+/// dùng `units`). Không gọi doanh thu hôm nay.
+class DashTopSellers extends ConsumerWidget {
+  const DashTopSellers({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final period = ref.watch(insightsPeriodProvider);
+    final async = ref.watch(salesInsightsProvider);
+    final data = async.value;
+    final failed = async.hasError && !async.isLoading;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DashGroupHeader(title: l10n.dashTopByUnits),
+        SoSegmented<InsightsPeriod>(
+          key: const Key('insights_period'),
+          segments: [
+            for (final p in InsightsPeriod.values)
+              SoSegment(value: p, label: p.label),
+          ],
+          selected: period,
+          onChanged: (p) => ref.read(insightsPeriodProvider.notifier).select(p),
+        ),
+        if (data?.periodLabel case final label? when !failed) ...[
+          const SizedBox(height: SoSpace.s8),
+          Text(
+            label,
+            key: const Key('insights_period_label'),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.soColors.ink2,
+            ),
+          ),
+        ],
+        const SizedBox(height: SoSpace.s12),
+        if (failed)
+          SoListGroup(
+            children: [
+              SoEmptyState.error(
+                key: const Key('insights_error'),
+                title: l10n.dashTopLoadFailed,
+                message: AsyncValueView.errorMessage(async.error!),
+                actionLabel: l10n.retry,
+                onAction: () => ref.invalidate(salesInsightsProvider),
+              ),
+            ],
+          )
+        else if (data == null)
+          const SoListGroup(
+            key: Key('insights_loading'),
+            children: [SoSkeletonList(count: 3)],
+          )
+        else
+          AnimatedOpacity(
+            opacity: async.isLoading ? 0.5 : 1,
+            duration: const Duration(milliseconds: 150),
+            child: TopProductsList(
+              products: topProductsByUnits(data),
+              showSales: false,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Khối 5 "Sức khỏe gian hàng": "N chỉ số cần chú ý" + tối đa 3 chỉ số nặng
 /// nhất (logic M-70, web không có điểm tổng), bấm mở M-70.
 class DashHealth extends ConsumerWidget {

@@ -84,26 +84,43 @@ void main() {
     expect(order([]).productSummary, 'Chưa có thông tin sản phẩm');
   });
 
-  testWidgets('Staff: 4 ô việc, không có doanh thu, 3 đơn cần xử lý', (
-    tester,
-  ) async {
-    await _loginAs(tester, 'staff@demo.vn');
+  testWidgets('Manager: khối 1, 2, 3, 5 + bán chạy theo số lượng, không có '
+      'số tiền', (tester) async {
+    await loginAs(tester, 'staff@demo.vn', tallView: true);
 
     expect(find.text('Shop Demo · Nhân viên'), findsOneWidget);
     // Chế độ mock: cả màn là mẫu nên có banner.
     expect(find.byType(SoMockBanner), findsOneWidget);
-    expect(find.byKey(const Key('tile_to_ship')), findsOneWidget);
-    expect(find.byKey(const Key('tile_revenue')), findsNothing);
-    expect(find.byKey(const Key('insights_period')), findsNothing);
+    expect(find.byKey(const Key('dash_greeting')), findsOneWidget);
+    expect(_tileValue(tester, 'act_prepare'), '3');
+    expect(_tileValue(tester, 'act_low_stock'), '4');
+    expect(find.byKey(const Key('dash_upcoming_event')), findsOneWidget);
+    expect(find.byKey(const Key('dash_health')), findsOneWidget);
+    // Không có doanh thu, biểu đồ hay số tiền.
+    for (final key in ['tile_revenue_today', 'tile_revenue', 'sales_chart']) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
+    }
     expect(find.textContaining('Doanh thu'), findsNothing);
-    // Ô đếm tính từ danh sách đơn (mock: 3 chờ xử lý, 1 chờ giao).
-    expect(_tileValue(tester, 'tile_pending'), '3');
-    expect(_tileValue(tester, 'tile_to_ship'), '1');
-    expect(find.byType(SoOrderRow), findsNWidgets(3));
+    expect(find.textContaining('₫'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && RegExp(r'\d tr$').hasMatch(w.data ?? ''),
+      ),
+      findsNothing,
+    );
+    // Bán chạy xếp theo số lượng: hàng đầu bán nhiều nhất.
+    expect(find.text('Bán chạy theo số lượng'), findsOneWidget);
+    expect(find.byKey(const Key('top_units_0')), findsOneWidget);
+    int units(int i) => int.parse(
+      tester
+          .widget<Text>(find.byKey(Key('top_units_$i')))
+          .data!
+          .replaceAll(RegExp(r'\D'), ''),
+    );
+    expect(units(0), greaterThanOrEqualTo(units(1)));
+    expect(find.byType(SoOrderRow), findsNothing);
 
-    await revealCentered(tester, find.byKey(const Key('pending_see_all')));
-    await tester.tap(find.byKey(const Key('pending_see_all')));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('act_prepare')));
     expect(find.byType(OrderHubScreen), findsOneWidget);
   });
 

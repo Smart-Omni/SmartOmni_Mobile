@@ -3049,5 +3049,6 @@
   "dashHealth": "Sức khỏe gian hàng",
   "dashDetails": "Chi tiết",
   "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
-  "dashTopByUnits": "Bán chạy theo số lượng"
+  "dashTopByUnits": "Bán chạy theo số lượng",
+  "dashTopLoadFailed": "Không tải được danh sách bán chạy"
 }

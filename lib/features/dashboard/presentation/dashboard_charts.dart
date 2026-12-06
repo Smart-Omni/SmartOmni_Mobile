@@ -246,11 +246,17 @@ class _LinePainter extends CustomPainter {
 }
 
 /// Top sản phẩm bán chạy (đã gộp hai sàn): tên, mã SKU hoặc "chưa liên kết
-/// SKU", số đã bán, doanh thu.
+/// SKU", số đã bán, doanh thu. [showSales] `false` (bản Manager): không có
+/// số tiền, số đã bán đứng bên phải.
 class TopProductsList extends StatelessWidget {
-  const TopProductsList({super.key, required this.products});
+  const TopProductsList({
+    super.key,
+    required this.products,
+    this.showSales = true,
+  });
 
   final List<TopProduct> products;
+  final bool showSales;
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +296,14 @@ class TopProductsList extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: SoSpace.s12),
-                    Text(Formatters.vnd(p.sales), style: context.soText.money),
+                    if (showSales)
+                      Text(Formatters.vnd(p.sales), style: context.soText.money)
+                    else
+                      Text(
+                        context.l10n.dashUnitsSold(Formatters.number(p.units)),
+                        key: Key('top_units_$i'),
+                        style: context.soText.metricSm,
+                      ),
                   ],
                 ),
                 const SizedBox(height: SoSpace.s4),
@@ -307,12 +320,13 @@ class TopProductsList extends StatelessWidget {
                         label: context.l10n.dashSkuNotLinked,
                         status: SoStatus.warning,
                       ),
-                    Text(
-                      context.l10n.dashUnitsSold(Formatters.number(p.units)),
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: c.ink2,
+                    if (showSales)
+                      Text(
+                        context.l10n.dashUnitsSold(Formatters.number(p.units)),
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: c.ink2,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

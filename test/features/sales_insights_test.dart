@@ -8,7 +8,6 @@ import 'package:smartomni_mobile/core/auth/user_role.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
-import 'package:smartomni_mobile/core/network/api_response.dart';
 import 'package:smartomni_mobile/core/utils/clock.dart';
 import 'package:smartomni_mobile/core/utils/formatters.dart';
 import 'package:smartomni_mobile/features/account/domain/account_repository.dart';
@@ -16,13 +15,10 @@ import 'package:smartomni_mobile/features/account/presentation/account_providers
 import 'package:smartomni_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:smartomni_mobile/features/dashboard/data/sales_insights_repositories.dart';
 import 'package:smartomni_mobile/features/dashboard/domain/sales_insights.dart';
-import 'package:smartomni_mobile/features/dashboard/domain/today_counts.dart';
 import 'package:smartomni_mobile/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:smartomni_mobile/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:smartomni_mobile/features/inventory/domain/inventory_item.dart';
 import 'package:smartomni_mobile/features/inventory/presentation/inventory_providers.dart';
-import 'package:smartomni_mobile/features/orders/domain/order.dart';
-import 'package:smartomni_mobile/features/orders/presentation/orders_providers.dart';
 import 'package:smartomni_mobile/l10n/l10n.dart';
 
 import '../helpers/fake_backend.dart';
@@ -138,24 +134,6 @@ Map<String, Object?> _response({
   ],
 };
 
-Order _order(int id, OrderStatus status, DateTime createdAt) => Order(
-  id: id,
-  platform: Platform.shopee,
-  platformOrderId: 'SP$id',
-  status: status,
-  totalAmount: 100000,
-  items: const [],
-  createdAt: createdAt,
-);
-
-PageResult<Order> _page(List<Order> items, {int totalPages = 1}) => PageResult(
-  items: items,
-  page: 0,
-  size: dashboardOrdersPageSize,
-  totalElements: items.length,
-  totalPages: totalPages,
-);
-
 void main() {
   group('SalesInsights.fromJson', () {
     test('đọc đủ trường của BE', () {
@@ -213,6 +191,26 @@ void main() {
     });
   });
 
+  test('topProductsByUnits (Manager): gộp hai sàn, xếp theo số lượng, cùng '
+      'số theo tên, tối đa 5, không cần doanh thu', () {
+    final many = SalesInsights.fromJson(
+      _response(
+        shopee: _channel(
+          products: [
+            for (var i = 1; i <= 7; i++)
+              _product(i, 'S$i', 'SP $i', i == 2 ? 5 : i, null),
+          ],
+        ),
+        tiktok: _channel(products: [_product(1, 'S1', 'SP 1', 9, null)]),
+      ),
+    );
+    final five = topProductsByUnits(many);
+    expect(five, hasLength(5));
+    // S1 = 1 + 9 = 10 (gộp hai sàn) lên đầu; S2 và S5 cùng 5 → theo tên.
+    expect([for (final p in five) p.sku], ['S1', 'S7', 'S6', 'S2', 'S5']);
+    expect(five.first.units, 10);
+  });
+
   test('topProducts: gộp cùng SKU hai sàn, xếp theo doanh thu, tối đa 5', () {
     final top = topProducts(SalesInsights.fromJson(_response()));
     expect([for (final p in top) p.sku], ['AT-TRANG-L', 'QJ-31', 'TT-889']);
@@ -241,81 +239,6 @@ void main() {
     expect(Formatters.percentValue(12.5, signed: true), '+12,5%');
     expect(Formatters.percentValue(-3.1, signed: true), '−3,1%');
     expect(Formatters.percentValue(0, signed: true), '0%');
-  });
-
-  group('countOrders', () {
-    test('đủ đơn: số chính xác', () {
-      final c = countOrders(
-        _page([
-          _order(
-            1,
-            OrderStatus.pending,
-            _now.subtract(const Duration(hours: 1)),
-          ),
-          _order(
-            2,
-            OrderStatus.toShip,
-            _now.subtract(const Duration(hours: 2)),
-          ),
-          _order(
-            3,
-            OrderStatus.pending,
-            _now.subtract(const Duration(days: 2)),
-          ),
-        ]),
-        _now,
-      );
-      expect(formatCount(c.today), '2');
-      expect(formatCount(c.pending), '2');
-      expect(formatCount(c.toShip), '1');
-    });
-
-    test('còn trang sau: chờ xử lý "n+"; hôm nay chính xác khi đã qua '
-        'đơn hôm trước', () {
-      final c = countOrders(
-        _page([
-          _order(
-            1,
-            OrderStatus.pending,
-            _now.subtract(const Duration(hours: 1)),
-          ),
-          _order(
-            2,
-            OrderStatus.pending,
-            _now.subtract(const Duration(days: 1)),
-          ),
-        ], totalPages: 3),
-        _now,
-      );
-      expect(formatCount(c.today), '1');
-      expect(formatCount(c.pending), '2+');
-
-      final allToday = countOrders(
-        _page([
-          _order(
-            1,
-            OrderStatus.pending,
-            _now.subtract(const Duration(hours: 1)),
-          ),
-        ], totalPages: 3),
-        _now,
-      );
-      expect(formatCount(allToday.today), '1+');
-    });
-
-    test('ô Chờ xử lý / Chờ giao: không bao giờ "0+"; "Đã xử lý hết" chỉ '
-        'khi đếm chính xác bằng 0', () {
-      const inexactZero = (value: 0, exact: false);
-      const exactZero = (value: 0, exact: true);
-      const inexactSome = (value: 3, exact: false);
-      expect(formatCount(inexactZero), '—');
-      expect(formatCount(exactZero), '0');
-      expect(formatCount(inexactSome), '3+');
-      expect(countNoteOf(inexactZero), CountNote.seeOrders);
-      expect(countNoteOf(exactZero), CountNote.allHandled);
-      expect(countNoteOf(inexactSome), CountNote.hasWork);
-      expect(countNoteOf((value: 1, exact: true)), CountNote.hasWork);
-    });
   });
 
   group('todayRangeVn', () {
@@ -392,7 +315,6 @@ void main() {
             appConfigProvider.overrideWithValue(testConfig),
             clockProvider.overrideWithValue(() => _now),
             currentRoleProvider.overrideWithValue(role),
-            ordersUseRemoteProvider.overrideWithValue(true),
             inventoryUseRemoteProvider.overrideWithValue(true),
             salesInsightsUseRemoteProvider.overrideWithValue(true),
             salesInsightsRepositoryProvider.overrideWithValue(
@@ -403,15 +325,6 @@ void main() {
                 email: 'admin@shop.vn',
                 storeName: 'Shop Thật',
               ),
-            ),
-            dashboardOrdersProvider.overrideWith(
-              (ref) async => _page([
-                _order(
-                  1,
-                  OrderStatus.pending,
-                  _now.subtract(const Duration(hours: 1)),
-                ),
-              ]),
             ),
             inventoryListProvider.overrideWith(
               (ref) async => const [
@@ -538,16 +451,26 @@ void main() {
       expect(find.byKey(const Key('insights_error')), findsNothing);
     });
 
-    testWidgets('Staff: không gọi API doanh thu, không thấy doanh thu', (
-      tester,
-    ) async {
+    testWidgets('Manager: chỉ gọi doanh thu theo kỳ (không gọi hôm nay), top '
+        'bán chạy theo số lượng, không có số tiền', (tester) async {
       await pump(tester, role: UserRole.staff);
 
-      expect(backend.requests, isEmpty);
+      expect(backend.requests, hasLength(1));
+      expect(backend.requests.single.queryParameters, {'periodDays': 7});
       expect(find.byType(SoMockBanner), findsNothing);
-      expect(find.textContaining('Doanh thu'), findsNothing);
-      expect(find.byKey(const Key('tile_orders_today')), findsOneWidget);
-      expect(find.byKey(const Key('ai_alerts_soon')), findsOneWidget);
+      expect(find.byKey(const Key('tile_revenue_today')), findsNothing);
+      expect(find.byKey(const Key('tile_revenue')), findsNothing);
+      expect(find.byKey(const Key('sales_chart')), findsNothing);
+      expect(find.text('Bán chạy theo số lượng'), findsOneWidget);
+      expect(find.byKey(const Key('top_units_0')), findsOneWidget);
+      expect(find.textContaining('₫'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Text && RegExp(r'\d tr$').hasMatch(w.data ?? ''),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('act_prepare')), findsOneWidget);
     });
 
     testWidgets('BE lỗi: báo lỗi ở phần doanh thu, ô Cần xử lý vẫn hiện', (
@@ -562,7 +485,6 @@ void main() {
           overrides: [
             appConfigProvider.overrideWithValue(testConfig),
             currentRoleProvider.overrideWithValue(UserRole.tenantAdmin),
-            ordersUseRemoteProvider.overrideWithValue(true),
             salesInsightsRepositoryProvider.overrideWithValue(
               SalesInsightsRemoteRepository(
                 fakeDio(FakeBackend((o) async => (500, apiError('Lỗi')))),
@@ -571,7 +493,6 @@ void main() {
             accountProfileProvider.overrideWith(
               (ref) async => const AccountProfile(email: 'a@b.vn'),
             ),
-            dashboardOrdersProvider.overrideWith((ref) async => _page([])),
             inventoryListProvider.overrideWith((ref) async => const []),
           ],
           child: MaterialApp(
