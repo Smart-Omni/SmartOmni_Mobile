@@ -53,6 +53,12 @@ enum ApiFeature {
 
   /// C-12 chatbot cửa hàng (ai-service `/ai/public/storefront/{sub}/chat`).
   chatbot,
+
+  /// M-70 Sức khỏe gian hàng (`/ai/insights/health`).
+  shopHealth,
+
+  /// M-71 Lịch bán hàng & sự kiện (`/ai/calendar/…`).
+  salesCalendar,
 }
 
 /// Chức năng đã nối được với BE `develop` @ `f9495df` (docs/API_CONTRACT.md
@@ -78,6 +84,8 @@ const connectedFeatures = {
   ApiFeature.chatbot,
   ApiFeature.storeProfile,
   ApiFeature.orderHub,
+  ApiFeature.shopHealth,
+  ApiFeature.salesCalendar,
   ApiFeature.returns,
 };
 

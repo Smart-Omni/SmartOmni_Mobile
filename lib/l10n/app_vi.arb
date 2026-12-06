@@ -2211,5 +2211,216 @@
         "type": "String"
       }
     }
-  }
+  },
+  "moreStoreHealth": "Sức khỏe gian hàng",
+  "moreStoreHealthSubtitle": "Điểm phạt, tỷ lệ giao trễ, đơn sắp hạn",
+  "healthTitle": "Sức khỏe gian hàng",
+  "healthUpdatedAt": "Cập nhật lúc {time} · GMT+7",
+  "@healthUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthMockNote": "Chỉ số mẫu, chưa đọc từ sàn.",
+  "healthLoadFailed": "Không tải được sức khỏe gian hàng",
+  "healthAttentionTitle": "Cần chú ý",
+  "healthAttentionCount": "{count} chỉ số cần chú ý",
+  "@healthAttentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthAllGood": "Các chỉ số đang ổn",
+  "healthAllGoodHint": "Không có chỉ số nào chạm ngưỡng cảnh báo.",
+  "healthToneHealthy": "Tốt",
+  "healthToneWarning": "Cần chú ý",
+  "healthToneDanger": "Nguy cơ cao",
+  "healthPenaltyLabel": "Điểm Sao Quả Tạ",
+  "healthPoints": "{count} điểm",
+  "@healthPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthQuarter": "{quarter} · cộng dồn theo quý",
+  "@healthQuarter": {
+    "placeholders": {
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "healthPunishments": "{count} hạn chế đang áp dụng",
+  "@healthPunishments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthNoPunishments": "Không có hạn chế",
+  "healthNoPenaltyEvents": "Chưa ghi nhận điểm phạt Sao Quả Tạ trong quý này.",
+  "healthPenaltyEvent": "{date} · {points} điểm ({label})",
+  "@healthPenaltyEvent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLsr": "Tỷ lệ giao trễ (LSR)",
+  "healthNfr": "Tỷ lệ đơn không hoàn tất (NFR)",
+  "healthTarget": "Mục tiêu {comp}{value}%",
+  "@healthTarget": {
+    "placeholders": {
+      "comp": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLateOrders": "{count} đơn giao trễ",
+  "@healthLateOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSellerFault": "{count} đơn lỗi người bán",
+  "@healthSellerFault": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthLastPeriod": "kỳ trước {pct}",
+  "@healthLastPeriod": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "healthOfficialShopee": "Số liệu chính thức từ Shopee",
+  "healthWeek": "Tuần {week}",
+  "@healthWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLatestWeek": "Tuần đánh giá gần nhất",
+  "healthShopeeUnavailable": "Chỉ số Shopee không khả dụng",
+  "healthShopeeUnavailableHint": "Chưa lấy được dữ liệu Sức khỏe tài khoản từ Shopee.",
+  "healthDueSoon": "Đơn gần đến hạn xử lý",
+  "healthDueSoonDetail": "Shopee {shopee} · TikTok {tiktok}",
+  "@healthDueSoonDetail": {
+    "placeholders": {
+      "shopee": {
+        "type": "int"
+      },
+      "tiktok": {
+        "type": "int"
+      }
+    }
+  },
+  "healthShopeeDueSoon": "{count} đơn cần chú ý · hiện tại",
+  "@healthShopeeDueSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthShopeeOverdue": "{count} đơn quá hạn từ Shopee · theo dõi sát hạn giao hàng",
+  "@healthShopeeOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDueSoonFallback": "Đơn trễ hạn hoặc gần đến hạn gửi hàng (24 giờ tới)",
+  "healthEstimated": "SmartOmni ước tính",
+  "healthTiktokUnavailable": "Chưa có dữ liệu TikTok Shop",
+  "healthTiktokUnavailableHint": "Chưa kết nối TikTok Shop đang hoạt động.",
+  "healthTiktokLdr": "Tỷ lệ gửi hàng muộn (LDR)",
+  "healthTiktokLdrCount": "{late} / {checked} đơn",
+  "@healthTiktokLdrCount": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokSfcr": "Tỷ lệ hủy do lỗi người bán (SFCR)",
+  "healthTiktokSfcrCount": "{count} / {checked} đơn lỗi người bán",
+  "@healthTiktokSfcrCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokSfcrMissing": "Chưa đồng bộ đủ dữ liệu hủy đơn từ TikTok",
+  "healthTiktokCollection": "Trễ mốc hãng vận chuyển nhận hàng",
+  "healthTiktokCollectionTarget": "Chẩn đoán của SmartOmni, không phải LDR",
+  "healthTiktokCollectionMissing": "Chưa đồng bộ hạn nhận hàng từ TikTok",
+  "healthTiktokDueSoon": "{count} đơn gần hạn SLA · hiện tại",
+  "@healthTiktokDueSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokDueSoonNote": "Hạn gửi hàng trong 24 giờ tới hoặc đã quá hạn",
+  "healthTiktokFootnote": "TikTok không mở API Sức khỏe tài khoản công khai nên các tỷ lệ trên là ước tính từ dữ liệu đơn hàng. LDR chính thức dựa trên hạn \"Đã gửi\".",
+  "healthAbout": "Giải thích chỉ số",
+  "healthDefinition": "Là gì",
+  "healthFormula": "Cách tính",
+  "healthPeriod": "Kỳ đánh giá",
+  "healthGuide": "Chỉ số tuân thủ theo chu kỳ cố định của Shopee và TikTok Shop. Chạm (i) để xem cách tính.",
+  "healthHintShopeePenaltyDef": "Điểm phạt tích lũy khi shop vi phạm chỉ số vận hành, đăng bán hoặc CSKH.",
+  "healthHintShopeePenaltyFormula": "Cộng dồn trong quý; từ 3 điểm trở lên bắt đầu bị hạn chế đặc quyền (7 / 14 / 28 ngày).",
+  "healthHintShopeePenaltyPeriod": "Cộng dồn trong quý hiện tại · cập nhật thứ Hai hàng tuần, đặt lại cuối quý.",
+  "healthHintShopeeLsrDef": "Phần trăm đơn bàn giao cho đơn vị vận chuyển sau hạn giao hàng.",
+  "healthHintShopeeLsrFormula": "Đơn giao trễ / Tổng đơn đã giao trong kỳ đánh giá. Mục tiêu Shopee: < 10%.",
+  "healthHintShopeeLsrPeriod": "Tuần đánh giá gần nhất (T2–CN) · Shopee không hỗ trợ lọc 7/30 ngày.",
+  "healthHintShopeeNfrDef": "Phần trăm đơn bị hủy hoặc trả hàng/hoàn tiền do lỗi người bán.",
+  "healthHintShopeeNfrFormula": "Đơn lỗi người bán / (Đơn thành công + Đơn lỗi người bán). Mục tiêu: < 10% (khuyến nghị < 2%).",
+  "healthHintShopeeNfrPeriod": "Tuần đánh giá gần nhất (T2–CN) · cập nhật thứ Hai hàng tuần.",
+  "healthHintTiktokLdrDef": "Phần trăm đơn chưa chuyển sang Đã gửi trước hạn bàn giao của sàn.",
+  "healthHintTiktokLdrFormula": "(Đơn gửi muộn + Đơn quá hạn chưa gửi) / Tổng đơn hợp lệ. Mục tiêu TikTok VN: < 4%.",
+  "healthHint7Days": "7 ngày theo lịch gần nhất.",
+  "healthHintTiktokSfcrDef": "Phần trăm đơn bị shop hủy hoặc hệ thống tự hủy do quá hạn chuẩn bị hàng.",
+  "healthHintTiktokSfcrFormula": "Đơn hủy lỗi người bán / Tổng đơn đặt trong 7 ngày. Mục tiêu TikTok VN: < 2,5%.",
+  "healthHintTiktokCollectionDef": "Chẩn đoán nội bộ các đơn được hãng vận chuyển lấy hàng sau hạn nhận hàng.",
+  "healthHintTiktokCollectionFormula": "Đơn lấy hàng sau hạn / Tổng đơn trong 7 ngày.",
+  "healthHintDueSoonDef": "Đơn đang chờ chuẩn bị đã quá hạn hoặc sắp đến hạn giao trong 24 giờ.",
+  "healthHintDueSoonFormula": "Đếm các đơn mở có hạn giao ≤ hiện tại + 24 giờ.",
+  "healthHintDueSoonPeriod": "Thời gian thực (hiện tại)."
 }
