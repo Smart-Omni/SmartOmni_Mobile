@@ -2430,5 +2430,86 @@
       }
     }
   },
-  "moreVoucherRequestsSubtitle": "Khách đã nhận voucher theo mốc hạng"
+  "moreVoucherRequestsSubtitle": "Khách đã nhận voucher theo mốc hạng",
+  "stlTitle": "Đối soát TikTok Shop",
+  "stlMockNote": "Đối soát mẫu (ước tính từ đơn). Bản BE thật đọc sao kê TikTok Shop.",
+  "stlSync": "Đồng bộ đối soát",
+  "stlSynced": "Đã đồng bộ {settled} khoản đã đối soát, {unsettled} chưa đối soát, {failed} lỗi.",
+  "@stlSynced": {
+    "placeholders": {
+      "settled": {
+        "type": "int"
+      },
+      "unsettled": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "stlSyncFailed": "Chưa đồng bộ được. {reason}",
+  "@stlSyncFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stlDisconnected": "TikTok Shop chưa được kết nối. Hãy kết nối gian hàng TikTok Shop để xem đối soát.",
+  "stlConnect": "Kết nối TikTok Shop",
+  "stlLoadFailed": "Không tải được đối soát",
+  "stlFrom": "Từ ngày",
+  "stlTo": "Đến ngày",
+  "stlInvalidRange": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+  "stlApply": "Áp dụng",
+  "stlEstimated": "Ước tính",
+  "stlEstimatedNote": "Ước tính từ các đơn hàng đã hoàn tất. TikTok Shop không cung cấp sao kê đối soát qua API. Chạm một đơn để xem chi tiết.",
+  "stlOrders": "Đơn hàng",
+  "stlTotalAmount": "Tổng tiền",
+  "stlEmpty": "Không có khoản đối soát nào trong giai đoạn này.",
+  "stlPrev": "Trang trước",
+  "stlNext": "Trang sau",
+  "stlPage": "Trang {page}",
+  "@stlPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "stlPageWithTotal": "Trang {page} · {total} dòng",
+  "@stlPageWithTotal": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stlPaidAt": "Thanh toán {time}",
+  "@stlPaidAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stlNoData": "Chưa có dữ liệu",
+  "stlEscrowOrder": "Đơn TikTok Shop {id}",
+  "@stlEscrowOrder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stlPlatformDiscount": "Trợ giá sàn",
+  "stlSellerDiscount": "Giảm giá của shop",
+  "stlShippingFee": "Phí vận chuyển",
+  "stlPaymentMethod": "Phương thức thanh toán",
+  "stlEscrowNoFees": "TikTok không cung cấp phí sàn hoặc số tiền thực nhận qua API.",
+  "moreSettlementsSubtitle": "Doanh thu đã và sắp về từ TikTok Shop"
 }

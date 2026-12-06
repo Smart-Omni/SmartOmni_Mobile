@@ -150,10 +150,15 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantVoucherRequests,
         subtitle: l10n.moreVoucherRequestsSubtitle,
       ),
-      MoreItem.storeHealth ||
-      MoreItem.salesCalendar ||
-      MoreItem.tiktokReconciliation ||
-      MoreItem.logout => null,
+      // T-70: chỉ Tenant Admin (như web, dù BE cho cả Manager).
+      MoreItem.tiktokReconciliation => link(
+        'menu_settlements',
+        LucideIcons.receipt,
+        l10n.stlTitle,
+        Routes.merchantSettlements,
+        subtitle: l10n.moreSettlementsSubtitle,
+      ),
+      MoreItem.storeHealth || MoreItem.salesCalendar || MoreItem.logout => null,
     };
   }
 }

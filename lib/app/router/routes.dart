@@ -58,6 +58,7 @@ class Routes {
   static const merchantSupport = '/m/support';
   static const merchantVouchers = '/m/vouchers';
   static const merchantVoucherRequests = '/m/voucher-requests';
+  static const merchantSettlements = '/m/settlements';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
 
@@ -100,6 +101,7 @@ class Routes {
     merchantLoyaltyTiers,
     merchantSubscription,
     merchantStoreProfile,
+    merchantSettlements,
   ];
 
   /// Trang chủ theo role sau khi đăng nhập.

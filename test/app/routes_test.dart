@@ -198,6 +198,26 @@ void main() {
       );
     });
 
+    test('T-70 Đối soát TikTok: chỉ Tenant Admin (như web); M-80, M-81 cả '
+        'Manager', () {
+      expect(
+        resolveRedirect(_as(UserRole.staff), Routes.merchantSettlements),
+        Routes.merchantMore,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.tenantAdmin), Routes.merchantSettlements),
+        isNull,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.staff), Routes.merchantVouchers),
+        isNull,
+      );
+      expect(
+        resolveRedirect(_as(UserRole.staff), Routes.merchantVoucherRequests),
+        isNull,
+      );
+    });
+
     test('T-20 Quản lý nhân viên: chỉ Tenant Admin', () {
       expect(
         resolveRedirect(_as(UserRole.staff), Routes.merchantStaff),
