@@ -145,3 +145,9 @@ final returnDetailProvider = FutureProvider.autoDispose
     .family<ShopeeReturn, String>(
       (ref, returnSn) => ref.watch(returnsRepositoryProvider).detail(returnSn),
     );
+
+/// URL ảnh bằng chứng shop đã gửi (`GET returns/{returnSn}/proof`).
+final returnProofProvider = FutureProvider.autoDispose
+    .family<List<String>, String>(
+      (ref, returnSn) => ref.watch(returnsRepositoryProvider).proof(returnSn),
+    );

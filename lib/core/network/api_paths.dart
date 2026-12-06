@@ -179,6 +179,9 @@ abstract final class ApiPaths {
 
   /// `?pageNo=&pageSize=&status=` → `{ returnList, more, total }`.
   static const shopeeReturnsEnriched = '$_shopeeReturns/enriched';
+
+  /// Multipart `file` (+ `returnSn`) → `{ url, thumbnail }`.
+  static const shopeeReturnConvertImage = '$_shopeeReturns/convert-image';
   static String shopeeReturn(String returnSn) =>
       '$_shopeeReturns/${Uri.encodeComponent(returnSn)}';
 

@@ -4,6 +4,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
+import '../domain/dispute.dart';
 import '../domain/returns_repository.dart';
 import '../domain/shopee_return.dart';
 import 'return_json.dart';
@@ -80,6 +81,72 @@ class ReturnsRemoteRepository implements ReturnsRepository {
     'offerAmount': amount,
     'offerReason': reason,
   }, 'offered');
+
+  /// Thao tác lên Shopee có thể lâu hơn mặc định (BE gọi sàn rồi mới trả).
+  static const _slow = Duration(seconds: 60);
+
+  @override
+  Future<List<DisputeReason>> disputeReasons(String returnSn) =>
+      _guard(() async {
+        final res = await _dio.get<Object?>(
+          '${ApiPaths.shopeeReturn(returnSn)}/dispute-reasons',
+        );
+        return unwrapResponse(res.data, disputeReasonsFromJson);
+      });
+
+  @override
+  Future<ConvertedImage> convertImage(PickedProof image, {String? returnSn}) =>
+      _guard(() async {
+        final form = FormData.fromMap({
+          'file': MultipartFile.fromBytes(
+            image.bytes,
+            filename: image.name,
+            contentType: DioMediaType.parse(image.mimeType),
+          ),
+          if (returnSn != null && returnSn.isNotEmpty) 'returnSn': returnSn,
+        });
+        final res = await _dio.post<Object?>(
+          ApiPaths.shopeeReturnConvertImage,
+          data: form,
+          options: Options(sendTimeout: _slow, receiveTimeout: _slow),
+        );
+        final img = unwrapResponse(res.data, convertedImageFromJson);
+        // Web: không có URL thì báo lỗi ("Tải ảnh lên không trả về đường dẫn").
+        if (img == null) throw const ReturnActionRejected();
+        return img;
+      });
+
+  @override
+  Future<void> dispute(
+    String returnSn, {
+    required int reasonId,
+    required String text,
+    required String email,
+    required List<String> proofImages,
+  }) => _postChecked('${ApiPaths.shopeeReturn(returnSn)}/dispute', {
+    'disputeReasonId': reasonId,
+    'disputeTextReason': text,
+    'email': email,
+    'proofImages': proofImages,
+  }, 'disputed');
+
+  @override
+  Future<void> uploadProof(
+    String returnSn, {
+    required String description,
+    required List<ConvertedImage> photos,
+  }) => _postChecked('${ApiPaths.shopeeReturn(returnSn)}/upload-proof', {
+    'description': description,
+    'photos': [for (final p in photos) p.toJson()],
+  }, 'uploaded');
+
+  @override
+  Future<List<String>> proof(String returnSn) => _guard(() async {
+    final res = await _dio.get<Object?>(
+      '${ApiPaths.shopeeReturn(returnSn)}/proof',
+    );
+    return unwrapResponse(res.data, proofUrlsFromJson);
+  });
 }
 
 /// Yêu cầu mẫu đủ các giai đoạn. Thao tác đổi trạng thái trong bộ nhớ.
@@ -147,6 +214,63 @@ class ReturnsMockRepository implements ReturnsRepository {
         updatedAt: _now(),
       ),
     );
+  }
+
+  /// Ảnh đã "đưa lên" (mock) theo mã yêu cầu, cho `proof`.
+  final _uploaded = <String, List<String>>{};
+  int _imageSeq = 0;
+
+  @override
+  Future<List<DisputeReason>> disputeReasons(String returnSn) async {
+    await MockDelay.short();
+    return defaultDisputeReasons;
+  }
+
+  @override
+  Future<ConvertedImage> convertImage(
+    PickedProof image, {
+    String? returnSn,
+  }) async {
+    await MockDelay.short();
+    final n = ++_imageSeq;
+    return ConvertedImage(
+      url: 'https://cf.shopee.vn/file/mock-seller-$n',
+      thumbnail: 'https://cf.shopee.vn/file/mock-seller-${n}_tn',
+    );
+  }
+
+  @override
+  Future<void> dispute(
+    String returnSn, {
+    required int reasonId,
+    required String text,
+    required String email,
+    required List<String> proofImages,
+  }) async {
+    await MockDelay.short();
+    replace(
+      find(returnSn).copyWith(
+        rawStatus: 'SELLER_DISPUTE',
+        sellerProofImages: proofImages,
+        updatedAt: _now(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> uploadProof(
+    String returnSn, {
+    required String description,
+    required List<ConvertedImage> photos,
+  }) async {
+    await MockDelay.short();
+    _uploaded[returnSn] = [for (final p in photos) p.url];
+  }
+
+  @override
+  Future<List<String>> proof(String returnSn) async {
+    await MockDelay.short();
+    return _uploaded[returnSn] ?? const [];
   }
 
   static List<ShopeeReturn> _seed(DateTime now) {

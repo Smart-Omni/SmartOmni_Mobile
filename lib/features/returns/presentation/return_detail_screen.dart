@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../order_hub/presentation/hub_actions.dart' show confirmHubAction;
 import '../../order_hub/presentation/hub_ui.dart' show HubToneStatus;
 import '../domain/shopee_return.dart';
+import 'dispute_sheet.dart';
 import 'return_actions.dart';
 import 'returns_providers.dart';
 import 'returns_ui.dart';
@@ -21,7 +22,7 @@ import 'returns_ui.dart';
 /// danh sách kèm banner + Thử lại.
 ///
 /// Thao tác theo trạng thái như web: Chấp nhận hoàn tiền, Đề xuất hoàn một
-/// phần. Mỗi lúc một thao tác; xong thì báo và tải lại danh sách + chi tiết.
+/// phần, Khiếu nại (kèm ảnh). Mỗi lúc một thao tác; xong thì báo và tải lại danh sách + chi tiết.
 class ReturnDetailScreen extends ConsumerStatefulWidget {
   const ReturnDetailScreen({super.key, required this.item});
 
@@ -31,7 +32,7 @@ class ReturnDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<ReturnDetailScreen> createState() => _ReturnDetailScreenState();
 }
 
-enum _Action { accept, offer }
+enum _Action { accept, offer, dispute }
 
 class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
   _Action? _busy;
@@ -108,6 +109,23 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
     );
   }
 
+  /// Sheet tự gửi (ảnh → convert-image → dispute → upload-proof) và báo lỗi
+  /// tại chỗ; xong thì báo + tải lại.
+  Future<void> _dispute(ShopeeReturn r) async {
+    if (_locked) return;
+    final l10n = context.l10n;
+    final result = await _ask(() => showDisputeSheet(context, r));
+    if (result == null || !mounted) return;
+    ref.invalidate(returnProofProvider(r.returnSn));
+    await _run(
+      _Action.dispute,
+      () async => result.proofSaved
+          ? l10n.retDisputeSent(r.returnSn)
+          : '${l10n.retDisputeSent(r.returnSn)} ${l10n.retProofNotSaved}',
+      rejected: l10n.retDisputeRejected,
+    );
+  }
+
   ShopeeReturn _current(AsyncValue<ShopeeReturn> fresh) {
     final listed =
         ref
@@ -171,6 +189,11 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
                   urls: r.sellerProofImages,
                   keyPrefix: 'ret_seller_proof',
                 ),
+              ] else if (ReturnRules.meta(r, now).stage == ReturnStage.dispute)
+                _SubmittedProof(returnSn: sn),
+              if (_moreActions(context, r, now) case final more?) ...[
+                _GroupTitle(l10n.retMoreActions),
+                more,
               ],
               _GroupTitle(l10n.retHistory),
               _Card(child: SoTimeline(steps: returnTimeline(l10n, r))),
@@ -181,7 +204,37 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
     );
   }
 
-  /// Chấp nhận hoàn tiền (chính) + Đề xuất hoàn một phần (phụ).
+  Widget _disputeButton(BuildContext context, ShopeeReturn r) => SoButton(
+    key: const Key('ret_dispute'),
+    label: context.l10n.retDispute,
+    loading: _busy == _Action.dispute,
+    onPressed: _locked ? null : () => _dispute(r),
+  );
+
+  /// Khiếu nại nằm ở "Thao tác khác" khi thanh dưới đã có Chấp nhận / Đề
+  /// xuất; còn lại nó là nút chính của thanh dưới.
+  Widget? _moreActions(BuildContext context, ShopeeReturn r, DateTime now) {
+    final meta = ReturnRules.meta(r, now);
+    if (!meta.canDispute || !(meta.canConfirm || meta.canOffer)) return null;
+    return SoListGroup(
+      children: [
+        SoListRow(
+          key: const Key('ret_dispute'),
+          icon: LucideIcons.scale,
+          title: context.l10n.retDispute,
+          subtitle: switch (ReturnRules.due(r, now)) {
+            final due? when due.dispute => returnDueLabel(context.l10n, due),
+            _ => null,
+          },
+          enabled: !_locked,
+          onTap: () => _dispute(r),
+        ),
+      ],
+    );
+  }
+
+  /// Chấp nhận hoàn tiền (chính) + Đề xuất hoàn một phần (phụ); chỉ khiếu
+  /// nại được thì Khiếu nại là nút chính.
   Widget? _actionBar(BuildContext context, ShopeeReturn r, DateTime now) {
     final l10n = context.l10n;
     final meta = ReturnRules.meta(r, now);
@@ -201,7 +254,11 @@ class _ReturnDetailScreenState extends ConsumerState<ReturnDetailScreen> {
             onPressed: _locked ? null : () => _offer(r),
           )
         : null;
-    if (accept == null && offer == null) return null;
+    if (accept == null && offer == null) {
+      return meta.canDispute
+          ? SoActionBar(primary: _disputeButton(context, r))
+          : null;
+    }
     return SoActionBar(
       stacked: accept != null && offer != null,
       primary: accept ?? offer,
@@ -506,6 +563,28 @@ class _Evidence extends StatelessWidget {
             ),
             onTap: () => _open(context, url),
           ),
+      ],
+    );
+  }
+}
+
+/// Bằng chứng shop đã gửi (`GET …/returns/{returnSn}/proof`) khi đang khiếu
+/// nại mà chi tiết chưa có ảnh của người bán. Lỗi / rỗng thì không hiện gì.
+class _SubmittedProof extends ConsumerWidget {
+  const _SubmittedProof({required this.returnSn});
+
+  final String returnSn;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final urls = ref.watch(returnProofProvider(returnSn)).value ?? const [];
+    if (urls.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('ret_submitted_proof'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _GroupTitle(context.l10n.retSubmittedProof),
+        _Evidence(urls: urls, keyPrefix: 'ret_submitted_proof'),
       ],
     );
   }

@@ -2105,5 +2105,73 @@
   "retOfferFailed": "Chưa gửi được đề xuất",
   "retActionRejected": "Shopee không chấp nhận yêu cầu này.",
   "retOfferRejected": "Shopee không chấp nhận đề xuất thương lượng này.",
-  "retMoreActions": "Thao tác khác"
+  "retMoreActions": "Thao tác khác",
+  "retDispute": "Khiếu nại",
+  "retDisputeTitle": "Khiếu nại yêu cầu hoàn",
+  "retDisputeHint": "Yêu cầu {id} · Shopee xem xét và phản hồi trong 3–5 ngày làm việc",
+  "@retDisputeHint": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retDisputeReason": "Lý do khiếu nại",
+  "retDisputeReasonsFallback": "Chưa tải được lý do của Shopee, đang dùng danh sách mặc định.",
+  "retReason47": "Hàng trả lại bị hư hỏng hoặc đã qua sử dụng bởi người mua",
+  "retReason48": "Trọng lượng kiện hàng lúc gửi đi và lúc hoàn về không khớp",
+  "retReason50": "Khiếu nại của người mua không chính xác hoặc kiện trả về không đúng",
+  "retReason51": "Từ chối khiếu nại chưa nhận hàng, kèm bằng chứng đã giao",
+  "retReason52": "Chưa nhận được kiện hàng hoàn từ đơn vị vận chuyển",
+  "retReason49": "Lý do và bằng chứng khác",
+  "retDisputeText": "Nội dung giải trình",
+  "retDisputeTextHint": "Mô tả tình trạng hàng hoàn hoặc lý do bạn không đồng ý hoàn tiền…",
+  "retDisputeEmail": "Email liên hệ",
+  "retProofTitle": "Ảnh bằng chứng ({n}/{max})",
+  "@retProofTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "retProofHelp": "Ảnh được nén trước khi gửi. Cần ít nhất 1 ảnh.",
+  "retTakePhoto": "Chụp ảnh",
+  "retPickPhoto": "Chọn từ thư viện",
+  "retRemovePhoto": "Xóa ảnh",
+  "retRetryPhoto": "Tải lại ảnh",
+  "retPhotoUploadFailed": "Chưa tải được {n} ảnh lên Shopee. Chạm ảnh để thử lại.",
+  "@retPhotoUploadFailed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retCameraDenied": "Chưa có quyền dùng camera",
+  "retPhotosDenied": "Chưa có quyền truy cập ảnh",
+  "retPermissionHint": "Bật quyền cho SmartOmni trong Cài đặt của máy rồi thử lại.",
+  "retOpenSettings": "Mở Cài đặt",
+  "retPhotoTooLarge": "Ảnh quá lớn kể cả sau khi nén (tối đa 5 MB). Hãy chọn ảnh khác.",
+  "retPhotoFailed": "Không lấy được ảnh",
+  "retDisputeNoText": "Nhập nội dung giải trình.",
+  "retDisputeNoPhoto": "Thêm ít nhất 1 ảnh bằng chứng.",
+  "retDisputeUploading": "Đợi ảnh tải lên xong rồi gửi.",
+  "retDisputeSubmit": "Gửi khiếu nại",
+  "retDisputeFailed": "Chưa gửi được khiếu nại",
+  "retDisputeRejected": "Shopee không chấp nhận khiếu nại này.",
+  "retUploadNoUrl": "Tải ảnh lên không trả về đường dẫn.",
+  "retDisputeSent": "Đã gửi khiếu nại cho yêu cầu {id}. Shopee sẽ xem xét trong 3–5 ngày làm việc.",
+  "@retDisputeSent": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retProofNotSaved": "Đã gửi khiếu nại nhưng chưa lưu được bằng chứng bổ sung (upload-proof).",
+  "retSubmittedProof": "Bằng chứng shop đã gửi"
 }

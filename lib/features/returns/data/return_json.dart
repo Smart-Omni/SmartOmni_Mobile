@@ -1,5 +1,6 @@
 import '../../../core/network/api_response.dart';
 import '../../order_hub/data/hub_order_json.dart' show epochSeconds;
+import '../domain/dispute.dart';
 import '../domain/shopee_return.dart';
 
 String? _text(Object? v) {
@@ -76,3 +77,38 @@ ReturnPage returnPageFromJson(JsonMap j) => ReturnPage(
   more: j['more'] == true,
   total: Json.asInt(j['total']),
 );
+
+/// `[DisputeReasonOption { disputeReasonId, disputeName, disputeRequirement }]`.
+/// Mã 0 (sàn thiếu trường) bị bỏ.
+List<DisputeReason> disputeReasonsFromJson(Object? d) => [
+  if (d case final List<Object?> list)
+    for (final j in list.whereType<JsonMap>())
+      if (Json.asInt(j['disputeReasonId']) case final id? when id > 0)
+        DisputeReason(
+          id: id,
+          name: _text(j['disputeName']) ?? '#$id',
+          requirement: _text(j['disputeRequirement']) ?? '',
+        ),
+];
+
+/// `ConvertedImage { url, thumbnail }`; không có URL → `null`.
+ConvertedImage? convertedImageFromJson(Object? d) {
+  final j = d is JsonMap ? d : const <String, Object?>{};
+  final url = _text(j['url']);
+  return url == null
+      ? null
+      : ConvertedImage(url: url, thumbnail: _text(j['thumbnail']));
+}
+
+/// JSON thô của Shopee `query_proof`: `photo: [{ url, thumbnail }]`, có thể
+/// bọc trong `response`. Lấy URL ảnh.
+List<String> proofUrlsFromJson(Object? d) {
+  final j = d is JsonMap ? d : const <String, Object?>{};
+  final root = j['response'] is JsonMap ? j['response']! as JsonMap : j;
+  final photos = root['photo'] ?? root['photos'] ?? root['image'];
+  return [
+    if (photos case final List<Object?> list)
+      for (final p in list)
+        if (p is JsonMap) ?_text(p['url']) else ?_text(p),
+  ];
+}

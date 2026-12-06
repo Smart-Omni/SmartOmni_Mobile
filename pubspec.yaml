@@ -34,6 +34,9 @@ dependencies:
   flutter_svg: ^2.3.0
   # M-22: xem trước, chia sẻ, in PDF tem vận đơn
   printing: ^5.15.1
+  # M-23: chụp / chọn ảnh bằng chứng khiếu nại trả hàng (nén bằng
+  # imageQuality + maxWidth của gói, không cần gói nén riêng)
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

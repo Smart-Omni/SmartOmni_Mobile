@@ -1,3 +1,4 @@
+import 'dispute.dart';
 import 'shopee_return.dart';
 
 /// Trả hàng & hoàn tiền Shopee (integration-service
@@ -20,6 +21,35 @@ abstract interface class ReturnsRepository {
     required int amount,
     required String reason,
   });
+
+  /// `GET …/returns/{returnSn}/dispute-reasons` → `[{ disputeReasonId,
+  /// disputeName, disputeRequirement }]` (rỗng thì app dùng lý do mặc định).
+  Future<List<DisputeReason>> disputeReasons(String returnSn);
+
+  /// `POST …/returns/convert-image` (multipart `file`, `returnSn`) →
+  /// `{ url, thumbnail }`: đưa ảnh lên Shopee, lấy URL dùng cho khiếu nại.
+  Future<ConvertedImage> convertImage(PickedProof image, {String? returnSn});
+
+  /// `POST …/returns/{returnSn}/dispute` `{ disputeReasonId,
+  /// disputeTextReason, email, proofImages }` → `{ returnSn, disputed }`.
+  Future<void> dispute(
+    String returnSn, {
+    required int reasonId,
+    required String text,
+    required String email,
+    required List<String> proofImages,
+  });
+
+  /// `POST …/returns/{returnSn}/upload-proof` `{ description, photos:
+  /// [{ url, thumbnail }] }` → `{ returnSn, uploaded }`.
+  Future<void> uploadProof(
+    String returnSn, {
+    required String description,
+    required List<ConvertedImage> photos,
+  });
+
+  /// `GET …/returns/{returnSn}/proof`: bằng chứng shop đã gửi (URL ảnh).
+  Future<List<String>> proof(String returnSn);
 }
 
 /// Sàn trả cờ `false` (`confirmed`, `offered`, `disputed`…): không chấp

@@ -1,10 +1,19 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
 import 'package:smartomni_mobile/core/utils/clock.dart';
+import 'package:smartomni_mobile/features/returns/data/proof_image_picker.dart';
 import 'package:smartomni_mobile/features/returns/data/return_json.dart';
 import 'package:smartomni_mobile/features/returns/data/returns_repositories.dart';
+import 'package:smartomni_mobile/features/returns/domain/dispute.dart';
 import 'package:smartomni_mobile/features/returns/domain/returns_repository.dart';
 import 'package:smartomni_mobile/features/returns/domain/shopee_return.dart';
 import 'package:smartomni_mobile/features/returns/presentation/returns_providers.dart';
@@ -42,7 +51,32 @@ ShopeeReturn _r(
   reverseDeliveredAt: deliveredAgo == null ? null : _now.subtract(deliveredAgo),
 );
 
-Future<ReturnsMockRepository> _openReturns(WidgetTester tester) async {
+/// Ảnh PNG 1×1 thật để `Image.memory` giải mã được trong test.
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGA'
+  'hKmMIQAAAABJRU5ErkJggg==',
+);
+
+class _FakePicker implements ProofImagePicker {
+  _FakePicker([this.error]);
+
+  final Object? error;
+  final sources = <ProofSource>[];
+
+  @override
+  Future<PickedProof?> pick(ProofSource source) async {
+    sources.add(source);
+    if (error case final e?) throw e;
+    return PickedProof(bytes: _png, name: 'a.jpg', mimeType: 'image/jpeg');
+  }
+}
+
+class _MockImagePicker extends Mock implements ImagePicker {}
+
+Future<ReturnsMockRepository> _openReturns(
+  WidgetTester tester, {
+  ProofImagePicker? picker,
+}) async {
   final repo = ReturnsMockRepository(clock: () => _now);
   await loginAs(
     tester,
@@ -51,6 +85,7 @@ Future<ReturnsMockRepository> _openReturns(WidgetTester tester) async {
     overrides: [
       clockProvider.overrideWithValue(() => _now),
       returnsRepositoryProvider.overrideWithValue(repo),
+      proofImagePickerProvider.overrideWithValue(picker ?? _FakePicker()),
     ],
   );
   await tester.tap(find.byKey(const Key('nav_orders')));
@@ -490,6 +525,278 @@ void main() {
       await tapVisible(tester, find.byKey(const Key('ret_row_2612060000125')));
       expect(find.byKey(const Key('ret_accept')), findsNothing);
       expect(find.byKey(const Key('ret_offer')), findsNothing);
+    });
+  });
+
+  group('Khiếu nại kèm ảnh', () {
+    test('DisputeRules: lý do mặc định như web, kiểm tra form, MIME', () {
+      expect(
+        DisputeRules.defaultReason(defaultDisputeReasons, refundOnly: true),
+        50,
+      );
+      expect(
+        DisputeRules.defaultReason(defaultDisputeReasons, refundOnly: false),
+        52,
+      );
+      expect(
+        DisputeRules.defaultReason(const [
+          DisputeReason(id: 9, name: 'X'),
+        ], refundOnly: true),
+        9,
+      );
+      DisputeError? v({
+        String text = 'a',
+        String email = 'a@b.vn',
+        int photos = 1,
+        bool uploading = false,
+      }) => DisputeRules.validate(
+        reasonId: 50,
+        text: text,
+        email: email,
+        photos: photos,
+        uploading: uploading,
+      );
+      expect(v(), isNull);
+      expect(v(text: ' '), DisputeError.noText);
+      expect(v(email: 'abc'), DisputeError.badEmail);
+      expect(v(photos: 0), DisputeError.noPhoto);
+      expect(v(uploading: true), DisputeError.uploading);
+      expect(DisputeRules.mimeOf('X.PNG'), 'image/png');
+      expect(DisputeRules.mimeOf('x.heic'), 'image/jpeg');
+    });
+
+    test('JSON: lý do (bỏ mã 0), ảnh không URL → null, proof bọc response', () {
+      final reasons = disputeReasonsFromJson([
+        {'disputeReasonId': 50, 'disputeName': 'INCORRECT_CLAIM'},
+        {'disputeReasonId': 0},
+      ]);
+      expect(reasons.single.id, 50);
+      expect(convertedImageFromJson({'url': ''}), isNull);
+      expect(
+        proofUrlsFromJson({
+          'response': {
+            'photo': [
+              {'url': 'https://p/1', 'thumbnail': 't'},
+              {'thumbnail': 'x'},
+            ],
+          },
+        }),
+        ['https://p/1'],
+      );
+      expect(
+        proofUrlsFromJson({
+          'photo': ['https://p/2'],
+        }),
+        ['https://p/2'],
+      );
+    });
+
+    test('remote: convert-image multipart, dispute + upload-proof body, cờ '
+        'false → ReturnActionRejected', () async {
+      var flag = true;
+      var url = 'https://img/1';
+      final backend = FakeBackend((o) async {
+        final p = o.path;
+        if (p.endsWith('/convert-image')) {
+          return (200, ok({'url': url, 'thumbnail': 'https://img/1_tn'}));
+        }
+        if (p.endsWith('/dispute')) return (200, ok({'disputed': flag}));
+        return (200, ok({'uploaded': flag}));
+      });
+      final repo = ReturnsRemoteRepository(fakeDio(backend));
+      final picked = PickedProof(
+        bytes: Uint8List.fromList([1, 2, 3]),
+        name: 'a.jpg',
+        mimeType: 'image/jpeg',
+      );
+      final img = await repo.convertImage(picked, returnSn: 'R1');
+      expect([img.url, img.thumbnail], ['https://img/1', 'https://img/1_tn']);
+      final form = backend.requests.single.data as FormData;
+      expect(backend.requests.single.path, ApiPaths.shopeeReturnConvertImage);
+      expect({for (final f in form.fields) f.key: f.value}, {'returnSn': 'R1'});
+      expect(form.files.single.key, 'file');
+      expect(form.files.single.value.filename, 'a.jpg');
+      expect(form.files.single.value.contentType.toString(), 'image/jpeg');
+
+      await repo.dispute(
+        'R1',
+        reasonId: 50,
+        text: 'Hàng còn nguyên',
+        email: 'a@b.vn',
+        proofImages: [img.url],
+      );
+      expect(
+        backend.requests.last.path,
+        '${ApiPaths.shopeeReturn('R1')}/dispute',
+      );
+      expect(backend.requests.last.data, {
+        'disputeReasonId': 50,
+        'disputeTextReason': 'Hàng còn nguyên',
+        'email': 'a@b.vn',
+        'proofImages': ['https://img/1'],
+      });
+      await repo.uploadProof('R1', description: 'Mô tả', photos: [img]);
+      expect(
+        backend.requests.last.path,
+        '${ApiPaths.shopeeReturn('R1')}/upload-proof',
+      );
+      expect(backend.requests.last.data, {
+        'description': 'Mô tả',
+        'photos': [
+          {'url': 'https://img/1', 'thumbnail': 'https://img/1_tn'},
+        ],
+      });
+
+      flag = false;
+      url = '';
+      await expectLater(
+        repo.convertImage(picked),
+        throwsA(isA<ReturnActionRejected>()),
+      );
+      await expectLater(
+        repo.dispute(
+          'R1',
+          reasonId: 50,
+          text: 'x',
+          email: 'a@b.vn',
+          proofImages: const [],
+        ),
+        throwsA(isA<ReturnActionRejected>()),
+      );
+    });
+
+    test('image_picker: nén khi chọn, từ chối quyền → ProofPermissionDenied, '
+        'quá lớn → ProofTooLarge', () async {
+      final mock = _MockImagePicker();
+      final picker = SystemProofImagePicker(mock);
+      when(
+        () => mock.pickImage(
+          source: ImageSource.gallery,
+          maxWidth: DisputeRules.maxDimension,
+          maxHeight: DisputeRules.maxDimension,
+          imageQuality: DisputeRules.quality,
+          requestFullMetadata: false,
+        ),
+      ).thenAnswer((_) async => XFile.fromData(_png, path: 'p.png'));
+      final got = await picker.pick(ProofSource.gallery);
+      expect([got!.name, got.mimeType], ['p.png', 'image/png']);
+
+      when(
+        () => mock.pickImage(
+          source: ImageSource.camera,
+          maxWidth: any(named: 'maxWidth'),
+          maxHeight: any(named: 'maxHeight'),
+          imageQuality: any(named: 'imageQuality'),
+          requestFullMetadata: any(named: 'requestFullMetadata'),
+        ),
+      ).thenThrow(PlatformException(code: 'camera_access_denied'));
+      await expectLater(
+        picker.pick(ProofSource.camera),
+        throwsA(
+          isA<ProofPermissionDenied>().having(
+            (e) => e.source,
+            'source',
+            ProofSource.camera,
+          ),
+        ),
+      );
+
+      when(
+        () => mock.pickImage(
+          source: ImageSource.gallery,
+          maxWidth: any(named: 'maxWidth'),
+          maxHeight: any(named: 'maxHeight'),
+          imageQuality: any(named: 'imageQuality'),
+          requestFullMetadata: any(named: 'requestFullMetadata'),
+        ),
+      ).thenAnswer(
+        (_) async => XFile.fromData(
+          Uint8List(DisputeRules.maxBytes + 1),
+          path: 'big.jpg',
+        ),
+      );
+      await expectLater(
+        picker.pick(ProofSource.gallery),
+        throwsA(isA<ProofTooLarge>()),
+      );
+    });
+
+    testWidgets('khiếu nại: thiếu giải trình / ảnh thì báo; chọn ảnh, gửi → '
+        'Đang khiếu nại, hiện ảnh của shop', (tester) async {
+      final picker = _FakePicker();
+      final repo = await _openReturns(tester, picker: picker);
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612050000123')));
+      // Có Chấp nhận / Đề xuất ở thanh dưới: Khiếu nại ở "Thao tác khác".
+      await tapVisible(tester, find.byKey(const Key('ret_dispute')));
+      expect(find.text('Khiếu nại yêu cầu hoàn'), findsOneWidget);
+      // Trả hàng & hoàn tiền: mặc định lý do 52.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('dispute_reason_52')),
+          matching: find.byIcon(LucideIcons.circleCheck),
+        ),
+        findsOneWidget,
+      );
+
+      await tapVisible(tester, find.byKey(const Key('dispute_submit')));
+      expect(find.byKey(const Key('dispute_text_error')), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const Key('dispute_reason_47')));
+      await tester.enterText(
+        find.byKey(const Key('dispute_text')),
+        'Hàng hoàn bị trầy',
+      );
+      await tester.enterText(
+        find.byKey(const Key('dispute_email')),
+        'shop@demo.vn',
+      );
+      await tapVisible(tester, find.byKey(const Key('dispute_submit')));
+      expect(find.byKey(const Key('dispute_photo_error')), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const Key('dispute_gallery')));
+      await tapVisible(tester, find.byKey(const Key('dispute_camera')));
+      expect(picker.sources, [ProofSource.gallery, ProofSource.camera]);
+      expect(find.byKey(const Key('dispute_photo_1')), findsOneWidget);
+      expect(find.text('Ảnh bằng chứng (2/5)'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const Key('dispute_submit')));
+      final r = repo.find('2612050000123');
+      expect(r.rawStatus, 'SELLER_DISPUTE');
+      expect(r.sellerProofImages, hasLength(2));
+      expect(await repo.proof('2612050000123'), hasLength(2));
+      expect(
+        find.textContaining('Đã gửi khiếu nại cho yêu cầu'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<SoStatusTag>(find.byKey(const Key('ret_status'))).label,
+        'Đang khiếu nại (Shopee 3–5 ngày)',
+      );
+      expect(find.byKey(const Key('ret_seller_proof_1')), findsOneWidget);
+      expect(find.byKey(const Key('ret_dispute')), findsNothing);
+    });
+
+    testWidgets('chỉ khiếu nại được (đổi ý): Khiếu nại là nút chính; từ '
+        'chối quyền camera thì báo', (tester) async {
+      await _openReturns(
+        tester,
+        picker: _FakePicker(const ProofPermissionDenied(ProofSource.camera)),
+      );
+      await tapVisible(tester, find.byKey(const Key('ret_row_2612060000125')));
+      expect(
+        find.descendant(
+          of: find.byType(SoActionBar),
+          matching: find.byKey(const Key('ret_dispute')),
+        ),
+        findsOneWidget,
+      );
+      await tapVisible(tester, find.byKey(const Key('ret_dispute')));
+      await tapVisible(tester, find.byKey(const Key('dispute_camera')));
+      expect(
+        find.byKey(const Key('dispute_permission_denied')),
+        findsOneWidget,
+      );
+      expect(find.text('Chưa có quyền dùng camera'), findsOneWidget);
     });
   });
 }
