@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/app/app.dart';
 import 'package:smartomni_mobile/app/bootstrap.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
+import 'package:smartomni_mobile/app/locale/locale_controller.dart';
+import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_oauth.dart';
@@ -24,6 +26,8 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
   WidgetTester tester, {
   String? savedToken,
   List<Override> overrides = const [],
+  LocaleStorage? localeStorage,
+  LastShopStorage? lastShopStorage,
 }) async {
   MockDelay.enabled = false;
   final storage = InMemoryTokenStorage(savedToken);
@@ -33,6 +37,12 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
       overrides: [
         appConfigProvider.overrideWithValue(testConfig),
         tokenStorageProvider.overrideWithValue(storage),
+        lastShopStorageProvider.overrideWithValue(
+          lastShopStorage ?? InMemoryLastShopStorage(),
+        ),
+        localeStorageProvider.overrideWithValue(
+          localeStorage ?? InMemoryLocaleStorage(),
+        ),
         deepLinkSourceProvider.overrideWithValue(FakeDeepLinkSource()),
         oauthPendingStoreProvider.overrideWithValue(
           InMemoryOAuthPendingStore(),
@@ -61,6 +71,7 @@ Future<InMemoryTokenStorage> loginAs(
     addTearDown(tester.view.reset);
   }
   final storage = await pumpSmartOmniApp(tester, overrides: overrides);
+  await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), email);
   await tester.enterText(
     find.byKey(const Key('login_password')),
@@ -71,10 +82,25 @@ Future<InMemoryTokenStorage> loginAs(
   return storage;
 }
 
+/// Từ A-00 Giới thiệu (màn đầu khi chưa đăng nhập) bấm "Đăng nhập" ở header
+/// để sang A-02.
+Future<void> openLogin(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('welcome_login')));
+  await tester.pumpAndSettle();
+}
+
 /// Cuộn [finder] vào giữa vùng cuộn. Nội dung chạy dưới AppBar kính và thanh
 /// tab nổi, nên mục nằm sát mép trên/dưới (chỗ `ensureVisible` để nó) có thể
 /// bị khung che và chạm trúng khung.
 Future<void> revealCentered(WidgetTester tester, Finder finder) async {
+  // Danh sách dựng lười: mục ở dưới chưa có trong cây thì cuộn tới trước.
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().last,
+    );
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);

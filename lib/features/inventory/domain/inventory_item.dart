@@ -1,8 +1,16 @@
 import '../../../core/network/api_response.dart';
 import '../../products/domain/product.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mức tồn để hiển thị: Hết hàng (có thể bán ≤ 0), Sắp hết (≤ 5), Còn hàng.
 enum StockLevel { ok, low, out }
+
+/// Mức tồn theo số có thể bán [available].
+StockLevel stockLevelOf(int available) => available <= 0
+    ? StockLevel.out
+    : available <= InventoryItem.lowStockThreshold
+    ? StockLevel.low
+    : StockLevel.ok;
 
 /// Tồn kho của một SKU (entity `inventory`).
 class InventoryItem {
@@ -40,11 +48,7 @@ class InventoryItem {
 
   bool get isLow => !isOutOfStock && available <= lowStockThreshold;
 
-  StockLevel get level => isOutOfStock
-      ? StockLevel.out
-      : isLow
-      ? StockLevel.low
-      : StockLevel.ok;
+  StockLevel get level => stockLevelOf(available);
 
   /// Đổi tồn thì bỏ [availableQuantity] của BE (đã cũ), tự tính lại.
   InventoryItem copyWith({int? quantityOnHand}) => InventoryItem(
@@ -59,13 +63,16 @@ class InventoryItem {
 
 /// Bộ lọc của M-40.
 enum InventoryFilter {
-  all('Tất cả'),
-  attention('Cần chú ý'),
-  out('Hết hàng');
+  all,
+  attention,
+  out;
 
-  const InventoryFilter(this.label);
-
-  final String label;
+  /// Nhãn theo ngôn ngữ đang dùng.
+  String get label => switch (this) {
+    all => appL10n.inventoryFilterAll,
+    attention => appL10n.inventoryFilterAttention,
+    out => appL10n.inventoryFilterOut,
+  };
 
   /// "Cần chú ý" gồm cả sắp hết và hết hàng.
   bool matches(InventoryItem item) => switch (this) {

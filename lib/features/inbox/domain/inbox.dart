@@ -1,5 +1,6 @@
 import '../../../core/models/platform.dart';
-import '../../orders/domain/order.dart';
+import '../../order_hub/domain/hub_order.dart';
+import '../../../l10n/l10n.dart';
 
 /// Nhãn AI gắn cho hội thoại (USER_FLOWS F-S6). AI chỉ gắn nhãn, không soạn
 /// hay gửi tin thay.
@@ -37,8 +38,9 @@ class Conversation {
   /// Đã đánh dấu "Đã giải quyết" (đóng phiên).
   final bool resolved;
 
-  /// Đơn liên quan (cùng sàn + shop), `null` khi chưa gắn.
-  final int? orderId;
+  /// Mã đơn liên quan trên sàn (`orderSn` / TikTok `order_id`, cùng sàn +
+  /// shop), `null` khi chưa gắn. Mở bằng chi tiết đơn của Trung tâm đơn hàng.
+  final String? orderId;
 
   /// Hạn phản hồi khiếu nại do sàn đặt.
   final DateTime? responseDueAt;
@@ -53,7 +55,7 @@ class Conversation {
     bool? unread,
     bool? awaitingReply,
     bool? resolved,
-    int? orderId,
+    String? orderId,
   }) => Conversation(
     id: id,
     platform: platform,
@@ -123,15 +125,15 @@ abstract interface class InboxRepository {
   Future<void> resolve(int conversationId);
 
   /// Gắn [order] làm đơn liên quan (thay đơn cũ nếu có). Đơn phải cùng sàn.
-  Future<void> attachOrder(int conversationId, Order order);
+  Future<void> attachOrder(int conversationId, HubOrder order);
 }
 
 /// Chỉ gắn được đơn cùng sàn với hội thoại.
-bool canAttachOrder(Conversation c, Order o) => o.platform == c.platform;
+bool canAttachOrder(Conversation c, HubOrder o) => o.platform == c.platform;
 
 /// Ô mã đơn ở sheet gắn đơn: khớp một phần, không phân biệt hoa thường.
-bool orderCodeMatches(Order o, String query) =>
-    o.platformOrderId.toLowerCase().contains(query.trim().toLowerCase());
+bool orderCodeMatches(HubOrder o, String query) =>
+    o.id.toLowerCase().contains(query.trim().toLowerCase());
 
 /// Quá thời gian này mà sàn chưa xác nhận thì coi là "chưa rõ".
 const sendTimeout = Duration(seconds: 15);
@@ -178,7 +180,7 @@ int _daysBetween(DateTime from, DateTime to) => DateTime(
 String inboxTimeLabel(DateTime at, {required DateTime now}) {
   final diff = _daysBetween(at, now);
   if (diff == 0) return '${_two(at.hour)}:${_two(at.minute)}';
-  if (diff == 1) return 'Hôm qua';
+  if (diff == 1) return appL10n.yesterday;
   return '${_two(at.day)}/${_two(at.month)}';
 }
 
@@ -188,6 +190,6 @@ String responseDueLabel(DateTime due, {required DateTime now}) {
   final when = _daysBetween(now, due) == 0
       ? hm
       : '$hm ${_two(due.day)}/${_two(due.month)}';
-  if (!due.isAfter(now)) return 'Khiếu nại · đã quá hạn phản hồi ($when)';
-  return 'Khiếu nại · phản hồi trước $when';
+  if (!due.isAfter(now)) return appL10n.inboxOverdue(when);
+  return appL10n.inboxReplyBy(when);
 }

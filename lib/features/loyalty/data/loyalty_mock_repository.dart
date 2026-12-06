@@ -4,11 +4,12 @@ import '../../../core/utils/mock_delay.dart';
 import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 
-/// Mock theo cửa hàng, khớp số điểm với C-00: Shop Demo (1) 620 điểm và 2
-/// voucher; Hoa Mộc (2) 120 điểm; cửa hàng khác chưa có gì. Đơn claim được
+/// Mock theo cửa hàng, khớp số điểm với C-00: Shop Demo (1) 620 điểm, mốc
+/// cho cả hai sàn; Hoa Mộc (2) 120 điểm, chỉ Shopee có mốc; cửa hàng khác
+/// chưa có gì. Shop Demo có thêm một mã của mốc đã đóng. Đơn claim được
 /// (`MockData.claimableOrdersAt`) thuộc Shop Demo.
 class LoyaltyMockRepository implements LoyaltyRepository {
-  /// [demoData] = false cho tài khoản đăng ký mới: chưa có điểm, voucher.
+  /// [demoData] = false cho tài khoản đăng ký mới: chưa có điểm, chưa có mốc.
   LoyaltyMockRepository({DateTime Function()? clock, bool demoData = true})
     : _clock = clock ?? DateTime.now {
     if (!demoData) return;
@@ -37,27 +38,89 @@ class LoyaltyMockRepository implements LoyaltyRepository {
         ),
       ],
     });
-    _vouchers[1] = [
-      CustomerVoucher(
-        code: 'SILVER50K',
-        platform: Platform.shopee,
-        description: 'Giảm 50.000 ₫ cho đơn từ 300.000 ₫',
-        expiresAt: now.add(const Duration(days: 20)),
-      ),
-      CustomerVoucher(
-        code: 'TTSILVER10',
-        platform: Platform.tiktokShop,
-        description: 'Giảm 10%, tối đa 30.000 ₫',
-        expiresAt: now.add(const Duration(days: 12)),
+    _milestones[1] = {
+      Platform.shopee: [
+        _m(101, 'Gold', 500, 10, 12),
+        _m(102, 'Platinum', 1000, 20, 8),
+        _m(103, 'Diamond', 1500, 30, 5),
+      ],
+      // Mốc Gold của TikTok đã hết voucher (để xem "Đã hết voucher").
+      Platform.tiktokShop: [
+        _m(201, 'Gold', 500, 10, 0),
+        _m(202, 'Platinum', 1000, 20, 10),
+      ],
+    };
+    // Mã của một mốc shop đã đóng: vẫn xem lại được ở "Voucher đã nhận".
+    _closedVouchers[1] = [
+      ReceivedVoucher(
+        id: 1,
+        campaignId: 90,
+        campaignName: 'Tri ân 11/11',
+        discountPercent: 15,
+        status: VoucherIssueStatus.issued,
+        code: 'SOTRIAN15',
+        issuedAt: now.subtract(const Duration(days: 18)),
       ),
     ];
+    // Hoa Mộc chỉ đặt mốc cho Shopee.
+    _milestones[2] = {
+      Platform.shopee: [_m(301, 'Gold', 500, 10, 20)],
+    };
   }
+
+  static ({int id, String name, int points, double pct, int left}) _m(
+    int id,
+    String name,
+    int points,
+    double pct,
+    int left,
+  ) => (id: id, name: name, points: points, pct: pct, left: left);
 
   final DateTime Function() _clock;
 
   /// Lịch sử cộng điểm theo cửa hàng, cũ trước mới sau.
   final Map<int, List<PointEntry>> _history = {};
-  final Map<int, List<CustomerVoucher>> _vouchers = {};
+
+  /// Mốc theo sàn của từng cửa hàng.
+  final Map<
+    int,
+    Map<
+      Platform,
+      List<({int id, String name, int points, double pct, int left})>
+    >
+  >
+  _milestones = {};
+
+  /// Yêu cầu nhận voucher theo campaign: lần đọc [getSummary] đầu tiên sau
+  /// khi bấm vẫn `pending`, lần sau thành `issued` (giống BE phát bất đồng
+  /// bộ).
+  final Map<int, MilestoneReward> _rewards = {};
+  final Set<int> _seenPending = {};
+
+  /// Voucher của mốc đã đóng (không còn trong [_milestones]).
+  final Map<int, List<ReceivedVoucher>> _closedVouchers = {};
+
+  @override
+  Future<List<ReceivedVoucher>> getVouchers(int tenantId) async {
+    await MockDelay.short();
+    final milestones = (_milestones[tenantId] ?? const {}).values.expand(
+      (l) => l,
+    );
+    return [
+      for (final m in milestones)
+        if (_rewards[m.id] case final r?)
+          ReceivedVoucher(
+            id: r.requestId,
+            campaignId: m.id,
+            campaignName: m.name,
+            discountPercent: m.pct,
+            status: r.status,
+            code: r.code,
+            failureReason: r.failureReason,
+          ),
+      ...?_closedVouchers[tenantId],
+    ];
+  }
 
   /// Khóa claim sau [_maxFailures] lần sai liên tiếp, trong [_lockFor].
   /// shortcut: ngưỡng thật do backend quyết định (REQUIREMENTS CUS-5).
@@ -70,20 +133,88 @@ class LoyaltyMockRepository implements LoyaltyRepository {
   Future<LoyaltySummary> getSummary(int tenantId) async {
     await MockDelay.short();
     final history = _history[tenantId] ?? const <PointEntry>[];
+    final points = _total(tenantId);
     return LoyaltySummary(
-      totalPoints: _total(tenantId),
+      totalPoints: points,
       history: List.unmodifiable(history.reversed),
+      platforms: [
+        for (final MapEntry(key: platform, value: list)
+            in (_milestones[tenantId] ?? const {}).entries)
+          _progress(platform, list, points),
+      ],
+    );
+  }
+
+  PlatformProgress _progress(
+    Platform platform,
+    List<({int id, String name, int points, double pct, int left})> list,
+    int points,
+  ) {
+    final milestones = [
+      for (final m in list)
+        LoyaltyMilestone(
+          campaignId: m.id,
+          name: m.name,
+          requiredPoints: m.points,
+          discountPercent: m.pct,
+          reached: points >= m.points,
+          availableQuantity: m.left,
+          reward: _rewardFor(m.id),
+        ),
+    ];
+    final reached = milestones.where((m) => m.reached).lastOrNull;
+    final next = milestones.where((m) => !m.reached).firstOrNull;
+    return PlatformProgress(
+      platform: platform,
+      shopName: 'Shop Demo',
+      currentTier: reached?.name,
+      nextTier: next?.name,
+      nextTierThreshold: next?.requiredPoints,
+      pointsToNextTier: next == null ? 0 : next.requiredPoints - points,
+      milestones: milestones,
+    );
+  }
+
+  MilestoneReward? _rewardFor(int campaignId) {
+    final r = _rewards[campaignId];
+    if (r == null || r.status != VoucherIssueStatus.pending) return r;
+    if (_seenPending.add(campaignId)) return r;
+    return _rewards[campaignId] = MilestoneReward(
+      requestId: r.requestId,
+      status: VoucherIssueStatus.issued,
+      code: 'SO${campaignId}X7',
+    );
+  }
+
+  @override
+  Future<void> requestReward({
+    required int tenantId,
+    required int campaignId,
+  }) async {
+    await MockDelay.short();
+    final m = (_milestones[tenantId] ?? const {}).values
+        .expand((l) => l)
+        .where((m) => m.id == campaignId)
+        .firstOrNull;
+    if (m == null) throw const RewardFailure(RewardFailureKind.inactive);
+    if (m.left <= 0) throw const RewardFailure(RewardFailureKind.soldOut);
+    if (_total(tenantId) < m.points) {
+      throw const RewardFailure(RewardFailureKind.notEnoughPoints);
+    }
+    final status = _rewards[campaignId]?.status;
+    if (status == VoucherIssueStatus.pending ||
+        status == VoucherIssueStatus.issued) {
+      throw const RewardFailure(RewardFailureKind.alreadyRequested);
+    }
+    _seenPending.remove(campaignId);
+    _rewards[campaignId] = MilestoneReward(
+      requestId: campaignId * 10,
+      status: VoucherIssueStatus.pending,
     );
   }
 
   int _total(int tenantId) => (_history[tenantId] ?? const <PointEntry>[])
       .fold<int>(0, (s, e) => s + e.points);
-
-  @override
-  Future<List<CustomerVoucher>> getVouchers(int tenantId) async {
-    await MockDelay.short();
-    return List.unmodifiable(_vouchers[tenantId] ?? const []);
-  }
 
   @override
   Future<ClaimResult> claimOrder({

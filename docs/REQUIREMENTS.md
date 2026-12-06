@@ -17,7 +17,7 @@
 | Vai trò | Giao diện (theo BE) | Trên app mobile |
 |---|---|---|
 | **Customer** | Storefront, Customer Portal | ✅ Khu vực Customer |
-| **Staff** (code BE: `STAFF`; trước BE `9558375` là `MANAGER`) | Merchant Portal | ✅ Khu vực Merchant |
+| **Staff** (code BE: `MANAGER` từ `d26b2b8`/V29; giai đoạn `9558375` → V29 là `STAFF`) | Merchant Portal | ✅ Khu vực Merchant |
 | **Tenant Admin** (code BE: `ADMIN`) | Merchant Portal | ✅ Khu vực Merchant + mục quản trị |
 | **Super Admin** (`SUPER_ADMIN`) | Super Admin Console | ❌ Không hỗ trợ - dùng web |
 
@@ -46,17 +46,17 @@ Quyết định cho mobile:
 | CUS-4 | Đăng ký tài khoản Customer Portal bằng email + số điện thoại (cơ chế xác minh chưa chốt) |
 | CUS-5 | **Claim đơn**: chọn shop (sàn) + nhập mã đơn. Điều kiện: đơn **đã hoàn tất trên sàn** và **qua 15 ngày** kể từ `completed_at`; **mỗi đơn chỉ claim 1 lần** trong tenant; người claim hợp lệ đầu tiên được điểm (không xác minh là người mua) → cần giới hạn số lần thử |
 | CUS-6 | **Điểm** = `floor(tiền hàng thực trả sau giảm giá / 1.000 ₫)`, **không** tính phí ship và thuế. Điểm **không hết hạn**, **không** dùng để đổi thưởng |
-| CUS-7 | **Hạng** theo tổng điểm: Standard < 500 ≤ Silver < 1.000 ≤ Platinum < 1.500 ≤ Diamond. Thông thường không hạ hạng |
-| CUS-8 | Xem voucher được Tenant Admin phát (mã dùng trên app sàn; BE gửi email khi tạo thành công) |
+| CUS-7 | **Hạng** theo tổng điểm: Standard < 500 ≤ Gold < 1.000 ≤ Platinum < 1.500 ≤ Diamond. Thông thường không hạ hạng |
+| CUS-8 | Xem mốc hạng theo sàn và **bấm nhận voucher** ở mốc đã đạt (mỗi mốc một lần, không trừ điểm); mã dùng trên app sàn |
 | CUS-9 | Điểm tích chung cho các shop trong **cùng tenant**; không gộp danh tính khách giữa Shopee và TikTok |
 
 ### 3.3 Staff
 | Mã | Yêu cầu |
 |---|---|
-| STF-1 | Xem danh sách đơn đa kênh, lọc theo trạng thái, xem chi tiết |
-| STF-2 | Xử lý luồng đơn nội bộ (vd: chuẩn bị hàng). **Không** tự đánh dấu hoàn tất / trả hàng (lấy từ sàn) |
+| STF-1 | Xem danh sách đơn đa kênh (Trung tâm đơn hàng M-20, đơn lấy từ API sàn Shopee/TikTok), lọc theo trạng thái, xem chi tiết đơn sàn |
+| STF-2 | Xử lý đơn theo trạng thái sàn: chuẩn bị hàng → in vận đơn → bàn giao; hủy đơn / xử lý yêu cầu hủy của người mua. **Không** tự đánh dấu hoàn tất / trả hàng (lấy từ sàn) |
 | STF-3 | In vận đơn PDF |
-| STF-4 | Ghi nhận hoàn/trả (`POST /api/returns`) |
+| STF-4 | Xử lý yêu cầu trả hàng & hoàn tiền từ sàn (chấp nhận, đề xuất hoàn một phần, khiếu nại kèm ảnh) và kiểm hàng hoàn về kho. Đã bỏ "Ghi nhận hoàn/trả" nhập tay (`POST /api/v1/returns`) cùng màn chi tiết đơn cũ M-21 |
 | STF-5 | Tạo / sửa sản phẩm, SKU, ảnh, dán URL sản phẩm trên sàn |
 | STF-6 | Xem và điều chỉnh tồn kho theo SKU; thay đổi được đồng bộ ngược lên sàn (outbox) |
 | STF-7 | Nhận cảnh báo AI (sắp hết hàng, giá bất thường, nhu cầu tăng); xem dự báo nhu cầu theo SKU |
@@ -70,9 +70,9 @@ Quyết định cho mobile:
 | ADM-2 | Kết nối shop Shopee / TikTok Shop (appKey, appSecret, tự nhập sản phẩm) - mỗi sàn 1 shop |
 | ADM-3 | Dashboard BI: đơn, doanh thu, sản phẩm, tồn kho, theo kênh. **Ưu tiên tiếp theo của dự án**: phân tích chỉ số + AI tư vấn chiến lược |
 | ADM-4 | Quản lý tài khoản Staff |
-| ADM-5 | Chọn khách / nhóm hạng để **phát voucher** (nếu API sàn cho phép tạo voucher) |
+| ADM-5 | Đặt **mốc hạng theo sàn** (tên, điểm, % voucher; TikTok gắn lô mã Seller Center). Đã bỏ việc admin phát voucher thủ công |
 | ADM-6 | Quản lý gói SaaS: xem gói, nâng/hạ cấp, thanh toán, hóa đơn |
-| ADM-7 | Gửi yêu cầu hỗ trợ (support ticket) cho Super Admin |
+| ADM-7 | Gửi yêu cầu hỗ trợ (support ticket) cho Super Admin. BE cho cả Tenant Admin và Manager tạo / xem |
 
 ## 4. Yêu cầu phi chức năng cho app
 
@@ -89,9 +89,11 @@ Quyết định cho mobile:
 
 ## 5. Phạm vi backend hiện tại (14/10/2026)
 
-Backend mới có **khung** 7 service. API đủ cho: đăng nhập, đơn hàng (danh sách, đổi trạng thái), tạo/xem sản phẩm, điều chỉnh tồn, kết nối sàn, dự báo AI theo SKU, onboarding tenant.
+Backend mới có **khung** 7 service. API đủ cho: đăng nhập, đơn hàng (danh sách, đổi trạng thái; app không còn dùng `/api/v1/orders` từ PR 9, đơn lấy qua API sàn ở Trung tâm đơn hàng), tạo/xem sản phẩm, điều chỉnh tồn, kết nối sàn, dự báo AI theo SKU, onboarding tenant.
 
 **Chưa có API** (app dùng mock): danh sách sản phẩm, danh sách tồn kho, dashboard, cảnh báo AI tổng hợp, danh sách kết nối sàn, toàn bộ Customer Portal (đăng nhập khách, claim, điểm, voucher), hộp thư CSKH, quản lý Staff, gói SaaS/thanh toán, in vận đơn.
+
+**Cập nhật 06/12/2026:** in vận đơn đã có API (Shopee `shipping-document`, trả PDF tem, dùng ở M-22 In vận đơn, mở từ đơn Shopee của Trung tâm đơn hàng). Hai đoạn trên giữ nguyên làm ảnh chụp ngày 14/10/2026.
 
 Chi tiết từng endpoint: [API_CONTRACT.md](API_CONTRACT.md).
 

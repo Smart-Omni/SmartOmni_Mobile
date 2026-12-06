@@ -9,7 +9,7 @@ import '../../auth/presentation/auth_controller.dart';
 import 'account_providers.dart';
 
 /// Thông báo ở màn đăng nhập sau khi đổi mật khẩu.
-const passwordChangedReason = 'Đã đổi mật khẩu, vui lòng đăng nhập lại.';
+String get passwordChangedReason => appL10n.passwordChangedRelogin;
 
 /// Mở sheet "Đổi mật khẩu" (dùng chung, hiện ở C-40). Đổi xong thì đăng xuất:
 /// BE thu hồi refresh token khi đổi mật khẩu, nên phiên cũ không gia hạn được.
@@ -78,7 +78,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     final rule = Validators.newPassword(v);
     if (rule != null) return rule;
     if (v == _currentCtrl.text) {
-      return 'Mật khẩu mới phải khác mật khẩu hiện tại';
+      return context.l10n.passwordMustDiffer;
     }
     return null;
   }
@@ -87,14 +87,14 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SoBottomSheet(
-      title: 'Đổi mật khẩu',
+      title: context.l10n.changePassword,
       secondary: SoButton.secondary(
         label: l10n.cancel,
         onPressed: _busy ? null : () => Navigator.of(context).pop(false),
       ),
       primary: SoButton(
         key: const Key('change_password_submit'),
-        label: 'Đổi mật khẩu',
+        label: context.l10n.changePassword,
         loading: _busy,
         onPressed: _submit,
       ),
@@ -109,17 +109,18 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
           children: [
             SoTextField(
               key: const Key('change_password_current'),
-              label: 'Mật khẩu hiện tại',
+              label: context.l10n.passwordCurrent,
               controller: _currentCtrl,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               textInputAction: TextInputAction.next,
-              validator: (v) => Validators.required(v, field: 'Mật khẩu'),
+              validator: (v) =>
+                  Validators.required(v, field: context.l10n.valPasswordField),
             ),
             const SizedBox(height: SoSpace.s16),
             SoTextField(
               key: const Key('change_password_new'),
-              label: 'Mật khẩu mới',
+              label: context.l10n.passwordNew,
               controller: _newCtrl,
               obscureText: true,
               helper: l10n.newPasswordHelper,
@@ -137,19 +138,17 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
               validator: (v) => Validators.confirmPassword(v, _newCtrl.text),
             ),
             const SizedBox(height: SoSpace.s16),
-            const SoBanner(
+            SoBanner(
               tone: SoBannerTone.info,
-              title: 'Bạn sẽ cần đăng nhập lại',
-              message:
-                  'Đổi xong, app đăng xuất để bạn đăng nhập bằng mật khẩu '
-                  'mới.',
+              title: context.l10n.passwordReloginTitle,
+              message: context.l10n.passwordReloginMessage,
             ),
             if (_error != null) ...[
               const SizedBox(height: SoSpace.s12),
               SoBanner(
                 key: const Key('change_password_error'),
                 tone: SoBannerTone.danger,
-                title: 'Chưa đổi được mật khẩu',
+                title: context.l10n.passwordChangeFailed,
                 message: _error,
               ),
             ],

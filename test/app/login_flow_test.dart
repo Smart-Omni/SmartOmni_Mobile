@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/auth/jwt_decoder.dart';
+import 'package:smartomni_mobile/core/design/design.dart';
+import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/auth/presentation/forgot_password_screen.dart';
 import 'package:smartomni_mobile/features/auth/presentation/login_screen.dart';
+import 'package:smartomni_mobile/features/auth/presentation/welcome_screen.dart';
 import 'package:smartomni_mobile/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:smartomni_mobile/features/storefront/presentation/storefront_screens.dart';
 
@@ -57,13 +61,54 @@ Future<void> _submitReset(
 }
 
 void main() {
-  testWidgets('chưa đăng nhập -> hiện màn đăng nhập chung', (tester) async {
+  testWidgets('chưa đăng nhập -> A-00 Giới thiệu -> bấm Đăng nhập -> A-02', (
+    tester,
+  ) async {
     await pumpSmartOmniApp(tester);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+    await openLogin(tester);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('nút Google: logo SVG, chỉ báo chưa kết nối, không đăng nhập', (
+    tester,
+  ) async {
+    await pumpSmartOmniApp(tester);
+    await openLogin(tester);
+    // Link gallery bản dev đã bỏ khỏi màn đăng nhập.
+    expect(find.byKey(const Key('open_dev_gallery')), findsNothing);
+    final google = find.byKey(const Key('login_google'));
+    expect(find.text('hoặc tiếp tục với'), findsOneWidget);
+    // Hai đường kẻ dài bằng nhau, kéo hết bề ngang thẻ, chữ ở giữa.
+    final left = tester.getRect(find.byKey(const Key('or_line_left')));
+    final right = tester.getRect(find.byKey(const Key('or_line_right')));
+    final card = tester.getRect(google);
+    expect(left.width, moreOrLessEquals(right.width, epsilon: 0.5));
+    expect(left.left, moreOrLessEquals(card.left, epsilon: 0.5));
+    expect(right.right, moreOrLessEquals(card.right, epsilon: 0.5));
+    expect(
+      tester.getCenter(find.text('hoặc tiếp tục với')).dx,
+      moreOrLessEquals(card.center.dx, epsilon: 0.5),
+    );
+    expect(
+      find.descendant(of: google, matching: find.byType(SvgPicture)),
+      findsOneWidget,
+    );
+    await _tapKey(tester, 'login_google');
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text(
+        'Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập.',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('bỏ trống form -> báo lỗi validate', (tester) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await tester.tap(find.byKey(const Key('login_submit')));
     await tester.pumpAndSettle();
     expect(find.text('Email không được để trống'), findsOneWidget);
@@ -71,6 +116,7 @@ void main() {
 
   testWidgets('sai mật khẩu -> hiện lỗi, ở lại login', (tester) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'staff@demo.vn', 'wrong-pass');
     expect(find.byKey(const Key('login_error')), findsOneWidget);
     expect(find.byType(LoginScreen), findsOneWidget);
@@ -78,6 +124,7 @@ void main() {
 
   testWidgets('Staff đăng nhập -> vào Merchant (Việc hôm nay)', (tester) async {
     final storage = await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'staff@demo.vn', MockAccounts.password);
     expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.text('Việc hôm nay'), findsOneWidget);
@@ -88,18 +135,53 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'admin@demo.vn', MockAccounts.password);
     expect(find.text('Tổng quan cửa hàng'), findsOneWidget);
   });
 
   testWidgets('Customer đăng nhập -> vào Storefront', (tester) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'customer@demo.vn', MockAccounts.password);
     expect(find.byType(StorefrontScreen), findsOneWidget);
   });
 
+  testWidgets('Customer có cửa hàng gần nhất trên máy (cùng email) -> vào '
+      'thẳng cửa hàng đó; đăng xuất thì quên', (tester) async {
+    final lastShop = InMemoryLastShopStorage(
+      const LastShop(email: 'customer@demo.vn', subdomain: 'hoamoc'),
+    );
+    await pumpSmartOmniApp(tester, lastShopStorage: lastShop);
+    await openLogin(tester);
+    await _login(tester, 'Customer@Demo.vn', MockAccounts.password);
+    expect(find.byType(StorefrontScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<SoShopSwitcher>(find.byKey(const Key('shop_switcher')))
+          .name,
+      'Hoa Mộc Cosmetics',
+    );
+    expect(lastShop.value!.subdomain, 'hoamoc');
+  });
+
+  testWidgets('Tenant Admin trên máy có cửa hàng gần nhất của khách -> vẫn '
+      'vào khu Merchant như cũ, không đụng tới cửa hàng của khách', (
+    tester,
+  ) async {
+    final lastShop = InMemoryLastShopStorage(
+      const LastShop(email: 'customer@demo.vn', subdomain: 'hoamoc'),
+    );
+    await pumpSmartOmniApp(tester, lastShopStorage: lastShop);
+    await openLogin(tester);
+    await _login(tester, 'admin@demo.vn', MockAccounts.password);
+    expect(find.text('Tổng quan cửa hàng'), findsOneWidget);
+    expect(lastShop.value!.subdomain, 'hoamoc');
+  });
+
   testWidgets('Super Admin bị từ chối trên mobile', (tester) async {
     final storage = await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'superadmin@demo.vn', MockAccounts.password);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byKey(const Key('login_error')), findsOneWidget);
@@ -121,19 +203,20 @@ void main() {
     expect(find.byType(StorefrontScreen), findsOneWidget);
   });
 
-  testWidgets('token hết hạn -> về màn đăng nhập', (tester) async {
+  testWidgets('mở app với token hết hạn -> về A-00 Giới thiệu', (tester) async {
     final token = JwtDecoder.buildUnsigned({
       'sub': '2',
-      'role': 'STAFF',
+      'role': 'MANAGER',
       'exp': 1000,
     });
     final storage = await pumpSmartOmniApp(tester, savedToken: token);
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
     expect(await storage.readToken(), isNull);
   });
 
-  testWidgets('đăng xuất -> quay về login', (tester) async {
+  testWidgets('đăng xuất -> quay về A-00 Giới thiệu', (tester) async {
     final storage = await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'staff@demo.vn', MockAccounts.password);
 
     await tester.tap(find.text('Thêm'));
@@ -144,7 +227,7 @@ void main() {
     await tester.tap(find.byKey(const Key('logout_confirm')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
     expect(await storage.readToken(), isNull);
   });
 
@@ -152,6 +235,7 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'staff@demo.vn', MockAccounts.password);
     await tester.tap(find.text('Thêm'));
     await tester.pumpAndSettle();
@@ -162,6 +246,7 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     for (var i = 0; i < MockAccounts.maxFailedAttempts; i++) {
       await _login(tester, 'staff@demo.vn', 'wrong-pass');
     }
@@ -180,6 +265,7 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, MockAccounts.tenantLocked, MockAccounts.password);
     expect(find.text('Cửa hàng đang bị khóa'), findsOneWidget);
 
@@ -192,6 +278,7 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, 'superadmin@demo.vn', MockAccounts.password);
     expect(find.text('Tài khoản này dùng trên web'), findsOneWidget);
 
@@ -212,6 +299,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _login(tester, MockAccounts.tenantLocked, MockAccounts.password);
     expect(tester.takeException(), isNull);
     await _login(tester, 'staff@demo.vn', 'wrong-pass');
@@ -223,6 +311,7 @@ void main() {
     tester,
   ) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _openResetScreen(tester);
 
     await _submitReset(tester, '999999');
@@ -241,6 +330,7 @@ void main() {
 
   testWidgets('đặt lại mật khẩu: hai mật khẩu phải giống nhau', (tester) async {
     await pumpSmartOmniApp(tester);
+    await openLogin(tester);
     await _openResetScreen(tester);
     await _submitReset(
       tester,

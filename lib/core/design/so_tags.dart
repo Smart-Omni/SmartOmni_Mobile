@@ -23,6 +23,7 @@ extension SoStatusColors on SoStatus {
 
 /// Nhãn trạng thái: capsule cao 24 nền `*Tint`, chấm tròn 6px + chữ
 /// `caption` cùng màu trạng thái. Luôn có chữ, không chỉ màu.
+/// Thiếu chỗ thì chữ co lại và cắt "…" (không tràn).
 class SoStatusTag extends StatelessWidget {
   const SoStatusTag({super.key, required this.label, required this.status});
 
@@ -47,10 +48,15 @@ class SoStatusTag extends StatelessWidget {
             child: const SizedBox.square(dimension: 6),
           ),
           const SizedBox(width: 6),
-          Text(
-            label,
-            maxLines: 1,
-            style: context.textTheme.labelSmall?.copyWith(color: fg),
+          // Bị bó bề ngang (màn hẹp, chữ phóng to) thì chữ co lại, cắt "…"
+          // thay vì tràn.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelSmall?.copyWith(color: fg),
+            ),
           ),
         ],
       ),
@@ -61,9 +67,19 @@ class SoStatusTag extends StatelessWidget {
 /// Nhãn hạng khách hàng: capsule cao 24 (bản lớn 32), chữ caption 600, màu
 /// theo hạng (DESIGN.md mục 2). Không viền.
 class SoTierBadge extends StatelessWidget {
-  const SoTierBadge({super.key, required this.tier, this.large = false});
+  const SoTierBadge({
+    super.key,
+    required this.tier,
+    this.label,
+    this.large = false,
+  });
 
+  /// Chọn màu theo hạng.
   final LoyaltyTier tier;
+
+  /// Chữ hiện thay cho `tier.label` (vd. tên hạng BE trả, có thể là tên mốc
+  /// shop tự đặt).
+  final String? label;
 
   /// Cao 32 thay vì 24 (thẻ thành viên).
   final bool large;
@@ -73,7 +89,7 @@ class SoTierBadge extends StatelessWidget {
     final c = context.soColors;
     final (bg, fg) = switch (tier) {
       LoyaltyTier.standard => (c.tierStandardBg, c.tierStandardInk),
-      LoyaltyTier.silver => (c.tierSilverBg, c.tierSilverInk),
+      LoyaltyTier.gold => (c.tierGoldBg, c.tierGoldInk),
       LoyaltyTier.platinum => (c.tierPlatinumBg, c.tierPlatinumInk),
       LoyaltyTier.diamond => (c.tierDiamondBg, c.tierDiamondInk),
     };
@@ -88,7 +104,7 @@ class SoTierBadge extends StatelessWidget {
         shape: SoShape.squircle(SoRadius.capsuleAll),
       ),
       child: Text(
-        tier.label,
+        label ?? tier.label,
         style: context.textTheme.labelSmall?.copyWith(
           color: fg,
           fontWeight: FontWeight.w600,

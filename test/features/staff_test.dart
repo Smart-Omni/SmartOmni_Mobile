@@ -65,19 +65,6 @@ String _tag(WidgetTester tester, int id) => tester
     )
     .label;
 
-Future<void> _addStaff(
-  WidgetTester tester,
-  String email,
-  String password, {
-  String name = 'Nguyễn Văn Mới',
-}) async {
-  await tester.enterText(find.byKey(const Key('staff_name')), name);
-  await tester.enterText(find.byKey(const Key('staff_email')), email);
-  await tester.enterText(find.byKey(const Key('staff_password')), password);
-  await tester.tap(find.byKey(const Key('staff_add_submit')));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   setUp(() => MockDelay.enabled = false);
 
@@ -190,32 +177,13 @@ void main() {
     expect(_tag(tester, 2), 'Đang hoạt động');
   });
 
-  testWidgets('T-20: thêm nhân viên — kiểm tra ô, email trùng, thành công', (
+  testWidgets('T-20: không còn tạo nhân viên bằng mật khẩu tạm (web đã bỏ)', (
     tester,
   ) async {
     await _openStaff(tester);
-    await tester.tap(find.byKey(const Key('staff_add')));
-    await tester.pumpAndSettle();
-    expect(find.text('Thêm nhân viên'), findsWidgets);
-
-    await _addStaff(tester, 'khong-hop-le', '123', name: ' ');
-    expect(find.text('Họ tên không được để trống'), findsOneWidget);
-    expect(find.text('Email không hợp lệ'), findsOneWidget);
-    expect(find.text('Mật khẩu phải từ 6 đến 100 ký tự'), findsOneWidget);
-
-    await _addStaff(tester, 'staff@demo.vn', '12345678');
-    expect(find.text('Email này đã có trong cửa hàng'), findsOneWidget);
-    // Sửa email thì bỏ lỗi trùng.
-    await tester.enterText(find.byKey(const Key('staff_email')), 'moi@');
-    await tester.pump();
-    expect(find.text('Email này đã có trong cửa hàng'), findsNothing);
-
-    await _addStaff(tester, 'moi@demo.vn', '12345678');
-    expect(find.byType(SoBottomSheet), findsNothing);
-    expect(find.text('Đã thêm moi@demo.vn'), findsOneWidget);
-    expect(find.text('Nhân viên · 4'), findsOneWidget);
-    expect(find.text('Nguyễn Văn Mới'), findsOneWidget);
-    expect(_tag(tester, 7), 'Đang hoạt động');
+    expect(find.byKey(const Key('staff_add')), findsNothing);
+    expect(find.text('Mật khẩu tạm'), findsNothing);
+    expect(find.byKey(const Key('staff_part')), findsOneWidget);
   });
 
   testWidgets('T-20: lỗi tải -> Thử lại; chỉ có chủ -> dòng gợi ý', (

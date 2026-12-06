@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
+import 'package:smartomni_mobile/l10n/l10n.dart';
 
 Widget _wrap(Widget child, {bool enabled = true, bool highContrast = false}) =>
     MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: SoTheme.light(),
       home: MediaQuery(
         data: MediaQueryData(highContrast: highContrast),

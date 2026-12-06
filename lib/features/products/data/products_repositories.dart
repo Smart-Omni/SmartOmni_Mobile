@@ -58,47 +58,6 @@ class ProductsRemoteRepository implements ProductsRepository {
       throw ApiException.fromDio(e);
     }
   }
-
-  Future<List<Sku>> _skus(int productId) async {
-    final res = await _dio.get<Object?>(ApiPaths.productSkus(productId));
-    return unwrapResponse<List<Sku>>(
-      res.data,
-      (data) => [
-        for (final s in (data as List<dynamic>? ?? const []))
-          Sku.fromJson(s as JsonMap),
-      ],
-    );
-  }
-
-  @override
-  Future<Product> getProduct(int id) async {
-    try {
-      final productRes = await _dio.get<Object?>(ApiPaths.product(id));
-      final skus = await _skus(id);
-      return unwrapResponse<Product>(
-        productRes.data,
-        (data) => Product.fromJson(data! as JsonMap, skus: skus),
-      );
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
-
-  @override
-  Future<Product> createProduct(CreateProductInput input) async {
-    try {
-      final res = await _dio.post<Object?>(
-        ApiPaths.products,
-        data: input.toJson(),
-      );
-      return unwrapResponse<Product>(
-        res.data,
-        (data) => Product.fromJson(data! as JsonMap),
-      );
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
 }
 
 class ProductsMockRepository implements ProductsRepository {
@@ -133,39 +92,5 @@ class ProductsMockRepository implements ProductsRepository {
   Future<List<Product>> listProducts() async {
     await MockDelay.short();
     return List.unmodifiable(_products);
-  }
-
-  @override
-  Future<Product> getProduct(int id) async {
-    await MockDelay.short();
-    return _products.firstWhere(
-      (p) => p.id == id,
-      orElse: () => throw const ApiException(
-        type: ApiErrorType.notFound,
-        message: 'Sản phẩm không tồn tại',
-      ),
-    );
-  }
-
-  @override
-  Future<Product> createProduct(CreateProductInput input) async {
-    await MockDelay.short();
-    final id = _products.fold<int>(0, (m, p) => p.id > m ? p.id : m) + 1;
-    final product = Product(
-      id: id,
-      name: input.name,
-      description: input.description,
-      skus: [
-        for (final (i, s) in input.skus.indexed)
-          Sku(
-            id: id * 100 + i + 1,
-            skuCode: s.skuCode,
-            variantName: s.variantName,
-            basePrice: s.basePrice,
-          ),
-      ],
-    );
-    _products.add(product);
-    return product;
   }
 }

@@ -7,7 +7,7 @@
     </mask>
     <clipPath id="near"><circle cx="50" cy="40" r="13"/></clipPath>
   </defs>
-  <g fill="none" stroke="#0E5A6B" stroke-width="12" stroke-linecap="round">
+  <g fill="none" stroke="#171717" stroke-width="12" stroke-linecap="round">
     <path d="M88 40 C88 30 81 22 71 22 C61 22 55 29 50 40 C46 49 41 57 31 59" mask="url(#gap)"/>
     <path d="M11 46 C9 32 17 22 29 22 C41 22 46 31 50 40 C55 51 61 58 71 58 C81 58 88 50 88 40"/>
   </g>

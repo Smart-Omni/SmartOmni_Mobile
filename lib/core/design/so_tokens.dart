@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'so_colors.dart';
 
-/// Khoảng cách theo lưới 4px (docs/DESIGN.md bản 2, mục 4).
+/// Khoảng cách theo lưới 4px (docs/DESIGN.md bản 2, mục 4; bản 3 giữ nguyên).
 abstract final class SoSpace {
   static const double s4 = 4;
   static const double s8 = 8;
@@ -38,16 +38,16 @@ abstract final class SoRadius {
   /// CodeTag, ảnh nhỏ.
   static const double sm = 10;
 
-  /// Ô nhập, ô icon.
+  /// Ô icon. (Ô nhập một dòng bản 3 là capsule.)
   static const double md = 14;
 
-  /// Thẻ, nhóm danh sách.
-  static const double lg = 22;
+  /// Thẻ, nhóm danh sách, ô nhập nhiều dòng (bản 3: 20).
+  static const double lg = 20;
 
   /// Hai góc trên của sheet.
   static const double xl = 28;
 
-  /// Tròn hết: chip, nhãn trạng thái, nút, thanh tab nổi.
+  /// Tròn hết: chip, nhãn trạng thái, nút, ô nhập một dòng, thanh tab nổi.
   static const double capsule = 999;
 
   static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
@@ -93,24 +93,19 @@ abstract final class SoSize {
 
 /// Bóng, màu gốc là `SoColors.shadowTint`. Không dùng bóng nào khác.
 abstract final class SoShadow {
-  /// Thẻ đặc: `0 1 2 α4%` + `0 6 20 α6%`.
+  /// Thẻ đặc (bản 3, rất nhẹ): `0 1 2 α4%`.
   static List<BoxShadow> card(Color tint) => [
     BoxShadow(
       color: tint.withValues(alpha: 0.04),
       offset: const Offset(0, 1),
       blurRadius: 2,
     ),
-    BoxShadow(
-      color: tint.withValues(alpha: 0.06),
-      offset: const Offset(0, 6),
-      blurRadius: 20,
-    ),
   ];
 
-  /// Kính: `0 8 32 α12%`.
+  /// Kính: `0 8 32 α8%`.
   static List<BoxShadow> glass(Color tint) => [
     BoxShadow(
-      color: tint.withValues(alpha: 0.12),
+      color: tint.withValues(alpha: 0.08),
       offset: const Offset(0, 8),
       blurRadius: 32,
     ),
@@ -130,16 +125,19 @@ abstract final class SoMotion {
 
 /// Hình dáng squircle (`RoundedSuperellipseBorder`) cho thẻ, nút và sheet.
 abstract final class SoShape {
-  static RoundedSuperellipseBorder squircle(BorderRadius radius) =>
-      RoundedSuperellipseBorder(borderRadius: radius);
+  static RoundedSuperellipseBorder squircle(
+    BorderRadius radius, {
+    BorderSide side = BorderSide.none,
+  }) => RoundedSuperellipseBorder(borderRadius: radius, side: side);
 
-  /// Thẻ đặc: nền surface, bo squircle (mặc định `lg`), bóng thẻ, không viền.
+  /// Thẻ dữ liệu (bản 3): nền trắng đặc, bo 20 (mặc định `lg`), viền 1px
+  /// `border`, bóng rất nhẹ.
   static ShapeDecoration card(
     SoColors c, {
     BorderRadius radius = SoRadius.lgAll,
   }) => ShapeDecoration(
     color: c.surface,
-    shape: squircle(radius),
+    shape: squircle(radius, side: BorderSide(color: c.border)),
     shadows: SoShadow.card(c.shadowTint),
   );
 }

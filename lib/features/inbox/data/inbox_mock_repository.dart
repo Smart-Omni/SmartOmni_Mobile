@@ -1,8 +1,9 @@
 import '../../../core/models/platform.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
-import '../../orders/domain/order.dart';
+import '../../order_hub/domain/hub_order.dart';
 import '../domain/inbox.dart';
+import '../../../l10n/l10n.dart';
 
 /// Hộp thư mẫu: backend chưa có API tin nhắn sàn (docs/API_CONTRACT.md).
 /// Hội thoại có đơn liên quan dùng id và tên khách của đơn mẫu
@@ -48,7 +49,7 @@ class InboxMockRepository implements InboxRepository {
         kind: ConversationKind.complaint,
         unread: true,
         awaitingReply: true,
-        orderId: 1001,
+        orderId: '2612060001SPE',
         responseDueAt: now.add(const Duration(hours: 2)),
       ),
       [
@@ -90,7 +91,7 @@ class InboxMockRepository implements InboxRepository {
         lastMessageAt: ago(const Duration(hours: 1, minutes: 10)),
         kind: ConversationKind.needsReview,
         awaitingReply: true,
-        orderId: 1003,
+        orderId: '2612050004SPE',
       ),
       [
         customer(
@@ -128,7 +129,7 @@ class InboxMockRepository implements InboxRepository {
         lastMessageAt: ago(const Duration(days: 1, hours: 2)),
         kind: ConversationKind.complaint,
         awaitingReply: true,
-        orderId: 1006,
+        orderId: '577001234567890001',
         responseDueAt: ago(const Duration(hours: 2)),
       ),
       [
@@ -147,7 +148,7 @@ class InboxMockRepository implements InboxRepository {
         lastMessageAt: ago(const Duration(days: 1, hours: 5)),
         kind: ConversationKind.complaint,
         resolved: true,
-        orderId: 1007,
+        orderId: '2612030008SPE',
       ),
       [
         customer(
@@ -190,9 +191,9 @@ class InboxMockRepository implements InboxRepository {
 
   Conversation _find(int id) =>
       _conversations[id] ??
-      (throw const ApiException(
+      (throw ApiException(
         type: ApiErrorType.notFound,
-        message: 'Không tìm thấy hội thoại.',
+        message: appL10n.inboxConversationNotFound,
       ));
 
   @override
@@ -248,13 +249,13 @@ class InboxMockRepository implements InboxRepository {
   }
 
   @override
-  Future<void> attachOrder(int conversationId, Order order) async {
+  Future<void> attachOrder(int conversationId, HubOrder order) async {
     await MockDelay.short();
     final c = _find(conversationId);
     if (!canAttachOrder(c, order)) {
       throw ApiException(
         type: ApiErrorType.validation,
-        message: 'Chỉ gắn được đơn ${c.platform.label}.',
+        message: appL10n.inboxOnlyPlatformOrder(c.platform.label),
       );
     }
     _conversations[c.id] = c.copyWith(orderId: order.id);

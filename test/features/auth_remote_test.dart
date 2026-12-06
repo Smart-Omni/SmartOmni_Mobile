@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/app/config/app_config.dart';
@@ -14,6 +13,8 @@ import 'package:smartomni_mobile/features/auth/domain/registration.dart';
 import 'package:smartomni_mobile/features/auth/domain/auth_failure.dart';
 import 'package:smartomni_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:smartomni_mobile/features/auth/presentation/login_screen.dart';
+import 'package:smartomni_mobile/app/router/routes.dart';
+import 'package:smartomni_mobile/features/staff/presentation/my_invitations_screen.dart';
 
 import '../helpers/fake_backend.dart';
 import '../helpers/test_app.dart';
@@ -120,6 +121,24 @@ void main() {
       expect(session.refreshToken, 'r1');
     });
 
+    test('không có mã cửa hàng -> body không có subdomain', () async {
+      final backend = FakeBackend(
+        (o) async => (201, ok(_authResponse('CUSTOMER', tenantId: null))),
+      );
+      await RegistrationRemoteRepository(fakeDio(backend)).register(
+        const RegistrationRequest(
+          fullName: 'Khách',
+          email: 'khach@mail.vn',
+          phone: '0901234567',
+          password: '123456',
+        ),
+      );
+      expect(
+        (backend.requests.single.data as Map).containsKey('subdomain'),
+        isFalse,
+      );
+    });
+
     test('409 → email đã có tài khoản', () async {
       final backend = FakeBackend(
         (o) async => (409, apiError('Email đã được sử dụng trong hệ thống')),
@@ -132,6 +151,29 @@ void main() {
             'kind',
             RegisterFailureKind.emailTaken,
           ),
+        ),
+      );
+    });
+
+    test('EMAIL_ALREADY_EXISTS → thông điệp "một tài khoản cho mọi cửa '
+        'hàng"', () async {
+      final backend = FakeBackend(
+        (o) async => (
+          400,
+          {...apiError('Email exists'), 'code': 'EMAIL_ALREADY_EXISTS'},
+        ),
+      );
+      await expectLater(
+        RegistrationRemoteRepository(fakeDio(backend)).register(request),
+        throwsA(
+          isA<RegisterFailure>()
+              .having((f) => f.kind, 'kind', RegisterFailureKind.emailTaken)
+              .having(
+                (f) => f.message,
+                'message',
+                'Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài '
+                    'khoản dùng được cho mọi cửa hàng.',
+              ),
         ),
       );
     });
@@ -234,7 +276,7 @@ void main() {
     test('đăng nhập lưu cả access token và refresh token', () async {
       final storage = InMemoryTokenStorage();
       final c = container(
-        FakeBackend((o) async => (200, ok(_authResponse('STAFF')))),
+        FakeBackend((o) async => (200, ok(_authResponse('MANAGER')))),
         storage,
       );
       await settled(c);
@@ -248,41 +290,31 @@ void main() {
       expect(await storage.readRefreshToken(), 'r1');
     });
 
-    test('STAFF chưa thuộc cửa hàng (tenant_id null) → staffNoTenant, '
-        'gọi logout bằng token vừa nhận, không lưu token', () async {
-      final storage = InMemoryTokenStorage();
-      final auth = _authResponse('STAFF', tenantId: null);
-      final backend = FakeBackend(
-        (o) async => o.path == ApiPaths.logout ? (200, ok()) : (200, ok(auth)),
-      );
-      final c = container(backend, storage);
-      await settled(c);
+    for (final role in ['MANAGER', 'STAFF']) {
+      // PR 8 Phase 6: trước đây chặn ở A-02 (staffNoTenant + logout). Giờ
+      // như web: vào app, router chỉ cho ở A-06 "Lời mời của bạn".
+      test('$role chưa thuộc cửa hàng (tenant_id null) → đăng nhập được, '
+          'lưu token, không gọi logout (router đưa về A-06)', () async {
+        final storage = InMemoryTokenStorage();
+        final auth = _authResponse(role, tenantId: null);
+        final backend = FakeBackend(
+          (o) async =>
+              o.path == ApiPaths.logout ? (200, ok()) : (200, ok(auth)),
+        );
+        final c = container(backend, storage);
+        await settled(c);
 
-      await expectLater(
-        c
+        await c
             .read(authControllerProvider.notifier)
-            .login(email: 'staff@shop.vn', password: '123456'),
-        throwsA(
-          isA<LoginFailure>().having(
-            (f) => f.kind,
-            'kind',
-            LoginFailureKind.staffNoTenant,
-          ),
-        ),
-      );
-      // logout chạy nền, không chặn: chờ nó tới BE giả.
-      for (var i = 0; i < 20 && backend.calls(ApiPaths.logout) == 0; i++) {
-        await Future<void>.delayed(Duration.zero);
-      }
-      final logout = backend.requests.singleWhere(
-        (r) => r.path == ApiPaths.logout,
-      );
-      expect(logout.method, 'POST');
-      expect(logout.headers['Authorization'], 'Bearer ${auth['access_token']}');
-      expect(c.read(currentSessionProvider), isNull);
-      expect(await storage.readToken(), isNull);
-      expect(await storage.readRefreshToken(), isNull);
-    });
+            .login(email: 'staff@shop.vn', password: '123456');
+        final session = c.read(currentSessionProvider)!;
+        expect(session.role, UserRole.staff);
+        expect(session.tenantId, isNull);
+        expect(awaitsInvitation(session), isTrue);
+        expect(backend.calls(ApiPaths.logout), 0);
+        expect(await storage.readToken(), auth['access_token']);
+      });
+    }
 
     test('mở lại app: access hết hạn + còn refresh token → gia hạn', () async {
       final storage = InMemoryTokenStorage(
@@ -347,12 +379,12 @@ void main() {
     );
   });
 
-  testWidgets('A-02: STAFF chưa thuộc cửa hàng, logout lỗi → vẫn hiện banner '
-      '"chưa thuộc cửa hàng", ở lại màn đăng nhập', (tester) async {
+  testWidgets('A-02: MANAGER chưa thuộc cửa hàng → A-06 Lời mời của bạn, '
+      'không gọi API của cửa hàng, không đăng xuất', (tester) async {
     final backend = FakeBackend(
       (o) async => o.path == ApiPaths.logout
           ? (500, apiError('Lỗi máy chủ'))
-          : (200, ok(_authResponse('STAFF', tenantId: null))),
+          : (200, ok(_authResponse('MANAGER', tenantId: null))),
     );
     await loginAs(
       tester,
@@ -364,17 +396,9 @@ void main() {
       ],
     );
 
-    expect(backend.calls(ApiPaths.logout), 1);
-    expect(find.byType(LoginScreen), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('login_error')),
-        matching: find.text(
-          'Tài khoản nhân viên chưa thuộc cửa hàng nào. Liên hệ chủ cửa hàng.',
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.byType(MyInvitationsScreen), findsOneWidget);
+    expect(backend.requests.map((r) => r.path), [ApiPaths.login]);
   });
 }
 

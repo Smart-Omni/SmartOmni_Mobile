@@ -5,6 +5,7 @@ import '../../customer_shop/domain/customer_shop.dart';
 import '../domain/registration.dart';
 import 'auth_mock_repository.dart';
 import 'mock_account_store.dart';
+import '../../../l10n/l10n.dart';
 
 /// Giả lập đăng ký khách + OTP. Mã OTP đúng: [MockAccounts.otp].
 class RegistrationMockRepository implements RegistrationRepository {
@@ -20,25 +21,28 @@ class RegistrationMockRepository implements RegistrationRepository {
     final email = request.email.trim().toLowerCase();
     if (MockAccounts.accounts.containsKey(email) ||
         _store.find(email) != null) {
-      throw const RegisterFailure(
+      throw RegisterFailure(
         RegisterFailureKind.emailTaken,
-        'Email này đã có tài khoản.',
+        appL10n.registerErrEmailTaken,
       );
     }
-    final code = normalizeShopCode(request.shopCode);
-    final shop = CustomerShopMockRepository.all
-        .where((s) => s.code == code)
-        .firstOrNull;
-    if (shop == null) {
-      throw const RegisterFailure(
+    final raw = request.shopCode?.trim() ?? '';
+    final code = raw.isEmpty ? null : normalizeShopCode(raw);
+    final shop = code == null
+        ? null
+        : CustomerShopMockRepository.all
+              .where((s) => s.code == code)
+              .firstOrNull;
+    if (code != null && shop == null) {
+      throw RegisterFailure(
         RegisterFailureKind.shopNotFound,
-        'Không tìm thấy cửa hàng với mã này.',
+        appL10n.registerErrShopNotFound,
       );
     }
     _store.addPending(
       MockCustomerAccount(
         userId: _store.nextUserId(),
-        tenantId: shop.tenantId,
+        tenantId: shop?.tenantId,
         request: RegistrationRequest(
           shopCode: code,
           fullName: request.fullName.trim(),
@@ -64,9 +68,9 @@ class RegistrationMockRepository implements RegistrationRepository {
   }) async {
     await MockDelay.short();
     if (_store.pending(email) == null) {
-      throw const OtpFailure(
+      throw OtpFailure(
         OtpFailureKind.other,
-        message: 'Phiên đăng ký đã hết. Hãy đăng ký lại.',
+        message: appL10n.registerErrSessionGone,
       );
     }
     if (_store.attemptsLeft(email) <= 0) {

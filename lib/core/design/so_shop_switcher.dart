@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'so_glass.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// Viên kính mỏng đổi cửa hàng ở đầu C-10 / C-20 / C-30 (DESIGN.md mục 8b):
 /// logo tròn 32 + tên cửa hàng + mũi tên xuống. Bấm để mở C-00.
@@ -18,7 +19,7 @@ class SoShopSwitcher extends StatelessWidget {
     final c = context.soColors;
     return Semantics(
       button: true,
-      label: 'Cửa hàng đang xem: $name. Đổi cửa hàng',
+      label: context.l10n.shopSwitcherSemantics(name),
       excludeSemantics: true,
       // Vùng chạm tối thiểu 48 quanh viên cao 40.
       child: ConstrainedBox(
@@ -71,12 +72,20 @@ class SoShopSwitcher extends StatelessWidget {
   }
 }
 
-/// Logo tròn của cửa hàng. Chưa có ảnh logo (backend chưa trả) nên vẽ chữ
-/// cái đầu của tên trên nền brandTint.
+/// Logo tròn của cửa hàng: ảnh [logoUrl] nếu có, không thì chữ cái đầu của
+/// tên trên nền brandTint.
 class SoShopLogo extends StatelessWidget {
-  const SoShopLogo({super.key, required this.name, this.size = 40});
+  const SoShopLogo({
+    super.key,
+    required this.name,
+    this.logoUrl,
+    this.size = 40,
+  });
 
   final String name;
+
+  /// Ảnh logo; `null` hoặc tải lỗi thì hiện chữ cái đầu của [name].
+  final String? logoUrl;
   final double size;
 
   @override
@@ -85,7 +94,7 @@ class SoShopLogo extends StatelessWidget {
     final initial = name.trim().isEmpty
         ? '?'
         : name.trim().characters.first.toUpperCase();
-    return Container(
+    final letter = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -97,6 +106,17 @@ class SoShopLogo extends StatelessWidget {
                     ? context.textTheme.titleMedium
                     : context.textTheme.labelLarge)
                 ?.copyWith(color: c.brand),
+      ),
+    );
+    final url = logoUrl;
+    if (url == null || url.isEmpty) return letter;
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => letter,
       ),
     );
   }

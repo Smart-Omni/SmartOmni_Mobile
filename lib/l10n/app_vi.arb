@@ -9,6 +9,39 @@
   "forgotPassword": "Quên mật khẩu?",
   "loginNoAccount": "Khách mua hàng chưa có tài khoản?",
   "loginRegister": "Đăng ký",
+  "loginOrContinueWith": "hoặc tiếp tục với",
+  "loginWithGoogle": "Tiếp tục với Google",
+  "loginGoogleNotConnected": "Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập.",
+  "welcomeEyebrow": "BÁN HÀNG ĐA KÊNH, RÕ RÀNG HƠN",
+  "welcomeTitle": "Một không gian làm việc cho mọi kênh bán hàng.",
+  "welcomeSubtitle": "Kết nối Shopee và TikTok Shop, đồng bộ sản phẩm, quản lý đơn hàng và tồn kho, vận hành cửa hàng từ một nơi duy nhất.",
+  "welcomeSellersOn": "Dành cho nhà bán hàng trên",
+  "welcomeAnd": "và",
+  "welcomeFreeTrial": "Dùng thử miễn phí",
+  "welcomeShopperTitle": "Bạn muốn mua sắm?",
+  "welcomeShopperButton": "Đăng ký khách hàng",
+  "welcomeFeaturesEyebrow": "TÍNH NĂNG CỐT LÕI",
+  "welcomeFeaturesTitle": "Mọi công cụ thiết yếu, tại một nơi.",
+  "welcomeFeatureCatalogTitle": "Danh mục & SKU",
+  "welcomeFeatureCatalogBody": "Quản lý tập trung sản phẩm, phân loại và tin đăng trên các sàn TMĐT.",
+  "welcomeFeatureOrdersTitle": "Đơn hàng",
+  "welcomeFeatureOrdersBody": "Tra cứu đơn hàng từ tất cả gian hàng đã kết nối trên một giao diện vận hành.",
+  "welcomeFeatureInventoryTitle": "Tồn kho",
+  "welcomeFeatureInventoryBody": "Theo dõi số lượng tồn kho kèm trạng thái đồng bộ với từng sàn.",
+  "welcomeFeatureTeamTitle": "Quản lý & Phân quyền",
+  "welcomeFeatureTeamBody": "Mời thành viên vào không gian làm việc với quyền hạn được phân công rõ ràng.",
+  "welcomeStepsEyebrow": "CÁCH HOẠT ĐỘNG",
+  "welcomeStepsTitle": "Từ lần kết nối đầu tiên đến ngày làm việc nhẹ nhàng hơn.",
+  "welcomeStep1Title": "Tạo không gian làm việc và chọn gói dịch vụ",
+  "welcomeStep1Body": "Bắt đầu với không gian riêng cho cửa hàng của bạn.",
+  "welcomeStep2Title": "Kết nối và xác nhận gian hàng sàn TMĐT",
+  "welcomeStep2Body": "Chọn gian hàng bạn muốn đưa vào hệ thống.",
+  "welcomeStep3Title": "Hoàn tất đồng bộ sản phẩm ban đầu",
+  "welcomeStep3Body": "Hoàn thành lượt đồng bộ danh mục đầu tiên.",
+  "welcomeStep4Title": "Vào bảng điều khiển",
+  "welcomeStep4Body": "Làm việc ngay với dữ liệu gian hàng đã kết nối.",
+  "welcomeStep5Title": "Mời đội ngũ của bạn",
+  "welcomeStep5Body": "Thêm quản lý vào cùng vận hành trên hệ thống.",
   "forgotPasswordTitle": "Quên mật khẩu",
   "forgotPasswordHint": "Nhập email bạn dùng để đăng nhập. Mã đặt lại mật khẩu sẽ được gửi tới email này.",
   "sendResetLink": "Gửi mã đặt lại",
@@ -44,7 +77,6 @@
   "stockSellable": "Có thể bán",
   "mockDataLabel": "Dữ liệu mẫu",
   "mockDataNote": "Chức năng này chưa có API, đang hiện dữ liệu mẫu.",
-  "devGalleryOpen": "Xem design system (bản dev)",
   "devGalleryTitle": "Design system",
   "showPassword": "Hiện mật khẩu",
   "hidePassword": "Ẩn mật khẩu",
@@ -75,14 +107,18 @@
   "marketplaceOauthConnected": "Đã kết nối {platform}",
   "@marketplaceOauthConnected": {
     "placeholders": {
-      "platform": { "type": "String" }
+      "platform": {
+        "type": "String"
+      }
     }
   },
   "marketplaceOauthDenied": "Bạn đã từ chối cấp quyền",
   "marketplaceOauthAutoImportFailed": "Đã kết nối {platform} nhưng chưa lưu được công tắc tự nhập. Bật lại trên thẻ sàn.",
   "@marketplaceOauthAutoImportFailed": {
     "placeholders": {
-      "platform": { "type": "String" }
+      "platform": {
+        "type": "String"
+      }
     }
   },
   "marketplaceOauthInvalidRedirect": "Máy chủ chưa cho phép quay về app sau khi ủy quyền. Liên hệ quản trị SmartOmni.",
@@ -101,5 +137,2863 @@
         "type": "String"
       }
     }
-  }
+  },
+  "claimErrNotFoundTitle": "Không tìm thấy đơn",
+  "claimErrNotFound": "Kiểm tra lại mã đơn và sàn đã chọn.",
+  "claimErrNotCompletedTitle": "Đơn chưa hoàn tất",
+  "claimErrNotCompleted": "Sàn chưa xác nhận hoàn tất. Nhận hàng xong chờ thêm 15 ngày.",
+  "claimErrTooEarlyTitle": "Chưa đủ 15 ngày",
+  "claimErrTooEarly": "Đơn chưa đủ 15 ngày kể từ khi hoàn tất.",
+  "claimErrTooEarlyFrom": "Đơn chưa đủ 15 ngày kể từ khi hoàn tất. Claim được từ {date}.",
+  "@claimErrTooEarlyFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "claimErrTooEarlyCompleted": "Đơn hoàn tất {completed}. Claim được từ {date}.",
+  "@claimErrTooEarlyCompleted": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "claimErrAlreadyClaimedTitle": "Đơn đã được claim",
+  "claimErrAlreadyClaimed": "Mỗi đơn chỉ claim một lần.",
+  "claimErrAlreadyClaimedOn": "Đã claim ngày {date}. Mỗi đơn chỉ claim một lần.",
+  "@claimErrAlreadyClaimedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "claimErrPlatformRequiredTitle": "Cần chọn sàn",
+  "claimErrPlatformRequired": "Mã đơn này có ở nhiều sàn. Chọn đúng sàn đã mua rồi claim lại.",
+  "claimErrSyncingTitle": "Đơn đang được đồng bộ",
+  "claimErrSyncing": "Cửa hàng đang lấy đơn này từ sàn. Thử lại sau ít phút.",
+  "claimErrTooManyTitle": "Thử sai quá nhiều lần",
+  "claimErrTooMany": "Tạm khóa claim, thử lại sau {minutes} phút.",
+  "@claimErrTooMany": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "claimErrTooManyLater": "Bạn đã nhập sai mã đơn quá nhiều lần. Thử lại sau ít phút.",
+  "claimErrGeneric": "Không claim được đơn này. Kiểm tra lại mã đơn hoặc thử lại sau.",
+  "rewardErrSoldOut": "Mốc này đã hết voucher.",
+  "rewardErrAlreadyRequested": "Bạn đã nhận voucher của mốc này.",
+  "rewardErrNotEnoughPoints": "Bạn chưa đủ điểm cho mốc này.",
+  "rewardErrInactive": "Mốc này đã kết thúc.",
+  "rewardErrDisconnected": "Cửa hàng đã ngắt kết nối sàn này.",
+  "rewardErrGeneric": "Chưa nhận được voucher. Thử lại sau ít phút.",
+  "tierErrCount": "Cần từ 1 đến 10 mốc.",
+  "tierErrName": "Nhập tên mốc, tối đa 60 ký tự.",
+  "tierErrNameDup": "Tên mốc bị trùng với mốc khác.",
+  "tierErrPoints": "Điểm phải là số nguyên lớn hơn 0.",
+  "tierErrPointsDup": "Hai mốc không được cùng số điểm.",
+  "tierErrPercent": "% giảm phải lớn hơn 0 và tối đa 100.",
+  "tierErrPercentWhole": "% giảm phải là số nguyên.",
+  "tierErrBatch": "Chọn lô mã TikTok cho mốc này.",
+  "tierErrBatchDup": "Hai mốc không được dùng chung một lô mã.",
+  "tierErrBatchPercent": "Lô mã này giảm {batch}%, mốc đang đặt {tier}%.",
+  "@tierErrBatchPercent": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "tierErrBatchEmpty": "Lô mã này đã hết mã.",
+  "tierSaveErrGeneric": "Chưa lưu được mốc. Kiểm tra lại rồi lưu lần nữa.",
+  "tierSaveErrBatch": "Lô mã TikTok không khớp: kiểm tra tiêu đề, % giảm và số mã còn lại trên Seller Center.",
+  "tierSaveErrNotConnected": "Sàn này không còn kết nối. Kết nối lại rồi lưu.",
+  "storefrontErrStoreNotFound": "Không tìm thấy cửa hàng hoặc cửa hàng đang tạm ngưng.",
+  "storefrontErrProductNotFound": "Sản phẩm này không còn bán ở cửa hàng.",
+  "settingsGroup": "Cài đặt",
+  "settingsLanguage": "Ngôn ngữ",
+  "settingsLanguageSheet": "Chọn ngôn ngữ",
+  "errTimeout": "Máy chủ phản hồi quá lâu. Vui lòng thử lại.",
+  "errNetwork": "Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.",
+  "errGeneric": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  "errSessionExpired": "Phiên đăng nhập đã hết hạn.",
+  "errForbidden": "Bạn không có quyền thực hiện thao tác này.",
+  "errNotFound": "Không tìm thấy dữ liệu.",
+  "errInvalidData": "Dữ liệu không hợp lệ.",
+  "errServer": "Máy chủ đang gặp sự cố. Vui lòng thử lại sau.",
+  "errBadResponse": "Phản hồi từ máy chủ không đúng định dạng.",
+  "errRequestFailed": "Yêu cầu không thành công.",
+  "valRequired": "{field} không được để trống",
+  "@valRequired": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "valEmailInvalid": "Email không hợp lệ",
+  "valPasswordField": "Mật khẩu",
+  "valPasswordLength": "Mật khẩu phải từ 6 đến 100 ký tự",
+  "valShopCodeField": "Mã cửa hàng",
+  "valShopCodeFormat": "Mã cửa hàng gồm 3–30 chữ thường, số hoặc dấu gạch ngang",
+  "valPhoneField": "Số điện thoại",
+  "valPhoneFormat": "Số điện thoại gồm 10 số, bắt đầu bằng 0",
+  "valPasswordMismatch": "Hai mật khẩu chưa giống nhau",
+  "valPriceField": "Giá",
+  "valGreaterThanZero": "{field} phải lớn hơn 0",
+  "@valGreaterThanZero": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "valQuantityField": "Số lượng",
+  "valWholeNonNegative": "{field} phải là số nguyên không âm",
+  "@valWholeNonNegative": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+  "roleCustomer": "Khách hàng",
+  "roleStaff": "Nhân viên",
+  "roleTenantAdmin": "Chủ cửa hàng",
+  "roleUnknown": "Không xác định",
+  "chatInputHint": "Nhập tin nhắn",
+  "chatSendPhoto": "Gửi ảnh",
+  "chatSend": "Gửi",
+  "comingSoon": "Sắp có",
+  "shopSwitcherSemantics": "Cửa hàng đang xem: {name}. Đổi cửa hàng",
+  "@shopSwitcherSemantics": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "errGenericDetail": "Đã có lỗi xảy ra: {error}",
+  "@errGenericDetail": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "mockDataFeatureNote": "Dữ liệu mẫu - backend chưa có API cho chức năng này.",
+  "valFieldDefault": "Trường này",
+  "authSuperAdminWebOnly": "Tài khoản này không dùng được trên app mobile. Vui lòng đăng nhập Super Admin Console trên web.",
+  "authSessionExpiredRelogin": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "authSessionRevoked": "Phiên đăng nhập đã bị thu hồi (tài khoản bị khóa hoặc đổi quyền). Vui lòng đăng nhập lại.",
+  "errCheckConnection": "Kiểm tra kết nối mạng rồi thử lại.",
+  "otpResent": "Đã gửi mã mới tới {email}.",
+  "@otpResent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "otpWrongAttempts": "Mã không đúng. Bạn còn {value} lần thử.",
+  "@otpWrongAttempts": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "otpTooManyAttempts": "Bạn đã nhập sai quá nhiều lần. Hãy gửi lại mã.",
+  "otpTitle": "Xác minh email",
+  "otpNoRegistration": "Chưa có thông tin đăng ký",
+  "otpBackToRegister": "Về Đăng ký",
+  "otpVerify": "Xác minh",
+  "otpMockHint": "Mã OTP mẫu: {otp}.",
+  "@otpMockHint": {
+    "placeholders": {
+      "otp": {}
+    }
+  },
+  "otpSentToPrefix": "Nhập mã 6 số đã gửi tới ",
+  "otpResendIn": "Gửi lại sau {value}",
+  "@otpResendIn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "otpResend": "Gửi lại mã",
+  "otpYouWillJoin": "Bạn sẽ tham gia",
+  "otpFieldLabel": "Mã OTP 6 số",
+  "registerTitle": "Tạo tài khoản khách",
+  "registerSubmit": "Tạo tài khoản",
+  "registerHaveAccount": "Đã có tài khoản? Đăng nhập",
+  "registerMockHint": "Thử mã shopdemo, hoamoc hoặc bepxinh. Email demo (vd. customer@demo.vn) đã có tài khoản.",
+  "registerShopCodeHelp": "Mã cửa hàng không bắt buộc. Nhập mã cửa hàng bạn mua để vào thẳng cửa hàng đó; cửa hàng khác thêm sau khi đã có tài khoản.",
+  "registerShopCodeOptional": "Mã cửa hàng (không bắt buộc)",
+  "registerFullName": "Họ tên",
+  "registerFullNameHint": "Vd: Nguyễn Văn An",
+  "registerAgreeTerms": "Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.",
+  "registerAgreeRequired": "Hãy đồng ý điều khoản để tạo tài khoản.",
+  "registerErrEmailTaken": "Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài khoản dùng được cho mọi cửa hàng.",
+  "registerErrShopNotFound": "Không tìm thấy cửa hàng với mã này.",
+  "registerErrSessionGone": "Phiên đăng ký đã hết. Hãy đăng ký lại.",
+  "dashNoRevenue": "Chưa có doanh thu trong kỳ này.",
+  "dashChartSemantics": "Doanh thu theo ngày. {description}",
+  "@dashChartSemantics": {
+    "placeholders": {
+      "description": {}
+    }
+  },
+  "notConnected": "Chưa kết nối",
+  "connectMarketplace": "Kết nối sàn",
+  "dashNoProductsSold": "Chưa có sản phẩm bán ra trong kỳ này.",
+  "productFallbackName": "Sản phẩm",
+  "dashSkuNotLinked": "chưa liên kết SKU",
+  "dashUnitsSold": "{value} đã bán",
+  "@dashUnitsSold": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "dashTitleAdmin": "Tổng quan cửa hàng",
+  "dashTitleStaff": "Việc hôm nay",
+  "dashMockNote": "Số liệu tổng quan và cảnh báo AI là dữ liệu mẫu.",
+  "dashRevenueToday": "Doanh thu hôm nay",
+  "dashRevenueLoadFailed": "Không tải được doanh thu",
+  "dashTopProducts": "Sản phẩm bán chạy",
+  "ordersLoadFailed": "Không tải được đơn hàng",
+  "periodDays": "{days} ngày",
+  "@periodDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "dashRevenue": "Doanh thu",
+  "orderDetailTitle": "Chi tiết đơn",
+  "orderProducts": "Sản phẩm",
+  "orderPlacedAt": "Đặt lúc {value}",
+  "@orderPlacedAt": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "orderTotal": "Tổng tiền",
+  "orderCustomerName": "Tên",
+  "orderCustomerPhone": "Điện thoại",
+  "orderCustomerAddress": "Địa chỉ",
+  "orderPrintLabel": "In vận đơn",
+  "today": "Hôm nay",
+  "yesterday": "Hôm qua",
+  "ordersTitle": "Đơn hàng",
+  "ordersCloseSearch": "Đóng tìm kiếm",
+  "ordersSearch": "Tìm đơn",
+  "filterAll": "Tất cả",
+  "ordersMockNote": "Đơn hàng đang là dữ liệu mẫu.",
+  "ordersSearchHint": "Mã đơn hoặc tên khách",
+  "ordersNoMatch": "Không có đơn phù hợp",
+  "ordersNoMatchHint": "Thử chọn trạng thái khác hoặc đổi từ khóa tìm.",
+  "ordersEmpty": "Chưa có đơn nào",
+  "ordersEmptyHint": "Đơn mới từ Shopee và TikTok Shop sẽ hiện ở đây.",
+  "labelShareSubject": "Vận đơn {code}",
+  "@labelShareSubject": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "labelShareFailed": "Không mở được bảng chia sẻ. Thử lại.",
+  "labelPrintFailed": "Không mở được hộp thoại in. Thử lại.",
+  "labelSharePdf": "Chia sẻ PDF",
+  "labelMockNote": "Tem mẫu, chưa phải tem thật của sàn.",
+  "labelLoadFailed": "Không tải được tem vận đơn",
+  "labelPreviewSemantics": "Xem trước tem vận đơn {orderCode}",
+  "@labelPreviewSemantics": {
+    "placeholders": {
+      "orderCode": {}
+    }
+  },
+  "labelPreviewPageSemantics": "Xem trước tem vận đơn {orderCode}, trang {value}/{length}",
+  "@labelPreviewPageSemantics": {
+    "placeholders": {
+      "orderCode": {},
+      "value": {},
+      "length": {}
+    }
+  },
+  "productDescription": "Mô tả",
+  "productVariant": "Phân loại",
+  "productDetailTitle": "Chi tiết sản phẩm",
+  "productDetailMockNote": "Sản phẩm và tồn kho đang là dữ liệu mẫu.",
+  "productLoadFailed": "Không tải được sản phẩm",
+  "productSkuTapHint": "Chạm vào SKU để sửa giá vốn.",
+  "productNoSkus": "Sản phẩm chưa có SKU.",
+  "aiForecastTitle": "Dự báo nhu cầu",
+  "productsTitle": "Sản phẩm",
+  "productsSearch": "Tìm sản phẩm",
+  "productsSearchHint": "Tên sản phẩm hoặc mã SKU",
+  "productsMockNote": "Danh sách sản phẩm đang là dữ liệu mẫu.",
+  "productsNoMatch": "Không tìm thấy sản phẩm",
+  "productsNoMatchHint": "Thử tên khác hoặc một phần mã SKU.",
+  "productsEmpty": "Chưa có sản phẩm",
+  "productsEmptyHint": "Đồng bộ sản phẩm từ Shopee hoặc TikTok Shop để bắt đầu.",
+  "stockSaved": "Đã lưu số tồn {displayCode}: {saved}",
+  "@stockSaved": {
+    "placeholders": {
+      "displayCode": {},
+      "saved": {}
+    }
+  },
+  "inventoryTitle": "Tồn kho",
+  "inventoryLoadFailed": "Không tải được tồn kho",
+  "inventoryMockNote": "Tồn kho đang là dữ liệu mẫu.",
+  "inventoryTotal": "Toàn kho · {length} SKU",
+  "@inventoryTotal": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "inventoryEmpty": "Chưa có SKU nào",
+  "inventoryNoAttention": "Không có SKU nào cần chú ý",
+  "inventoryEmptyHint": "Thêm sản phẩm để bắt đầu theo dõi tồn kho.",
+  "inventoryAllGood": "Mọi SKU đều còn đủ hàng.",
+  "sellable": "có thể bán",
+  "stockBelowReserved": "0 (ít hơn số đang giữ {reservedQuantity})",
+  "@stockBelowReserved": {
+    "placeholders": {
+      "reservedQuantity": {}
+    }
+  },
+  "stockSheetHelp": "Nhập số đếm được trong kho, không phải số cộng thêm. Sau khi lưu: có thể bán {afterText}",
+  "@stockSheetHelp": {
+    "placeholders": {
+      "afterText": {}
+    }
+  },
+  "stockSheetTitle": "Đặt lại số tồn",
+  "stockSave": "Lưu số tồn",
+  "stockCurrent": "Hiện tại",
+  "stockCounted": "Số tồn đếm được",
+  "stockField": "Số tồn",
+  "stockMinus": "Bớt 1",
+  "stockPlus": "Thêm 1",
+  "stockSyncTitle": "Đồng bộ lên sàn",
+  "stockSyncMessage": "Sau khi lưu, số có thể bán được cập nhật lên Shopee và TikTok Shop.",
+  "stockSaveFailed": "Chưa lưu được số tồn",
+  "stockOut": "Hết hàng",
+  "stockLow": "Sắp hết",
+  "aiMockNote": "Dự báo, danh sách SKU và số tồn đang là dữ liệu mẫu.",
+  "aiProOnlyTitle": "Dự báo AI chỉ có ở gói Pro",
+  "aiProOnlyMessage": "Nâng cấp lên gói Pro để xem dự báo nhu cầu.",
+  "aiNoSkuTitle": "Chưa chọn SKU",
+  "aiNoSkuMessage": "Chọn một SKU để xem dự báo 7 ngày tới.",
+  "aiSkuNotFound": "Không tìm thấy thông tin SKU này.",
+  "aiPickSku": "Chọn SKU",
+  "aiChangeSku": "Đổi SKU",
+  "aiNoForecastTitle": "Chưa có dự báo cho SKU này",
+  "aiNoForecastMessage": "Dự báo cần thêm dữ liệu bán hàng. Hãy quay lại sau.",
+  "aiByDay": "Theo ngày",
+  "aiForecastDisclaimer": "Dự báo chỉ để tham khảo.",
+  "aiForecastLoadFailed": "Không tải được dự báo",
+  "aiExpectedSales": "Dự kiến bán {length} ngày",
+  "@aiExpectedSales": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "aiReorder": "Nên nhập thêm",
+  "aiNoReorder": "Chưa cần",
+  "aiSellableNow": "Có thể bán hiện tại",
+  "unitsCount": "{value} cái",
+  "@unitsCount": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "unitsSuffix": " cái",
+  "aiNoSkuHint": "Thêm sản phẩm ở tab Sản phẩm trước.",
+  "aiSkuListFailed": "Không tải được danh sách SKU",
+  "aiViewing": "Đang xem",
+  "productNotFound": "Sản phẩm không tồn tại",
+  "inventoryFilterAll": "Tất cả",
+  "inventoryFilterAttention": "Cần chú ý",
+  "inventoryFilterOut": "Hết hàng",
+  "moreTitle": "Thêm",
+  "moreForecastSubtitle": "Dự kiến bán 7 ngày tới theo SKU",
+  "moreStaff": "Quản lý nhân viên",
+  "tiersTitle": "Mốc hạng theo sàn",
+  "moreTiersSubtitle": "Điểm và % voucher cho từng sàn",
+  "moreSubscription": "Gói dịch vụ",
+  "moreSupport": "Yêu cầu hỗ trợ",
+  "moreInbox": "Hộp thư CSKH",
+  "moreInboxSubtitle": "Tin nhắn Shopee và TikTok Shop",
+  "moreUnread": "{unread} chưa đọc",
+  "@moreUnread": {
+    "placeholders": {
+      "unread": {}
+    }
+  },
+  "moreStatusLoadFailed": "Không tải được trạng thái",
+  "accountUserFallback": "Người dùng #{value}",
+  "@accountUserFallback": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "accountStoreFallback": "Cửa hàng #{tenantId}",
+  "accountStoreCode": "Mã cửa hàng:",
+  "accountStoreCodeCopied": "Đã sao chép",
+  "@accountStoreFallback": {
+    "placeholders": {
+      "tenantId": {}
+    }
+  },
+  "passwordChangedRelogin": "Đã đổi mật khẩu, vui lòng đăng nhập lại.",
+  "passwordMustDiffer": "Mật khẩu mới phải khác mật khẩu hiện tại",
+  "changePassword": "Đổi mật khẩu",
+  "passwordCurrent": "Mật khẩu hiện tại",
+  "passwordNew": "Mật khẩu mới",
+  "passwordReloginTitle": "Bạn sẽ cần đăng nhập lại",
+  "passwordReloginMessage": "Đổi xong, app đăng xuất để bạn đăng nhập bằng mật khẩu mới.",
+  "passwordChangeFailed": "Chưa đổi được mật khẩu",
+  "accountTitle": "Tài khoản",
+  "accountEditProfile": "Sửa thông tin cá nhân",
+  "accountTerms": "Điều khoản & quyền riêng tư",
+  "accountShopsLoadFailed": "Không tải được danh sách cửa hàng",
+  "accountNoShops": "Bạn chưa tham gia cửa hàng nào.",
+  "accountJoinedShops": "Cửa hàng đã tham gia",
+  "accountAddShop": "Thêm",
+  "pointsCount": "{points} điểm",
+  "@pointsCount": {
+    "placeholders": {
+      "points": {}
+    }
+  },
+  "passwordCurrentWrong": "Mật khẩu hiện tại không chính xác",
+  "mktMockNote": "Kết nối sàn đang là dữ liệu mẫu.",
+  "mktLoadFailed": "Không tải được kết nối sàn",
+  "mktConnected": "Đã kết nối",
+  "mktError": "Lỗi kết nối",
+  "mktAutoImportOn": "Đã bật tự nhập sản phẩm & đơn",
+  "mktAutoImportOff": "Đã tắt tự nhập sản phẩm & đơn",
+  "mktDisconnectTitle": "Ngắt kết nối {label}?",
+  "@mktDisconnectTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktDisconnect": "Ngắt kết nối",
+  "mktDisconnectMessage": "Đơn, sản phẩm và tồn kho sẽ ngừng đồng bộ với shop này.",
+  "mktDisconnected": "Đã ngắt kết nối {label}",
+  "@mktDisconnected": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktConnectHint": "Kết nối để nhập đơn và sản phẩm từ {label}.",
+  "@mktConnectHint": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktConnect": "Kết nối",
+  "mktLastSync": "Đồng bộ lần cuối",
+  "mktLostConnection": "Mất kết nối với {label}",
+  "@mktLostConnection": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktLostConnectionMessage": "Đơn và tồn kho đang ngừng đồng bộ.",
+  "mktReconnect": "Kết nối lại",
+  "mktAutoImport": "Tự nhập sản phẩm & đơn",
+  "mktAutoImportAfterConnect": "Tự nhập sau khi kết nối",
+  "mktStepOpen": "Mở {label} và đăng nhập tài khoản người bán.",
+  "@mktStepOpen": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktStepAllow": "Đồng ý cho SmartOmni đọc dữ liệu của shop.",
+  "mktStepReturn": "Quay về SmartOmni, kết nối tự hoàn tất.",
+  "mktScopeOrders": "Đơn hàng",
+  "mktScopeProducts": "Sản phẩm",
+  "mktScopeInventory": "Tồn kho",
+  "mktScopeMessages": "Tin nhắn",
+  "mktConnectTitle": "Kết nối {label}",
+  "@mktConnectTitle": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktOpen": "Mở {label}",
+  "@mktOpen": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktOpenFailed": "Chưa mở được trang của {label}",
+  "@mktOpenFailed": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "mktWillRead": "SmartOmni sẽ đọc",
+  "mktOneShopPerPlatform": "Cửa hàng đã kết nối {label}. Mỗi sàn chỉ 1 shop.",
+  "@mktOneShopPerPlatform": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "payErrSimulate": "Không giả lập được thanh toán.",
+  "payNewCode": "Tạo mã mới",
+  "close": "Đóng",
+  "payExpiredTitle": "Mã đã hết hạn.",
+  "payExpiredMessage": "Nếu bạn đã chuyển khoản, đừng chuyển lại - hệ thống sẽ ghi nhận trong vài phút, hãy tải lại trang Gói dịch vụ.",
+  "payFailedTitle": "Thanh toán không thành công",
+  "payFailedMessage": "Số tiền chuyển chưa đủ hoặc giao dịch bị từ chối. Tạo mã mới để thanh toán lại.",
+  "payCreateFailed": "Không tạo được mã thanh toán",
+  "payTitle": "Thanh toán gói PRO",
+  "payBank": "Ngân hàng",
+  "payAccountNumber": "Số tài khoản",
+  "payAccountName": "Chủ tài khoản",
+  "payAmount": "Số tiền",
+  "payContent": "Nội dung",
+  "payContentHint": "Ghi đúng nội dung chuyển khoản để hệ thống tự xác nhận. Màn này tự cập nhật khi nhận được tiền.",
+  "paySimulate": "Giả lập đã thanh toán (bản dev)",
+  "payMockNoQr": "Bản mẫu không có mã QR. Chuyển khoản theo thông tin bên dưới.",
+  "payQrLoadFailed": "Không tải được mã QR. Chuyển khoản theo thông tin bên dưới.",
+  "payQrSemantics": "Mã QR chuyển khoản",
+  "payCodeExpired": "Mã đã hết hạn",
+  "payExpiresIn": "Mã hết hạn sau {mm}:{ss}",
+  "@payExpiresIn": {
+    "placeholders": {
+      "mm": {},
+      "ss": {}
+    }
+  },
+  "copy": "Sao chép",
+  "copied": "Đã sao chép {value}",
+  "@copied": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "planUpgrade": "Nâng cấp PRO",
+  "planPay": "Thanh toán",
+  "planMockNote": "Gói, hóa đơn, hạn mức là dữ liệu mẫu.",
+  "planLoadFailed": "Không tải được gói dịch vụ",
+  "planPaidSuccess": "Thanh toán thành công. Cửa hàng đã ở gói PRO.",
+  "planUnpaidCount": "{length} hóa đơn chưa thanh toán",
+  "@planUnpaidCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "planUnpaidTotal": "Tổng {value}",
+  "@planUnpaidTotal": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "planUsage": "Mức đã dùng",
+  "planQuota": "Hạn mức gói",
+  "planQuotaSubtitle": "Số SKU, kết nối sàn, dung lượng ảnh",
+  "planInvoices": "Hóa đơn",
+  "planStatusFree": "Miễn phí",
+  "planStatusActive": "Đang dùng",
+  "planStatusExpiring": "Sắp hết hạn",
+  "planStatusExpired": "Đã hết hạn",
+  "planFreeDetail": "Nâng cấp PRO để dùng dự báo nhu cầu bằng AI.",
+  "planExpiredDetail": "Gói PRO đã hết hạn.",
+  "planExpiredOn": "Hết hạn {value}",
+  "@planExpiredOn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "planCurrent": "Gói hiện tại",
+  "planSkus": "Số SKU",
+  "planConnectionUnit": "kết nối",
+  "planImageStorage": "Dung lượng ảnh",
+  "planNearLimit": "Sắp chạm hạn mức",
+  "planAtLimit": "Đã hết hạn mức",
+  "planUnlimited": "{value} {unit} · Không giới hạn",
+  "@planUnlimited": {
+    "placeholders": {
+      "value": {},
+      "unit": {}
+    }
+  },
+  "planInvoicesLoadFailed": "Không tải được hóa đơn",
+  "planNoInvoices": "Chưa có hóa đơn nào.",
+  "invoicePaidOn": "Trả {value}",
+  "@invoicePaidOn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "invoiceDue": "Hạn {value}",
+  "@invoiceDue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "invoicePaid": "Đã thanh toán",
+  "invoiceUnpaid": "Chưa thanh toán",
+  "planEarlyRenewal": "Gói PRO còn hơn {earlyRenewalDays} ngày hiệu lực. Bạn chỉ gia hạn được khi còn từ {earlyRenewalDays} ngày trở xuống.",
+  "@planEarlyRenewal": {
+    "placeholders": {
+      "earlyRenewalDays": {}
+    }
+  },
+  "payCreateFailedRetry": "Không tạo được mã thanh toán. Vui lòng thử lại.",
+  "invoiceFallback": "Hóa đơn",
+  "payNoCode": "Máy chủ không trả mã thanh toán. Vui lòng thử lại.",
+  "paySimulateNoSession": "Không giả lập được: không tìm thấy phiên thanh toán.",
+  "planDaysLeft": "Còn {days} ngày",
+  "planEndsOnDaysLeft": "Hết hạn {date} · còn {days} ngày",
+  "@planDaysLeft": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "@planEndsOnDaysLeft": {
+    "placeholders": {
+      "date": {},
+      "days": {}
+    }
+  },
+  "claimTitle": "Claim đơn",
+  "claimMockHint": "Thử: 240920SHOP01 (Shopee, hợp lệ), 241008SHOP02 (chưa đủ 15 ngày), 241012SHOP03 (chưa hoàn tất).",
+  "claimConditions": "Điều kiện",
+  "claimBuyOnMarketplace": "Mua trên sàn",
+  "claimOrderCode": "Mã đơn hàng",
+  "claimScanSoon": "Quét mã sắp có, hãy nhập mã đơn.",
+  "claimCodeHelp": "Xem ở mục Đơn mua của app sàn.",
+  "claimCodeField": "Mã đơn",
+  "claimScan": "Quét mã đơn",
+  "claimSubmit": "Claim điểm",
+  "claimLockedUntil": "Tạm khóa claim tới {value}.",
+  "@claimLockedUntil": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "claimCond1Prefix": "Đơn đã ",
+  "claimCond1Bold": "hoàn tất",
+  "claimCond1Suffix": " trên sàn (bạn đã nhận hàng).",
+  "claimCond2Prefix": "Đã qua ",
+  "claimCond2Bold": "15 ngày",
+  "claimCond2Suffix": " kể từ ngày hoàn tất.",
+  "claimCond3": "Đơn chưa được claim ở cửa hàng này.",
+  "claimResultTitle": "Kết quả claim",
+  "claimNoResult": "Không có kết quả claim",
+  "claimBack": "Về Claim đơn",
+  "claimEditCode": "Sửa mã đơn",
+  "pointsPlus": "+{value} điểm",
+  "@pointsPlus": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "claimAmountPaid": "Đã thanh toán",
+  "claimPoints": "Điểm",
+  "claimTierUp": "Bạn đã lên hạng",
+  "claimAnother": "Claim đơn khác",
+  "claimViewTier": "Xem hạng",
+  "loyaltyTitle": "Điểm & hạng",
+  "loyaltyMockNote": "Điểm, mốc hạng và lịch sử là dữ liệu mẫu, backend chưa có API.",
+  "loyaltyMilestonesOf": "Mốc của {label}",
+  "@loyaltyMilestonesOf": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "loyaltyHistory": "Lịch sử điểm",
+  "loyaltyLoadFailed": "Không tải được điểm",
+  "loyaltyRule": "Cứ 1.000 ₫ đã thanh toán được 1 điểm, không tính phí ship và thuế. Nhận voucher không trừ điểm.",
+  "loyaltyPoints": "Điểm tích lũy",
+  "loyaltyNoMilestones": "Cửa hàng chưa đặt mốc cho sàn này.",
+  "loyaltyTopTier": "Bạn đã đạt mốc cao nhất ở {label}.",
+  "@loyaltyTopTier": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "loyaltyToNextPrefix": "Còn ",
+  "pointsCountText": "{value} điểm",
+  "@pointsCountText": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyToNextSuffix": " để lên {nextTier} ở {label}.",
+  "@loyaltyToNextSuffix": {
+    "placeholders": {
+      "nextTier": {},
+      "label": {}
+    }
+  },
+  "loyaltyProgressSemantics": "Tiến độ hạng {label}",
+  "@loyaltyProgressSemantics": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "loyaltyProgressValue": "{value} trên {value2} điểm",
+  "@loyaltyProgressValue": {
+    "placeholders": {
+      "value": {},
+      "value2": {}
+    }
+  },
+  "loyaltyPointsLeft": "Còn {value} điểm",
+  "@loyaltyPointsLeft": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyClaimVoucher": "Nhận voucher",
+  "loyaltyCreatingCode": "Đang tạo mã",
+  "loyaltyReceived": "Đã nhận",
+  "loyaltyCodeFailed": "Chưa tạo được mã",
+  "loyaltySoldOut": "Đã hết voucher",
+  "loyaltyMilestoneLine": "{value} điểm · giảm {value2}",
+  "@loyaltyMilestoneLine": {
+    "placeholders": {
+      "value": {},
+      "value2": {}
+    }
+  },
+  "copiedCode": "Đã sao chép {code}",
+  "@copiedCode": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "loyaltyComeBackLater": "Đang tạo mã, vui lòng quay lại sau ít phút.",
+  "reload": "Tải lại",
+  "loyaltyCodeFailedDefault": "Sàn chưa tạo được mã cho mốc này.",
+  "loyaltyReceivedVouchers": "Voucher đã nhận",
+  "collapse": "Thu gọn",
+  "seeAllCount": "Xem tất cả ({length})",
+  "@seeAllCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "processing": "Đang xử lý",
+  "discountOff": "Giảm {value}",
+  "@discountOff": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyClaimedOn": "Claim ngày {value}",
+  "@loyaltyClaimedOn": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "loyaltyNoHistory": "Chưa có lần tích điểm nào.",
+  "milestoneFallback": "Mốc",
+  "orderUnknownCode": "Đơn không rõ mã",
+  "orderInternalId": "Đơn #{orderId}",
+  "@orderInternalId": {
+    "placeholders": {
+      "orderId": {}
+    }
+  },
+  "tiersMockNote": "Mốc hạng và lô mã là dữ liệu mẫu.",
+  "tiersIntro": "Khách tích điểm chung một ví. Mỗi sàn có mốc và % voucher riêng; khách đạt mốc bấm \"Nhận voucher\", mỗi mốc một lần, không trừ điểm.",
+  "tiersNoShopTitle": "Chưa có sàn nào đang kết nối",
+  "tiersNoShopMessage": "Kết nối Shopee hoặc TikTok Shop để đặt mốc hạng.",
+  "tiersLoadFailed": "Không tải được mốc hạng",
+  "tiersSaved": "Đã lưu mốc {label}",
+  "@tiersSaved": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "tiersNoteTiktok": "TikTok không cho tạo mã qua API: mỗi mốc phát mã từ một lô mã đã tạo trên Seller Center. Chọn lô có % giảm đúng bằng % của mốc; số mã và hạn dùng lấy theo lô.",
+  "tiersNoteShopee": "SmartOmni tạo voucher Shopee dùng một lần cho khách, giảm theo % (số nguyên).",
+  "tiersEmpty": "Chưa có mốc. Bấm \"Dùng gợi ý\" để điền Gold 500 / 10%, Platinum 1000 / 20%, Diamond 1500 / 30%.",
+  "tierName": "Tên mốc",
+  "tierRemove": "Bỏ mốc",
+  "tierPercent": "% giảm",
+  "tierPickBatch": "Chọn lô mã",
+  "tierBatch": "Lô mã: {batchTitle}",
+  "@tierBatch": {
+    "placeholders": {
+      "batchTitle": {}
+    }
+  },
+  "tierSaveFailedTitle": "Chưa lưu được",
+  "tiersSuggest": "Dùng gợi ý",
+  "tiersAdd": "Thêm mốc",
+  "tiersSave": "Lưu mốc {label}",
+  "@tiersSave": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "tiersBatchSheet": "Chọn lô mã TikTok",
+  "tiersBatchLoadFailed": "Không tải được lô mã",
+  "tiersNoBatches": "Chưa có lô mã nào đang chạy. Tạo lô mã trên TikTok Seller Center rồi quay lại.",
+  "tiersBatchFixed": "Giảm {value} (không dùng được cho mốc %)",
+  "@tiersBatchFixed": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tiersCodesLeft": "còn {value} mã",
+  "@tiersCodesLeft": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "claimIntro": "Nhập mã đơn đã mua trên sàn để cộng điểm cho {shop}.",
+  "@claimIntro": {
+    "placeholders": {
+      "shop": {}
+    }
+  },
+  "claimIntroShopFallback": "cửa hàng",
+  "loyaltyMilestoneSemantics": "{name} {points} điểm, giảm {percent}",
+  "@loyaltyMilestoneSemantics": {
+    "placeholders": {
+      "name": {},
+      "points": {},
+      "percent": {}
+    }
+  },
+  "loyaltyMilestoneSemanticsReached": "{name} {points} điểm, giảm {percent}, đã đạt",
+  "@loyaltyMilestoneSemanticsReached": {
+    "placeholders": {
+      "name": {},
+      "points": {},
+      "percent": {}
+    }
+  },
+  "claimEligible": "Đơn hợp lệ",
+  "claimNotCompleted": "Đơn chưa được sàn xác nhận hoàn tất",
+  "claimTooEarly": "Đơn chưa đủ 15 ngày kể từ khi hoàn tất",
+  "claimAlreadyClaimed": "Đơn này đã được claim",
+  "claimNotFound": "Không tìm thấy đơn trong shop đã chọn",
+  "claimPlatformRequired": "Cần chọn sàn của đơn",
+  "claimSyncing": "Đơn đang được đồng bộ từ sàn",
+  "claimTooManyAttempts": "Thử sai quá nhiều lần",
+  "shopJoined": "Đã tham gia {name}",
+  "@shopJoined": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "shopsTitle": "Cửa hàng của bạn",
+  "shopsMockNote": "Danh sách cửa hàng là dữ liệu mẫu, backend chưa có API.",
+  "noShopTitle": "Bạn chưa tham gia cửa hàng nào",
+  "noShopMessage": "Nhập mã cửa hàng để xem sản phẩm và tích điểm.",
+  "noShopPickTitle": "Chọn cửa hàng",
+  "noShopPickMessage": "Bạn đã tham gia nhiều cửa hàng. Chọn một cửa hàng để xem sản phẩm và tích điểm.",
+  "noShopPickAction": "Chọn cửa hàng",
+  "shopAdd": "Thêm cửa hàng",
+  "shopJoin": "Tham gia cửa hàng",
+  "shopScanSoon": "Quét mã QR sắp có, hãy nhập mã cửa hàng.",
+  "shopScanQr": "Quét mã QR",
+  "shopFound": "Đã tìm thấy",
+  "noShopError": "Bạn chưa tham gia cửa hàng nào.",
+  "shopNoTier": "Chưa có hạng",
+  "shopLockedTag": "Đang tạm khóa",
+  "shopLockedError": "Cửa hàng này đang tạm khóa, chưa chuyển sang được.",
+  "shopUnavailable": "Cửa hàng này hiện không hoạt động.",
+  "askAi": "Hỏi AI",
+  "storefrontMockNote": "Sản phẩm của cửa hàng là dữ liệu mẫu.",
+  "storefrontEmpty": "Cửa hàng chưa có sản phẩm",
+  "storefrontMoreRetry": "Không tải được, thử lại",
+  "storefrontMore": "Xem thêm sản phẩm",
+  "productNoImage": "Chưa có ảnh sản phẩm",
+  "priceFrom": "Từ {value}",
+  "@priceFrom": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "outOfStockSuffix": ", hết hàng",
+  "linkOpenFailed": "Không mở được liên kết",
+  "buyOn": "Mua trên {label}",
+  "@buyOn": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "variantOutOfStock": "{name} · hết hàng",
+  "@variantOutOfStock": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "offerNoLink": "Chưa có link",
+  "inStock": "Còn hàng",
+  "offerPriceNote": "Giá trên sàn, có thể thay đổi.",
+  "storefrontPointsTitle": "Tích khoảng {points} điểm tại {shopName}",
+  "@storefrontPointsTitle": {
+    "placeholders": {
+      "points": {},
+      "shopName": {}
+    }
+  },
+  "storefrontPointsMessage": "Mua trên sàn, sau khi đơn hoàn tất 15 ngày thì claim đơn để nhận điểm.",
+  "chatBusy": "Trợ lý đang bận, bạn thử lại sau nhé.",
+  "chatTitle": "Trợ lý",
+  "chatTitleShop": "Trợ lý {name}",
+  "@chatTitleShop": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "chatSubtitle": "Tư vấn sản phẩm · không đặt hàng",
+  "chatInputProduct": "Hỏi về sản phẩm",
+  "chatGreeting": "Chào bạn, mình là trợ lý của {name}. Bạn cần tìm sản phẩm gì?",
+  "@chatGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "chatShopLoadFailed": "Không tải được cửa hàng",
+  "chatCantOrder": "Mình không đặt hàng được. Bạn chọn sản phẩm rồi mua trên Shopee hoặc TikTok Shop nhé.",
+  "chatFallback": "Mình chưa trả lời được câu này. Bạn xem thêm ở trang Sản phẩm hoặc nhắn shop trên sàn nhé.",
+  "inboxAttachTitle": "Gắn đơn vào hội thoại",
+  "inboxAttach": "Gắn đơn",
+  "inboxAttachFailed": "Chưa gắn được đơn",
+  "inboxAttachHint": "Nhập mã đơn {label}",
+  "@inboxAttachHint": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "inboxAttachNoOrders": "Chưa có đơn {label} nào.",
+  "@inboxAttachNoOrders": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "inboxAttachNoMatch": "Không có đơn khớp mã này.",
+  "inboxAttachLoadFailed": "Không tải được danh sách đơn",
+  "inboxMarkedResolved": "Đã đánh dấu đã giải quyết",
+  "inboxOrderLinked": "Đã gắn đơn {platformOrderId}",
+  "@inboxOrderLinked": {
+    "placeholders": {
+      "platformOrderId": {}
+    }
+  },
+  "inboxConversation": "Hội thoại",
+  "inboxResolved": "Đã giải quyết",
+  "inboxPhotoSoon": "Gửi ảnh sắp có",
+  "inboxMockNote": "Tin nhắn là dữ liệu mẫu, backend chưa có API.",
+  "inboxComplaintLocked": "Nhãn khiếu nại đã khóa, chỉ bỏ khi đánh dấu Đã giải quyết.",
+  "inboxMessagesLoadFailed": "Không tải được tin nhắn",
+  "inboxConversationLoadFailed": "Không tải được hội thoại",
+  "inboxRelatedOrder": "Đơn liên quan",
+  "inboxChange": "Đổi",
+  "inboxNoOrder": "Chưa gắn đơn",
+  "inboxNoOrderHint": "Gắn đơn để xem trạng thái khi trả lời khách.",
+  "you": "Bạn",
+  "inboxSending": "Đang gửi…",
+  "inboxSent": "Đã gửi",
+  "inboxUnknownSent": "Chưa rõ đã gửi chưa · đối soát trước khi gửi lại",
+  "inboxUnsupported": "Không xem được nội dung này",
+  "inboxLoadFailed": "Không tải được hộp thư",
+  "inboxComplaint": "Khiếu nại",
+  "inboxAwaitingReply": "Chưa trả lời",
+  "inboxNeedsReview": "Cần kiểm tra",
+  "inboxNoMatch": "Không có hội thoại phù hợp",
+  "inboxNoMatchHint": "Thử chọn bộ lọc khác.",
+  "inboxEmpty": "Chưa có tin nhắn nào",
+  "inboxEmptyHint": "Tin nhắn của khách trên Shopee và TikTok Shop sẽ hiện ở đây.",
+  "inboxOverdue": "Khiếu nại · đã quá hạn phản hồi ({when})",
+  "@inboxOverdue": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "inboxReplyBy": "Khiếu nại · phản hồi trước {when}",
+  "@inboxReplyBy": {
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "staffLockTitle": "Khóa tài khoản {displayName}?",
+  "@staffLockTitle": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffUnlockTitle": "Mở khóa {displayName}?",
+  "@staffUnlockTitle": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffLock": "Khóa tài khoản",
+  "staffUnlock": "Mở khóa",
+  "staffLockMessage": "{email} sẽ không đăng nhập được vào SmartOmni. Đơn và tin nhắn đã xử lý vẫn giữ nguyên.",
+  "@staffLockMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "staffUnlockMessage": "{email} đăng nhập lại được bằng mật khẩu cũ.",
+  "@staffUnlockMessage": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "staffLocked": "Đã khóa {displayName}",
+  "@staffLocked": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffUnlocked": "Đã mở khóa {displayName}",
+  "@staffUnlocked": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "staffLockFailed": "Chưa khóa được. {reason}",
+  "@staffLockFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "staffUnlockFailed": "Chưa mở khóa được. {reason}",
+  "@staffUnlockFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "staffMockNote": "Danh sách mẫu, backend chưa có API nhân viên.",
+  "staffLoadFailed": "Không tải được danh sách nhân viên",
+  "staffCount": "Nhân viên · {length}",
+  "@staffCount": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "staffEmpty": "Chưa có nhân viên. Mở phần Lời mời để mời tài khoản Quản lý cùng xử lý đơn.",
+  "staffActive": "Đang hoạt động",
+  "staffLockedStatus": "Đã khóa",
+  "passwordShow": "Hiện mật khẩu",
+  "passwordHide": "Ẩn mật khẩu",
+  "supportCreate": "Tạo yêu cầu",
+  "supportLoadFailed": "Không tải được yêu cầu hỗ trợ",
+  "supportEmptyHint": "Gặp vấn đề thì bấm Tạo yêu cầu.",
+  "supportCreateTitle": "Tạo yêu cầu hỗ trợ",
+  "supportSend": "Gửi yêu cầu",
+  "supportSendFailed": "Chưa gửi được yêu cầu",
+  "supportTitleField": "Tiêu đề",
+  "supportTitleHint": "Vd: Đơn TikTok Shop không về app",
+  "supportDescriptionHint": "Chuyện gì xảy ra, từ khi nào, mã đơn hoặc SKU liên quan",
+  "supportTitleRequired": "Tiêu đề không được để trống",
+  "supportTitleMax": "Tiêu đề tối đa {ticketTitleMax} ký tự",
+  "@supportTitleMax": {
+    "placeholders": {
+      "ticketTitleMax": {}
+    }
+  },
+  "supportDescriptionRequired": "Mô tả không được để trống",
+  "supportDescriptionMax": "Mô tả tối đa {ticketDescriptionMax} ký tự",
+  "@supportDescriptionMax": {
+    "placeholders": {
+      "ticketDescriptionMax": {}
+    }
+  },
+  "staffLockIdFailed": "Không khóa được tài khoản {id}",
+  "@staffLockIdFailed": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "staffCantLockOwner": "Không khóa được chủ cửa hàng",
+  "inboxConversationNotFound": "Không tìm thấy hội thoại.",
+  "inboxOnlyPlatformOrder": "Chỉ gắn được đơn {label}.",
+  "@inboxOnlyPlatformOrder": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "ticketStatusOpen": "Mở",
+  "ticketStatusInProgress": "Đang xử lý",
+  "ticketStatusResolved": "Đã xong",
+  "mockPeriodLabel": "Dữ liệu mẫu · {period}",
+  "@mockPeriodLabel": {
+    "placeholders": {
+      "period": {}
+    }
+  },
+  "exampleHint": "Vd: {value}",
+  "@exampleHint": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "done": "Xong",
+  "labelPrint": "In",
+  "productsRowMeta": "Khả dụng {available} · {skuCount} SKU",
+  "@productsRowMeta": {
+    "placeholders": {
+      "available": {},
+      "skuCount": {}
+    }
+  },
+  "productsLoadMoreFailed": "Không tải thêm được sản phẩm",
+  "productBindOnWeb": "Ghép nối SKU trên web",
+  "productBindOnWebHint": "Liên kết SKU với sản phẩm trên sàn ở trang quản lý web.",
+  "productOpenOn": "Mở trên {platform}",
+  "@productOpenOn": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "skuSellingPrice": "Giá bán",
+  "skuCostPrice": "Giá vốn",
+  "skuCostPriceEmpty": "Chưa nhập",
+  "skuAvailable": "Khả dụng",
+  "skuEditCost": "Sửa giá vốn",
+  "skuForecast": "Dự báo",
+  "mappingLinked": "Đã liên kết",
+  "mappingNotLinked": "Chưa liên kết",
+  "mappingPlatformPrice": "Giá sàn {price}",
+  "@mappingPlatformPrice": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "mappingLastSynced": "Đồng bộ {time}",
+  "@mappingLastSynced": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "costPriceSheetTitle": "Giá vốn SKU",
+  "costPriceSave": "Lưu giá vốn",
+  "costPriceSellingPrice": "Giá bán: {price}",
+  "@costPriceSellingPrice": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "costPriceLabel": "Giá vốn",
+  "costPriceHelp": "Để trống để xóa giá vốn.",
+  "costPriceSaveFailed": "Chưa lưu được giá vốn",
+  "costPriceUpdated": "Đã cập nhật giá vốn SKU",
+  "productsSync": "Đồng bộ từ sàn",
+  "syncSheetTitle": "Đồng bộ từ sàn",
+  "syncSheetIntro": "Lấy sản phẩm và liên kết SKU từ shop đã kết nối. Có thể mất vài phút.",
+  "syncConnected": "Đã kết nối",
+  "syncNotConnected": "Chưa kết nối",
+  "syncNeedsReconnect": "Cần kết nối lại",
+  "syncAction": "Đồng bộ",
+  "syncRunning": "Đang đồng bộ",
+  "syncOpenConnections": "Kết nối sàn",
+  "syncFailed": "Đồng bộ chưa thành công",
+  "syncShopeeResult": "Đã đồng bộ: {created} sản phẩm mới, {updated} cập nhật, {failed} lỗi",
+  "@syncShopeeResult": {
+    "placeholders": {
+      "created": {},
+      "updated": {},
+      "failed": {}
+    }
+  },
+  "syncTiktokResult": "Đã nhập {imported}, liên kết {linked}, bỏ qua {skipped}",
+  "@syncTiktokResult": {
+    "placeholders": {
+      "imported": {},
+      "linked": {},
+      "skipped": {}
+    }
+  },
+  "syncSkuLimit": "Đã chạm giới hạn SKU của gói",
+  "productsHistory": "Lịch sử đồng bộ",
+  "importRunsEmpty": "Chưa có lần đồng bộ nào",
+  "importRunsEmptyHint": "Đồng bộ để lấy sản phẩm từ Shopee và TikTok Shop.",
+  "importRunsSyncNow": "Đồng bộ ngay",
+  "importRunsLoadFailed": "Không tải được lịch sử đồng bộ",
+  "importRunsMockNote": "Lịch sử đồng bộ đang là dữ liệu mẫu.",
+  "importRunSummary": "{created} mới · {updated} cập nhật · {failed} lỗi",
+  "@importRunSummary": {
+    "placeholders": {
+      "created": {},
+      "updated": {},
+      "failed": {}
+    }
+  },
+  "importStatusRunning": "Đang chạy",
+  "importStatusCompleted": "Hoàn tất",
+  "importStatusWithErrors": "Có lỗi",
+  "importStatusSkuLimit": "Chạm giới hạn SKU",
+  "importStatusFailed": "Thất bại",
+  "importStatusUnknown": "Không rõ",
+  "importRunDetailTitle": "Lần đồng bộ",
+  "importRunStarted": "Bắt đầu",
+  "importRunFinished": "Kết thúc",
+  "importSkuLimitLabel": "Giới hạn SKU của gói",
+  "importRunError": "Lỗi của lần đồng bộ",
+  "importCounterProducts": "Sản phẩm",
+  "importSeen": "Đã quét",
+  "importCreated": "Mới",
+  "importUpdated": "Cập nhật",
+  "importSkipped": "Bỏ qua",
+  "importFailedCount": "Lỗi",
+  "importLinked": "Liên kết",
+  "importConflicted": "Xung đột",
+  "importUnmatched": "Chưa khớp",
+  "importItemsTitle": "Mục chưa thành công",
+  "importItemsNone": "Không có mục lỗi.",
+  "importItemsOmitted": "và {count} mục khác",
+  "@importItemsOmitted": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importRunNotFound": "Không tìm thấy lần đồng bộ",
+  "importItemProduct": "Sản phẩm {id}",
+  "@importItemProduct": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "importItemSku": "SKU {id}",
+  "@importItemSku": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "syncStillRunningTitle": "Máy chủ vẫn đang đồng bộ.",
+  "syncStillRunningMessage": "Danh sách sẽ cập nhật sau ít phút; xem kết quả trong Lịch sử đồng bộ.",
+  "syncLocked": "Đang đồng bộ…",
+  "importRunsTiktokNote": "Lần đồng bộ TikTok Shop từ nút Đồng bộ chưa được ghi vào lịch sử; kết quả hiện ngay sau khi chạy.",
+  "importRunsJustNow": "vừa xong",
+  "supportSent": "Đã gửi yêu cầu hỗ trợ",
+  "supportMockNote": "Yêu cầu là dữ liệu mẫu, chưa gửi tới đội hỗ trợ.",
+  "supportFilterAll": "Tất cả",
+  "supportFilterResolved": "Đã xong",
+  "supportEmpty": "Chưa có yêu cầu hỗ trợ",
+  "supportEmptyFiltered": "Không có yêu cầu nào ở trạng thái này",
+  "supportLoadMoreFailed": "Không tải thêm được yêu cầu.",
+  "supportOverdue": "Quá hạn",
+  "supportOverdueValue": "{value} · Quá hạn",
+  "@supportOverdueValue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "supportSecurityTag": "Bảo mật",
+  "supportRowMeta": "{code} · Ưu tiên {priority} · {created}",
+  "@supportRowMeta": {
+    "placeholders": {
+      "code": {},
+      "priority": {},
+      "created": {}
+    }
+  },
+  "supportDetailTitle": "Yêu cầu hỗ trợ",
+  "supportNotFound": "Không tìm thấy yêu cầu này",
+  "supportPriority": "Độ ưu tiên",
+  "supportPriorityHint": "Cao và Khẩn cấp được xử lý trong 24 giờ, còn lại 48 giờ.",
+  "supportSlaDue": "Hạn xử lý",
+  "supportCreatedAt": "Ngày tạo",
+  "supportResolvedAt": "Xong lúc",
+  "supportSecurityField": "Liên quan bảo mật",
+  "supportSecurityHint": "Vd. đăng nhập lạ, lộ mật khẩu",
+  "supportResolutionNote": "Ghi chú xử lý",
+  "supportNoResolution": "Đội hỗ trợ chưa ghi chú. Trạng thái sẽ cập nhật khi yêu cầu được xử lý.",
+  "ticketStatusUnknown": "Không rõ",
+  "ticketPriorityLow": "Thấp",
+  "ticketPriorityMedium": "Trung bình",
+  "ticketPriorityHigh": "Cao",
+  "ticketPriorityCritical": "Khẩn cấp",
+  "yes": "Có",
+  "chatMockNote": "Trợ lý trả lời bằng dữ liệu mẫu, chưa nối AI.",
+  "chatFound": "Mình tìm được {length} sản phẩm phù hợp:",
+  "@chatFound": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "chatTypingShort": "Đang trả lời…",
+  "chatOutOfScope": "Trợ lý chỉ trả lời về cửa hàng này",
+  "chatRateLimited": "Bạn hỏi hơi nhanh, thử lại sau ít phút",
+  "chatTooLong": "Câu hỏi tối đa {max} ký tự",
+  "@chatTooLong": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "chatGreetingProduct": "Bạn muốn hỏi gì về {name}?",
+  "@chatGreetingProduct": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "chatAboutProduct": "{name} đang có ở cửa hàng. Bạn xem giá từng sàn ở trang sản phẩm nhé.",
+  "@chatAboutProduct": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "askAiAboutProduct": "Hỏi AI về sản phẩm",
+  "save": "Lưu",
+  "profileTitle": "Hồ sơ cá nhân",
+  "profileSaved": "Đã lưu hồ sơ",
+  "profileLoadFailed": "Không tải được hồ sơ",
+  "profileFullName": "Họ và tên",
+  "profilePhone": "Số điện thoại",
+  "profileAvatarUrl": "Link ảnh đại diện",
+  "profileAvatarHint": "Dán link ảnh (http/https) vào ô bên dưới. Ứng dụng chưa hỗ trợ tải ảnh lên.",
+  "profileEmailReadOnly": "Email dùng để đăng nhập, không đổi được.",
+  "profileSecurity": "Bảo mật",
+  "valMaxLength": "Tối đa {max} ký tự",
+  "@valMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "valUrlInvalid": "Link phải bắt đầu bằng http:// hoặc https://",
+  "storeProfileTitle": "Hồ sơ cửa hàng",
+  "storeProfileSaved": "Đã cập nhật hồ sơ cửa hàng",
+  "storeProfileLoadFailed": "Không tải được hồ sơ cửa hàng",
+  "storeProfileInfo": "Thông tin chung",
+  "storeProfilePlan": "Gói dịch vụ",
+  "storeProfileCode": "Mã cửa hàng",
+  "storeProfileStorefrontLink": "Mở gian hàng",
+  "storeProfileStorefront": "Gian hàng",
+  "storeProfileName": "Tên cửa hàng",
+  "storeProfileSupportPhone": "SĐT hỗ trợ",
+  "storeProfileAddress": "Địa chỉ",
+  "storeProfileBrand": "Thương hiệu",
+  "storeProfileLogoUrl": "Link logo",
+  "storeProfileBannerUrl": "Link ảnh bìa",
+  "storeProfilePrimaryColor": "Màu chính",
+  "storeProfileColorHex": "Mã màu",
+  "storeProfileColorInvalid": "Mã màu dạng #RRGGBB, vd. #171717",
+  "moreGroupAnalytics": "Phân tích",
+  "moreGroupCustomerCare": "Chăm sóc khách",
+  "moreGroupStore": "Cửa hàng",
+  "moreGroupOther": "Khác",
+  "moreRevenue": "Doanh thu",
+  "moreRevenueSubtitle": "Doanh thu theo kỳ, theo sàn ở trang Tổng quan",
+  "hubTabOrders": "Đơn hàng",
+  "hubTabReturns": "Trả hàng & hoàn tiền",
+  "hubStageAll": "Tất cả",
+  "hubStageToPrepare": "Chờ chuẩn bị",
+  "hubStageReadyPickup": "Chờ lấy hàng",
+  "hubStageStuck": "Tồn đọng / Nghi thất lạc",
+  "hubStageCancelRequest": "Yêu cầu hủy",
+  "hubStageShipping": "Đang giao",
+  "hubStageCompleted": "Hoàn thành",
+  "hubStageCancelled": "Đã hủy",
+  "hubStageReturned": "Trả hàng / Hoàn tiền",
+  "hubStatusUnpaid": "Chờ thanh toán",
+  "hubStatusOnHold": "Đang tạm giữ",
+  "hubStatusReadyToShip": "Chờ chuẩn bị",
+  "hubStatusProcessed": "Đã chuẩn bị · Chờ bàn giao",
+  "hubStatusHandedOver": "Đã bàn giao (chờ lấy hàng)",
+  "hubStatusAwaitingCollection": "Đã chuẩn bị · Chờ lấy hàng",
+  "hubStatusInCancel": "Yêu cầu hủy",
+  "hubStatusShipped": "Đang giao",
+  "hubStatusPartiallyShipping": "Đang giao một phần",
+  "hubStatusDelivered": "Đã giao hàng",
+  "hubStatusToConfirmReceive": "Chờ xác nhận nhận hàng",
+  "hubStatusCompleted": "Hoàn thành",
+  "hubStatusCancelled": "Đã hủy",
+  "hubStatusToReturn": "Trả hàng / Hoàn tiền",
+  "hubSlaOverdueHm": "Quá hạn {h}g {m}p",
+  "@hubSlaOverdueHm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaOverdueM": "Quá hạn {m}p",
+  "@hubSlaOverdueM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaLeftHm": "Còn {h}g {m}p",
+  "@hubSlaLeftHm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaLeftM": "Còn {m}p",
+  "@hubSlaLeftM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSlaLeftH": "Còn {h}g",
+  "@hubSlaLeftH": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStuckPickup": "Chờ lấy hàng {h} giờ",
+  "@hubStuckPickup": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStuckTransit": "Đứng đơn {h} giờ · Nghi thất lạc",
+  "@hubStuckTransit": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "hubStuckHint": "Liên hệ đơn vị vận chuyển hoặc gửi yêu cầu hỗ trợ cho sàn.",
+  "hubReasonOutOfStock": "Hết hàng",
+  "hubReasonUndeliverable": "Khu vực không giao được",
+  "hubReasonBuyerRequest": "Người mua yêu cầu",
+  "hubItemCount": "{n} sản phẩm",
+  "@hubItemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSearchHint": "Mã đơn, người mua, mã vận đơn, SKU",
+  "hubEmptyHint": "Bấm \"Đồng bộ đơn\" để lấy đơn mới từ sàn.",
+  "hubResetFilters": "Bỏ lọc",
+  "hubOrderTotal": "{n} đơn",
+  "@hubOrderTotal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSync": "Đồng bộ đơn",
+  "hubSyncStillRunning": "Đơn sẽ cập nhật sau ít phút. Kéo xuống để tải lại.",
+  "hubSyncShopeeDone": "Đã gửi yêu cầu đồng bộ {n} đơn Shopee.",
+  "@hubSyncShopeeDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSyncTiktokDone": "Đã đưa {enqueued}/{total} đơn TikTok vào hàng đợi đồng bộ.",
+  "@hubSyncTiktokDone": {
+    "placeholders": {
+      "enqueued": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hubSyncFailedPart": "Lỗi: {n} đơn",
+  "@hubSyncFailedPart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubLoadMore": "Tải thêm",
+  "hubLoaded": "Đã tải {n} đơn",
+  "@hubLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hubDelivery": "Giao hàng",
+  "hubCarrier": "Vận chuyển",
+  "hubTracking": "Mã vận đơn",
+  "hubPayment": "Thanh toán",
+  "hubPaymentCod": "Thanh toán khi nhận hàng",
+  "hubPaymentPrepaid": "Đã thanh toán",
+  "hubShipBy": "Hạn giao {value}",
+  "@hubShipBy": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hubNoItems": "Đơn chưa có thông tin sản phẩm.",
+  "hubCancelRequestTitle": "Người mua yêu cầu hủy đơn",
+  "hubCancelReasonLine": "Lý do: {reason}",
+  "@hubCancelReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "hubPrepare": "Chuẩn bị hàng",
+  "hubConfirmShipment": "Xác nhận giao hàng",
+  "hubShopeeOrder": "Đơn Shopee {id}",
+  "@hubShopeeOrder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubHandoverMethod": "Cách giao cho vận chuyển",
+  "hubModeDropoff": "Gửi tại bưu cục",
+  "hubModePickup": "Đến lấy hàng",
+  "hubPickupAddress": "Địa chỉ lấy hàng",
+  "hubPickupSlot": "Khung giờ lấy hàng",
+  "hubDropoffBranch": "Bưu cục",
+  "hubNoPickupAddress": "Sàn chưa trả địa chỉ lấy hàng. Bạn có thể chọn gửi tại bưu cục.",
+  "hubNoPickupSlot": "Địa chỉ này chưa có khung giờ lấy hàng khả dụng. Hãy chọn địa chỉ khác hoặc gửi tại bưu cục.",
+  "hubNoBranchRequired": "Shopee không yêu cầu chọn bưu cục cụ thể cho đơn hàng này.",
+  "hubShipParamsFailed": "Không tải được thông tin giao hàng",
+  "hubShipFailed": "Chưa xác nhận được giao hàng",
+  "hubShipConfirmedTracking": "Đã xác nhận giao hàng. Mã vận đơn: {tracking}",
+  "@hubShipConfirmedTracking": {
+    "placeholders": {
+      "tracking": {
+        "type": "String"
+      }
+    }
+  },
+  "hubShipArranged": "Đã chuẩn bị giao hàng trên Shopee.",
+  "hubHandover": "Bàn giao",
+  "hubHandoverTitle": "Bàn giao cho đơn vị vận chuyển?",
+  "hubHandoverMessage": "Xác nhận đã giao gói hàng của đơn {id} cho đơn vị vận chuyển. Sau khi bàn giao không hủy đơn được nữa.",
+  "@hubHandoverMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubHandoverDone": "Đơn hàng {id} đã được bàn giao cho đơn vị vận chuyển. Đơn sẽ chuyển sang \"Đang giao\" khi shipper lấy hàng.",
+  "@hubHandoverDone": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubOrderNotFound": "Không tìm thấy đơn trên sàn.",
+  "hubActionRejected": "Shopee không chấp nhận thao tác này.",
+  "hubCancelTitle": "Hủy đơn Shopee",
+  "hubCancelReason": "Lý do hủy đơn",
+  "hubConfirmCancel": "Xác nhận hủy đơn",
+  "hubCancelFailed": "Chưa hủy được đơn",
+  "hubCancelRejected": "Shopee không chấp nhận yêu cầu hủy đơn này.",
+  "hubOrderCancelled": "Đã hủy đơn hàng {id}.",
+  "@hubOrderCancelled": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubCancelOrder": "Hủy đơn",
+  "hubAcceptCancel": "Chấp nhận hủy",
+  "hubRejectCancel": "Từ chối",
+  "hubAcceptCancelTitle": "Chấp nhận yêu cầu hủy?",
+  "hubAcceptCancelMessage": "Đơn {id} sẽ bị hủy trên Shopee. Không hoàn tác được.",
+  "@hubAcceptCancelMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubRejectCancelTitle": "Từ chối yêu cầu hủy?",
+  "hubRejectCancelMessage": "Đơn {id} được giữ lại, bạn tiếp tục chuẩn bị hàng như bình thường.",
+  "@hubRejectCancelMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hubBuyerCancelProcessed": "Đã xử lý yêu cầu hủy đơn của người mua.",
+  "hubMoreActions": "Thao tác khác",
+  "hubEscrow": "Tiền về",
+  "hubEscrowHint": "Giá, phí sàn và doanh thu thực nhận",
+  "hubEscrowTitle": "Chi tiết doanh thu đối soát",
+  "hubEscrowFailed": "Không tải được tiền về",
+  "hubEscrowOriginal": "Tổng tiền hàng gốc",
+  "hubEscrowBuyerPaid": "Người mua thanh toán",
+  "hubEscrowShippingRebate": "Trợ giá vận chuyển Shopee",
+  "hubEscrowCommission": "Phí hoa hồng",
+  "hubEscrowTransaction": "Phí giao dịch",
+  "hubEscrowService": "Phí dịch vụ",
+  "hubEscrowReturnShipping": "Phí vận chuyển trả hàng",
+  "hubEscrowReturnRefund": "Hoàn tiền trả hàng",
+  "hubEscrowPayout": "Doanh thu dự kiến",
+  "hubDetailStale": "Chưa tải được chi tiết mới nhất từ sàn",
+  "retStageNeedAction": "Cần xử lý",
+  "retStageInTransit": "Đang hoàn về",
+  "retStageDispute": "Đang khiếu nại",
+  "retStageCompleted": "Hoàn tất / Đã đóng",
+  "retStageAll": "Tất cả",
+  "retStatusAwaitingSeller": "Chờ shop xử lý",
+  "retStatusReturningToShop": "Đang hoàn về shop",
+  "retStatusDeliveredAwaitingConfirm": "Hàng hoàn đã về · Chờ xác nhận",
+  "retStatusInstantRefund": "Shopee hoàn tiền ngay (không trả hàng)",
+  "retStatusUnderReview": "Shopee đang xem xét",
+  "retStatusInDispute": "Đang khiếu nại (Shopee 3–5 ngày)",
+  "retStatusRefundAccepted": "Đã chấp nhận hoàn tiền",
+  "retStatusRequestCancelled": "Yêu cầu đã hủy",
+  "retStatusClosed": "Đã đóng",
+  "retFilterStatus": "Trạng thái",
+  "retFilterTitle": "Lọc theo trạng thái Shopee",
+  "retFilterAll": "Tất cả trạng thái",
+  "retRawREQUESTED": "Mới yêu cầu",
+  "retRawJUDGING": "Shopee đang xem xét",
+  "retRawPROCESSING": "Đang xử lý",
+  "retRawACCEPTED": "Đã chấp nhận",
+  "retRawSELLER_DISPUTE": "Shop đang khiếu nại",
+  "retRawCLOSED": "Đã đóng",
+  "retRawCANCELLED": "Đã hủy",
+  "retCount": "{n} yêu cầu",
+  "@retCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retShopeeOnly": "Yêu cầu trả hàng của Shopee. TikTok Shop xem trên web.",
+  "retSearchHint": "Mã hoàn, đơn hàng, người mua hoặc SKU",
+  "retEmpty": "Chưa có yêu cầu trả hàng",
+  "retEmptyHint": "Yêu cầu trả hàng, hoàn tiền từ Shopee sẽ hiện ở đây.",
+  "retNoMatch": "Không có yêu cầu nào khớp bộ lọc",
+  "retLoadFailed": "Không tải được yêu cầu trả hàng",
+  "retLoaded": "Đã tải {n} yêu cầu",
+  "@retLoaded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retMockNote": "Dữ liệu mẫu: yêu cầu trả hàng chưa lấy từ Shopee.",
+  "retReasonLine": "Lý do: {reason}",
+  "@retReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "retDueDisputeOverdue": "Quá hạn khiếu nại",
+  "retDueResponseOverdue": "Quá hạn phản hồi",
+  "retDueDisputeLeft": "Còn {hours} giờ để khiếu nại",
+  "@retDueDisputeLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "retDueRespondLeft": "Còn {hours} giờ để phản hồi",
+  "@retDueRespondLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "retDueLeft": "Còn {hours} giờ",
+  "@retDueLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "retDetailTitle": "Yêu cầu trả hàng",
+  "retRefundOnly": "Chỉ hoàn tiền",
+  "retReturnRefund": "Trả hàng & hoàn tiền",
+  "retOrderLine": "Đơn hàng {orderSn}",
+  "@retOrderLine": {
+    "placeholders": {
+      "orderSn": {
+        "type": "String"
+      }
+    }
+  },
+  "retCreatedAt": "Tạo lúc {time}",
+  "@retCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "retDueAt": "Hạn chót: {time}",
+  "@retDueAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "retRefundAmount": "Số tiền hoàn",
+  "retReturnShipping": "Phí vận chuyển hoàn: {amount}",
+  "@retReturnShipping": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retBuyerLine": "Người mua: {buyer}",
+  "@retBuyerLine": {
+    "placeholders": {
+      "buyer": {
+        "type": "String"
+      }
+    }
+  },
+  "retTrackingLine": "Mã vận đơn hoàn: {tracking}",
+  "@retTrackingLine": {
+    "placeholders": {
+      "tracking": {
+        "type": "String"
+      }
+    }
+  },
+  "retReasonTitle": "Lý do trả hàng",
+  "retNfrExempt": "Miễn tính NFR",
+  "retItems": "Sản phẩm hoàn",
+  "retRefundShort": "Hoàn {amount}",
+  "@retRefundShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferPending": "Đề xuất {amount} đang chờ người mua phản hồi",
+  "@retOfferPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retRuling": "Ghi chú của Shopee",
+  "retBuyerEvidence": "Bằng chứng từ người mua",
+  "retSellerEvidence": "Bằng chứng từ người bán",
+  "retNoBuyerProof": "Người mua không cung cấp ảnh bằng chứng.",
+  "retProofImage": "Ảnh bằng chứng {i}",
+  "@retProofImage": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      }
+    }
+  },
+  "retHistory": "Lịch sử xử lý",
+  "retTimelineOpenedRefund": "Người mua tạo yêu cầu chỉ hoàn tiền ({reason})",
+  "@retTimelineOpenedRefund": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "retTimelineOpenedReturn": "Người mua tạo yêu cầu trả hàng & hoàn tiền ({reason})",
+  "@retTimelineOpenedReturn": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "retTimelineDelivered": "Hàng hoàn đã về shop. Cửa sổ khiếu nại 2 ngày đã mở",
+  "retTimelineOffer": "Shop đề xuất hoàn một phần {amount}",
+  "@retTimelineOffer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retTimelineDispute": "Shop đã gửi khiếu nại lên Shopee",
+  "retOpenLinkFailed": "Không mở được liên kết.",
+  "retAccept": "Chấp nhận hoàn tiền",
+  "retAcceptMessage": "Chấp nhận yêu cầu hoàn {id} với số tiền hoàn {amount}?",
+  "@retAcceptMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "retAccepted": "Đã chấp nhận hoàn tiền cho yêu cầu {id}.",
+  "@retAccepted": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retOffer": "Đề xuất hoàn một phần",
+  "retOfferTitle": "Đề xuất hoàn tiền một phần",
+  "retOfferHint": "Yêu cầu {id} · Tối đa {max}. Người mua không cần trả hàng.",
+  "@retOfferHint": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferAmount": "Số tiền đề xuất",
+  "retOfferReason": "Lý do đề xuất (không bắt buộc)",
+  "retOfferReasonHint": "Đề xuất hoàn một phần mà không cần trả hàng…",
+  "retOfferDefaultReason": "Người bán đề xuất hoàn tiền một phần mà không cần trả hàng",
+  "retOfferInvalid": "Nhập số tiền lớn hơn 0.",
+  "retOfferOutOfRange": "Số tiền đề xuất không vượt quá {max}.",
+  "@retOfferOutOfRange": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferSubmit": "Gửi đề xuất",
+  "retOfferSent": "Đã gửi đề xuất hoàn {amount} cho yêu cầu {id}.",
+  "@retOfferSent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retOfferFailed": "Chưa gửi được đề xuất",
+  "retActionRejected": "Shopee không chấp nhận yêu cầu này.",
+  "retOfferRejected": "Shopee không chấp nhận đề xuất thương lượng này.",
+  "retMoreActions": "Thao tác khác",
+  "retDispute": "Khiếu nại",
+  "retDisputeTitle": "Khiếu nại yêu cầu hoàn",
+  "retDisputeHint": "Yêu cầu {id} · Shopee xem xét và phản hồi trong 3–5 ngày làm việc",
+  "@retDisputeHint": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retDisputeReason": "Lý do khiếu nại",
+  "retDisputeReasonsFallback": "Chưa tải được lý do của Shopee, đang dùng danh sách mặc định.",
+  "retReason47": "Hàng trả lại bị hư hỏng hoặc đã qua sử dụng bởi người mua",
+  "retReason48": "Trọng lượng kiện hàng lúc gửi đi và lúc hoàn về không khớp",
+  "retReason50": "Khiếu nại của người mua không chính xác hoặc kiện trả về không đúng",
+  "retReason51": "Từ chối khiếu nại chưa nhận hàng, kèm bằng chứng đã giao",
+  "retReason52": "Chưa nhận được kiện hàng hoàn từ đơn vị vận chuyển",
+  "retReason49": "Lý do và bằng chứng khác",
+  "retDisputeText": "Nội dung giải trình",
+  "retDisputeTextHint": "Mô tả tình trạng hàng hoàn hoặc lý do bạn không đồng ý hoàn tiền…",
+  "retDisputeEmail": "Email liên hệ",
+  "retProofTitle": "Ảnh bằng chứng ({n}/{max})",
+  "@retProofTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "retProofHelp": "Ảnh được nén trước khi gửi. Cần ít nhất 1 ảnh.",
+  "retTakePhoto": "Chụp ảnh",
+  "retPickPhoto": "Chọn từ thư viện",
+  "retRemovePhoto": "Xóa ảnh",
+  "retRetryPhoto": "Tải lại ảnh",
+  "retPhotoUploadFailed": "Chưa tải được {n} ảnh lên Shopee. Chạm ảnh để thử lại.",
+  "@retPhotoUploadFailed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retCameraDenied": "Chưa có quyền dùng camera",
+  "retPhotosDenied": "Chưa có quyền truy cập ảnh",
+  "retPermissionHint": "Bật quyền cho SmartOmni trong Cài đặt của máy rồi thử lại.",
+  "retOpenSettings": "Mở Cài đặt",
+  "retPhotoTooLarge": "Ảnh quá lớn kể cả sau khi nén (tối đa 5 MB). Hãy chọn ảnh khác.",
+  "retPhotoFailed": "Không lấy được ảnh",
+  "retDisputeNoText": "Nhập nội dung giải trình.",
+  "retDisputeNoPhoto": "Thêm ít nhất 1 ảnh bằng chứng.",
+  "retDisputeUploading": "Đợi ảnh tải lên xong rồi gửi.",
+  "retDisputeSubmit": "Gửi khiếu nại",
+  "retDisputeFailed": "Chưa gửi được khiếu nại",
+  "retDisputeRejected": "Shopee không chấp nhận khiếu nại này.",
+  "retUploadNoUrl": "Tải ảnh lên không trả về đường dẫn.",
+  "retDisputeSent": "Đã gửi khiếu nại cho yêu cầu {id}. Shopee sẽ xem xét trong 3–5 ngày làm việc.",
+  "@retDisputeSent": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retProofNotSaved": "Đã gửi khiếu nại nhưng chưa lưu được bằng chứng bổ sung (upload-proof).",
+  "retSubmittedProof": "Bằng chứng shop đã gửi",
+  "retInspMATCHED": "Khớp hàng",
+  "retInspDAMAGED": "Hư hỏng",
+  "retInspSWAPPED": "Bị tráo hàng",
+  "retInspMISSING_ITEMS": "Thiếu hàng",
+  "retInspPending": "Chờ kiểm hàng",
+  "retWarehouseTitle": "Kiểm hàng tại kho",
+  "retWarehouseNone": "Chưa có kiện hoàn về kho cho yêu cầu này.",
+  "retWarehouseLoadFailed": "Không tải được dữ liệu kiểm hàng tại kho",
+  "retInspect": "Kiểm hàng",
+  "retViewInspection": "Xem biên bản kiểm",
+  "retInspectTitle": "Kiểm hàng hoàn kho {id}",
+  "@retInspectTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "retInspectRestockHint": "Xác nhận tình trạng hàng kho nhận được. \"Khớp hàng\" sẽ tự nhập lại tồn kho cho các SKU đã ghi nhận.",
+  "retInspectRecordHint": "Xác nhận tình trạng hàng kho nhận được. Kết quả chỉ được ghi nhận: đơn hoàn TikTok tự cộng tồn kho khi TikTok báo hoàn tiền.",
+  "retRestocked": "Đã nhập lại kho",
+  "retInspectItems": "Hàng hoàn về kho",
+  "retInspectItemLine": "SKU {sku} · Số lượng hoàn {qty}",
+  "@retInspectItemLine": {
+    "placeholders": {
+      "sku": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "retInspectResult": "Kết quả kiểm hàng",
+  "retMatchedUnavailable": "Chưa chọn được \"Khớp hàng\" cho tới khi sản phẩm hoàn có đủ ánh xạ SKU và số lượng rõ ràng.",
+  "retVideoUrl": "URL video bằng chứng (không bắt buộc)",
+  "retVideoHttps": "Dùng liên kết HTTPS cho video bằng chứng.",
+  "retConfirmRestock": "Xác nhận và nhập lại kho",
+  "retSaveInspection": "Lưu kết quả kiểm hàng",
+  "retInspectionSaved": "Đã lưu kết quả kiểm hàng.",
+  "retInspectFailed": "Chưa lưu được kết quả kiểm hàng",
+  "retInspectLoadFailed": "Không tải được kiện hoàn",
+  "retUnmatchedTitle": "Kiện hoàn chưa khớp yêu cầu",
+  "retUnmatchedHint": "Kiện chờ kiểm hàng nhưng không có yêu cầu tương ứng trong các yêu cầu đã tải.",
+  "retUnmatchedRow": "Đơn {order} · {status}",
+  "@retUnmatchedRow": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "moreStoreHealth": "Sức khỏe gian hàng",
+  "moreStoreHealthSubtitle": "Điểm phạt, tỷ lệ giao trễ, đơn sắp hạn",
+  "healthTitle": "Sức khỏe gian hàng",
+  "healthUpdatedAt": "Cập nhật lúc {time} · GMT+7",
+  "@healthUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthMockNote": "Chỉ số mẫu, chưa đọc từ sàn.",
+  "healthLoadFailed": "Không tải được sức khỏe gian hàng",
+  "healthAttentionTitle": "Cần chú ý",
+  "healthAttentionCount": "{count} chỉ số cần chú ý",
+  "@healthAttentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthAllGood": "Các chỉ số đang ổn",
+  "healthAllGoodHint": "Không có chỉ số nào chạm ngưỡng cảnh báo.",
+  "healthToneHealthy": "Tốt",
+  "healthToneWarning": "Cần chú ý",
+  "healthToneDanger": "Nguy cơ cao",
+  "healthPenaltyLabel": "Điểm Sao Quả Tạ",
+  "healthPoints": "{count} điểm",
+  "@healthPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthQuarter": "{quarter} · cộng dồn theo quý",
+  "@healthQuarter": {
+    "placeholders": {
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "healthPunishments": "{count} hạn chế đang áp dụng",
+  "@healthPunishments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthNoPunishments": "Không có hạn chế",
+  "healthNoPenaltyEvents": "Chưa ghi nhận điểm phạt Sao Quả Tạ trong quý này.",
+  "healthPenaltyEvent": "{date} · {points} điểm ({label})",
+  "@healthPenaltyEvent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLsr": "Tỷ lệ giao trễ (LSR)",
+  "healthNfr": "Tỷ lệ đơn không hoàn tất (NFR)",
+  "healthTarget": "Mục tiêu {comp}{value}%",
+  "@healthTarget": {
+    "placeholders": {
+      "comp": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLateOrders": "{count} đơn giao trễ",
+  "@healthLateOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSellerFault": "{count} đơn lỗi người bán",
+  "@healthSellerFault": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthLastPeriod": "kỳ trước {pct}",
+  "@healthLastPeriod": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "healthOfficialShopee": "Số liệu chính thức từ Shopee",
+  "healthWeek": "Tuần {week}",
+  "@healthWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLatestWeek": "Tuần đánh giá gần nhất",
+  "healthShopeeUnavailable": "Chỉ số Shopee không khả dụng",
+  "healthShopeeUnavailableHint": "Chưa lấy được dữ liệu Sức khỏe tài khoản từ Shopee.",
+  "healthDueSoon": "Đơn gần đến hạn xử lý",
+  "healthDueSoonDetail": "Shopee {shopee} · TikTok {tiktok}",
+  "@healthDueSoonDetail": {
+    "placeholders": {
+      "shopee": {
+        "type": "int"
+      },
+      "tiktok": {
+        "type": "int"
+      }
+    }
+  },
+  "healthShopeeDueSoon": "{count} đơn cần chú ý · hiện tại",
+  "@healthShopeeDueSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthShopeeOverdue": "{count} đơn quá hạn từ Shopee · theo dõi sát hạn giao hàng",
+  "@healthShopeeOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthDueSoonFallback": "Đơn trễ hạn hoặc gần đến hạn gửi hàng (24 giờ tới)",
+  "healthEstimated": "SmartOmni ước tính",
+  "healthTiktokUnavailable": "Chưa có dữ liệu TikTok Shop",
+  "healthTiktokUnavailableHint": "Chưa kết nối TikTok Shop đang hoạt động.",
+  "healthTiktokLdr": "Tỷ lệ gửi hàng muộn (LDR)",
+  "healthTiktokLdrCount": "{late} / {checked} đơn",
+  "@healthTiktokLdrCount": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokSfcr": "Tỷ lệ hủy do lỗi người bán (SFCR)",
+  "healthTiktokSfcrCount": "{count} / {checked} đơn lỗi người bán",
+  "@healthTiktokSfcrCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokSfcrMissing": "Chưa đồng bộ đủ dữ liệu hủy đơn từ TikTok",
+  "healthTiktokCollection": "Trễ mốc hãng vận chuyển nhận hàng",
+  "healthTiktokCollectionTarget": "Chẩn đoán của SmartOmni, không phải LDR",
+  "healthTiktokCollectionMissing": "Chưa đồng bộ hạn nhận hàng từ TikTok",
+  "healthTiktokDueSoon": "{count} đơn gần hạn SLA · hiện tại",
+  "@healthTiktokDueSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthTiktokDueSoonNote": "Hạn gửi hàng trong 24 giờ tới hoặc đã quá hạn",
+  "healthTiktokFootnote": "TikTok không mở API Sức khỏe tài khoản công khai nên các tỷ lệ trên là ước tính từ dữ liệu đơn hàng. LDR chính thức dựa trên hạn \"Đã gửi\".",
+  "healthAbout": "Giải thích chỉ số",
+  "healthDefinition": "Là gì",
+  "healthFormula": "Cách tính",
+  "healthPeriod": "Kỳ đánh giá",
+  "healthGuide": "Chỉ số tuân thủ theo chu kỳ cố định của Shopee và TikTok Shop. Chạm (i) để xem cách tính.",
+  "healthHintShopeePenaltyDef": "Điểm phạt tích lũy khi shop vi phạm chỉ số vận hành, đăng bán hoặc CSKH.",
+  "healthHintShopeePenaltyFormula": "Cộng dồn trong quý; từ 3 điểm trở lên bắt đầu bị hạn chế đặc quyền (7 / 14 / 28 ngày).",
+  "healthHintShopeePenaltyPeriod": "Cộng dồn trong quý hiện tại · cập nhật thứ Hai hàng tuần, đặt lại cuối quý.",
+  "healthHintShopeeLsrDef": "Phần trăm đơn bàn giao cho đơn vị vận chuyển sau hạn giao hàng.",
+  "healthHintShopeeLsrFormula": "Đơn giao trễ / Tổng đơn đã giao trong kỳ đánh giá. Mục tiêu Shopee: < 10%.",
+  "healthHintShopeeLsrPeriod": "Tuần đánh giá gần nhất (T2–CN) · Shopee không hỗ trợ lọc 7/30 ngày.",
+  "healthHintShopeeNfrDef": "Phần trăm đơn bị hủy hoặc trả hàng/hoàn tiền do lỗi người bán.",
+  "healthHintShopeeNfrFormula": "Đơn lỗi người bán / (Đơn thành công + Đơn lỗi người bán). Mục tiêu: < 10% (khuyến nghị < 2%).",
+  "healthHintShopeeNfrPeriod": "Tuần đánh giá gần nhất (T2–CN) · cập nhật thứ Hai hàng tuần.",
+  "healthHintTiktokLdrDef": "Phần trăm đơn chưa chuyển sang Đã gửi trước hạn bàn giao của sàn.",
+  "healthHintTiktokLdrFormula": "(Đơn gửi muộn + Đơn quá hạn chưa gửi) / Tổng đơn hợp lệ. Mục tiêu TikTok VN: < 4%.",
+  "healthHint7Days": "7 ngày theo lịch gần nhất.",
+  "healthHintTiktokSfcrDef": "Phần trăm đơn bị shop hủy hoặc hệ thống tự hủy do quá hạn chuẩn bị hàng.",
+  "healthHintTiktokSfcrFormula": "Đơn hủy lỗi người bán / Tổng đơn đặt trong 7 ngày. Mục tiêu TikTok VN: < 2,5%.",
+  "healthHintTiktokCollectionDef": "Chẩn đoán nội bộ các đơn được hãng vận chuyển lấy hàng sau hạn nhận hàng.",
+  "healthHintTiktokCollectionFormula": "Đơn lấy hàng sau hạn / Tổng đơn trong 7 ngày.",
+  "healthHintDueSoonDef": "Đơn đang chờ chuẩn bị đã quá hạn hoặc sắp đến hạn giao trong 24 giờ.",
+  "healthHintDueSoonFormula": "Đếm các đơn mở có hạn giao ≤ hiện tại + 24 giờ.",
+  "healthHintDueSoonPeriod": "Thời gian thực (hiện tại).",
+  "moreSalesCalendar": "Lịch bán hàng & sự kiện",
+  "moreSalesCalendarSubtitle": "Đợt sale của sàn, sự kiện của shop",
+  "calTitle": "Lịch bán hàng & sự kiện",
+  "calMockNote": "Lịch mẫu, chưa đọc từ máy chủ.",
+  "calLoadFailed": "Không tải được lịch sale & sự kiện",
+  "calPrevMonth": "Tháng trước",
+  "calNextMonth": "Tháng sau",
+  "calMonthTitle": "Tháng {month}, {year}",
+  "@calMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      },
+      "monthName": {
+        "type": "String"
+      }
+    }
+  },
+  "calToday": "Hôm nay",
+  "calLegendShopee": "Shopee",
+  "calLegendTiktok": "TikTok Shop",
+  "calLegendBoth": "Cả hai sàn",
+  "calLegendShop": "Sự kiện shop",
+  "calBothPlatforms": "Cả hai sàn",
+  "calMonthEvents": "Sự kiện trong tháng ({count})",
+  "@calMonthEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calDayEvents": "Ngày {date} ({count})",
+  "@calDayEvents": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calNoEvents": "Không có sự kiện trong kỳ.",
+  "calShowMonth": "Xem cả tháng",
+  "calSeasonNotes": "Mốc theo mùa",
+  "calJoin": "Tham gia",
+  "calSkip": "Không tham gia",
+  "calClearDecision": "Bỏ chọn",
+  "calLive": "Đang chạy trên sàn",
+  "calShopCreated": "Shop tạo",
+  "calDetailType": "Loại sự kiện",
+  "calDetailDiscount": "Giảm giá",
+  "calDetailScope": "Phạm vi",
+  "calSelectedSkus": "{count} SKU đã chọn",
+  "@calSelectedSkus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calScopeAll": "Tất cả sản phẩm",
+  "calNotes": "Ghi chú",
+  "calLiveReadonly": "Khuyến mãi đang chạy trên sàn (chỉ đọc, đồng bộ từ Shopee / TikTok Shop). Hãy quản lý hoặc kết thúc trên Kênh Người Bán.",
+  "calPlatformRefNote": "Lịch sale sàn là mốc tham khảo. Xác nhận ngày và điều kiện tham gia trên Kênh Người Bán.",
+  "calJoinHint": "Khi chọn Tham gia, SmartOmni dùng mức dự báo ở trên trong kế hoạch nhập hàng.",
+  "calForecast": "Dự báo nhu cầu",
+  "calForecastCustom": "Dự báo tùy chỉnh",
+  "calForecastNoData": "Chưa đủ dữ liệu",
+  "calForecastUnit": "nhu cầu sản phẩm",
+  "calConfidenceHigh": "Độ tin cậy cao",
+  "calConfidenceMedium": "Độ tin cậy trung bình",
+  "calConfidenceLow": "Ước tính tham khảo",
+  "calBasisSameType": "Dựa trên {count} đợt sale cùng loại gần nhất{names}.",
+  "@calBasisSameType": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "calBasisPeak": "Suy luận từ biên độ tăng đơn những ngày cao điểm gần đây của shop.",
+  "calBasisBenchmark": "Chưa đủ lịch sử đơn hàng cùng loại, đang dùng mốc tham khảo thị trường Việt Nam.",
+  "calManualOverride": "Ghi đè thủ công (SmartOmni dự báo tự động +{pct}).",
+  "@calManualOverride": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calBaselineVsEstimated": "Ngày thường ~{base} sp/ngày → dự kiến ~{est} sp/ngày",
+  "@calBaselineVsEstimated": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "est": {
+        "type": "String"
+      }
+    }
+  },
+  "calPlan": "Kế hoạch tham gia",
+  "calManualToggle": "Tùy chỉnh thủ công (nâng cao)",
+  "calManualCurrent": "Đang đặt +{pct}",
+  "@calManualCurrent": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calManualLabel": "Ghi đè mức tăng nhu cầu (%)",
+  "calManualHint": "Để trống để SmartOmni tự dự báo, 0–500%.",
+  "calManualAuto": "Tự động: +{pct}",
+  "@calManualAuto": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "calSaveCustom": "Lưu mức tùy chỉnh",
+  "calResetAuto": "Dùng lại dự báo tự động",
+  "calUpliftInvalid": "Nhập số từ 0 đến 500.",
+  "calDecisionSaved": "Đã lưu kế hoạch tham gia",
+  "calDecisionCleared": "Đã bỏ lựa chọn tham gia",
+  "calDecisionFailed": "Không lưu được kế hoạch tham gia",
+  "calAddEvent": "Thêm sự kiện",
+  "calCreateTitle": "Thêm đợt sale riêng",
+  "calEditTitle": "Chỉnh sửa đợt sale",
+  "calEventName": "Tên đợt sale",
+  "calEventNameHint": "Ví dụ: Livestream ra mắt bộ sưu tập",
+  "calPlatformField": "Sàn áp dụng",
+  "calEventTypeField": "Loại sự kiện",
+  "calTypeLivestream": "Livestream",
+  "calTypePromotion": "Khuyến mãi riêng",
+  "calTypeCampaign": "Chiến dịch sàn",
+  "calTypeLaunch": "Ra mắt sản phẩm",
+  "calTypeOther": "Khác",
+  "calStartDate": "Ngày bắt đầu",
+  "calEndDate": "Ngày kết thúc",
+  "calPickDate": "Chọn ngày",
+  "calSameDay": "Như ngày bắt đầu",
+  "calDiscount": "Mức giảm giá (%) (tùy chọn)",
+  "calScopeField": "Phạm vi sản phẩm",
+  "calScopeSku": "Chọn SKU cụ thể",
+  "calNoSkus": "Chưa có SKU nào trong kho.",
+  "calSkusLoadFailed": "Không tải được danh sách SKU",
+  "calNotesField": "Ghi chú (tùy chọn)",
+  "calNotesHint": "Sản phẩm, ưu đãi hoặc mục tiêu doanh số…",
+  "calFormFootnote": "SmartOmni tự dự báo nhu cầu từ lịch sử đơn hàng; bạn cũng có thể nhập ngày trong quá khứ để đối chiếu hiệu quả bán hàng thực tế.",
+  "calAddToCalendar": "Thêm vào lịch",
+  "calSaveChanges": "Lưu thay đổi",
+  "calErrNoName": "Nhập tên đợt sale",
+  "calErrNameLong": "Tối đa 100 ký tự",
+  "calErrNoStart": "Chọn ngày bắt đầu",
+  "calErrEndBeforeStart": "Ngày kết thúc không được trước ngày bắt đầu",
+  "calErrDiscount": "Nhập số từ 0 đến 100",
+  "calErrNoSkus": "Chọn ít nhất một SKU",
+  "calErrNotesLong": "Tối đa 300 ký tự",
+  "calEventSaved": "Đã thêm sự kiện vào lịch",
+  "calEventUpdated": "Đã cập nhật sự kiện",
+  "calEventDeleted": "Đã xóa sự kiện",
+  "calSaveFailed": "Không lưu được sự kiện của shop",
+  "calDeleteFailed": "Không xóa được sự kiện",
+  "calEditEvent": "Chỉnh sửa",
+  "calDeleteEvent": "Xóa sự kiện",
+  "calDeleteConfirmTitle": "Xóa \"{name}\"?",
+  "@calDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calDeleteConfirmBody": "Sự kiện sẽ bị xóa khỏi lịch và không còn dùng cho dự báo.",
+  "calViewForecast": "Xem dự báo",
+  "calImpactTitle": "Hiệu quả thực tế so với ngày thường",
+  "calImpactLoading": "Đang đối chiếu doanh số thực tế…",
+  "calImpactFailed": "Không tải được hiệu quả thực tế",
+  "calImpactNoBaseline": "Chưa có đơn hàng trong khoảng thời gian sự kiện để đối chiếu.",
+  "calEventRevenue": "Doanh số sự kiện",
+  "calValidOrders": "Đơn hợp lệ",
+  "calValidOrdersValue": "{orders} đơn ({units} sp)",
+  "@calValidOrdersValue": {
+    "placeholders": {
+      "orders": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "calVsNormal": "So với ngày thường",
+  "calDailyCompare": "TB ngày sự kiện {event}/ngày so với nền {days} ngày thường {base}/ngày{partial}.",
+  "@calDailyCompare": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "base": {
+        "type": "String"
+      },
+      "partial": {
+        "type": "String"
+      }
+    }
+  },
+  "calPartialBaseline": "(nền tham khảo)",
+  "calTopSkus": "SKU bán chạy trong sự kiện",
+  "calSkuUnits": "{count} sp",
+  "@calSkuUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calOrdersVsNormal": "Số đơn so với ngày thường",
+  "staffPartMembers": "Nhân viên",
+  "staffPartInvitations": "Lời mời",
+  "inviteStatusPending": "Chờ phản hồi",
+  "inviteStatusAccepted": "Đã tham gia",
+  "inviteStatusCancelled": "Đã thu hồi",
+  "inviteStatusDeclined": "Đã từ chối",
+  "inviteStatusExpired": "Đã hết hạn",
+  "inviteStatusUnknown": "Không rõ",
+  "inviteSendTitle": "Gửi lời mời",
+  "inviteEmailLabel": "Email tài khoản quản lý",
+  "inviteEmailHint": "Nhập email của tài khoản Quản lý chưa tham gia không gian làm việc nào.",
+  "inviteSent": "Đã gửi lời mời.",
+  "inviteSendFailed": "Chưa gửi được lời mời",
+  "inviteSentCount": "Lời mời đã gửi · {count}",
+  "@inviteSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteEmpty": "Chưa có lời mời nào.",
+  "inviteLoadFailed": "Không tải được lời mời",
+  "inviteExpires": "Hết hạn {time}",
+  "@inviteExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoke": "Thu hồi lời mời",
+  "inviteRevokeTitle": "Thu hồi lời mời?",
+  "inviteRevokeMessage": "{email} sẽ không dùng được lời mời này để tham gia cửa hàng.",
+  "@inviteRevokeMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoked": "Đã thu hồi lời mời của {email}",
+  "@inviteRevoked": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevokeFailed": "Chưa thu hồi được. {reason}",
+  "@inviteRevokeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vchTitle": "Voucher sàn",
+  "vchMockNote": "Voucher mẫu. Bản BE thật đọc và tạo voucher trực tiếp trên Shopee / TikTok Shop.",
+  "vchStatusOngoing": "Đang diễn ra",
+  "vchStatusActive": "Đang hoạt động",
+  "vchStatusUpcoming": "Sắp diễn ra",
+  "vchStatusExpired": "Đã hết hạn",
+  "vchStatusInactive": "Chưa hoạt động",
+  "vchStatusClosed": "Đã kết thúc",
+  "vchAllStatuses": "Tất cả trạng thái",
+  "vchMaxCap": "(tối đa {amount})",
+  "@vchMaxCap": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vchMinSpend": "Đơn tối thiểu {amount}",
+  "@vchMinSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vchTypeLoyalty": "Khách hàng thân thiết (Riêng tư)",
+  "vchTypePrivate": "Mã riêng tư",
+  "vchTypePublic": "Công khai",
+  "vchUsageLine": "Lượt dùng {usage} · Hết hạn {time}",
+  "@vchUsageLine": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vchCreated": "Đã tạo voucher Shopee {code}.",
+  "@vchCreated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchSync": "Đồng bộ voucher",
+  "vchSynced": "Đã đồng bộ {count} voucher.",
+  "@vchSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vchSyncFailed": "Chưa đồng bộ được. {reason}",
+  "@vchSyncFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vchNewShopee": "Tạo voucher Shopee",
+  "vchSearch": "Tìm tên hoặc mã voucher",
+  "vchMetricListed": "Voucher trong danh sách",
+  "vchMetricUses": "Lượt sử dụng",
+  "vchMetricRedeemed": "Đã dùng",
+  "vchLoadFailed": "Không tải được voucher",
+  "vchEmptyShopee": "Chưa có voucher Shopee nào.",
+  "vchEmptyTiktok": "Chưa có voucher TikTok nào. Bấm Đồng bộ voucher để lấy từ TikTok Shop.",
+  "vchNoMatch": "Không có voucher phù hợp.",
+  "vchEndTitle": "Kết thúc voucher {code}?",
+  "@vchEndTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchEndMessage": "Voucher dừng ngay trên Shopee, khách không dùng được nữa. Không hoàn tác được.",
+  "vchEnd": "Kết thúc voucher",
+  "vchEnded": "Đã kết thúc voucher {code}.",
+  "@vchEnded": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchEndFailed": "Chưa kết thúc được voucher",
+  "vchFieldType": "Loại",
+  "vchFieldDiscount": "Mức giảm",
+  "vchFieldMinSpend": "Đơn tối thiểu",
+  "vchNoMinSpend": "Không yêu cầu",
+  "vchFieldUsage": "Lượt dùng",
+  "vchFieldStart": "Bắt đầu",
+  "vchFieldEnd": "Kết thúc",
+  "vchCreate": "Tạo voucher",
+  "vchNameLabel": "Tên voucher",
+  "vchNameHint": "VD: Ưu đãi cuối tuần VIP 15%",
+  "vchCodeLabel": "Mã voucher (1–5 ký tự chữ hoặc số)",
+  "vchErrName": "Vui lòng nhập tên voucher.",
+  "vchErrCode": "Mã voucher phải gồm 1–5 ký tự chữ cái hoặc chữ số (A–Z, 0–9).",
+  "vchDiscountType": "Loại giảm giá",
+  "vchPercent": "Theo %",
+  "vchFixed": "Số tiền",
+  "vchPercentLabel": "Mức giảm (%)",
+  "vchErrPercent": "Nhập từ 1 đến 100",
+  "vchMaxLabel": "Giảm tối đa (tùy chọn)",
+  "vchMaxHint": "Không giới hạn",
+  "vchAmountLabel": "Số tiền giảm",
+  "vchErrAmount": "Tối thiểu 1.000 ₫",
+  "vchMinLabel": "Giá trị đơn tối thiểu (tùy chọn)",
+  "vchMinHint": "0 (không yêu cầu)",
+  "vchUsageLabel": "Số lượng sử dụng",
+  "vchErrUsage": "Nhập số từ 1 trở lên",
+  "vchVisibility": "Hiển thị",
+  "vchPublic": "Công khai",
+  "vchPrivate": "Riêng tư",
+  "vchPublicHelp": "Hiển thị trên trang gian hàng.",
+  "vchPrivateHelp": "Chỉ chia sẻ qua mã.",
+  "vchErrEnd": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+  "vchCreateFailed": "Chưa tạo được voucher",
+  "moreVouchersSubtitle": "Shopee và TikTok Shop",
+  "vrTitle": "Yêu cầu voucher",
+  "vrMockNote": "Danh sách mẫu. Bản BE thật đọc các lần khách nhận voucher theo mốc hạng.",
+  "vrStatusPending": "Đang chờ",
+  "vrStatusProcessing": "Đang xử lý",
+  "vrStatusIssued": "Đã cấp",
+  "vrStatusFailed": "Thất bại",
+  "vrStatusRejected": "Đã từ chối",
+  "vrLoadFailed": "Không tải được yêu cầu voucher",
+  "vrMetricListed": "Yêu cầu trong danh sách",
+  "vrMetricWaiting": "Đang chờ / xử lý",
+  "vrMetricIssued": "Đã cấp voucher",
+  "vrSearch": "Tìm mốc, mã khách, gian hàng hoặc mã voucher",
+  "vrAllPlatforms": "Tất cả sàn",
+  "vrEmpty": "Chưa có khách nào nhận voucher theo mốc hạng.",
+  "vrNoMatch": "Không có yêu cầu phù hợp.",
+  "vrCustomer": "Khách #{id}",
+  "@vrCustomer": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "vrCustomerUnknown": "Khách chưa rõ",
+  "vrDiscount": "Giảm {percent}%",
+  "@vrDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "vrRequestedAt": "Yêu cầu lúc {time}",
+  "@vrRequestedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vrIssuedAt": "Cấp lúc {time}",
+  "@vrIssuedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moreVoucherRequestsSubtitle": "Khách đã nhận voucher theo mốc hạng",
+  "stlTitle": "Đối soát TikTok Shop",
+  "stlMockNote": "Đối soát mẫu (ước tính từ đơn). Bản BE thật đọc sao kê TikTok Shop.",
+  "stlSync": "Đồng bộ đối soát",
+  "stlSynced": "Đã đồng bộ {settled} khoản đã đối soát, {unsettled} chưa đối soát, {failed} lỗi.",
+  "@stlSynced": {
+    "placeholders": {
+      "settled": {
+        "type": "int"
+      },
+      "unsettled": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "stlSyncFailed": "Chưa đồng bộ được. {reason}",
+  "@stlSyncFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stlDisconnected": "TikTok Shop chưa được kết nối. Hãy kết nối gian hàng TikTok Shop để xem đối soát.",
+  "stlConnect": "Kết nối TikTok Shop",
+  "stlLoadFailed": "Không tải được đối soát",
+  "stlFrom": "Từ ngày",
+  "stlTo": "Đến ngày",
+  "stlInvalidRange": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+  "stlApply": "Áp dụng",
+  "stlEstimated": "Ước tính",
+  "stlEstimatedNote": "Ước tính từ các đơn hàng đã hoàn tất. TikTok Shop không cung cấp sao kê đối soát qua API. Chạm một đơn để xem chi tiết.",
+  "stlOrders": "Đơn hàng",
+  "stlTotalAmount": "Tổng tiền",
+  "stlEmpty": "Không có khoản đối soát nào trong giai đoạn này.",
+  "stlPrev": "Trang trước",
+  "stlNext": "Trang sau",
+  "stlPage": "Trang {page}",
+  "@stlPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "stlPageWithTotal": "Trang {page} · {total} dòng",
+  "@stlPageWithTotal": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stlPaidAt": "Thanh toán {time}",
+  "@stlPaidAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stlNoData": "Chưa có dữ liệu",
+  "stlEscrowOrder": "Đơn TikTok Shop {id}",
+  "@stlEscrowOrder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stlPlatformDiscount": "Trợ giá sàn",
+  "stlSellerDiscount": "Giảm giá của shop",
+  "stlShippingFee": "Phí vận chuyển",
+  "stlPaymentMethod": "Phương thức thanh toán",
+  "stlEscrowNoFees": "TikTok không cung cấp phí sàn hoặc số tiền thực nhận qua API.",
+  "moreSettlementsSubtitle": "Doanh thu đã và sắp về từ TikTok Shop",
+  "myInvTitle": "Lời mời của bạn",
+  "myInvMockNote": "Lời mời mẫu. Bản BE thật đọc lời mời gửi tới tài khoản của bạn.",
+  "myInvIntro": "Chủ cửa hàng mời {email} làm Quản lý. Chấp nhận để vào cửa hàng.",
+  "@myInvIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvFromOwner": "Chủ cửa hàng mời bạn làm Quản lý",
+  "myInvShopCode": "Mã cửa hàng: {code}",
+  "@myInvShopCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvExpires": "Hết hạn {time}",
+  "@myInvExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvAccept": "Chấp nhận",
+  "myInvDecline": "Từ chối",
+  "myInvDeclineTitle": "Từ chối lời mời?",
+  "myInvDeclineMessage": "Bạn sẽ không tham gia {shop}. Chủ cửa hàng cần gửi lời mời mới nếu bạn đổi ý.",
+  "@myInvDeclineMessage": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvDeclined": "Đã từ chối lời mời",
+  "myInvJoined": "Đã tham gia {shop}",
+  "@myInvJoined": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvEmptyTitle": "Chưa có lời mời nào",
+  "myInvEmptyBody": "Nhờ chủ cửa hàng gửi lời mời tới {email}.",
+  "@myInvEmptyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvReload": "Tải lại",
+  "myInvLoadFailed": "Không tải được lời mời",
+  "myInvSessionChanged": "Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại để vào cửa hàng.",
+  "managerInvitedQuestion": "Bạn được mời làm Quản lý?",
+  "managerCreateAccount": "Tạo tài khoản",
+  "dashGreetMorning": "Chào buổi sáng",
+  "dashGreetNoon": "Chào buổi trưa",
+  "dashGreetAfternoon": "Chào buổi chiều",
+  "dashGreetEvening": "Chào buổi tối",
+  "dashGreetNamed": "{greeting}, {name}",
+  "@dashGreetNamed": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashActNow": "Cần xử lý ngay",
+  "dashActPrepare": "Đơn chờ chuẩn bị (Shopee)",
+  "dashActCancel": "Yêu cầu hủy của người mua",
+  "dashActReturns": "Trả hàng chờ phản hồi",
+  "dashActLowStock": "SKU sắp hết",
+  "dashActRetry": "Không tải được · chạm để thử lại",
+  "dashAllDone": "Mọi thứ đã xong",
+  "dashAllDoneHint": "Không có đơn, yêu cầu hay SKU nào cần xử lý.",
+  "dashUpcoming": "Sắp tới",
+  "dashSeeCalendar": "Xem lịch",
+  "dashNoUpcoming": "Chưa có sự kiện nào trong tháng này và tháng sau.",
+  "dashUpcomingLoadFailed": "Không tải được lịch bán hàng",
+  "dashDaysLeft": "Còn {n} ngày",
+  "@dashDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashStartsToday": "Bắt đầu hôm nay",
+  "dashOngoing": "Đang diễn ra",
+  "dashPeriodRevenue": "Doanh thu kỳ",
+  "dashOrdersCount": "{n} đơn",
+  "@dashOrdersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashHealth": "Sức khỏe gian hàng",
+  "dashDetails": "Chi tiết",
+  "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
+  "dashTopByUnits": "Bán chạy theo số lượng",
+  "dashTopLoadFailed": "Không tải được danh sách bán chạy"
 }

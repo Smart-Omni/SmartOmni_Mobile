@@ -4,6 +4,51 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+Bản phát hành đầu tiên. Flavor prod gọi BE thật ở `https://smartomni.ap.vn` (không còn địa chỉ mẫu `api.smartomni.example`); bản prod và staging không có nút "Giả lập đã thanh toán" và không có gallery dev. Chức năng BE chưa có API vẫn dùng dữ liệu mẫu và hiện dải "Dữ liệu mẫu" (danh sách ở `docs/API_CONTRACT.md` mục 0). Đã test tự động với mock và BE giả trong test; chưa chạy trọn trên máy thật với BE thật.
+
+### Các PR từ #19 đến #28
+- **#19 Tài khoản khách toàn cục:** khách dùng một tài khoản cho nhiều cửa hàng, đổi cửa hàng ở C-00 gọi API thật (`switch-shop`).
+- **#20 Giao diện đồng bộ web (DESIGN bản 3, Mono + Glass):** đen trắng như web smartomni.ap.vn, giữ kính cho khung; màn Giới thiệu A-00 có "Dùng thử miễn phí" mở web.
+- **#21 Sản phẩm:** danh mục hợp nhất như web, đồng bộ sản phẩm từ Shopee / TikTok Shop (báo trung tính khi gateway cắt mà BE vẫn chạy).
+- **#22 Hỗ trợ và chatbot:** yêu cầu hỗ trợ T-50 gọi API thật; chatbot tư vấn trên Storefront C-12.
+- **#23 Hồ sơ và tab Thêm:** hồ sơ cá nhân, hồ sơ cửa hàng (storefront), tab Thêm chia nhóm Phân tích / Chăm sóc khách / Cửa hàng / Khác, có cờ bật từng mục.
+- **#24 Trung tâm đơn hàng (M-20) như web:** đơn Shopee / TikTok lấy từ API sàn, lọc theo trạng thái, chuẩn bị hàng, in vận đơn (M-22, Shopee `shipping-document`), bàn giao, hủy và yêu cầu hủy của người mua, tiền về (escrow), đồng bộ đơn.
+- **#25 Trả hàng & hoàn tiền:** tab trong M-20, chấp nhận / đề xuất hoàn một phần, khiếu nại kèm ảnh chụp hoặc chọn từ thư viện (nén trước khi gửi), kiểm hàng hoàn về kho. Bỏ "Ghi nhận hoàn/trả" nhập tay cũ.
+- **#26 Sức khỏe gian hàng (M-70) và Lịch bán hàng (M-71):** chỉ số Shopee / TikTok kèm giải thích, mục cần chú ý lên đầu; lịch tháng, sự kiện sàn gợi ý (Tham gia / Bỏ qua), thêm / sửa / xóa sự kiện của shop, hiệu quả thực tế, mở Dự báo AI.
+- **#27 Quản trị cửa hàng:** mời Quản lý qua email (ẩn tạo nhân viên bằng mật khẩu tạm), Voucher sàn Shopee / TikTok, Yêu cầu voucher của khách, Đối soát TikTok (chỉ Tenant Admin); người được mời nhận lời mời ở màn A-06 và có link đăng ký tài khoản Quản lý trên web.
+- **#28 Tổng quan mới:** xếp theo việc cần làm ("Cần xử lý ngay" mở đúng màn đã lọc, "Sắp tới", doanh thu, sức khỏe), bản Manager không có số tiền, mỗi khối tải và báo lỗi riêng. Bỏ màn chi tiết đơn cũ M-21 và API `/api/v1/orders`; Hộp thư CSKH mở chi tiết đơn sàn.
+
+### Phát hành
+- Phiên bản `1.0.0+3`. APK prod do workflow Release build khi đẩy tag `v1.0.0` và đính kèm vào GitHub Release (xem README "Tải APK").
+
+### Trước đó, sau 0.2.0 (PR #14 đến #18)
+
+Đối chiếu BE `develop` commit `f9495df` (gói dịch vụ) và `361e8b5` (loyalty); đọc code, chưa chạy với BE thật. Một số mục dưới đây (M-10, M-21) đã được thay ở các PR #19–#28.
+
+#### Thêm
+- Chọn ngôn ngữ **Tiếng Việt / English** ở M-50 (chủ shop, nhân viên) và C-40 (khách). Mặc định tiếng Việt; lựa chọn lưu trên máy, áp dụng ngay không cần mở lại app. Ngày, số định dạng theo ngôn ngữ, tiền vẫn là VND.
+- Toàn bộ chuỗi giao diện chuyển vào `lib/l10n/app_vi.arb` / `app_en.arb` (kể cả lỗi mạng / máy chủ, validator, nhãn trạng thái đơn, tồn kho, gói, yêu cầu hỗ trợ). Test chặn chuỗi tiếng Việt viết thẳng trong `presentation/`.
+- C-10 / C-11 Storefront gọi catalog công khai thật (BE `ae83b09`, `GET /api/v1/products/public/by-subdomain/{subdomain}` và `/{productId}`, đọc code, chưa chạy với BE thật), không gắn token. C-10: ảnh, tên, giá "Từ", "Hết hàng", sàn đang bán, "Xem thêm" khi còn trang. C-11: chọn biến thể, giá và còn / hết hàng từng sàn, nút "Mua trên Shopee / TikTok Shop" mở app sàn, tắt khi hết hàng hoặc không có link. Cửa hàng lấy theo `subdomain` trong phiên đăng nhập của khách. Chế độ mock giữ dữ liệu mẫu và dải "Dữ liệu mẫu".
+- C-20 mốc hạng theo sàn (BE `ae83b09`, đọc code, chưa chạy với BE thật): một ví điểm chung, chọn Shopee / TikTok Shop, thanh tiến độ có vạch từng mốc (tên, điểm, % giảm; có mô tả cho trình đọc màn hình). Mốc đã đạt có nút **Nhận voucher** (mỗi mốc một lần, không trừ điểm): "Đang tạo mã" → mã + Sao chép; tạo mã lỗi thì hiện lý do + Thử lại; hết voucher ghi "Đã hết voucher". Sàn tạo mã lâu (đọc lại 10 lần vẫn chưa xong): ghi "Đang tạo mã, vui lòng quay lại sau ít phút" + nút Tải lại, không báo lỗi. Sàn chưa đặt mốc ghi "Cửa hàng chưa đặt mốc cho sàn này".
+- C-20 nhóm **Voucher đã nhận** dưới phần mốc (`GET /api/v1/loyalty/me/vouchers`): mã (Sao chép), tên mốc / chiến dịch, % giảm, trạng thái; giữ cả mã của mốc shop đã đóng; hơn 3 mã thì thu gọn, chưa có mã nào thì ẩn.
+- T-30 **Mốc hạng theo sàn** (chỉ Tenant Admin, `GET`/`PUT /api/v1/loyalty/tiers`): mỗi shop đang kết nối một danh sách mốc (tên, điểm, %), nút "Dùng gợi ý" (Gold 500 / 10%, Platinum 1000 / 20%, Diamond 1500 / 30%), kiểm tra trước khi lưu theo quy tắc BE. TikTok Shop chọn lô mã đã tạo trên Seller Center cho từng mốc (`GET /api/v1/tiktok/vouchers/batches`).
+- M-10 Tổng quan nối API thật (BE `ae83b09`, đọc code, chưa chạy với BE thật). Bản Admin: ô kính "Doanh thu hôm nay" (từ 00:00 giờ Việt Nam tới bây giờ, lỗi chỉ ảnh hưởng ô đó); chọn kỳ 7 / 30 / 90 ngày, ô Doanh thu, Số đơn, Giá trị TB đơn, Hoàn tiền; biểu đồ doanh thu hai đường Shopee / TikTok Shop; thẻ theo sàn (doanh thu, số đơn, tỷ lệ hủy, so với kỳ trước, số tiền dự kiến nhận, ghi "ước tính" khi BE chưa có đủ phí); sàn chưa kết nối hiện "Chưa kết nối"; top 5 sản phẩm bán chạy gộp hai sàn, ghi "chưa liên kết SKU" khi chưa đối chiếu được. Số tiền BE trả `null` hiện "—".
+- Ô "Đơn hôm nay", "Chờ xử lý", "Chờ giao" (Staff), "SKU sắp hết" đếm từ API đơn hàng / tồn kho đã nối; chưa chắc đã đếm hết thì ghi "n+".
+- T-40 Gói dịch vụ gọi API thật (`/api/v1/tenants/subscription/*`): thẻ gói hiện tên gói, trạng thái (Miễn phí / Đang dùng / Sắp hết hạn / Đã hết hạn), hạn và số ngày còn lại; nhóm Hóa đơn hiện mã, số tiền, kỳ, Đã / Chưa thanh toán.
+- Thanh toán gói PRO trong app bằng VietQR: nút **Nâng cấp PRO** / **Thanh toán** (chỉ khi FREE, hết hạn hoặc còn ≤ 5 ngày) mở sheet có ảnh QR, số tài khoản, ngân hàng, chủ tài khoản, nội dung chuyển khoản (nút Sao chép), số tiền và đếm ngược. App tự kiểm tra mỗi 5 giây; thanh toán xong thì báo thành công và mở khóa Dự báo AI. Mã hết hạn thì app kiểm tra thêm một lần (tiền về đúng lúc vẫn tính là thành công), sau đó dặn không chuyển lại và cho tạo mã mới; thất bại thì cho tạo mã mới. Gia hạn khi PRO còn hơn 5 ngày báo câu tiếng Việt rõ ràng.
+- Bản dev có nút "Giả lập đã thanh toán" trong sheet (bản staging / prod không có).
+- C-20 Điểm & hạng của khách gọi API thật (`/api/v1/loyalty/me`, `/me/claims`, `/me/vouchers`), không còn dải "Dữ liệu mẫu" khi dùng BE thật. Thẻ hạng dùng hạng và số điểm còn thiếu của BE (khớp quy tắc 500 / 1.000 / 1.500, 1 điểm / 1.000 ₫). Lịch sử hiện "Đơn #<id>" kèm số tiền, chưa có nhãn sàn (L3). Voucher chưa có sàn và hạn dùng (L4); nút "Sao chép" chỉ hiện khi đã có mã, voucher chưa phát xong có nhãn "Đang phát" / "Chưa phát được".
+
+#### Thay đổi
+- Bỏ luồng "Tenant Admin phát voucher thủ công theo đợt" (màn "Phát voucher" cũ). Nhóm "Voucher của bạn" ở C-20 đổi thành "Voucher đã nhận", nằm dưới phần mốc.
+- `SoMockBanner` chỉ hiện khi cả màn là dữ liệu mẫu. Màn đã nối BE mà còn phần chưa có API thì gắn "Sắp có" tại chỗ: T-10 công tắc tự nhập TikTok, T-40 hạn mức, M-10 cảnh báo AI. Bảng rà soát ở `docs/API_CONTRACT.md` mục 0.1.
+- M-10 Admin: bỏ thẻ "Doanh thu theo kênh" và "Doanh thu 7 ngày" (thay bằng phần doanh thu theo kỳ). Staff vẫn không thấy doanh thu và không gọi API doanh thu.
+- T-40: bỏ nút "Đổi gói" (BE chưa có API đổi / hạ gói). Hạn mức và mức đã dùng vẫn là dữ liệu mẫu; khi dùng BE thật dải "Dữ liệu mẫu" chỉ còn ở phần đó. Ghi 7 điểm lệch của BE (P1–P7) ở `docs/API_CONTRACT.md`: API giả lập thanh toán mở cho mọi user (P1), nhóm API gói không kiểm role (P2), `/status` thiếu hạn mức, mức đã dùng và giá (P3), `isProTenant` cố định `planId` 2 (P4), `/tenants/me` PRO nhưng `/status` FREE (P5), hóa đơn chỉ có loại đã trả và kỳ là chuỗi (P6), mã QR hết hạn 15 phút nhưng BE báo hết hạn sau 24 giờ (P7).
+- C-30 Claim đơn và T-30 Phát voucher vẫn chạy dữ liệu mẫu: BE đòi id đơn nội bộ (L2), mô hình voucher chưa chốt (L1). Chưa có tính năng đổi điểm lấy voucher.
+- Ghi rõ BE lấy cửa hàng từ JWT, app không gửi header `X-Tenant-Id`; đổi cửa hàng ở C-00 (còn mock) không đổi dữ liệu C-20 khi dùng BE thật (L6). Đã rõ hạng thấp nhất BE luôn trả "Standard" (L5). Chi tiết ở `docs/API_CONTRACT.md` mục 0, L1–L6.
+
 ## [0.2.0] - 2026-11-18
 
 Bản demo (pre-release), không đưa lên Google Play. Nối app với BE [Smart-Omni/SmartOmni_BE](https://github.com/Smart-Omni/SmartOmni_BE) nhánh `develop`; **đã test với BE `develop` commit `9558375`**. Khi `USE_MOCK=false`, chức năng đã nối gọi API thật, chức năng chưa nối tự dùng dữ liệu mẫu và hiện dải "Dữ liệu mẫu" (bật/tắt ở `lib/app/config/api_availability.dart`; danh sách ở `docs/API_CONTRACT.md` mục 0).
@@ -74,6 +119,7 @@ Bản demo: chạy dữ liệu mẫu, đăng nhập bằng tài khoản demo (xe
 ### Sửa lỗi
 - Màn tải lỗi hiện lỗi + "Thử lại" ngay, không còn skeleton ~38 giây do Riverpod tự thử lại.
 
-[Unreleased]: https://github.com/Smart-Omni/SmartOmni_Mobile/compare/v0.2.0...develop
+[Unreleased]: https://github.com/Smart-Omni/SmartOmni_Mobile/compare/v1.0.0...develop
+[1.0.0]: https://github.com/Smart-Omni/SmartOmni_Mobile/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/Smart-Omni/SmartOmni_Mobile/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Smart-Omni/SmartOmni_Mobile/releases/tag/v0.1.0

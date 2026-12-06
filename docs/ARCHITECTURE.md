@@ -50,14 +50,22 @@ lib/
 ├── features/                 # mỗi thư mục = 1 chức năng
 │   ├── auth/                 # đăng nhập, quên mật khẩu, AuthController (phiên)
 │   ├── dashboard/            # Merchant: tổng quan
-│   ├── orders/               # Merchant: đơn hàng
-│   ├── products/             # Merchant: sản phẩm
+│   ├── order_hub/            # Merchant: tab Đơn hàng (Trung tâm đơn hàng: đơn Shopee/TikTok từ sàn, giao hàng, hủy, tiền về)
+│   ├── returns/              # Merchant: tab Trả hàng & hoàn tiền (M-20) + M-23 (chấp nhận, đề xuất, khiếu nại kèm ảnh, kiểm hàng kho)
+│   ├── products/             # Merchant: sản phẩm (catalog hợp nhất, đồng bộ từ sàn)
 │   ├── inventory/            # Merchant: tồn kho
 │   ├── ai_insights/          # Merchant: dự báo AI
+│   ├── shop_health/          # Merchant: sức khỏe gian hàng (M-70)
+│   ├── sales_calendar/       # Merchant: lịch bán hàng & sự kiện (M-71)
 │   ├── marketplace/          # Tenant Admin: kết nối sàn
+│   ├── marketplace_vouchers/ # Merchant: voucher sàn Shopee / TikTok (M-80)
+│   ├── voucher_requests/     # Merchant: khách đã nhận voucher mốc hạng (M-81)
+│   ├── tiktok_settlements/   # Tenant Admin: đối soát TikTok Shop (T-70)
+│   ├── staff/                # Tenant Admin: nhân viên + lời mời Manager (T-20)
 │   ├── merchant_more/        # Merchant: tab "Thêm"
 │   ├── storefront/           # Customer: xem sản phẩm, mua trên sàn
-│   ├── loyalty/              # Customer: điểm, hạng, voucher, claim đơn
+│   ├── loyalty/              # Customer: điểm, mốc theo sàn, nhận voucher, claim đơn
+│   ├── loyalty_tiers/        # Tenant Admin: mốc hạng theo sàn (T-30)
 │   └── account/              # Customer: tài khoản; widget hồ sơ/đăng xuất dùng chung
 │
 └── l10n/                     # app_vi.arb, app_en.arb (+ generated/ tự sinh, không commit)
@@ -67,9 +75,9 @@ Mỗi feature chia 3 lớp:
 
 | Lớp | Chứa gì | Ví dụ |
 |---|---|---|
-| `domain/` | Model + interface repository + **quy tắc nghiệp vụ** (thuần Dart, dễ test) | `order.dart`, `loyalty_rules.dart` |
-| `data/` | Cài đặt repository: Remote (Dio) và Mock | `orders_repositories.dart` |
-| `presentation/` | Provider + màn hình + widget | `orders_providers.dart`, `orders_screen.dart` |
+| `domain/` | Model + interface repository + **quy tắc nghiệp vụ** (thuần Dart, dễ test) | `hub_order.dart`, `loyalty_rules.dart` |
+| `data/` | Cài đặt repository: Remote (Dio) và Mock | `order_hub_repositories.dart` |
+| `presentation/` | Provider + màn hình + widget | `order_hub_providers.dart`, `hub_order_detail_screen.dart` |
 
 ## 3. Riverpod trong 5 phút
 
@@ -77,19 +85,19 @@ Riverpod = cách "đăng ký" và "lấy" dữ liệu ở bất kỳ đâu trong
 
 ```dart
 // 1) Khai báo provider (thường ở presentation/xxx_providers.dart)
-final ordersPageProvider = FutureProvider.autoDispose<PageResult<Order>>(
-  (ref) => ref.watch(ordersRepositoryProvider).fetchOrders(),
+final shopHealthProvider = FutureProvider.autoDispose<ShopHealth>(
+  (ref) => ref.watch(shopHealthRepositoryProvider).fetch(),
 );
 
 // 2) Dùng trong màn hình: kế thừa ConsumerWidget, nhận thêm `ref`
-class OrdersScreen extends ConsumerWidget {
+class ShopHealthScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final orders = ref.watch(ordersPageProvider); // AsyncValue: loading / error / data
+    final health = ref.watch(shopHealthProvider); // AsyncValue: loading / error / data
     return AsyncValueView(
-      value: orders,
-      onRetry: () => ref.invalidate(ordersPageProvider), // tải lại
-      data: (page) => ListView(...),
+      value: health,
+      onRetry: () => ref.invalidate(shopHealthProvider), // tải lại
+      data: (h) => ListView(...),
     );
   }
 }
@@ -106,6 +114,8 @@ Loại provider đang dùng:
 - `Provider` - giá trị cố định/được tính (repository, config).
 - `FutureProvider` - dữ liệu tải bất đồng bộ (danh sách đơn). `.autoDispose` = tự hủy khi rời màn hình. `.family` = có tham số (id).
 - `NotifierProvider` - trạng thái có hành động (AuthController: login, logout).
+
+**Mở một tab đã lọc sẵn (PR 9).** Các tab dưới là nhánh `StatefulShellRoute`, dựng một lần và giữ trạng thái, nên không truyền bộ lọc qua route được. Màn gửi (vd. Tổng quan) đặt một "ý định" dùng một lần (`NavIntentNotifier<T>` ở `lib/core/state/nav_intent.dart`, vd. `orderHubIntentProvider`, `inventoryFilterIntentProvider`) rồi `context.go(tab)`. Màn đích đọc ý định trong `initState` (lần đầu dựng) và `ref.listen` trong `build` (tab đã dựng), áp bộ lọc rồi xóa ý định.
 
 ## 4. Đăng nhập và phân quyền theo role
 
@@ -172,7 +182,11 @@ Ghi đè khi chạy: `--dart-define=API_BASE_URL=http://192.168.1.10:8080 --dart
 
 - Chuỗi nằm ở `lib/l10n/app_vi.arb` (gốc) và `app_en.arb`. Dùng: `context.l10n.loginTitle`.
 - Code được sinh vào `lib/l10n/generated/` khi chạy `flutter pub get` / `flutter run` / `flutter gen-l10n` (không commit).
-- Hiện mới đưa chuỗi của **đăng nhập, điều hướng, thao tác chung** vào ARB. Chuỗi trong các màn nghiệp vụ đang viết thẳng tiếng Việt; sẽ chuyển vào ARB khi chốt thiết kế giao diện.
+- **Mọi chuỗi giao diện** nằm trong ARB (cả `vi` và `en`), kể cả thông báo lỗi của `ApiException`, validator và nhãn trạng thái. Không viết thẳng tiếng Việt trong widget: `test/tool/hardcoded_vi_test.dart` quét `lib/features/**/presentation`, `lib/core/design`, `lib/core/widgets`, `lib/app` và báo lỗi. Ngoại lệ (dữ liệu mẫu, màn gallery bản dev, lỗi chỉ cho lập trình viên) ghi ở `tool/hardcoded_vi_allowlist.txt`. Liệt kê nhanh: `dart run tool/find_hardcoded_vi.dart lib`.
+- Có `BuildContext` thì dùng `context.l10n` (trong builder của sheet / dialog dùng context của sheet). Không có (repository, `domain/`, getter `label` của enum) thì dùng `appL10n` (theo ngôn ngữ đang chọn). Không đặt chuỗi vào biến `static final` / biến cấp file: chỉ được tính một lần, đổi ngôn ngữ không cập nhật.
+- Ngôn ngữ: `LocaleController` (`lib/app/locale/locale_controller.dart`, `NotifierProvider<Locale>`) nối vào `MaterialApp.router(locale:)`, lưu trong secure storage (`smartomni_locale`), `bootstrap()` đọc trước khi dựng app. Đổi ở M-50 / C-40 ("Ngôn ngữ") là áp dụng ngay: cây màn hình được gắn khóa theo locale nên dựng lại hết (trạng thái cuộn / form của màn đang mở bị đặt lại).
+- `Formatters` theo `AppLocale`: tiếng Việt `1.250.000 ₫`, `29/11/2026`, `CN, 29/11`; tiếng Anh `1,250,000 ₫`, `Nov 29, 2026`, `Sun, Nov 29`. Tiền luôn là VND.
+- Mã gửi BE (trạng thái, kết quả kiểm hàng…) không dịch; chữ người dùng gõ gửi nguyên văn. Câu lỗi BE trả về (`message`) hiện nguyên văn.
 
 ## 9. Quyết định kỹ thuật và lý do
 

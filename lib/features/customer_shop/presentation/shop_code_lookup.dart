@@ -10,6 +10,7 @@ import '../../../core/utils/input_formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../domain/customer_shop.dart';
 import 'customer_shop_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// Ô mã cửa hàng (mono) + nút quét QR + thẻ "Đã tìm thấy". Tra mã khi khách
 /// ngừng gõ 0,5 giây. Dùng ở sheet "Thêm cửa hàng" (C-00) và A-05 Đăng ký.
@@ -20,8 +21,8 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
     super.key,
     required this.keyPrefix,
     this.onChanged,
-    this.isJoined,
     this.errorText,
+    this.optional = false,
   });
 
   final String keyPrefix;
@@ -29,11 +30,11 @@ class ShopCodeLookup extends ConsumerStatefulWidget {
   /// Kết quả tra mã đổi: cửa hàng tìm thấy, hoặc `null` khi đang gõ / lỗi.
   final ValueChanged<ShopPreview?>? onChanged;
 
-  /// Khách đã tham gia mã này chưa (C-00). Rồi thì báo lỗi, không tra.
-  final bool Function(String code)? isJoined;
-
   /// Lỗi từ bên ngoài (vd. tham gia thất bại), hiện thay lỗi tra mã.
   final String? errorText;
+
+  /// `true`: được bỏ trống (A-05 Đăng ký).
+  final bool optional;
 
   @override
   ShopCodeLookupState createState() => ShopCodeLookupState();
@@ -48,6 +49,9 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
   String? _error;
   bool _looking = false;
   bool _qrTapped = false;
+
+  /// Khách chưa nhập mã.
+  bool get isEmpty => normalizeShopCode(_code.text).isEmpty;
 
   /// Cửa hàng ứng với mã đang nhập. Chưa tra xong thì tra ngay.
   Future<ShopPreview?> resolve() async {
@@ -79,10 +83,6 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
     _timer?.cancel();
     final code = normalizeShopCode(_code.text);
     if (code.isEmpty) return;
-    if (widget.isJoined?.call(code) ?? false) {
-      setState(() => _error = 'Bạn đã tham gia cửa hàng này.');
-      return;
-    }
     setState(() => _looking = true);
     try {
       final preview = await ref
@@ -96,7 +96,7 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
       setState(
         () => _error = e is ApiException
             ? e.message
-            : 'Kiểm tra kết nối mạng rồi thử lại.',
+            : context.l10n.errCheckConnection,
       );
     } finally {
       if (mounted) setState(() => _looking = false);
@@ -112,22 +112,29 @@ class ShopCodeLookupState extends ConsumerState<ShopCodeLookup> {
       children: [
         SoTextField(
           key: Key('${p}_code'),
-          label: 'Mã cửa hàng',
+          label: widget.optional
+              ? context.l10n.registerShopCodeOptional
+              : context.l10n.valShopCodeField,
           controller: _code,
-          hint: 'Vd: SHOPDEMO',
+          hint: context.l10n.exampleHint('shopdemo'),
           mono: true,
           inputFormatters: shopCodeFormatters,
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           onSubmitted: (_) => _lookup(),
-          validator: (v) => Validators.required(v, field: 'Mã cửa hàng'),
+          validator: widget.optional
+              ? null
+              : (v) => Validators.required(
+                  v,
+                  field: context.l10n.valShopCodeField,
+                ),
           errorText: widget.errorText ?? _error,
           errorKey: Key('${p}_error'),
           // Toast trong sheet bị lớp phủ che, nên báo ngay dưới ô.
-          helper: _qrTapped ? 'Quét mã QR sắp có, hãy nhập mã cửa hàng.' : null,
+          helper: _qrTapped ? context.l10n.shopScanSoon : null,
           suffix: IconButton(
             key: Key('${p}_qr'),
-            tooltip: 'Quét mã QR',
+            tooltip: context.l10n.shopScanQr,
             icon: Icon(LucideIcons.scanLine, color: context.soColors.ink2),
             // Dòng lỗi che mất dòng hướng dẫn, nên xóa lỗi cũ để thấy báo.
             onPressed: () => setState(() {
@@ -162,14 +169,14 @@ class _PreviewCard extends StatelessWidget {
       decoration: SoShape.card(c),
       child: Row(
         children: [
-          SoShopLogo(name: preview.name),
+          SoShopLogo(name: preview.name, logoUrl: preview.logoUrl),
           const SizedBox(width: SoSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Đã tìm thấy',
+                  context.l10n.shopFound,
                   style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
                 ),
                 Text(

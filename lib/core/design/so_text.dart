@@ -3,7 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'so_colors.dart';
 
-/// Thang chữ của SmartOmni (docs/DESIGN.md bản 2, mục 3).
+/// Thang chữ của SmartOmni (docs/DESIGN.md bản 2, mục 3; bản 3: tiêu đề
+/// đậm hơn, letter-spacing hơi âm ≈ −0,02 em như web).
 ///
 /// Mọi chữ dùng Inter; JetBrains Mono chỉ cho mã đơn, SKU, mã cửa hàng.
 /// Các style chuẩn nằm trong [TextTheme] (xem [textTheme]), ánh xạ:
@@ -36,7 +37,7 @@ class SoText extends ThemeExtension<SoText> {
   /// Mã đơn, SKU: JetBrains Mono 13/18, 500.
   final TextStyle code;
 
-  /// Tiêu đề nhóm (section): Inter 20/26, 600. Viết hoa chữ đầu, không viết
+  /// Tiêu đề nhóm (section): Inter 20/26, 700. Viết hoa chữ đầu, không viết
   /// hoa cả dòng. Trùng với `textTheme.headlineSmall`.
   final TextStyle title3;
 
@@ -67,7 +68,7 @@ class SoText extends ThemeExtension<SoText> {
       );
 
   static TextStyle _title3(Color ink) =>
-      _inter(20, 26, FontWeight.w600, ink, letterSpacing: -0.1);
+      _inter(20, 26, FontWeight.w700, ink, letterSpacing: -0.4);
 
   static SoText build(SoColors c) => SoText(
     metric: _inter(
@@ -75,7 +76,7 @@ class SoText extends ThemeExtension<SoText> {
       40,
       FontWeight.w700,
       c.ink,
-      letterSpacing: -0.6,
+      letterSpacing: -0.8,
       tabular: true,
     ),
     metricSm: _inter(
@@ -83,7 +84,7 @@ class SoText extends ThemeExtension<SoText> {
       28,
       FontWeight.w600,
       c.ink,
-      letterSpacing: -0.2,
+      letterSpacing: -0.4,
       tabular: true,
     ),
     money: _inter(16, 22, FontWeight.w600, c.ink, tabular: true),
@@ -97,9 +98,9 @@ class SoText extends ThemeExtension<SoText> {
     final largeTitle = _inter(
       34,
       40,
-      FontWeight.w700,
+      FontWeight.w800,
       c.ink,
-      letterSpacing: -0.4,
+      letterSpacing: -0.8,
     );
     final subhead = _inter(14, 20, FontWeight.w500, c.ink);
     return TextTheme(
@@ -110,14 +111,14 @@ class SoText extends ThemeExtension<SoText> {
       headlineMedium: _inter(
         28,
         34,
-        FontWeight.w700,
+        FontWeight.w800,
         c.ink,
-        letterSpacing: -0.3,
+        letterSpacing: -0.6,
       ),
       headlineSmall: _title3(c.ink),
-      titleLarge: _inter(22, 28, FontWeight.w700, c.ink, letterSpacing: -0.2),
-      titleMedium: _inter(17, 22, FontWeight.w600, c.ink),
-      titleSmall: _inter(15, 20, FontWeight.w600, c.ink),
+      titleLarge: _inter(22, 28, FontWeight.w700, c.ink, letterSpacing: -0.45),
+      titleMedium: _inter(17, 22, FontWeight.w600, c.ink, letterSpacing: -0.2),
+      titleSmall: _inter(15, 20, FontWeight.w600, c.ink, letterSpacing: -0.1),
       bodyLarge: _inter(16, 22, FontWeight.w400, c.ink),
       bodyMedium: _inter(15, 20, FontWeight.w400, c.ink),
       bodySmall: _inter(13, 18, FontWeight.w400, c.muted),

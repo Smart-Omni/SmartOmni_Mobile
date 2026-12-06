@@ -173,7 +173,11 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
     final c = context.soColors;
     final swatches = <(String, Color)>[
       ('ground', c.ground),
+      ('ambientGlow', c.ambientGlow),
       ('surface', c.surface),
+      ('border', c.border),
+      ('borderStrong', c.borderStrong),
+      ('focus', c.focus),
       ('fill', c.fill),
       ('fillStrong', c.fillStrong),
       ('glassThin', c.glassThin),
@@ -264,6 +268,7 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
         runSpacing: SoSpace.s8,
         children: [
           SoButton.secondary(label: 'Hoàn/trả', onPressed: () {}),
+          SoButton.outline(label: 'Dùng thử miễn phí', onPressed: () {}),
           SoButton.ghost(label: 'Xem tất cả', onPressed: () {}),
           SoButton.danger(label: 'Đăng xuất', onPressed: () {}),
           const SoButton(label: 'Vô hiệu', onPressed: null),
@@ -536,7 +541,7 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
       builder: (sheetContext) => SoBottomSheet(
         title: 'Đặt lại số tồn',
         secondary: SoButton.secondary(
-          label: context.l10n.cancel,
+          label: sheetContext.l10n.cancel,
           onPressed: () => Navigator.of(sheetContext).pop(),
         ),
         primary: SoButton(

@@ -8,7 +8,10 @@ import '../../../core/design/design.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/customer_shop.dart';
 import 'customer_shop_providers.dart';
+import '../../auth/presentation/auth_controller.dart';
 import 'shop_code_lookup.dart';
+import 'shop_tier_badge.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mở sheet "Thêm cửa hàng" (C-00, C-40). Tham gia xong: cửa hàng mới thành
 /// cửa hàng đang xem, về C-10 kèm toast.
@@ -19,23 +22,66 @@ Future<void> showAddShopSheet(BuildContext context) async {
   );
   if (joined == null || !context.mounted) return;
   // Toast đi qua ScaffoldMessenger nên vẫn hiện ở C-10 sau khi chuyển màn.
-  showSoToast(context, 'Đã tham gia ${joined.name}');
+  showSoToast(context, context.l10n.shopJoined(joined.name));
   context.go(Routes.customerShop);
 }
 
+/// Rời C-00 về C-10: C-00 mở bằng push thì pop, là màn gốc (phiên chưa gắn
+/// cửa hàng) thì đi tới C-10.
+void _leaveShops(BuildContext context) =>
+    context.canPop() ? context.pop() : context.go(Routes.customerShop);
+
 /// C-00 Cửa hàng của bạn (DESIGN.md mục 8b): danh sách cửa hàng đã tham
-/// gia, chạm để đổi cửa hàng đang xem; "Thêm cửa hàng" mở sheet nhập mã.
-class CustomerShopsScreen extends ConsumerWidget {
+/// gia, chạm để chuyển cửa hàng (đổi token qua `switch-shop`); "Thêm cửa
+/// hàng" mở sheet nhập mã.
+class CustomerShopsScreen extends ConsumerStatefulWidget {
   const CustomerShopsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CustomerShopsScreen> createState() =>
+      _CustomerShopsScreenState();
+}
+
+class _CustomerShopsScreenState extends ConsumerState<CustomerShopsScreen> {
+  /// Cửa hàng đang chuyển sang (chờ BE cấp token mới).
+  int? _switching;
+
+  Future<void> _select(CustomerShop shop, {required bool current}) async {
+    if (_switching != null) return;
+    if (shop.locked) {
+      showSoToast(context, context.l10n.shopLockedError);
+      return;
+    }
+    if (current) {
+      _leaveShops(context);
+      return;
+    }
+    setState(() => _switching = shop.tenantId);
+    try {
+      await ref.read(authControllerProvider.notifier).switchShop(shop.code);
+      if (mounted) _leaveShops(context);
+    } catch (e) {
+      // Lỗi (vd. TENANT_LOCKED): giữ cửa hàng cũ, báo lỗi.
+      if (mounted) {
+        showSoToast(
+          context,
+          e is ApiException ? e.message : context.l10n.errCheckConnection,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _switching = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final shopsAsync = ref.watch(myShopsProvider);
     final current = ref.watch(currentShopProvider).value;
     final shops = shopsAsync.value;
+    final remote = ref.watch(customerShopUseRemoteProvider);
 
     return SoScaffold(
-      appBar: const SoAppBar(title: 'Cửa hàng của bạn'),
+      appBar: SoAppBar(title: context.l10n.shopsTitle),
       scrollable: shops != null || shopsAsync.hasError,
       slivers: [
         SliverPadding(
@@ -43,19 +89,16 @@ class CustomerShopsScreen extends ConsumerWidget {
           sliver: shops != null
               ? SliverList.list(
                   children: [
-                    const SoMockBanner(
-                      message:
-                          'Danh sách cửa hàng là dữ liệu mẫu, backend chưa có '
-                          'API.',
-                    ),
-                    const SizedBox(height: SoSpace.s16),
+                    if (!remote) ...[
+                      SoMockBanner(message: context.l10n.shopsMockNote),
+                      const SizedBox(height: SoSpace.s16),
+                    ],
                     if (shops.isEmpty)
                       SoEmptyState(
                         icon: LucideIcons.store,
-                        title: 'Bạn chưa tham gia cửa hàng nào',
-                        message:
-                            'Nhập mã cửa hàng để xem sản phẩm và tích điểm.',
-                        actionLabel: 'Thêm cửa hàng',
+                        title: context.l10n.noShopTitle,
+                        message: context.l10n.noShopMessage,
+                        actionLabel: context.l10n.shopAdd,
                         onAction: () => showAddShopSheet(context),
                       )
                     else ...[
@@ -64,18 +107,17 @@ class CustomerShopsScreen extends ConsumerWidget {
                         _ShopCard(
                           shop: shop,
                           current: shop.tenantId == current?.tenantId,
-                          onTap: () {
-                            ref
-                                .read(selectedShopIdProvider.notifier)
-                                .select(shop.tenantId);
-                            context.pop();
-                          },
+                          switching: _switching == shop.tenantId,
+                          onTap: () => _select(
+                            shop,
+                            current: shop.tenantId == current?.tenantId,
+                          ),
                         ),
                       ],
                       const SizedBox(height: SoSpace.s16),
                       SoButton.secondary(
                         key: const Key('shops_add'),
-                        label: 'Thêm cửa hàng',
+                        label: context.l10n.shopAdd,
                         icon: LucideIcons.plus,
                         expand: true,
                         onPressed: () => showAddShopSheet(context),
@@ -86,7 +128,7 @@ class CustomerShopsScreen extends ConsumerWidget {
               : shopsAsync.hasError
               ? SliverToBoxAdapter(
                   child: SoEmptyState.error(
-                    title: 'Không tải được danh sách cửa hàng',
+                    title: context.l10n.accountShopsLoadFailed,
                     message: shopsAsync.error is ApiException
                         ? (shopsAsync.error! as ApiException).message
                         : null,
@@ -107,10 +149,14 @@ class _ShopCard extends StatelessWidget {
     required this.shop,
     required this.current,
     required this.onTap,
+    this.switching = false,
   });
 
   final CustomerShop shop;
   final bool current;
+
+  /// Đang chờ BE cấp token cho cửa hàng này.
+  final bool switching;
   final VoidCallback onTap;
 
   @override
@@ -139,7 +185,7 @@ class _ShopCard extends StatelessWidget {
               padding: SoSpace.card,
               child: Row(
                 children: [
-                  SoShopLogo(name: shop.name),
+                  SoShopLogo(name: shop.name, logoUrl: shop.logoUrl),
                   const SizedBox(width: SoSpace.s12),
                   Expanded(
                     child: Column(
@@ -157,9 +203,9 @@ class _ShopCard extends StatelessWidget {
                           runSpacing: SoSpace.s4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            SoTierBadge(tier: shop.tier),
+                            ShopTierBadge(shop: shop),
                             Text(
-                              '${shop.points} điểm',
+                              context.l10n.pointsCount(shop.points),
                               style: context.textTheme.bodySmall?.copyWith(
                                 color: c.ink2,
                               ),
@@ -169,11 +215,28 @@ class _ShopCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (current) ...[
+                  if (switching) ...[
                     const SizedBox(width: SoSpace.s8),
-                    const SoStatusTag(
-                      key: Key('shop_current'),
-                      label: 'Đang xem',
+                    SizedBox.square(
+                      key: const Key('shop_switching'),
+                      dimension: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: c.brand,
+                      ),
+                    ),
+                  ] else if (shop.locked) ...[
+                    const SizedBox(width: SoSpace.s8),
+                    SoStatusTag(
+                      key: const Key('shop_locked'),
+                      label: context.l10n.shopLockedTag,
+                      status: SoStatus.warning,
+                    ),
+                  ] else if (current) ...[
+                    const SizedBox(width: SoSpace.s8),
+                    SoStatusTag(
+                      key: const Key('shop_current'),
+                      label: context.l10n.aiViewing,
                       status: SoStatus.brand,
                     ),
                   ],
@@ -206,18 +269,17 @@ class _AddShopSheetState extends ConsumerState<_AddShopSheet> {
     if (preview == null || _joining) return;
     setState(() => _joining = true);
     try {
-      final shop = await ref
-          .read(customerShopRepositoryProvider)
-          .joinShop(preview.code);
-      ref.invalidate(myShopsProvider);
-      ref.read(selectedShopIdProvider.notifier).select(shop.tenantId);
+      // Tham gia = chuyển cửa hàng: BE tạo membership nếu chưa có và cấp
+      // token mới mang tenant của cửa hàng đó.
+      await ref.read(authControllerProvider.notifier).switchShop(preview.code);
+      final shop = await ref.read(currentShopProvider.future);
       if (mounted) Navigator.pop(context, shop);
     } catch (e) {
       if (mounted) {
         setState(
           () => _joinError = e is ApiException
               ? e.message
-              : 'Kiểm tra kết nối mạng rồi thử lại.',
+              : context.l10n.errCheckConnection,
         );
       }
     } finally {
@@ -228,23 +290,21 @@ class _AddShopSheetState extends ConsumerState<_AddShopSheet> {
   @override
   Widget build(BuildContext context) {
     return SoBottomSheet(
-      title: 'Thêm cửa hàng',
+      title: context.l10n.shopAdd,
       secondary: SoButton.secondary(
         key: const Key('add_shop_cancel'),
-        label: 'Hủy',
+        label: context.l10n.cancel,
         onPressed: _joining ? null : () => Navigator.pop(context),
       ),
       primary: SoButton(
         key: const Key('add_shop_join'),
-        label: 'Tham gia cửa hàng',
+        label: context.l10n.shopJoin,
         loading: _joining,
         onPressed: _preview == null ? null : _join,
       ),
       child: ShopCodeLookup(
         keyPrefix: 'add_shop',
         errorText: _joinError,
-        isJoined: (code) =>
-            hasJoined(ref.read(myShopsProvider).value ?? const [], code),
         onChanged: (preview) => setState(() {
           _preview = preview;
           _joinError = null;

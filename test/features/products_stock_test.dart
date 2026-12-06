@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/inventory/domain/inventory_item.dart';
 import 'package:smartomni_mobile/features/products/domain/product.dart';
-import 'package:smartomni_mobile/features/products/domain/product_stock.dart';
-import 'package:smartomni_mobile/features/products/presentation/product_create_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -17,15 +15,6 @@ InventoryItem _stock(int skuId, int onHand, [int reserved = 0]) =>
       reservedQuantity: reserved,
     );
 
-const _product = Product(
-  id: 1,
-  name: 'P',
-  skus: [
-    Sku(id: 1, skuCode: 'A', basePrice: 1),
-    Sku(id: 2, skuCode: 'B', basePrice: 1),
-  ],
-);
-
 String _chipCount(WidgetTester tester, String key) =>
     '${tester.widget<SoFilterChip>(find.byKey(Key(key))).count}';
 
@@ -34,12 +23,16 @@ Future<void> _openTab(WidgetTester tester, String navKey) async {
   await tester.pumpAndSettle();
 }
 
-/// Hàng nằm trong thẻ trắng cách lề 16 (không phải dải tràn ngang).
+/// Hàng nằm trong thẻ trắng cách lề 16 (không phải dải tràn ngang). Thẻ
+/// bản 3 có viền 1px nên hàng có thể lùi vào thêm 1.
 void _expectInCard(WidgetTester tester, Finder row) {
   final rect = tester.getRect(row);
   final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  expect(rect.left, SoSpace.screen);
-  expect(rect.right, width - SoSpace.screen);
+  expect(rect.left, inInclusiveRange(SoSpace.screen, SoSpace.screen + 1));
+  expect(
+    rect.right,
+    inInclusiveRange(width - SoSpace.screen - 1, width - SoSpace.screen),
+  );
 }
 
 void main() {
@@ -64,22 +57,6 @@ void main() {
       expect(_stock(1, 9, 3).level, StockLevel.ok);
     });
 
-    test('productStockLevel gộp từ các SKU', () {
-      expect(
-        productStockLevel(_product, [_stock(1, 0), _stock(2, 0)]),
-        StockLevel.out,
-      );
-      expect(
-        productStockLevel(_product, [_stock(1, 0), _stock(2, 50)]),
-        StockLevel.low,
-      );
-      expect(
-        productStockLevel(_product, [_stock(1, 50), _stock(2, 50)]),
-        StockLevel.ok,
-      );
-      expect(productStockLevel(_product, [_stock(9, 0)]), isNull);
-    });
-
     test('InventoryFilter và inventoryTotals', () {
       final items = [_stock(1, 0), _stock(2, 4), _stock(3, 40, 10)];
       expect(items.where(InventoryFilter.attention.matches).length, 2);
@@ -88,32 +65,54 @@ void main() {
     });
   });
 
-  testWidgets('M-30: segmented, tìm, nhãn tồn, nút "+"', (tester) async {
+  testWidgets('M-30: ảnh, khoảng giá, tồn khả dụng, nhãn sàn, tìm', (
+    tester,
+  ) async {
     await loginAs(tester, 'staff@demo.vn', tallView: true);
     await _openTab(tester, 'nav_products');
 
-    expect(find.text('Đang bán · 4'), findsOneWidget);
-    expect(find.text('Đã ẩn · 1'), findsOneWidget);
-    expect(find.textContaining('AT-BASIC-*'), findsOneWidget);
-    expect(find.text('Sắp hết'), findsNWidgets(3));
-    _expectInCard(tester, find.byKey(const Key('product_1')));
+    // Catalog hợp nhất không có sản phẩm ẩn (5), không còn segmented.
+    expect(find.byKey(const Key('product_5')), findsNothing);
+    expect(find.byType(SoSegmented<bool>), findsNothing);
+    final row = find.byKey(const Key('product_1'));
+    _expectInCard(tester, row);
+    Finder inRow(Finder f) => find.descendant(of: row, matching: f);
+    expect(inRow(find.text('159.000 – 169.000 ₫')), findsOneWidget);
+    // 101: 42 − 3, 102: 4 − 1, 103: 0.
+    expect(inRow(find.text('Khả dụng 42 · 3 SKU')), findsOneWidget);
+    expect(inRow(find.byType(SoChannelTag)), findsNWidgets(2));
+    expect(inRow(find.text('Sắp hết')), findsOneWidget);
+    // Ảnh vuông 64; mũ (4) không có ảnh: ô giữ chỗ cùng cỡ.
+    expect(inRow(find.byType(Image)), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const Key('product_image_1'))),
+      const Size(64, 64),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('product_image_4'))),
+      const Size(64, 64),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('product_image_4')),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
 
-    await tapVisible(tester, find.text('Đã ẩn · 1'));
-    expect(find.byKey(const Key('product_5')), findsOneWidget);
-    expect(find.byKey(const Key('product_1')), findsNothing);
-
-    await tapVisible(tester, find.text('Đang bán · 4'));
     await tapVisible(tester, find.byKey(const Key('products_search')));
     await tester.enterText(
       find.byKey(const Key('products_search_field')),
       'qj-slim',
     );
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('product_2')), findsOneWidget);
     expect(find.byKey(const Key('product_1')), findsNothing);
 
-    await tapVisible(tester, find.byKey(const Key('products_add')));
-    expect(find.byType(ProductCreateScreen), findsOneWidget);
+    // Đóng ô tìm: danh sách đầy đủ trở lại.
+    await tapVisible(tester, find.byKey(const Key('products_search')));
+    expect(find.byKey(const Key('product_1')), findsOneWidget);
   });
 
   testWidgets('M-40: tổng kho, chip đếm, lọc hết hàng', (tester) async {

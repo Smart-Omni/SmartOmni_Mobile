@@ -21,12 +21,12 @@ void main() {
 
   group('LoyaltyRules.tierFor', () {
     test(
-      'ngưỡng hạng: Standard < 500 ≤ Silver < 1000 ≤ Platinum < 1500 ≤ Diamond',
+      'ngưỡng hạng: Standard < 500 ≤ Gold < 1000 ≤ Platinum < 1500 ≤ Diamond',
       () {
         expect(LoyaltyRules.tierFor(0), LoyaltyTier.standard);
         expect(LoyaltyRules.tierFor(499), LoyaltyTier.standard);
-        expect(LoyaltyRules.tierFor(500), LoyaltyTier.silver);
-        expect(LoyaltyRules.tierFor(999), LoyaltyTier.silver);
+        expect(LoyaltyRules.tierFor(500), LoyaltyTier.gold);
+        expect(LoyaltyRules.tierFor(999), LoyaltyTier.gold);
         expect(LoyaltyRules.tierFor(1000), LoyaltyTier.platinum);
         expect(LoyaltyRules.tierFor(1499), LoyaltyTier.platinum);
         expect(LoyaltyRules.tierFor(1500), LoyaltyTier.diamond);
@@ -110,7 +110,7 @@ void main() {
         expect(result.points, 520);
         expect(result.pointsBefore, 620);
         expect(result.pointsAfter, 1140);
-        expect(result.tierBefore, LoyaltyTier.silver);
+        expect(result.tierBefore, LoyaltyTier.gold);
         expect(result.tierAfter, LoyaltyTier.platinum);
         expect(result.tieredUp, isTrue);
         expect((await r.getSummary(1)).totalPoints, 1140);
@@ -192,21 +192,13 @@ void main() {
     });
   });
 
-  group('thẻ hạng và voucher (C-20)', () {
-    test('tierSegments: 3 nấc Standard→Silver→Platinum→Diamond', () {
+  group('thẻ hạng (C-20)', () {
+    test('tierSegments: 3 nấc Standard→Gold→Platinum→Diamond', () {
       expect(LoyaltyRules.tierSegments(0), [0, 0, 0]);
       expect(LoyaltyRules.tierSegments(250), [0.5, 0, 0]);
       expect(LoyaltyRules.tierSegments(620), [1, closeTo(0.24, 1e-9), 0]);
       expect(LoyaltyRules.tierSegments(1500), [1, 1, 1]);
       expect(LoyaltyRules.tierSegments(9000), [1, 1, 1]);
-    });
-
-    test('voucherDaysLeft tính theo ngày lịch', () {
-      final now = DateTime(2026, 10, 20, 23, 30);
-      expect(LoyaltyRules.voucherDaysLeft(null, now), isNull);
-      expect(LoyaltyRules.voucherDaysLeft(DateTime(2026, 10, 20, 8), now), 0);
-      expect(LoyaltyRules.voucherDaysLeft(DateTime(2026, 11, 3), now), 14);
-      expect(LoyaltyRules.voucherDaysLeft(DateTime(2026, 10, 19), now), -1);
     });
   });
 
@@ -224,8 +216,13 @@ void main() {
           );
         }
         expect((await repo.getSummary(3)).totalPoints, 0);
-        expect(await repo.getVouchers(1), hasLength(2));
-        expect(await repo.getVouchers(2), isEmpty);
+        // Shop Demo: mốc cho cả hai sàn; Hoa Mộc: chỉ Shopee.
+        final demo = await repo.getSummary(1);
+        expect(demo.progressFor(Platform.shopee)?.milestones, hasLength(3));
+        expect(demo.progressFor(Platform.tiktokShop)?.milestones, hasLength(2));
+        final hoaMoc = await repo.getSummary(2);
+        expect(hoaMoc.progressFor(Platform.shopee), isNotNull);
+        expect(hoaMoc.progressFor(Platform.tiktokShop), isNull);
       },
     );
   });

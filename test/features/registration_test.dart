@@ -140,18 +140,15 @@ void main() {
     });
   });
 
-  test(
-    'tài khoản mới: chỉ cửa hàng đã chọn, 0 điểm, chưa có voucher',
-    () async {
-      final shops = await CustomerShopMockRepository(
-        joinedCodes: const ['BEPXINH'],
-      ).listMyShops();
-      expect(shops.map((s) => s.name), ['Bếp Xinh']);
-      expect(shops.single.points, 0);
+  test('tài khoản mới: chỉ cửa hàng đã chọn, 0 điểm, chưa có mốc', () async {
+    final shops = await CustomerShopMockRepository(
+      joinedCodes: const ['bepxinh'],
+    ).listMyShops();
+    expect(shops.map((s) => s.name), ['Bếp Xinh']);
+    expect(shops.single.points, 0);
 
-      final loyalty = LoyaltyMockRepository(demoData: false);
-      expect((await loyalty.getSummary(1)).totalPoints, 0);
-      expect(await loyalty.getVouchers(1), isEmpty);
-    },
-  );
+    final loyalty = LoyaltyMockRepository(demoData: false);
+    expect((await loyalty.getSummary(1)).totalPoints, 0);
+    expect((await loyalty.getSummary(1)).platforms, isEmpty);
+  });
 }

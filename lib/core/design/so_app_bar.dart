@@ -16,7 +16,7 @@ import 'so_tokens.dart';
 ///   cuộn qua, thanh còn 52 với tiêu đề `headline` ở giữa.
 /// - Màn con ([SoAppBar.new]): nút back tròn 36 nền `fill` + tiêu đề
 ///   `headline` (+ dòng phụ mono, vd. mã đơn). [close]: nút đóng (X) thay
-///   cho nút back, dùng cho màn tạo mới (vd. M-32).
+///   cho nút back, dùng cho màn tạo mới.
 ///
 /// Ở đầu trang thanh trong suốt; khi nội dung cuộn xuống dưới thì chuyển
 /// sang kính mỏng. Nội dung luôn bắt đầu dưới thanh, chỉ trượt dưới kính khi

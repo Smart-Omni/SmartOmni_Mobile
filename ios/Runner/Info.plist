@@ -47,6 +47,10 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>SmartOmni dùng camera để chụp ảnh bằng chứng khi khiếu nại yêu cầu trả hàng.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SmartOmni cần chọn ảnh trong thư viện để làm bằng chứng khi khiếu nại yêu cầu trả hàng.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- Cho phép gọi backend chạy trong mạng LAN (http://192.168.x.x:8080) khi phát triển -->

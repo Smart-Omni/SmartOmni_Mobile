@@ -9,6 +9,7 @@ import '../../../core/utils/clock.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/inbox.dart';
 import 'inbox_providers.dart';
+import '../../../l10n/l10n.dart';
 
 /// M-60 Hộp thư CSKH (DESIGN.md mục 8b): màn con từ M-50, lọc theo chip,
 /// mỗi hàng một hội thoại. Chạy bằng dữ liệu mẫu.
@@ -36,7 +37,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           : null,
       scrollable: !async.isLoading || async.hasValue,
       appBar: SoAppBar(
-        title: 'Hộp thư CSKH',
+        title: context.l10n.moreInbox,
         bottom: SoChipBar(
           chips: [
             for (final f in InboxFilter.values)
@@ -56,9 +57,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           sliver: switch (async) {
             AsyncData(:final value) => SliverList.list(
               children: [
-                const SoMockBanner(
-                  message: 'Tin nhắn là dữ liệu mẫu, backend chưa có API.',
-                ),
+                SoMockBanner(message: context.l10n.inboxMockNote),
                 const SizedBox(height: SoSpace.s16),
                 _ConversationList(
                   items: value.where(_filter.matches).toList(),
@@ -69,7 +68,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             ),
             AsyncError(:final error) => SliverToBoxAdapter(
               child: SoEmptyState.error(
-                title: 'Không tải được hộp thư',
+                title: context.l10n.inboxLoadFailed,
                 message: AsyncValueView.errorMessage(error),
                 onAction: () => ref.invalidate(conversationsProvider),
               ),
@@ -86,9 +85,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
 extension InboxFilterLabel on InboxFilter {
   String get label => switch (this) {
-    InboxFilter.all => 'Tất cả',
-    InboxFilter.complaint => 'Khiếu nại',
-    InboxFilter.awaitingReply => 'Chưa trả lời',
+    InboxFilter.all => appL10n.filterAll,
+    InboxFilter.complaint => appL10n.inboxComplaint,
+    InboxFilter.awaitingReply => appL10n.inboxAwaitingReply,
     InboxFilter.shopee => 'Shopee',
     InboxFilter.tiktokShop => 'TikTok Shop',
   };
@@ -96,10 +95,10 @@ extension InboxFilterLabel on InboxFilter {
 
 extension InboxTagUi on InboxTag {
   (String, SoStatus) get tag => switch (this) {
-    InboxTag.resolved => ('Đã giải quyết', SoStatus.success),
-    InboxTag.complaint => ('Khiếu nại', SoStatus.danger),
-    InboxTag.needsReview => ('Cần kiểm tra', SoStatus.warning),
-    InboxTag.awaitingReply => ('Chưa trả lời', SoStatus.neutral),
+    InboxTag.resolved => (appL10n.inboxResolved, SoStatus.success),
+    InboxTag.complaint => (appL10n.inboxComplaint, SoStatus.danger),
+    InboxTag.needsReview => (appL10n.inboxNeedsReview, SoStatus.warning),
+    InboxTag.awaitingReply => (appL10n.inboxAwaitingReply, SoStatus.neutral),
   };
 }
 
@@ -118,17 +117,15 @@ class _ConversationList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) {
       return hasAny
-          ? const SoEmptyState(
+          ? SoEmptyState(
               icon: LucideIcons.searchX,
-              title: 'Không có hội thoại phù hợp',
-              message: 'Thử chọn bộ lọc khác.',
+              title: context.l10n.inboxNoMatch,
+              message: context.l10n.inboxNoMatchHint,
             )
-          : const SoEmptyState(
+          : SoEmptyState(
               icon: LucideIcons.messagesSquare,
-              title: 'Chưa có tin nhắn nào',
-              message:
-                  'Tin nhắn của khách trên Shopee và TikTok Shop sẽ hiện '
-                  'ở đây.',
+              title: context.l10n.inboxEmpty,
+              message: context.l10n.inboxEmptyHint,
             );
     }
     return Container(

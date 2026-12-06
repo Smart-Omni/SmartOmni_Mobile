@@ -6,6 +6,7 @@ import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/mock_delay.dart';
 import '../domain/marketplace_connection.dart';
+import '../../../l10n/l10n.dart';
 
 /// Integration Service, chỉ OAuth (BE `9558375` bỏ kết nối bằng App Key).
 /// Công tắc tự nhập: Shopee gọi BE; TikTok BE chưa có API nên chỉ giữ trong
@@ -185,7 +186,7 @@ class MarketplaceMockRepository implements MarketplaceRepository {
     if (!canConnect(_connections, platform)) {
       throw ApiException(
         type: ApiErrorType.validation,
-        message: 'Cửa hàng đã kết nối ${platform.label}. Mỗi sàn chỉ 1 shop.',
+        message: appL10n.mktOneShopPerPlatform(platform.label),
       );
     }
     // Kết nối lại (đang lỗi / đã ngắt) thay bản ghi cũ của sàn đó.

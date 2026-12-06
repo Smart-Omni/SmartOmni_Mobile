@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,18 +6,32 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../../core/models/platform.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/state_views.dart';
 import '../../account/presentation/account_widgets.dart';
-import '../../inventory/domain/inventory_item.dart';
-import '../../inventory/presentation/inventory_providers.dart';
 import '../../inventory/presentation/stock_ui.dart';
-import '../domain/product.dart';
-import 'products_providers.dart';
+import '../../marketplace/presentation/marketplace_oauth.dart';
+import '../domain/catalog.dart';
+import '../domain/product.dart' show skuCodePattern;
+import 'catalog_providers.dart';
+import 'cost_price_sheet.dart';
+import '../../../l10n/l10n.dart';
 
-/// M-31 Chi tiết sản phẩm (Merchant), bố cục theo M-21: thẻ đầu, nhóm SKU
-/// (chạm để xem dự báo AI), nhóm liên kết sàn (ẩn khi dùng BE thật: BE chưa
-/// trả link sàn).
+/// Trang Sản phẩm trên web, nơi ghép nối SKU với listing của sàn.
+final webProductsUrl = Uri.parse(
+  'https://smartomni.ap.vn/merchant/manager/products',
+);
+
+/// Mở [url] ngoài app; không mở được thì báo toast.
+Future<void> _open(BuildContext context, WidgetRef ref, String url) async {
+  final uri = Uri.tryParse(url);
+  final ok = uri != null && await ref.read(urlOpenerProvider)(uri);
+  if (!ok && context.mounted) showSoToast(context, context.l10n.linkOpenFailed);
+}
+
+/// M-31 Chi tiết sản phẩm (Merchant): ảnh lớn, tên, mô tả, danh mục, link
+/// sàn; mỗi SKU: giá bán, giá vốn (chạm để sửa), tồn khả dụng, liên kết từng
+/// sàn, nút "Dự báo". Ghép nối SKU làm trên web.
 class ProductDetailScreen extends ConsumerWidget {
   const ProductDetailScreen({super.key, required this.productId});
 
@@ -26,42 +39,30 @@ class ProductDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productAsync = ref.watch(productDetailProvider(productId));
-    // Tồn kho chỉ để gắn nhãn hết/sắp hết: đang tải hoặc lỗi thì ẩn nhãn,
-    // không kéo cả màn sang trạng thái lỗi.
-    final stock = ref.watch(showStockLabelsProvider)
-        ? ref.watch(inventoryListProvider).value ?? const <InventoryItem>[]
-        : const <InventoryItem>[];
-    final productRemote = ref.watch(productsUseRemoteProvider);
-    final product = productAsync.value;
+    final async = ref.watch(catalogProductProvider(productId));
+    final product = async.value;
+    final mock = !ref.watch(catalogUseRemoteProvider);
 
     return SoScaffold(
-      scrollable: !productAsync.isLoading || productAsync.hasValue,
+      scrollable: product != null || async.hasError,
       appBar: SoAppBar(
-        title: 'Chi tiết sản phẩm',
+        title: context.l10n.productDetailTitle,
         subtitle: product == null || product.skus.isEmpty
             ? null
             : skuCodePattern([for (final s in product.skus) s.skuCode]),
+        subtitleIsCode: true,
       ),
       slivers: [
         SliverPadding(
           padding: SoSpace.page,
-          sliver: switch (productAsync) {
-            AsyncData(:final value) => _Body(
-              product: value,
-              stock: stock,
-              mockNote: productRemote
-                  ? null
-                  : 'Sản phẩm và tồn kho đang là dữ liệu mẫu.',
-              showLinks: !productRemote,
-            ),
-            AsyncError(:final error) => SliverToBoxAdapter(
+          sliver: switch ((product, async.error)) {
+            (final UnifiedProduct p, _) => _Body(product: p, mock: mock),
+            (_, final Object error) => SliverToBoxAdapter(
               child: SoEmptyState.error(
-                title: 'Không tải được sản phẩm',
-                // Chỉ hiện lỗi đã dịch từ API, không in exception thô.
-                message: error is ApiException ? error.message : null,
+                title: context.l10n.productLoadFailed,
+                message: AsyncValueView.errorMessage(error),
                 onAction: () =>
-                    ref.invalidate(productDetailProvider(productId)),
+                    ref.invalidate(catalogProductProvider(productId)),
               ),
             ),
             _ => const _Skeleton(),
@@ -72,228 +73,264 @@ class ProductDetailScreen extends ConsumerWidget {
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.product,
-    required this.stock,
-    required this.mockNote,
-    required this.showLinks,
-  });
+class _Body extends ConsumerWidget {
+  const _Body({required this.product, required this.mock});
 
-  final Product product;
-  final List<InventoryItem> stock;
-
-  /// `null`: không có dữ liệu mẫu trên màn, không hiện banner.
-  final String? mockNote;
-  final bool showLinks;
+  final UnifiedProduct product;
+  final bool mock;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = product;
-    final levels = {for (final item in stock) item.skuId: item.level};
     return SliverList.list(
       children: [
-        if (mockNote != null) ...[
-          SoMockBanner(message: mockNote),
+        if (mock) ...[
+          SoMockBanner(message: context.l10n.productDetailMockNote),
           const SizedBox(height: SoSpace.s16),
         ],
         _HeaderCard(product: p),
         GroupTitle('SKU · ${p.skus.length}'),
-        if (p.skus.isNotEmpty) ...[
+        if (p.skus.isEmpty)
+          Container(
+            padding: SoSpace.card,
+            decoration: SoShape.card(context.soColors),
+            child: Text(
+              context.l10n.productNoSkus,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.soColors.ink2,
+              ),
+            ),
+          )
+        else ...[
           Text(
-            'Chạm vào SKU để xem dự báo nhu cầu (AI).',
+            context.l10n.productSkuTapHint,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.soColors.ink2,
             ),
           ),
           const SizedBox(height: SoSpace.sectionTitle),
+          for (final (i, sku) in p.skus.indexed) ...[
+            if (i > 0) const SizedBox(height: SoSpace.cardGap),
+            _SkuCard(productId: p.id, sku: sku),
+          ],
         ],
-        _SkuCard(skus: p.skus, levels: levels),
-        if (showLinks) ...[
-          const GroupTitle('Liên kết sàn'),
-          _LinksCard(urls: p.marketplaceUrls),
-        ],
+        const SizedBox(height: SoSpace.group),
+        SoListGroup(
+          children: [
+            SoListRow(
+              key: const Key('product_bind_on_web'),
+              icon: LucideIcons.link,
+              title: context.l10n.productBindOnWeb,
+              subtitle: context.l10n.productBindOnWebHint,
+              trailing: Icon(
+                LucideIcons.externalLink,
+                size: SoSize.iconSmall,
+                color: context.soColors.muted,
+              ),
+              onTap: () => _open(context, ref, webProductsUrl.toString()),
+            ),
+          ],
+        ),
       ],
     );
   }
 }
 
-/// Thẻ đầu: tên, mô tả, trạng thái + kênh, giá "từ".
-class _HeaderCard extends StatelessWidget {
+/// Thẻ đầu: ảnh vuông lớn, tên, danh mục, mô tả, khoảng giá, nút mở trên sàn.
+class _HeaderCard extends ConsumerWidget {
   const _HeaderCard({required this.product});
 
-  final Product product;
+  final UnifiedProduct product;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.soColors;
     final p = product;
-    return Container(
-      padding: SoSpace.card,
-      decoration: SoShape.card(c),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(p.name, style: context.textTheme.titleLarge),
-          if (p.description != null) ...[
-            const SizedBox(height: SoSpace.s4),
-            Text(
-              p.description!,
-              style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
-            ),
-          ],
-          const SizedBox(height: SoSpace.s12),
-          Wrap(
-            spacing: SoSpace.s12,
-            runSpacing: SoSpace.s8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SoStatusTag(
-                key: const Key('product_status'),
-                label: p.active ? 'Đang bán' : 'Đã ẩn',
-                status: p.active ? SoStatus.success : SoStatus.neutral,
-              ),
-              for (final platform in Platform.values)
-                if (p.marketplaceUrls.containsKey(platform))
-                  SoChannelTag(platform: platform),
-            ],
-          ),
-          if (p.minPrice != null) ...[
-            const SizedBox(height: SoSpace.s12),
-            Text(
-              'Giá từ',
-              style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
-            ),
-            const SizedBox(height: SoSpace.s4),
-            Text(Formatters.vnd(p.minPrice), style: context.soText.metric),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Nhóm SKU: mỗi hàng mở dự báo nhu cầu (M-51).
-class _SkuCard extends StatelessWidget {
-  const _SkuCard({required this.skus, required this.levels});
-
-  final List<Sku> skus;
-  final Map<int, StockLevel> levels;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.soColors;
-    if (skus.isEmpty) {
-      return Container(
-        padding: SoSpace.card,
-        decoration: SoShape.card(c),
-        child: Text(
-          'Sản phẩm chưa có SKU.',
-          style: context.textTheme.bodyMedium?.copyWith(color: c.ink2),
-        ),
-      );
-    }
+    final links = [
+      for (final platform in Platform.values)
+        if (p.productUrlFor(platform) case final url?) (platform, url),
+    ];
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: SoShape.card(c),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, sku) in skus.indexed) ...[
-            if (i > 0) const Divider(indent: SoSpace.s16),
-            _SkuRow(sku: sku, level: levels[sku.id]),
-          ],
+          SoProductImage(
+            key: const Key('product_detail_image'),
+            url: p.imageUrl,
+            borderRadius: BorderRadius.zero,
+            iconSize: 40,
+            semanticLabel: p.name,
+          ),
+          Padding(
+            padding: SoSpace.card,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (p.category != null) ...[
+                  Text(
+                    p.category!,
+                    style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+                  ),
+                  const SizedBox(height: SoSpace.s4),
+                ],
+                Text(p.name, style: context.textTheme.titleLarge),
+                if (p.description != null) ...[
+                  const SizedBox(height: SoSpace.s8),
+                  Text(
+                    p.description!,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: c.ink2,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: SoSpace.s12),
+                Text(
+                  Formatters.vndRange(p.minPrice, p.maxPrice),
+                  style: context.soText.metric,
+                ),
+                const SizedBox(height: SoSpace.s4),
+                Text(
+                  context.l10n.productsRowMeta(
+                    Formatters.number(p.totalAvailable),
+                    p.skus.length,
+                  ),
+                  style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+                ),
+                if (links.isNotEmpty) ...[
+                  const SizedBox(height: SoSpace.s16),
+                  Wrap(
+                    spacing: SoSpace.s8,
+                    runSpacing: SoSpace.s8,
+                    children: [
+                      for (final (platform, url) in links)
+                        SoButton.outline(
+                          key: Key('product_open_${platform.name}'),
+                          label: context.l10n.productOpenOn(platform.label),
+                          icon: LucideIcons.externalLink,
+                          size: SoButtonSize.small,
+                          onPressed: () => _open(context, ref, url),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _SkuRow extends StatelessWidget {
-  const _SkuRow({required this.sku, required this.level});
+/// Thẻ một SKU. Chạm thẻ (hoặc nút "Giá vốn") mở sheet sửa giá vốn.
+class _SkuCard extends ConsumerWidget {
+  const _SkuCard({required this.productId, required this.sku});
 
-  final Sku sku;
-  final StockLevel? level;
+  final int productId;
+  final UnifiedSku sku;
+
+  Future<void> _editCost(BuildContext context) async {
+    final saved = await showCostPriceSheet(
+      context,
+      productId: productId,
+      sku: sku,
+    );
+    if (saved == true && context.mounted) {
+      showSoToast(context, context.l10n.costPriceUpdated);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.soColors;
-    return Material(
-      color: c.surface,
-      child: InkWell(
-        key: Key('sku_${sku.id}'),
-        onTap: () => context.push(Routes.merchantAiForecast(sku.id)),
-        child: Semantics(
-          hint: 'Mở dự báo nhu cầu',
+    return DecoratedBox(
+      decoration: SoShape.card(c),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: SoShape.squircle(SoRadius.lgAll),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: Key('sku_${sku.id}'),
+          onTap: () => _editCost(context),
           child: Padding(
             padding: SoSpace.card,
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Không có tên biến thể thì chỉ hiện mã ở SoCodeTag,
-                      // tránh lặp mã hai lần.
-                      if (sku.variantName != null) ...[
-                        Text(
-                          sku.variantName!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: SoSpace.s4),
-                      ],
-                      Wrap(
-                        spacing: SoSpace.s8,
-                        runSpacing: SoSpace.s4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          SoCodeTag(sku.skuCode),
-                          StockLevelTag(level: level),
-                        ],
-                      ),
-                      const SizedBox(height: SoSpace.s8),
-                      // Đủ chỗ: giá nằm mép phải; chật (chữ phóng to, giá
-                      // dài): giá xuống dòng thay vì làm tràn hàng.
-                      SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: SoSpace.s12,
-                          runSpacing: SoSpace.s4,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SoAiLabel(),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Dự báo nhu cầu',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: context.textTheme.bodySmall
-                                        ?.copyWith(color: c.ink2),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              Formatters.vnd(sku.basePrice),
-                              style: context.soText.money,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                // Không có tên biến thể thì chỉ hiện mã ở SoCodeTag.
+                if (sku.variantName != null) ...[
+                  Text(
+                    sku.variantName!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleMedium,
                   ),
+                  const SizedBox(height: SoSpace.s4),
+                ],
+                Wrap(
+                  spacing: SoSpace.s8,
+                  runSpacing: SoSpace.s4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SoCodeTag(sku.skuCode),
+                    StockLevelTag(level: sku.level),
+                  ],
                 ),
-                const SizedBox(width: SoSpace.s4),
-                Icon(
-                  LucideIcons.chevronRight,
-                  size: SoSize.iconSmall,
-                  color: c.muted,
+                const SizedBox(height: SoSpace.s12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Figure(
+                      label: context.l10n.skuSellingPrice,
+                      value: Formatters.vnd(sku.basePrice),
+                    ),
+                    const SizedBox(width: SoSpace.s8),
+                    _Figure(
+                      key: Key('sku_cost_value_${sku.id}'),
+                      label: context.l10n.skuCostPrice,
+                      value: sku.costPrice == null
+                          ? context.l10n.skuCostPriceEmpty
+                          : Formatters.vnd(sku.costPrice),
+                      muted: sku.costPrice == null,
+                    ),
+                    const SizedBox(width: SoSpace.s8),
+                    _Figure(
+                      label: context.l10n.skuAvailable,
+                      value: Formatters.number(sku.availableQuantity),
+                      color: sku.level.numberColor(c),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SoSpace.s12),
+                const Divider(height: 1),
+                for (final platform in Platform.values)
+                  _MappingRow(
+                    platform: platform,
+                    mapping: sku.mappingFor(platform),
+                  ),
+                const SizedBox(height: SoSpace.s4),
+                Wrap(
+                  spacing: SoSpace.s8,
+                  runSpacing: SoSpace.s8,
+                  children: [
+                    SoButton.secondary(
+                      key: Key('sku_cost_${sku.id}'),
+                      label: context.l10n.skuEditCost,
+                      icon: LucideIcons.pencil,
+                      size: SoButtonSize.small,
+                      onPressed: () => _editCost(context),
+                    ),
+                    SoButton.secondary(
+                      key: Key('sku_forecast_${sku.id}'),
+                      label: context.l10n.skuForecast,
+                      leading: const SoAiLabel(),
+                      size: SoButtonSize.small,
+                      onPressed: () =>
+                          context.push(Routes.merchantAiForecast(sku.id)),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -304,76 +341,115 @@ class _SkuRow extends StatelessWidget {
   }
 }
 
-/// Nhóm liên kết sàn: mỗi sàn một hàng, URL cắt "…" + nút chép.
-class _LinksCard extends StatelessWidget {
-  const _LinksCard({required this.urls});
+/// Ô số: nhãn nhỏ ở trên, giá trị `money` ở dưới. Chia đều bề ngang, chữ dài
+/// thì xuống dòng (không tràn ở 360dp).
+class _Figure extends StatelessWidget {
+  const _Figure({
+    super.key,
+    required this.label,
+    required this.value,
+    this.muted = false,
+    this.color,
+  });
 
-  final Map<Platform, String> urls;
+  final String label;
+  final String value;
+  final bool muted;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
-    return Container(
-      decoration: SoShape.card(c),
+    return Expanded(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (i, platform) in Platform.values.indexed) ...[
-            if (i > 0) const Divider(indent: SoSpace.s16),
-            _LinkRow(platform: platform, url: urls[platform]),
-          ],
+          Text(
+            label,
+            style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: muted
+                ? context.textTheme.bodyMedium?.copyWith(color: c.muted)
+                : context.soText.money.copyWith(color: color),
+          ),
         ],
       ),
     );
   }
 }
 
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.platform, required this.url});
+/// Một sàn của SKU: "Đã liên kết" + giá sàn, trạng thái, lần đồng bộ cuối và
+/// nút mở listing; hoặc "Chưa liên kết".
+class _MappingRow extends ConsumerWidget {
+  const _MappingRow({required this.platform, required this.mapping});
 
   final Platform platform;
-  final String? url;
+  final MarketplaceMapping? mapping;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.soColors;
-    final url = this.url;
+    final m = mapping;
+    final details = m == null
+        ? null
+        : [
+            if (m.platformPrice != null)
+              context.l10n.mappingPlatformPrice(
+                Formatters.vnd(m.platformPrice),
+              ),
+            ?m.externalStatus,
+            if (m.lastSyncedAt != null)
+              context.l10n.mappingLastSynced(
+                Formatters.dateTime(m.lastSyncedAt),
+              ),
+          ].join(' · ');
+    final url = m?.productUrl;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        SoSpace.s16,
-        SoSpace.s12,
-        url == null ? SoSpace.s16 : SoSpace.s4,
-        SoSpace.s12,
-      ),
+      key: Key('mapping_${platform.name}'),
+      padding: const EdgeInsets.only(top: SoSpace.s12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SoChannelTag(platform: platform),
-                const SizedBox(height: 2),
-                Text(
-                  url ?? 'Chưa có dữ liệu liên kết',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: url == null ? c.muted : c.ink2,
-                  ),
+                Wrap(
+                  spacing: SoSpace.s8,
+                  runSpacing: SoSpace.s4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SoChannelTag(platform: platform),
+                    SoStatusTag(
+                      label: m == null
+                          ? context.l10n.mappingNotLinked
+                          : context.l10n.mappingLinked,
+                      status: m == null ? SoStatus.neutral : SoStatus.success,
+                    ),
+                  ],
                 ),
+                if (details != null && details.isNotEmpty) ...[
+                  const SizedBox(height: SoSpace.s4),
+                  Text(
+                    details,
+                    style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+                  ),
+                ],
               ],
             ),
           ),
           if (url != null)
             IconButton(
-              key: Key('copy_link_${platform.name}'),
-              tooltip: 'Chép liên kết ${platform.label}',
-              icon: const Icon(LucideIcons.copy, size: SoSize.iconSmall),
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: url));
-                if (context.mounted) {
-                  showSoToast(context, 'Đã chép liên kết ${platform.label}');
-                }
-              },
+              key: Key('mapping_open_${platform.name}'),
+              tooltip: context.l10n.productOpenOn(platform.label),
+              icon: const Icon(
+                LucideIcons.externalLink,
+                size: SoSize.iconSmall,
+              ),
+              onPressed: () => _open(context, ref, url),
             ),
         ],
       ),
@@ -381,7 +457,7 @@ class _LinkRow extends StatelessWidget {
   }
 }
 
-/// Skeleton cùng hình thẻ đầu + nhóm SKU.
+/// Skeleton cùng hình ảnh lớn + thẻ SKU.
 class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
@@ -390,18 +466,28 @@ class _Skeleton extends StatelessWidget {
     return SliverList.list(
       children: [
         Container(
-          padding: SoSpace.card,
+          clipBehavior: Clip.antiAlias,
           decoration: SoShape.card(context.soColors),
           child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SoSkeleton(width: 200, height: 28),
-              SizedBox(height: SoSpace.s8),
-              SoSkeleton(height: 16),
-              SizedBox(height: SoSpace.s12),
-              SoSkeleton(width: 96, height: 24),
-              SizedBox(height: SoSpace.s12),
-              SoSkeleton(width: 140, height: 40),
+              AspectRatio(
+                aspectRatio: 1,
+                child: SoSkeleton(height: double.infinity, radius: 0),
+              ),
+              Padding(
+                padding: SoSpace.card,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SoSkeleton(width: 200, height: 28),
+                    SizedBox(height: SoSpace.s8),
+                    SoSkeleton(height: 16),
+                    SizedBox(height: SoSpace.s12),
+                    SoSkeleton(width: 140, height: 40),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

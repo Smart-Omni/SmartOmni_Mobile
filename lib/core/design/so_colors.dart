@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Token màu của SmartOmni (docs/DESIGN.md bản 2 – Glass, mục 2).
+/// Token màu của SmartOmni (docs/DESIGN.md bản 3 – Mono + Glass).
 ///
 /// Là một [ThemeExtension] để sau này thêm bản tối chỉ bằng một bộ giá trị
 /// mới. Widget lấy màu qua `SoColors.of(context)` hoặc `context.soColors`,
@@ -9,10 +9,11 @@ import 'package:flutter/material.dart';
 class SoColors extends ThemeExtension<SoColors> {
   const SoColors({
     required this.ground,
-    required this.ambientTeal,
-    required this.ambientSky,
-    required this.ambientSand,
+    required this.ambientGlow,
     required this.surface,
+    required this.border,
+    required this.borderStrong,
+    required this.focus,
     required this.fill,
     required this.fillStrong,
     required this.glassThin,
@@ -42,8 +43,8 @@ class SoColors extends ThemeExtension<SoColors> {
     required this.shadowTint,
     required this.tierStandardBg,
     required this.tierStandardInk,
-    required this.tierSilverBg,
-    required this.tierSilverInk,
+    required this.tierGoldBg,
+    required this.tierGoldInk,
     required this.tierPlatinumBg,
     required this.tierPlatinumInk,
     required this.tierDiamondBg,
@@ -53,18 +54,25 @@ class SoColors extends ThemeExtension<SoColors> {
   /// Nền màn hình (Scaffold), nằm dưới `SoAmbientBackground`.
   final Color ground;
 
-  /// Ba mảng màu loang của nền. Chỉ dùng trong `SoAmbientBackground`.
-  final Color ambientTeal;
-  final Color ambientSky;
-  final Color ambientSand;
+  /// Một vệt sáng xám rất nhẹ của nền. Chỉ dùng trong `SoAmbientBackground`.
+  final Color ambientGlow;
 
   /// Thẻ đặc, nhóm danh sách, ô nhập.
   final Color surface;
 
-  /// Nền chip chưa chọn, CodeTag, rãnh segmented, skeleton.
+  /// Viền thẻ, viền ô nhập, viền ngoài mảnh của kính.
+  final Color border;
+
+  /// Viền nút viền (outline).
+  final Color borderStrong;
+
+  /// Viền ô nhập khi focus (không có vòng màu).
+  final Color focus;
+
+  /// Secondary: nút phụ, chip chưa chọn, CodeTag, rãnh segmented, skeleton.
   final Color fill;
 
-  /// Nút vô hiệu, tay kéo sheet, đường chia, viền ô nhập.
+  /// Nút phụ khi nhấn, nút vô hiệu, tay kéo sheet, đường chia.
   final Color fillStrong;
 
   /// Kính mỏng: AppBar khi cuộn, toast.
@@ -88,13 +96,14 @@ class SoColors extends ThemeExtension<SoColors> {
   /// Chú thích, thời gian, placeholder. Chỉ trên nền đặc hoặc kính dày.
   final Color muted;
 
-  /// Xanh dầu: nút chính, tab đang chọn, liên kết, focus.
+  /// Mực đen (primary của web): nút chính, tab đang chọn, liên kết.
   final Color brand;
 
-  /// Nút chính khi nhấn; màu của logo.
+  /// Nút chính khi nhấn.
   final Color brandPress;
 
-  /// Nền thông tin, nhãn AI, dải "Dữ liệu mẫu".
+  /// Muted của web: nền thông tin, nhãn AI, dải "Dữ liệu mẫu", viên tab
+  /// đang chọn.
   final Color brandTint;
   final Color onBrand;
 
@@ -127,31 +136,32 @@ class SoColors extends ThemeExtension<SoColors> {
 
   final Color tierStandardBg;
   final Color tierStandardInk;
-  final Color tierSilverBg;
-  final Color tierSilverInk;
+  final Color tierGoldBg;
+  final Color tierGoldInk;
   final Color tierPlatinumBg;
   final Color tierPlatinumInk;
   final Color tierDiamondBg;
   final Color tierDiamondInk;
 
   static const light = SoColors(
-    ground: Color(0xFFEEF3F5),
-    ambientTeal: Color(0xFF8FD3DB),
-    ambientSky: Color(0xFFA9C8F2),
-    ambientSand: Color(0xFFF2DDBF),
+    ground: Color(0xFFFAFAFA),
+    ambientGlow: Color(0xFFE8E8E8),
     surface: Color(0xFFFFFFFF),
-    fill: Color(0x0F0B2A33), // α 6%
-    fillStrong: Color(0x1A0B2A33), // α 10%
-    glassThin: Color(0x94FFFFFF), // α 58%
-    glassRegular: Color(0xB8FFFFFF), // α 72%
-    glassThick: Color(0xDBFFFFFF), // α 86%
-    glassStroke: Color(0xB3FFFFFF), // α 70%
-    ink: Color(0xFF0B1A1F),
-    ink2: Color(0xFF44555C),
-    muted: Color(0xFF5F7078),
-    brand: Color(0xFF0F6E80),
-    brandPress: Color(0xFF0E5A6B),
-    brandTint: Color(0xFFE2F1F3),
+    border: Color(0xFFE5E5E5),
+    borderStrong: Color(0xFFD4D4D4),
+    focus: Color(0xFFB5B5B5),
+    fill: Color(0xFFF0F0F0),
+    fillStrong: Color(0xFFE5E5E5),
+    glassThin: Color(0x99FFFFFF), // α 60%
+    glassRegular: Color(0xA8FFFFFF), // α 66%
+    glassThick: Color(0xB8FFFFFF), // α 72%
+    glassStroke: Color(0xCCFFFFFF), // α 80%
+    ink: Color(0xFF171717),
+    ink2: Color(0xFF404040),
+    muted: Color(0xFF737373),
+    brand: Color(0xFF171717),
+    brandPress: Color(0xFF333333),
+    brandTint: Color(0xFFF5F5F5),
     onBrand: Color(0xFFFFFFFF),
     info: Color(0xFF1F64C8),
     infoTint: Color(0xFFE4EEFC),
@@ -159,21 +169,21 @@ class SoColors extends ThemeExtension<SoColors> {
     successTint: Color(0xFFE3F4EA),
     warning: Color(0xFF9A5B00),
     warningTint: Color(0xFFFDF0DA),
-    danger: Color(0xFFC4321F),
-    dangerTint: Color(0xFFFDE8E5),
+    danger: Color(0xFFC42A2A),
+    dangerTint: Color(0xFFFFF1F2),
     onDanger: Color(0xFFFFFFFF),
     held: Color(0xFFC48A3A),
     shopee: Color(0xFFEE4D2D),
     tiktok: Color(0xFF111111),
-    scrim: Color(0x470B1A1F), // α 28%
-    shadowTint: Color(0xFF0B2A33),
-    tierStandardBg: Color(0xFFE7ECEE),
-    tierStandardInk: Color(0xFF44555C),
-    tierSilverBg: Color(0xFFD4DCE1),
-    tierSilverInk: Color(0xFF0B1A1F),
-    tierPlatinumBg: Color(0xFF3E4E55),
+    scrim: Color(0x47171717), // α 28%
+    shadowTint: Color(0xFF171717),
+    tierStandardBg: Color(0xFFF0F0F0),
+    tierStandardInk: Color(0xFF404040),
+    tierGoldBg: Color(0xFFE5E5E5),
+    tierGoldInk: Color(0xFF171717),
+    tierPlatinumBg: Color(0xFF404040),
     tierPlatinumInk: Color(0xFFFFFFFF),
-    tierDiamondBg: Color(0xFF0B1A1F),
+    tierDiamondBg: Color(0xFF171717),
     tierDiamondInk: Color(0xFFFFFFFF),
   );
 
@@ -182,10 +192,11 @@ class SoColors extends ThemeExtension<SoColors> {
 
   List<Color> get _values => [
     ground,
-    ambientTeal,
-    ambientSky,
-    ambientSand,
+    ambientGlow,
     surface,
+    border,
+    borderStrong,
+    focus,
     fill,
     fillStrong,
     glassThin,
@@ -215,8 +226,8 @@ class SoColors extends ThemeExtension<SoColors> {
     shadowTint,
     tierStandardBg,
     tierStandardInk,
-    tierSilverBg,
-    tierSilverInk,
+    tierGoldBg,
+    tierGoldInk,
     tierPlatinumBg,
     tierPlatinumInk,
     tierDiamondBg,
@@ -225,45 +236,46 @@ class SoColors extends ThemeExtension<SoColors> {
 
   static SoColors _fromValues(List<Color> v) => SoColors(
     ground: v[0],
-    ambientTeal: v[1],
-    ambientSky: v[2],
-    ambientSand: v[3],
-    surface: v[4],
-    fill: v[5],
-    fillStrong: v[6],
-    glassThin: v[7],
-    glassRegular: v[8],
-    glassThick: v[9],
-    glassStroke: v[10],
-    ink: v[11],
-    ink2: v[12],
-    muted: v[13],
-    brand: v[14],
-    brandPress: v[15],
-    brandTint: v[16],
-    onBrand: v[17],
-    info: v[18],
-    infoTint: v[19],
-    success: v[20],
-    successTint: v[21],
-    warning: v[22],
-    warningTint: v[23],
-    danger: v[24],
-    dangerTint: v[25],
-    onDanger: v[26],
-    held: v[27],
-    shopee: v[28],
-    tiktok: v[29],
-    scrim: v[30],
-    shadowTint: v[31],
-    tierStandardBg: v[32],
-    tierStandardInk: v[33],
-    tierSilverBg: v[34],
-    tierSilverInk: v[35],
-    tierPlatinumBg: v[36],
-    tierPlatinumInk: v[37],
-    tierDiamondBg: v[38],
-    tierDiamondInk: v[39],
+    ambientGlow: v[1],
+    surface: v[2],
+    border: v[3],
+    borderStrong: v[4],
+    focus: v[5],
+    fill: v[6],
+    fillStrong: v[7],
+    glassThin: v[8],
+    glassRegular: v[9],
+    glassThick: v[10],
+    glassStroke: v[11],
+    ink: v[12],
+    ink2: v[13],
+    muted: v[14],
+    brand: v[15],
+    brandPress: v[16],
+    brandTint: v[17],
+    onBrand: v[18],
+    info: v[19],
+    infoTint: v[20],
+    success: v[21],
+    successTint: v[22],
+    warning: v[23],
+    warningTint: v[24],
+    danger: v[25],
+    dangerTint: v[26],
+    onDanger: v[27],
+    held: v[28],
+    shopee: v[29],
+    tiktok: v[30],
+    scrim: v[31],
+    shadowTint: v[32],
+    tierStandardBg: v[33],
+    tierStandardInk: v[34],
+    tierGoldBg: v[35],
+    tierGoldInk: v[36],
+    tierPlatinumBg: v[37],
+    tierPlatinumInk: v[38],
+    tierDiamondBg: v[39],
+    tierDiamondInk: v[40],
   );
 
   /// Bộ token chỉ thay qua bản sáng/tối, nên không cần đổi từng màu.

@@ -32,10 +32,11 @@ class SoFilterChip extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onSelected,
+          // Không dùng `alignment` (Container sẽ giãn hết bề ngang khi đặt
+          // trong Wrap); Row tự canh giữa theo chiều dọc.
           child: Container(
             height: SoSize.chip,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

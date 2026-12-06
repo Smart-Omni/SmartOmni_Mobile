@@ -3,14 +3,16 @@ import '../../../core/auth/session.dart';
 /// Thông tin khách nhập ở A-05 Đăng ký.
 class RegistrationRequest {
   const RegistrationRequest({
-    required this.shopCode,
+    this.shopCode,
     required this.fullName,
     required this.email,
     required this.phone,
     required this.password,
   });
 
-  final String shopCode;
+  /// Mã cửa hàng (không bắt buộc). Bỏ trống: tài khoản chưa gắn cửa hàng,
+  /// khách chọn / tham gia cửa hàng sau khi vào app.
+  final String? shopCode;
   final String fullName;
   final String email;
   final String phone;

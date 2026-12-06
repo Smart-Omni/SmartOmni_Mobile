@@ -12,9 +12,9 @@ class SoNavItem {
   final Key? key;
 }
 
-/// Thanh tab kính nổi (docs/DESIGN.md bản 2, mục 5): capsule kính regular
-/// cao 64, cách mép trái/phải 16 và mép dưới 12 (cộng safe area). Mục đang
-/// chọn: viên brandTint sau icon, icon + chữ màu brand; mục khác màu ink2.
+/// Thanh tab kính nổi (docs/DESIGN.md bản 3): capsule kính trắng trong cao
+/// 64, cách mép trái/phải 16 và mép dưới 12 (cộng safe area). Mục đang chọn:
+/// viên `fill` sau icon, icon + chữ đen đậm; mục khác màu ink2.
 ///
 /// Scaffold chứa thanh này đặt `extendBody: true` để nội dung cuộn dưới kính;
 /// màn trong khung dùng `SoScaffold` để tự chừa chỗ ở cuối.
@@ -79,7 +79,7 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.soColors;
-    final fg = selected ? c.brand : c.ink2;
+    final fg = selected ? c.ink : c.ink2;
     return Semantics(
       selected: selected,
       button: true,
@@ -98,9 +98,7 @@ class _NavButton extends StatelessWidget {
               height: 30,
               alignment: Alignment.center,
               decoration: ShapeDecoration(
-                color: selected
-                    ? c.brandTint
-                    : c.brandTint.withValues(alpha: 0),
+                color: selected ? c.fill : c.fill.withValues(alpha: 0),
                 shape: SoShape.squircle(SoRadius.capsuleAll),
               ),
               child: Icon(item.icon, size: SoSize.iconNav, color: fg),
@@ -110,7 +108,10 @@ class _NavButton extends StatelessWidget {
               item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.textTheme.labelSmall?.copyWith(color: fg),
+              style: context.textTheme.labelSmall?.copyWith(
+                color: fg,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ],
         ),

@@ -3,12 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/features/loyalty/domain/loyalty_rules.dart';
+import 'package:smartomni_mobile/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:smartomni_mobile/features/loyalty/presentation/loyalty_screen.dart';
 
 import '../helpers/test_app.dart';
 
 Future<void> _openLoyalty(WidgetTester tester, {bool tall = true}) async {
-  await loginAs(tester, 'customer@demo.vn', tallView: tall);
+  await loginAs(
+    tester,
+    'customer@demo.vn',
+    tallView: tall,
+    overrides: [rewardPollIntervalProvider.overrideWithValue(Duration.zero)],
+  );
   await tester.tap(find.text('Điểm & hạng'));
   await tester.pumpAndSettle();
   expect(find.byType(LoyaltyScreen), findsOneWidget);
@@ -18,9 +24,8 @@ String _richText(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(Key(key))).textSpan!.toPlainText();
 
 void main() {
-  testWidgets('C-20 Shop Demo: thẻ hạng, 2 voucher, lịch sử trong thẻ', (
-    tester,
-  ) async {
+  testWidgets('C-20 Shop Demo (mock): thẻ hạng, thanh mốc Shopee, nhận '
+      'voucher -> đang tạo -> có mã, Sao chép', (tester) async {
     await _openLoyalty(tester);
 
     expect(
@@ -31,37 +36,39 @@ void main() {
     );
     expect(find.byType(SoMockBanner), findsOneWidget);
 
-    // Thẻ hạng: khớp số điểm ở C-00.
+    // Thẻ hạng: khớp số điểm ở C-00; mặc định sàn đầu tiên có mốc (Shopee).
     final tier = find.byKey(const Key('tier_card'));
     expect(tier, findsOneWidget);
-    expect(tester.widget(tier), isA<SoGlass>());
+    // Bản 3: thẻ hạng là thẻ trắng đặc, không phải kính.
+    expect(
+      find.descendant(of: tier, matching: find.byType(SoGlass)),
+      findsNothing,
+    );
+    expect(tester.widget(tier), isA<Container>());
     expect(find.text('620'), findsOneWidget);
     expect(
       tester.widget<SoTierBadge>(find.byType(SoTierBadge)).tier,
-      LoyaltyTier.silver,
+      LoyaltyTier.gold,
     );
     expect(
       _richText(tester, 'tier_next'),
-      startsWith('Còn 380 điểm để lên Platinum.'),
+      'Còn 380 điểm để lên Platinum ở Shopee.',
     );
-    expect(find.text('Platinum · 1.000'), findsOneWidget);
+    expect(find.textContaining('Platinum · 1.000 · −20%'), findsOneWidget);
+    // Trình đọc màn hình: một câu tóm tắt cả thanh.
+    final bar = tester.widget<Semantics>(
+      find.byKey(const Key('milestone_progress')),
+    );
+    expect(bar.properties.label, contains('620 trên 1.500 điểm'));
+    expect(bar.properties.label, contains('Gold 500 điểm, giảm 10%, đã đạt'));
+    expect(bar.properties.value, '41%');
 
-    // Voucher: mỗi voucher một thẻ; sắp hết hạn thì báo.
-    expect(find.byKey(const Key('voucher_SILVER50K')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('voucher_TTSILVER10')),
-        matching: find.text('Hết hạn sau 12 ngày'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('voucher_SILVER50K')),
-        matching: find.textContaining('HSD '),
-      ),
-      findsOneWidget,
-    );
+    // Gold đủ điểm: "Nhận voucher"; Platinum chưa đủ.
+    expect(find.byKey(const Key('milestone_locked_102')), findsOneWidget);
+    await tapVisible(tester, find.byKey(const Key('claim_reward_101')));
+    // BE phát mã bất đồng bộ: đọc lại tới khi có mã.
+    expect(find.byKey(const Key('claim_reward_101')), findsNothing);
+    expect(find.byKey(const Key('copy_SO101X7')), findsOneWidget);
 
     // Giả lập clipboard của nền tảng.
     String? copied;
@@ -80,9 +87,23 @@ void main() {
         null,
       ),
     );
-    await tapVisible(tester, find.byKey(const Key('copy_SILVER50K')));
-    expect(copied, 'SILVER50K');
-    expect(find.text('Đã sao chép SILVER50K'), findsOneWidget);
+    await tapVisible(tester, find.byKey(const Key('copy_SO101X7')));
+    expect(copied, 'SO101X7');
+    expect(find.text('Đã sao chép SO101X7'), findsOneWidget);
+    // Nhận voucher không trừ điểm.
+    expect(find.text('620'), findsOneWidget);
+
+    // "Voucher đã nhận": mã vừa nhận và mã của mốc shop đã đóng.
+    expect(find.byKey(const Key('voucher_copy_SO101X7')), findsOneWidget);
+    expect(find.byKey(const Key('voucher_copy_SOTRIAN15')), findsOneWidget);
+    expect(find.text('Tri ân 11/11'), findsOneWidget);
+
+    // TikTok Shop: Gold đủ điểm nhưng đã hết voucher.
+    await tester.tap(find.text('TikTok Shop'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('milestone_soldout_201')), findsOneWidget);
+    expect(find.text('Đã hết voucher'), findsOneWidget);
+    expect(find.byKey(const Key('claim_reward_201')), findsNothing);
 
     // Lịch sử: mới nhất trước; số điểm nằm trọn trong thẻ (không bị cắt).
     final row = find.byKey(const Key('history_240905SHOP11'));
@@ -100,9 +121,8 @@ void main() {
     );
   });
 
-  testWidgets('C-20 đổi sang Hoa Mộc: điểm, voucher, lịch sử theo cửa hàng', (
-    tester,
-  ) async {
+  testWidgets('C-20 đổi sang Hoa Mộc: điểm, mốc, lịch sử theo cửa hàng; sàn '
+      'chưa đặt mốc', (tester) async {
     await _openLoyalty(tester);
     await tester.tap(find.byKey(const Key('shop_switcher')));
     await tester.pumpAndSettle();
@@ -114,12 +134,14 @@ void main() {
       tester.widget<SoTierBadge>(find.byType(SoTierBadge)).tier,
       LoyaltyTier.standard,
     );
-    expect(
-      find.text('Chưa có voucher. Cửa hàng sẽ gửi khi có ưu đãi.'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('milestone_locked_301')), findsOneWidget);
     expect(find.byKey(const Key('history_240930HM0007')), findsOneWidget);
     expect(find.byKey(const Key('history_240905SHOP11')), findsNothing);
+
+    await tester.tap(find.text('TikTok Shop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cửa hàng chưa đặt mốc cho sàn này.'), findsOneWidget);
+    expect(find.byKey(const Key('milestone_301')), findsNothing);
   });
 
   testWidgets('C-20 vừa bề rộng 360dp, chữ phóng 1.3', (tester) async {

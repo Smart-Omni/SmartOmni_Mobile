@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/design/design.dart';
+import '../../features/customer_shop/presentation/customer_shop_gate.dart';
 import '../../l10n/l10n.dart';
 
 /// Khung có thanh điều hướng dưới cho Merchant (Staff + Tenant Admin):
@@ -48,7 +49,8 @@ class MerchantShell extends StatelessWidget {
   }
 }
 
-/// Khung có thanh điều hướng dưới cho Customer.
+/// Khung có thanh điều hướng dưới cho Customer. Phiên chưa gắn cửa hàng thì
+/// [CustomerShopGate] tự chọn cửa hàng hoặc mở C-00.
 class CustomerShell extends StatelessWidget {
   const CustomerShell({super.key, required this.navigationShell});
 
@@ -57,14 +59,16 @@ class CustomerShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _ShellScaffold(
-      navigationShell: navigationShell,
-      items: [
-        SoNavItem(icon: LucideIcons.store, label: l10n.navHome),
-        SoNavItem(icon: LucideIcons.star, label: l10n.navLoyalty),
-        SoNavItem(icon: LucideIcons.scanLine, label: l10n.navClaim),
-        SoNavItem(icon: LucideIcons.user, label: l10n.navAccount),
-      ],
+    return CustomerShopGate(
+      child: _ShellScaffold(
+        navigationShell: navigationShell,
+        items: [
+          SoNavItem(icon: LucideIcons.store, label: l10n.navHome),
+          SoNavItem(icon: LucideIcons.star, label: l10n.navLoyalty),
+          SoNavItem(icon: LucideIcons.scanLine, label: l10n.navClaim),
+          SoNavItem(icon: LucideIcons.user, label: l10n.navAccount),
+        ],
+      ),
     );
   }
 }

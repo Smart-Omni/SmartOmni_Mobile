@@ -1,6 +1,6 @@
 import '../../loyalty/domain/loyalty_rules.dart';
 
-/// Cửa hàng khách đã tham gia (C-00). Một tài khoản khách dùng được ở nhiều
+/// Cửa hàng khách đã tham gia (C-00). Một tài khoản khách dùng được ở mọi
 /// cửa hàng; điểm và hạng tính riêng theo từng cửa hàng.
 class CustomerShop {
   const CustomerShop({
@@ -8,12 +8,15 @@ class CustomerShop {
     required this.code,
     required this.name,
     required this.points,
+    this.tierName,
     this.logoUrl,
+    this.locked = false,
   });
 
   final int tenantId;
 
-  /// Mã cửa hàng khách nhập để tham gia, vd. "SHOPDEMO".
+  /// Mã cửa hàng = subdomain (chữ thường), vd. "shopdemo". Gửi BE khi chuyển
+  /// cửa hàng; giao diện hiện [name], không hiện mã.
   final String code;
   final String name;
   final String? logoUrl;
@@ -21,27 +24,38 @@ class CustomerShop {
   /// Điểm tích lũy của khách tại cửa hàng này.
   final int points;
 
-  LoyaltyTier get tier => LoyaltyRules.tierFor(points);
+  /// Tên hạng BE trả (mỗi cửa hàng tự cấu hình mốc, có thể là tên tự đặt).
+  /// `null` = khách chưa có hạng ở cửa hàng này ("Chưa có hạng").
+  final String? tierName;
+
+  /// Cửa hàng đang bị tạm khóa: không chuyển sang được.
+  final bool locked;
+
+  /// Hạng để chọn màu huy hiệu: theo [tierName], tên lạ thì Standard.
+  LoyaltyTier get tier =>
+      LoyaltyTier.fromBackend(tierName) ?? LoyaltyTier.standard;
 }
 
 /// Thông tin cửa hàng khi xem trước theo mã (trước khi tham gia).
 class ShopPreview {
   const ShopPreview({
-    required this.tenantId,
     required this.code,
     required this.name,
+    this.tenantId,
     this.logoUrl,
   });
 
-  final int tenantId;
+  /// API công khai `by-subdomain` của BE không trả id; chỉ mock có.
+  final int? tenantId;
   final String code;
   final String name;
   final String? logoUrl;
 }
 
-/// Chuẩn hóa mã cửa hàng khách nhập: bỏ dấu cách, viết hoa.
+/// Chuẩn hóa mã cửa hàng khách nhập: bỏ dấu cách, viết thường (mã cửa hàng
+/// là subdomain của BE, `^[a-z0-9-]{3,30}$`).
 String normalizeShopCode(String input) =>
-    input.replaceAll(RegExp(r'\s'), '').toUpperCase();
+    input.replaceAll(RegExp(r'\s'), '').toLowerCase();
 
 /// Khách đã tham gia cửa hàng có mã [code] chưa.
 bool hasJoined(Iterable<CustomerShop> shops, String code) {
@@ -49,16 +63,14 @@ bool hasJoined(Iterable<CustomerShop> shops, String code) {
   return shops.any((s) => s.code == c);
 }
 
-/// ⚠️ Backend CHƯA có các API này (docs/API_CONTRACT.md mục 3) -> mock.
+/// Cửa hàng của khách: remote gọi BE thật, mock dùng dữ liệu mẫu.
 abstract class CustomerShopRepository {
-  /// GET /api/customer/shops
+  /// `GET /api/v1/loyalty/me/shops`. Gọi được cả khi token chưa gắn cửa hàng.
   Future<List<CustomerShop>> listMyShops();
 
-  /// GET /api/storefront/shops/{shopCode}. Không có thì ném `ApiException`
-  /// loại `notFound`.
+  /// `GET /api/v1/tenants/public/by-subdomain/{code}`. Không có thì ném
+  /// `ApiException` loại `notFound`.
   Future<ShopPreview> previewShop(String code);
-
-  /// POST /api/customer/shops { shopCode }. Đã tham gia thì ném
-  /// `ApiException` loại `validation`.
-  Future<CustomerShop> joinShop(String code);
 }
+
+// Tham gia / chuyển cửa hàng: `AuthRepository.switchShop` (đổi token).

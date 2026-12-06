@@ -67,10 +67,22 @@ void main() {
       await _openTab(tester, 'admin@demo.vn', tab);
 
       // Chỉ chữ trong AppBar (nhãn thanh tab cũng có thể trùng chữ).
-      Finder inBar() => find.descendant(
-        of: find.byType(SoAppBar),
-        matching: find.text(title),
-      );
+      // Tab Đơn hàng: nút segmented "Đơn hàng" cũng nằm trong thanh, bỏ qua.
+      Finder inBar() {
+        final texts = find.descendant(
+          of: find.byType(SoAppBar),
+          matching: find.text(title),
+        );
+        final inSegment = find.descendant(
+          of: find.byWidgetPredicate((w) => w is SoSegmented),
+          matching: find.text(title),
+        );
+        return find.byElementPredicate(
+          (e) =>
+              texts.evaluate().contains(e) && !inSegment.evaluate().contains(e),
+        );
+      }
+
       final large = inBar();
       // Vùng cuộn của chính màn này. Đặt vị trí trực tiếp: kéo 20px bằng
       // tester.drag bị ngưỡng nhận kéo nuốt mất.
@@ -161,8 +173,14 @@ void main() {
                 .first,
           )
           .position;
-      position.jumpTo(position.maxScrollExtent);
-      await tester.pumpAndSettle();
+      // Danh sách dựng lười: maxScrollExtent chỉ chắc chắn sau khi đã dựng
+      // tới cuối, nên nhảy lại tới khi không đổi.
+      var extent = -1.0;
+      while (extent != position.maxScrollExtent) {
+        extent = position.maxScrollExtent;
+        position.jumpTo(extent);
+        await tester.pumpAndSettle();
+      }
 
       final item = last.last;
       expect(item.hitTestable(), findsOneWidget);

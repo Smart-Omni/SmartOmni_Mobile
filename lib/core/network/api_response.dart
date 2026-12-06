@@ -1,4 +1,5 @@
 import 'api_exception.dart';
+import '../../l10n/l10n.dart';
 
 typedef JsonMap = Map<String, dynamic>;
 
@@ -12,16 +13,16 @@ typedef JsonMap = Map<String, dynamic>;
 /// `success == false`.
 T unwrapResponse<T>(Object? body, T Function(Object? data) parse) {
   if (body is! Map<String, dynamic>) {
-    throw const ApiException(
+    throw ApiException(
       type: ApiErrorType.unknown,
-      message: 'Phản hồi từ máy chủ không đúng định dạng.',
+      message: appL10n.errBadResponse,
     );
   }
   final success = body['success'] == true;
   if (!success) {
     throw ApiException(
       type: ApiErrorType.unknown,
-      message: (body['message'] as String?) ?? 'Yêu cầu không thành công.',
+      message: (body['message'] as String?) ?? appL10n.errRequestFailed,
     );
   }
   return parse(body['data']);
