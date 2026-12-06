@@ -59,6 +59,16 @@ enum ApiFeature {
 
   /// M-71 Lịch bán hàng & sự kiện (`/ai/calendar/…`).
   salesCalendar,
+
+  /// M-80 Voucher sàn: Shopee (`…/shopee/vouchers`) và TikTok
+  /// (`/tiktok/vouchers`).
+  marketplaceVouchers,
+
+  /// M-81 Khách đã nhận voucher mốc hạng (`/loyalty/reward-requests`).
+  voucherRequests,
+
+  /// T-70 Đối soát TikTok (`/tiktok/finance/settlements`).
+  tiktokSettlements,
 }
 
 /// Chức năng đã nối được với BE `develop` @ `f9495df` (docs/API_CONTRACT.md
@@ -87,6 +97,9 @@ const connectedFeatures = {
   ApiFeature.shopHealth,
   ApiFeature.salesCalendar,
   ApiFeature.returns,
+  ApiFeature.marketplaceVouchers,
+  ApiFeature.voucherRequests,
+  ApiFeature.tiktokSettlements,
 };
 
 extension ApiAvailability on AppConfig {

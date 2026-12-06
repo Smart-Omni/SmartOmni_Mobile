@@ -1,3 +1,4 @@
+import '../../core/auth/session.dart';
 import '../../core/auth/user_role.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 
@@ -62,6 +63,9 @@ class Routes {
 
   /// M-71 Lịch bán hàng & sự kiện.
   static const merchantSalesCalendar = '/m/sales-calendar';
+  static const merchantVouchers = '/m/vouchers';
+  static const merchantVoucherRequests = '/m/voucher-requests';
+  static const merchantSettlements = '/m/settlements';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
 
@@ -104,12 +108,22 @@ class Routes {
     merchantLoyaltyTiers,
     merchantSubscription,
     merchantStoreProfile,
+    merchantSettlements,
   ];
 
   /// Trang chủ theo role sau khi đăng nhập.
   static String homeFor(UserRole role) =>
       role.isCustomer ? customerShop : merchantDashboard;
+
+  /// A-06 Lời mời của bạn: Manager đã đăng ký nhưng chưa thuộc cửa hàng nào
+  /// (như web `/merchant/invitations`).
+  static const managerInvitations = '/invitations';
 }
+
+/// Manager (nhân viên) chưa thuộc cửa hàng: mọi API của cửa hàng trả 403
+/// `MANAGER_NO_TENANT`, nên chỉ được ở A-06 tới khi chấp nhận một lời mời.
+bool awaitsInvitation(Session session) =>
+    session.role == UserRole.staff && session.tenantId == null;
 
 /// Phần của [auth] mà [resolveRedirect] dựa vào: loại trạng thái + role.
 /// Hai trạng thái cùng khóa thì điều hướng như nhau (router không cần chạy
@@ -119,7 +133,10 @@ Object? routeKeyOf(AuthState auth) => switch (auth) {
   // Có lý do thì về A-02, không có thì về A-00: hai khóa khác nhau.
   Unauthenticated(:final reason) =>
     reason == null ? #signedOut : #signedOutWithReason,
-  Authenticated(:final session) => session.role,
+  // Chấp nhận lời mời: cùng role nhưng có cửa hàng → khóa đổi, router chạy
+  // lại redirect để rời A-06.
+  Authenticated(:final session) =>
+    awaitsInvitation(session) ? #awaitingInvitation : session.role,
 };
 
 /// Quyết định chuyển hướng dựa trên trạng thái đăng nhập + role.
@@ -146,7 +163,10 @@ String? resolveRedirect(
   if (location.startsWith(Routes.devPrefix)) {
     if (allowDevRoutes) return null;
     return switch (auth) {
-      Authenticated(:final session) => Routes.homeFor(session.role),
+      Authenticated(:final session) =>
+        awaitsInvitation(session)
+            ? Routes.managerInvitations
+            : Routes.homeFor(session.role),
       AuthUnknown() => Routes.splash,
       Unauthenticated() => Routes.welcome,
     };
@@ -164,8 +184,14 @@ String? resolveRedirect(
       return reason != null ? Routes.login : Routes.welcome;
 
     case Authenticated(:final session):
+      if (awaitsInvitation(session)) {
+        return location == Routes.managerInvitations
+            ? null
+            : Routes.managerInvitations;
+      }
       final role = session.role;
       final home = Routes.homeFor(role);
+      if (location == Routes.managerInvitations) return home;
 
       if (location == Routes.splash ||
           location == '/' ||

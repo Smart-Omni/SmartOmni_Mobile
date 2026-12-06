@@ -71,6 +71,13 @@ abstract final class ApiPaths {
   // Nhân viên (T-20). Trả `PageResponse` snake_case.
   static const users = '/api/v1/users';
   static String userStatus(int id) => '/api/v1/users/$id/status';
+  static const invitations = '/api/v1/users/invitations';
+  static String invitation(int id) => '/api/v1/users/invitations/$id';
+  static const myInvitations = '/api/v1/users/me/invitations';
+  static String myInvitationAccept(int id) =>
+      '/api/v1/users/me/invitations/$id/accept';
+  static String myInvitationDecline(int id) =>
+      '/api/v1/users/me/invitations/$id/decline';
 
   // Đơn hàng
   static const orders = '/api/v1/orders';
@@ -158,6 +165,18 @@ abstract final class ApiPaths {
 
   /// Lô mã TikTok trên Seller Center để gắn vào mốc (integration-service).
   static const tiktokVoucherBatches = '/api/v1/tiktok/vouchers/batches';
+  static const tiktokVouchers = '/api/v1/tiktok/vouchers';
+  static const _tiktokFinance = '/api/v1/tiktok/finance';
+  static const tiktokSettlements = '$_tiktokFinance/settlements';
+  static const tiktokFinanceSync = '$_tiktokFinance/sync';
+  static String tiktokEscrow(String orderId) =>
+      '$_tiktokFinance/escrow/${Uri.encodeComponent(orderId)}';
+  static const loyaltyRewardRequestsAdmin = '/api/v1/loyalty/reward-requests';
+  static const tiktokVouchersSync = '/api/v1/tiktok/vouchers/sync';
+  static const shopeeVouchers =
+      '/api/v1/marketplace-connections/shopee/vouchers';
+  static String shopeeVoucher(int id) => '$shopeeVouchers/$id';
+  static String shopeeVoucherEnd(int id) => '$shopeeVouchers/$id/end';
 
   // Kết nối sàn: chỉ OAuth (BE `9558375` bỏ `POST /marketplace-connections`
   // bằng App Key).

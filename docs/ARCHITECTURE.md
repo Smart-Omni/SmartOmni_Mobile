@@ -59,6 +59,10 @@ lib/
 │   ├── shop_health/          # Merchant: sức khỏe gian hàng (M-70)
 │   ├── sales_calendar/       # Merchant: lịch bán hàng & sự kiện (M-71)
 │   ├── marketplace/          # Tenant Admin: kết nối sàn
+│   ├── marketplace_vouchers/ # Merchant: voucher sàn Shopee / TikTok (M-80)
+│   ├── voucher_requests/     # Merchant: khách đã nhận voucher mốc hạng (M-81)
+│   ├── tiktok_settlements/   # Tenant Admin: đối soát TikTok Shop (T-70)
+│   ├── staff/                # Tenant Admin: nhân viên + lời mời Manager (T-20)
 │   ├── merchant_more/        # Merchant: tab "Thêm"
 │   ├── storefront/           # Customer: xem sản phẩm, mua trên sàn
 │   ├── loyalty/              # Customer: điểm, mốc theo sàn, nhận voucher, claim đơn

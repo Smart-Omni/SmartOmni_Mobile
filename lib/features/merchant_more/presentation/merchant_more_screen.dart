@@ -148,9 +148,30 @@ class MerchantMoreScreen extends ConsumerWidget {
         Routes.merchantSupport,
       ),
       MoreItem.language => const LanguageRow(),
-      MoreItem.platformVouchers ||
-      MoreItem.voucherRequests ||
-      MoreItem.tiktokReconciliation ||
+      // M-80: BE cho cả Tenant Admin và Manager (như web).
+      MoreItem.platformVouchers => link(
+        'menu_vouchers',
+        LucideIcons.tickets,
+        l10n.vchTitle,
+        Routes.merchantVouchers,
+        subtitle: l10n.moreVouchersSubtitle,
+      ),
+      // M-81: BE cho cả Tenant Admin và Manager (như web).
+      MoreItem.voucherRequests => link(
+        'menu_voucher_requests',
+        LucideIcons.gift,
+        l10n.vrTitle,
+        Routes.merchantVoucherRequests,
+        subtitle: l10n.moreVoucherRequestsSubtitle,
+      ),
+      // T-70: chỉ Tenant Admin (như web, dù BE cho cả Manager).
+      MoreItem.tiktokReconciliation => link(
+        'menu_settlements',
+        LucideIcons.receipt,
+        l10n.stlTitle,
+        Routes.merchantSettlements,
+        subtitle: l10n.moreSettlementsSubtitle,
+      ),
       MoreItem.logout => null,
     };
   }

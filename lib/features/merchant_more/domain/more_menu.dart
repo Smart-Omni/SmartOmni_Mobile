@@ -29,9 +29,9 @@ class MoreMenuFlags {
   const MoreMenuFlags({
     this.storeHealth = true,
     this.salesCalendar = true,
-    this.platformVouchers = false,
-    this.voucherRequests = false,
-    this.tiktokReconciliation = false,
+    this.platformVouchers = true,
+    this.voucherRequests = true,
+    this.tiktokReconciliation = true,
   });
 
   /// PR 7: Sức khỏe gian hàng.

@@ -1237,13 +1237,6 @@
       "reason": {}
     }
   },
-  "staffAdded": "Đã thêm {email}",
-  "@staffAdded": {
-    "placeholders": {
-      "email": {}
-    }
-  },
-  "staffAdd": "Thêm nhân viên",
   "staffMockNote": "Danh sách mẫu, backend chưa có API nhân viên.",
   "staffLoadFailed": "Không tải được danh sách nhân viên",
   "staffCount": "Nhân viên · {length}",
@@ -1252,17 +1245,11 @@
       "length": {}
     }
   },
-  "staffEmpty": "Chưa có nhân viên. Bấm Thêm nhân viên để mời người cùng xử lý đơn.",
+  "staffEmpty": "Chưa có nhân viên. Mở phần Lời mời để mời tài khoản Quản lý cùng xử lý đơn.",
   "staffActive": "Đang hoạt động",
   "staffLockedStatus": "Đã khóa",
-  "staffEmailTaken": "Email này đã có trong cửa hàng",
-  "staffAddFailed": "Chưa thêm được nhân viên",
-  "staffTempPassword": "Mật khẩu tạm",
-  "staffTempPasswordHelp": "Từ 6 đến 100 ký tự",
   "passwordShow": "Hiện mật khẩu",
   "passwordHide": "Ẩn mật khẩu",
-  "staffSendCredentials": "Gửi thông tin đăng nhập",
-  "staffSendCredentialsHelp": "Gửi email và mật khẩu tạm cho nhân viên để họ đăng nhập.",
   "supportCreate": "Tạo yêu cầu",
   "supportLoadFailed": "Không tải được yêu cầu hỗ trợ",
   "supportEmptyHint": "Gặp vấn đề thì bấm Tạo yêu cầu.",
@@ -2653,5 +2640,379 @@
       }
     }
   },
-  "calOrdersVsNormal": "Số đơn so với ngày thường"
+  "calOrdersVsNormal": "Số đơn so với ngày thường",
+  "staffPartMembers": "Nhân viên",
+  "staffPartInvitations": "Lời mời",
+  "inviteStatusPending": "Chờ phản hồi",
+  "inviteStatusAccepted": "Đã tham gia",
+  "inviteStatusCancelled": "Đã thu hồi",
+  "inviteStatusDeclined": "Đã từ chối",
+  "inviteStatusExpired": "Đã hết hạn",
+  "inviteStatusUnknown": "Không rõ",
+  "inviteSendTitle": "Gửi lời mời",
+  "inviteEmailLabel": "Email tài khoản quản lý",
+  "inviteEmailHint": "Nhập email của tài khoản Quản lý chưa tham gia không gian làm việc nào.",
+  "inviteSent": "Đã gửi lời mời.",
+  "inviteSendFailed": "Chưa gửi được lời mời",
+  "inviteSentCount": "Lời mời đã gửi · {count}",
+  "@inviteSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteEmpty": "Chưa có lời mời nào.",
+  "inviteLoadFailed": "Không tải được lời mời",
+  "inviteExpires": "Hết hạn {time}",
+  "@inviteExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoke": "Thu hồi lời mời",
+  "inviteRevokeTitle": "Thu hồi lời mời?",
+  "inviteRevokeMessage": "{email} sẽ không dùng được lời mời này để tham gia cửa hàng.",
+  "@inviteRevokeMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevoked": "Đã thu hồi lời mời của {email}",
+  "@inviteRevoked": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRevokeFailed": "Chưa thu hồi được. {reason}",
+  "@inviteRevokeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vchTitle": "Voucher sàn",
+  "vchMockNote": "Voucher mẫu. Bản BE thật đọc và tạo voucher trực tiếp trên Shopee / TikTok Shop.",
+  "vchStatusOngoing": "Đang diễn ra",
+  "vchStatusActive": "Đang hoạt động",
+  "vchStatusUpcoming": "Sắp diễn ra",
+  "vchStatusExpired": "Đã hết hạn",
+  "vchStatusInactive": "Chưa hoạt động",
+  "vchStatusClosed": "Đã kết thúc",
+  "vchAllStatuses": "Tất cả trạng thái",
+  "vchMaxCap": "(tối đa {amount})",
+  "@vchMaxCap": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vchMinSpend": "Đơn tối thiểu {amount}",
+  "@vchMinSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vchTypeLoyalty": "Khách hàng thân thiết (Riêng tư)",
+  "vchTypePrivate": "Mã riêng tư",
+  "vchTypePublic": "Công khai",
+  "vchUsageLine": "Lượt dùng {usage} · Hết hạn {time}",
+  "@vchUsageLine": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vchCreated": "Đã tạo voucher Shopee {code}.",
+  "@vchCreated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchSync": "Đồng bộ voucher",
+  "vchSynced": "Đã đồng bộ {count} voucher.",
+  "@vchSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vchSyncFailed": "Chưa đồng bộ được. {reason}",
+  "@vchSyncFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vchNewShopee": "Tạo voucher Shopee",
+  "vchSearch": "Tìm tên hoặc mã voucher",
+  "vchMetricListed": "Voucher trong danh sách",
+  "vchMetricUses": "Lượt sử dụng",
+  "vchMetricRedeemed": "Đã dùng",
+  "vchLoadFailed": "Không tải được voucher",
+  "vchEmptyShopee": "Chưa có voucher Shopee nào.",
+  "vchEmptyTiktok": "Chưa có voucher TikTok nào. Bấm Đồng bộ voucher để lấy từ TikTok Shop.",
+  "vchNoMatch": "Không có voucher phù hợp.",
+  "vchEndTitle": "Kết thúc voucher {code}?",
+  "@vchEndTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchEndMessage": "Voucher dừng ngay trên Shopee, khách không dùng được nữa. Không hoàn tác được.",
+  "vchEnd": "Kết thúc voucher",
+  "vchEnded": "Đã kết thúc voucher {code}.",
+  "@vchEnded": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "vchEndFailed": "Chưa kết thúc được voucher",
+  "vchFieldType": "Loại",
+  "vchFieldDiscount": "Mức giảm",
+  "vchFieldMinSpend": "Đơn tối thiểu",
+  "vchNoMinSpend": "Không yêu cầu",
+  "vchFieldUsage": "Lượt dùng",
+  "vchFieldStart": "Bắt đầu",
+  "vchFieldEnd": "Kết thúc",
+  "vchCreate": "Tạo voucher",
+  "vchNameLabel": "Tên voucher",
+  "vchNameHint": "VD: Ưu đãi cuối tuần VIP 15%",
+  "vchCodeLabel": "Mã voucher (1–5 ký tự chữ hoặc số)",
+  "vchErrName": "Vui lòng nhập tên voucher.",
+  "vchErrCode": "Mã voucher phải gồm 1–5 ký tự chữ cái hoặc chữ số (A–Z, 0–9).",
+  "vchDiscountType": "Loại giảm giá",
+  "vchPercent": "Theo %",
+  "vchFixed": "Số tiền",
+  "vchPercentLabel": "Mức giảm (%)",
+  "vchErrPercent": "Nhập từ 1 đến 100",
+  "vchMaxLabel": "Giảm tối đa (tùy chọn)",
+  "vchMaxHint": "Không giới hạn",
+  "vchAmountLabel": "Số tiền giảm",
+  "vchErrAmount": "Tối thiểu 1.000 ₫",
+  "vchMinLabel": "Giá trị đơn tối thiểu (tùy chọn)",
+  "vchMinHint": "0 (không yêu cầu)",
+  "vchUsageLabel": "Số lượng sử dụng",
+  "vchErrUsage": "Nhập số từ 1 trở lên",
+  "vchVisibility": "Hiển thị",
+  "vchPublic": "Công khai",
+  "vchPrivate": "Riêng tư",
+  "vchPublicHelp": "Hiển thị trên trang gian hàng.",
+  "vchPrivateHelp": "Chỉ chia sẻ qua mã.",
+  "vchErrEnd": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+  "vchCreateFailed": "Chưa tạo được voucher",
+  "moreVouchersSubtitle": "Shopee và TikTok Shop",
+  "vrTitle": "Yêu cầu voucher",
+  "vrMockNote": "Danh sách mẫu. Bản BE thật đọc các lần khách nhận voucher theo mốc hạng.",
+  "vrStatusPending": "Đang chờ",
+  "vrStatusProcessing": "Đang xử lý",
+  "vrStatusIssued": "Đã cấp",
+  "vrStatusFailed": "Thất bại",
+  "vrStatusRejected": "Đã từ chối",
+  "vrLoadFailed": "Không tải được yêu cầu voucher",
+  "vrMetricListed": "Yêu cầu trong danh sách",
+  "vrMetricWaiting": "Đang chờ / xử lý",
+  "vrMetricIssued": "Đã cấp voucher",
+  "vrSearch": "Tìm mốc, mã khách, gian hàng hoặc mã voucher",
+  "vrAllPlatforms": "Tất cả sàn",
+  "vrEmpty": "Chưa có khách nào nhận voucher theo mốc hạng.",
+  "vrNoMatch": "Không có yêu cầu phù hợp.",
+  "vrCustomer": "Khách #{id}",
+  "@vrCustomer": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "vrCustomerUnknown": "Khách chưa rõ",
+  "vrDiscount": "Giảm {percent}%",
+  "@vrDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "vrRequestedAt": "Yêu cầu lúc {time}",
+  "@vrRequestedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vrIssuedAt": "Cấp lúc {time}",
+  "@vrIssuedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moreVoucherRequestsSubtitle": "Khách đã nhận voucher theo mốc hạng",
+  "stlTitle": "Đối soát TikTok Shop",
+  "stlMockNote": "Đối soát mẫu (ước tính từ đơn). Bản BE thật đọc sao kê TikTok Shop.",
+  "stlSync": "Đồng bộ đối soát",
+  "stlSynced": "Đã đồng bộ {settled} khoản đã đối soát, {unsettled} chưa đối soát, {failed} lỗi.",
+  "@stlSynced": {
+    "placeholders": {
+      "settled": {
+        "type": "int"
+      },
+      "unsettled": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "stlSyncFailed": "Chưa đồng bộ được. {reason}",
+  "@stlSyncFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stlDisconnected": "TikTok Shop chưa được kết nối. Hãy kết nối gian hàng TikTok Shop để xem đối soát.",
+  "stlConnect": "Kết nối TikTok Shop",
+  "stlLoadFailed": "Không tải được đối soát",
+  "stlFrom": "Từ ngày",
+  "stlTo": "Đến ngày",
+  "stlInvalidRange": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+  "stlApply": "Áp dụng",
+  "stlEstimated": "Ước tính",
+  "stlEstimatedNote": "Ước tính từ các đơn hàng đã hoàn tất. TikTok Shop không cung cấp sao kê đối soát qua API. Chạm một đơn để xem chi tiết.",
+  "stlOrders": "Đơn hàng",
+  "stlTotalAmount": "Tổng tiền",
+  "stlEmpty": "Không có khoản đối soát nào trong giai đoạn này.",
+  "stlPrev": "Trang trước",
+  "stlNext": "Trang sau",
+  "stlPage": "Trang {page}",
+  "@stlPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "stlPageWithTotal": "Trang {page} · {total} dòng",
+  "@stlPageWithTotal": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stlPaidAt": "Thanh toán {time}",
+  "@stlPaidAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stlNoData": "Chưa có dữ liệu",
+  "stlEscrowOrder": "Đơn TikTok Shop {id}",
+  "@stlEscrowOrder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stlPlatformDiscount": "Trợ giá sàn",
+  "stlSellerDiscount": "Giảm giá của shop",
+  "stlShippingFee": "Phí vận chuyển",
+  "stlPaymentMethod": "Phương thức thanh toán",
+  "stlEscrowNoFees": "TikTok không cung cấp phí sàn hoặc số tiền thực nhận qua API.",
+  "moreSettlementsSubtitle": "Doanh thu đã và sắp về từ TikTok Shop",
+  "myInvTitle": "Lời mời của bạn",
+  "myInvMockNote": "Lời mời mẫu. Bản BE thật đọc lời mời gửi tới tài khoản của bạn.",
+  "myInvIntro": "Chủ cửa hàng mời {email} làm Quản lý. Chấp nhận để vào cửa hàng.",
+  "@myInvIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvFromOwner": "Chủ cửa hàng mời bạn làm Quản lý",
+  "myInvShopCode": "Mã cửa hàng: {code}",
+  "@myInvShopCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvExpires": "Hết hạn {time}",
+  "@myInvExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvAccept": "Chấp nhận",
+  "myInvDecline": "Từ chối",
+  "myInvDeclineTitle": "Từ chối lời mời?",
+  "myInvDeclineMessage": "Bạn sẽ không tham gia {shop}. Chủ cửa hàng cần gửi lời mời mới nếu bạn đổi ý.",
+  "@myInvDeclineMessage": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvDeclined": "Đã từ chối lời mời",
+  "myInvJoined": "Đã tham gia {shop}",
+  "@myInvJoined": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvEmptyTitle": "Chưa có lời mời nào",
+  "myInvEmptyBody": "Nhờ chủ cửa hàng gửi lời mời tới {email}.",
+  "@myInvEmptyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "myInvReload": "Tải lại",
+  "myInvLoadFailed": "Không tải được lời mời",
+  "myInvSessionChanged": "Phiên đăng nhập đã thay đổi. Hãy đăng nhập lại để vào cửa hàng.",
+  "managerInvitedQuestion": "Bạn được mời làm Quản lý?",
+  "managerCreateAccount": "Tạo tài khoản"
 }

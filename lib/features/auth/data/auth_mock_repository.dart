@@ -22,7 +22,11 @@ class MockAccounts {
     'superadmin@demo.vn': (99, 'SUPER_ADMIN', null),
     'disabled@demo.vn': (4, 'MANAGER', 1),
     'shoplocked@demo.vn': (5, 'ADMIN', 2),
+    'quanly.moi@demo.vn': (6, 'MANAGER', null),
   };
+
+  /// Manager đã đăng ký, chưa thuộc cửa hàng nào: vào màn "Lời mời của bạn".
+  static const newManager = 'quanly.moi@demo.vn';
 
   /// Tài khoản bị vô hiệu hóa (để xem trạng thái lỗi).
   static const disabled = 'disabled@demo.vn';

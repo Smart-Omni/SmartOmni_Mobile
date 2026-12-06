@@ -8,6 +8,7 @@ import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../../l10n/l10n.dart';
 import '../../marketplace/presentation/marketplace_oauth.dart';
+import 'manager_signup_link.dart';
 
 /// Trang đăng ký dùng thử cho nhà bán hàng trên web (mở bằng trình duyệt).
 final webFreeTrialUrl = Uri.parse('https://smartomni.ap.vn/auth/register');
@@ -95,7 +96,11 @@ class WelcomeScreen extends ConsumerWidget {
                     expand: true,
                     onPressed: login,
                   ),
-                  const SizedBox(height: SoSpace.s16),
+                  const SizedBox(height: SoSpace.s8),
+                  const ManagerSignupLink(
+                    buttonKey: Key('welcome_manager_signup'),
+                  ),
+                  const SizedBox(height: SoSpace.s8),
                   const Center(
                     child: SizedBox(width: 160, child: _LanguageSwitch()),
                   ),

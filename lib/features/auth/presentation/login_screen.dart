@@ -13,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../data/auth_mock_repository.dart';
 import '../domain/auth_failure.dart';
 import 'auth_controller.dart';
+import 'manager_signup_link.dart';
 
 /// A-02 Đăng nhập CHUNG cho mọi role.
 /// Sau khi đăng nhập, router tự chuyển vào khu vực theo role (xem app_router.dart).
@@ -257,6 +258,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     child: Text(l10n.loginRegister),
                                   ),
                                 ],
+                              ),
+                              const ManagerSignupLink(
+                                buttonKey: Key('login_manager_signup'),
                               ),
                               if (failure?.kind ==
                                   LoginFailureKind.superAdmin) ...[
