@@ -54,6 +54,12 @@ enum ApiFeature {
   /// C-12 chatbot cửa hàng (ai-service `/ai/public/storefront/{sub}/chat`).
   chatbot,
 
+  /// M-70 Sức khỏe gian hàng (`/ai/insights/health`).
+  shopHealth,
+
+  /// M-71 Lịch bán hàng & sự kiện (`/ai/calendar/…`).
+  salesCalendar,
+
   /// M-80 Voucher sàn: Shopee (`…/shopee/vouchers`) và TikTok
   /// (`/tiktok/vouchers`).
   marketplaceVouchers,
@@ -88,6 +94,8 @@ const connectedFeatures = {
   ApiFeature.chatbot,
   ApiFeature.storeProfile,
   ApiFeature.orderHub,
+  ApiFeature.shopHealth,
+  ApiFeature.salesCalendar,
   ApiFeature.returns,
   ApiFeature.marketplaceVouchers,
   ApiFeature.voucherRequests,

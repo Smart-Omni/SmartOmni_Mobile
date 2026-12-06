@@ -56,6 +56,12 @@ class Routes {
   /// T-60 Hồ sơ cửa hàng (chỉ Tenant Admin).
   static const merchantStoreProfile = '/m/store-profile';
   static const merchantSupport = '/m/support';
+
+  /// M-70 Sức khỏe gian hàng.
+  static const merchantShopHealth = '/m/shop-health';
+
+  /// M-71 Lịch bán hàng & sự kiện.
+  static const merchantSalesCalendar = '/m/sales-calendar';
   static const merchantVouchers = '/m/vouchers';
   static const merchantVoucherRequests = '/m/voucher-requests';
   static const merchantSettlements = '/m/settlements';

@@ -27,8 +27,8 @@ enum MoreItem {
 /// Cờ bật các mục của PR sau.
 class MoreMenuFlags {
   const MoreMenuFlags({
-    this.storeHealth = false,
-    this.salesCalendar = false,
+    this.storeHealth = true,
+    this.salesCalendar = true,
     this.platformVouchers = false,
     this.voucherRequests = false,
     this.tiktokReconciliation = false,

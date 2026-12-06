@@ -30,7 +30,7 @@ void main() {
       MoreMenuFlags flags = moreMenuFlags,
     ]) => {for (final (g, items) in moreMenuFor(role, flags: flags)) g: items};
 
-    test('Tenant Admin: đủ 4 nhóm, mục PR 7/8 đang ẩn', () {
+    test('Tenant Admin: đủ 4 nhóm, mục PR 8 đang ẩn', () {
       final m = menu(UserRole.tenantAdmin);
       expect(m.keys, [
         MoreGroup.analytics,
@@ -38,7 +38,12 @@ void main() {
         MoreGroup.store,
         MoreGroup.other,
       ]);
-      expect(m[MoreGroup.analytics], [MoreItem.revenue, MoreItem.aiForecast]);
+      expect(m[MoreGroup.analytics], [
+        MoreItem.revenue,
+        MoreItem.storeHealth,
+        MoreItem.aiForecast,
+        MoreItem.salesCalendar,
+      ]);
       expect(m[MoreGroup.customerCare], [
         MoreItem.inbox,
         MoreItem.loyaltyTiers,
@@ -63,7 +68,11 @@ void main() {
         MoreGroup.customerCare,
         MoreGroup.other,
       ]);
-      expect(m[MoreGroup.analytics], [MoreItem.aiForecast]);
+      expect(m[MoreGroup.analytics], [
+        MoreItem.storeHealth,
+        MoreItem.aiForecast,
+        MoreItem.salesCalendar,
+      ]);
       expect(m[MoreGroup.customerCare], [MoreItem.inbox]);
     });
 
