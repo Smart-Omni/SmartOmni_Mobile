@@ -58,7 +58,7 @@ class AppConfig {
       ),
       Flavor.prod => const AppConfig(
         flavor: Flavor.prod,
-        apiBaseUrl: 'https://api.smartomni.example',
+        apiBaseUrl: 'https://smartomni.ap.vn',
         useMock: false,
       ),
     };
