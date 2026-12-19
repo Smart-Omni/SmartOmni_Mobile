@@ -119,3 +119,21 @@ Không muốn build ở máy? Mỗi lần CI chạy xong, vào tab **Actions** t
 | iOS: `Signing for "Runner" requires a development team` | Làm bước 3.4 (chọn Personal Team) |
 | iPhone không hiện trong `flutter devices` | Mở khóa iPhone, Tin cậy máy tính, bật Developer Mode, thử cáp khác |
 | CI báo lỗi format | Chạy `dart format lib test` rồi commit lại |
+
+## 7. Mở app bằng link cửa hàng (QR)
+
+Thẻ QR trong gói hàng (`https://<mã cửa hàng>.smartomni.ap.vn/auth/register/customer`) và QR trang cửa hàng trên web (`https://<mã cửa hàng>.smartomni.ap.vn/...`) mở thẳng app nhờ intent-filter `https` trong `AndroidManifest.xml` (filter `smartomni://oauth` giữ nguyên).
+
+Web **chưa có** `/.well-known/assetlinks.json` (cần keystore ký app cố định), nên Android không tự xác minh link. Từ Android 12, phải bật tay **một lần** trên máy:
+
+Cài đặt → Ứng dụng → SmartOmni → Mở theo mặc định → Thêm đường liên kết → tick `taobao123.smartomni.ap.vn`.
+
+Android chỉ cho bật theo từng host, nên manifest có thêm host của shop demo `taobao123`. Cửa hàng khác: dùng nút "Quét mã cửa hàng" trong app (luôn chạy, không cần bật gì).
+
+Thử trên máy ảo:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "https://taobao123.smartomni.ap.vn/auth/register/customer"
+```
+
+App mở màn Đăng ký khách với mã cửa hàng `taobao123` điền sẵn.

@@ -133,4 +133,9 @@ abstract interface class MyInvitationRepository {
 
   /// Từ chối (BE chuyển sang DECLINED).
   Future<void> decline(int id);
+
+  /// "Tôi đã nhận lời mời trên web": xin phiên mới bằng refresh token. Phiên
+  /// mới có `tenantId` nghĩa là đã thuộc cửa hàng. `null`: phiên đã hết
+  /// (BE từ chối refresh token).
+  Future<Session?> refreshSession({required Session current});
 }

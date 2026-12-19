@@ -9,9 +9,6 @@
   "forgotPassword": "Quên mật khẩu?",
   "loginNoAccount": "Khách mua hàng chưa có tài khoản?",
   "loginRegister": "Đăng ký",
-  "loginOrContinueWith": "hoặc tiếp tục với",
-  "loginWithGoogle": "Tiếp tục với Google",
-  "loginGoogleNotConnected": "Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập.",
   "welcomeEyebrow": "BÁN HÀNG ĐA KÊNH, RÕ RÀNG HƠN",
   "welcomeTitle": "Một không gian làm việc cho mọi kênh bán hàng.",
   "welcomeSubtitle": "Kết nối Shopee và TikTok Shop, đồng bộ sản phẩm, quản lý đơn hàng và tồn kho, vận hành cửa hàng từ một nơi duy nhất.",
@@ -43,9 +40,9 @@
   "welcomeStep5Title": "Mời đội ngũ của bạn",
   "welcomeStep5Body": "Thêm quản lý vào cùng vận hành trên hệ thống.",
   "forgotPasswordTitle": "Quên mật khẩu",
-  "forgotPasswordHint": "Nhập email bạn dùng để đăng nhập. Mã đặt lại mật khẩu sẽ được gửi tới email này.",
-  "sendResetLink": "Gửi mã đặt lại",
-  "resetLinkSent": "Nếu email đã đăng ký, mã đặt lại sẽ được gửi tới đó. Mã dùng được trong 30 phút.",
+  "forgotPasswordHint": "Nhập email bạn dùng để đăng nhập. Link đặt lại mật khẩu sẽ được gửi tới email này.",
+  "sendResetLink": "Gửi email đặt lại",
+  "resetLinkSent": "Nếu email đã đăng ký, bạn sẽ nhận được link đặt lại mật khẩu. Mở link trong email để đặt mật khẩu mới trên web, rồi quay lại đăng nhập.",
   "resetPasswordTitle": "Đặt lại mật khẩu",
   "resetToken": "Mã đặt lại",
   "newPassword": "Mật khẩu mới",
@@ -93,8 +90,7 @@
   "loginUseAnotherAccount": "Dùng tài khoản khác",
   "loginFailedTitle": "Không đăng nhập được",
   "demoAccountsTitle": "Tài khoản demo",
-  "resetSentTitle": "Kiểm tra hộp thư",
-  "resetHaveCode": "Tôi đã có mã",
+  "resetSentTitle": "Đã gửi email đặt lại mật khẩu",
   "resetPasswordHint": "Nhập mã trong email và đặt mật khẩu mới.",
   "newPasswordHelper": "Từ 6 đến 100 ký tự.",
   "confirmPassword": "Nhập lại mật khẩu mới",
@@ -2995,5 +2991,185 @@
   "dashDetails": "Chi tiết",
   "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
   "dashTopByUnits": "Bán chạy theo số lượng",
-  "dashTopLoadFailed": "Không tải được danh sách bán chạy"
+  "dashTopLoadFailed": "Không tải được danh sách bán chạy",
+  "emailVerifyWrongCode": "Mã xác minh không đúng hoặc đã hết hạn.",
+  "emailVerifyIntro": "Mã 6 số sẽ được gửi tới ",
+  "emailVerifyWhy": "Cửa hàng cần email đã xác minh trước khi cộng điểm hoặc đổi voucher cho bạn.",
+  "emailVerifySend": "Gửi mã",
+  "emailVerifyConfirm": "Xác nhận",
+  "emailVerifyDone": "Đã xác minh email",
+  "emailVerifyFailed": "Chưa xác minh được email",
+  "emailVerifyCardTitle": "Xác minh email để tích điểm và đổi voucher",
+  "emailVerifyCardMessage": "Chỉ cần làm một lần, mất khoảng một phút.",
+  "emailVerifyCardAction": "Xác minh ngay",
+  "memberCodeLabel": "Mã thành viên",
+  "contactConsentTitle": "Cho cửa hàng xem email và SĐT",
+  "contactConsentShop": "Áp dụng cho {shop}",
+  "@contactConsentShop": {
+    "placeholders": {
+      "shop": {}
+    }
+  },
+  "contactConsentFailed": "Chưa lưu được lựa chọn. Hãy thử lại.",
+  "shopScanTitle": "Quét mã cửa hàng",
+  "shopScanButton": "Quét mã",
+  "shopScanHint": "Đưa mã QR trên thẻ trong gói hàng hoặc trên trang cửa hàng vào khung.",
+  "shopScanEnterCode": "Nhập mã cửa hàng",
+  "shopScanContinue": "Tiếp tục",
+  "shopScanTorch": "Đèn flash",
+  "shopScanNotSmartOmni": "Mã QR không phải của cửa hàng SmartOmni",
+  "shopScanPermissionTitle": "Chưa có quyền dùng camera",
+  "shopScanPermissionMessage": "Mở Cài đặt → Ứng dụng → SmartOmni → Quyền → Camera và chọn Cho phép, rồi quay lại. Hoặc nhập mã cửa hàng bằng tay.",
+  "shopScanCameraError": "Không mở được camera. Hãy nhập mã cửa hàng bằng tay.",
+  "shopJoinLogoutTitle": "Đăng xuất để dùng tài khoản khách?",
+  "shopJoinLogoutMessage": "Bạn đang đăng nhập bằng tài khoản cửa hàng. Mã QR này dành cho khách: đăng xuất rồi đăng ký hoặc đăng nhập tài khoản khách để tích điểm.",
+  "registerContactConsent": "Cho cửa hàng xem email và SĐT",
+  "resendResetEmail": "Gửi lại email",
+  "custTitle": "Khách hàng",
+  "moreCustomersSubtitle": "Thành viên, điểm và chi tiêu",
+  "custMockNote": "Danh sách khách hàng đang là dữ liệu mẫu.",
+  "custMetricMembers": "Thành viên",
+  "custMetricEarned": "Đã tích điểm",
+  "custMetricConsented": "Đồng ý chia sẻ",
+  "custSearch": "Tìm theo tên, mã thành viên, email, SĐT",
+  "custEmpty": "Chưa có khách nào tích điểm.",
+  "custNoMatch": "Không có khách phù hợp.",
+  "custLoadFailed": "Không tải được danh sách khách hàng.",
+  "custLoadMoreFailed": "Không tải thêm được khách hàng.",
+  "custDetailLoadFailed": "Không tải được thông tin khách hàng.",
+  "custPoints": "{points} điểm",
+  "@custPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "custOrders": "{count} đơn",
+  "@custOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "custPointsGained": "+{points} điểm",
+  "@custPointsGained": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "custPointsLabel": "Điểm",
+  "custOrdersLabel": "Đơn tích điểm",
+  "custTotalSpent": "Tổng chi tiêu",
+  "custEmailVerified": "Email đã xác minh",
+  "custConsented": "Đồng ý chia sẻ",
+  "custNoConsentNote": "Khách chưa đồng ý chia sẻ liên hệ",
+  "custProfile": "Hồ sơ",
+  "custPhone": "Số điện thoại",
+  "custJoinedAt": "Ngày tham gia",
+  "custLastClaimedAt": "Tích điểm gần nhất",
+  "custSpendByPlatform": "Chi tiêu theo sàn",
+  "custClaimedOrders": "Đơn đã tích điểm",
+  "custVouchers": "Voucher",
+  "custNoSpend": "Chưa có chi tiêu.",
+  "custNoOrders": "Chưa có đơn tích điểm.",
+  "custNoVouchers": "Chưa nhận voucher.",
+  "fqTitle": "Chất lượng mô hình dự báo",
+  "fqStale": "Cũ",
+  "fqStaleNote": "Đã hơn {days} ngày chưa huấn luyện lại.",
+  "@fqStaleNote": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fqNoModel": "Chưa có mô hình, đang dùng dự báo theo tốc độ bán",
+  "fqAccuracy": "Độ chính xác",
+  "fqWape": "WAPE",
+  "fqBaseline": "Cơ sở {value}",
+  "@fqBaseline": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "fqRmseImprovement": "Cải thiện RMSE",
+  "fqTrainedAt": "Huấn luyện {date}",
+  "@fqTrainedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fqSkus": "{count} SKU",
+  "@fqSkus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fqHistoryDays": "{days} ngày lịch sử",
+  "@fqHistoryDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fqRolledBack": "Lần huấn luyện gần nhất bị rollback: {reason}",
+  "@fqRolledBack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "fqReasonWorseThanBaseline": "kém hơn mô hình cơ sở",
+  "fqReasonWorseThanActive": "kém hơn mô hình đang dùng",
+  "fqReasonMissingRmse": "thiếu số liệu đánh giá",
+  "fqReasonSuperseded": "đã có mô hình mới hơn",
+  "fqActual": "Thực tế",
+  "fqPredicted": "Dự báo",
+  "fqChartLabel": "Biểu đồ backtest {count} ngày: thực tế và dự báo",
+  "@fqChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fqRetrain": "Huấn luyện lại",
+  "fqRetrainTitle": "Huấn luyện lại mô hình?",
+  "fqRetrainMessage": "Máy chủ sẽ huấn luyện mô hình mới từ dữ liệu bán hàng, có thể mất khoảng một phút. Mô hình mới chỉ được bật nếu tốt hơn mô hình đang dùng.",
+  "fqRetrainActivated": "Đã huấn luyện và bật mô hình dự báo mới.",
+  "fqRetrainRolledBack": "Mô hình mới chưa tốt hơn nên vẫn giữ mô hình cũ.",
+  "fqStillTraining": "Máy chủ vẫn đang huấn luyện, xem lại sau ít phút",
+  "fqLoadFailed": "Không tải được chất lượng mô hình.",
+  "fqSourceMl": "Nguồn: mô hình ML {version}",
+  "@fqSourceMl": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "fqSourceVelocity": "Nguồn: tốc độ bán",
+  "myInvAcceptedOnWeb": "Tôi đã nhận lời mời trên web",
+  "myInvWebJoined": "Đã vào cửa hàng.",
+  "myInvWebNotYet": "Tài khoản chưa thuộc cửa hàng nào. Nhận lời mời trên web rồi thử lại.",
+  "fqRetrainRolledBackReason": "Mô hình mới chưa tốt hơn nên vẫn giữ mô hình cũ. Lý do: {reason}.",
+  "@fqRetrainRolledBackReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

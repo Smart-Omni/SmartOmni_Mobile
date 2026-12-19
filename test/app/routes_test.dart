@@ -30,6 +30,16 @@ void main() {
       expect(resolveRedirect(s, Routes.registerVerify), isNull);
     });
 
+    test('Quét mã cửa hàng: chưa đăng nhập và khách vào được, Merchant thì '
+        'về trang chủ', () {
+      expect(resolveRedirect(const Unauthenticated(), Routes.shopScan), isNull);
+      expect(resolveRedirect(_as(UserRole.customer), Routes.shopScan), isNull);
+      expect(
+        resolveRedirect(_as(UserRole.tenantAdmin), Routes.shopScan),
+        Routes.merchantDashboard,
+      );
+    });
+
     test('bị đăng xuất có lý do (phiên hết hạn) -> về thẳng login', () {
       const s = Unauthenticated(reason: 'Phiên đăng nhập đã hết hạn');
       expect(resolveRedirect(s, Routes.merchantOrders), Routes.login);

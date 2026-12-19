@@ -16,6 +16,7 @@ import '../../inventory/presentation/inventory_providers.dart';
 import '../../inventory/presentation/stock_ui.dart';
 import '../data/ai_repositories.dart';
 import '../domain/demand_forecast.dart';
+import 'forecast_quality_card.dart';
 import '../../../l10n/l10n.dart';
 
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
@@ -131,6 +132,14 @@ class _SkuForecastScreenState extends ConsumerState<SkuForecastScreen> {
               if (locked ?? false)
                 const _ProOnlyState()
               else ...[
+                if (locked != null) ...[
+                  ForecastQualityCard(
+                    onRetrained: skuId == null
+                        ? null
+                        : () => ref.invalidate(skuForecastProvider(skuId)),
+                  ),
+                  const SizedBox(height: SoSpace.cardGap),
+                ],
                 _SkuCard(
                   skuId: skuId,
                   item: item,
@@ -291,6 +300,29 @@ class _ForecastSection extends ConsumerWidget {
         children: [
           const SizedBox(height: SoSpace.cardGap),
           _SummaryCard(days: value, available: available),
+          if (forecastSource(value) case final source?)
+            Padding(
+              padding: const EdgeInsets.only(top: SoSpace.s8),
+              child: Text(
+                source.ml
+                    ? context.l10n.fqSourceMl(switch (ref
+                          .watch(forecastSummaryProvider)
+                          .value) {
+                        ForecastSummary(
+                          :final modelVersionId,
+                          :final versionNumber?,
+                        )
+                            when modelVersionId == source.versionId =>
+                          versionNumber,
+                        _ => '#${source.versionId}',
+                      })
+                    : context.l10n.fqSourceVelocity,
+                key: const Key('forecast_source'),
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.soColors.ink2,
+                ),
+              ),
+            ),
           GroupTitle(context.l10n.aiByDay),
           _DaysCard(days: value),
           const SizedBox(height: SoSpace.s12),

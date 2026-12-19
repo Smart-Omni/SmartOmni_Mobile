@@ -4,6 +4,28 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+Theo BE `develop` "customer identity" (migration V39, `specs/customer-list-and-identity.md`) và web tới 19/12.
+
+### Thêm
+- **Xác minh email khách:** sheet "Xác minh email" (gửi mã 6 số, nhập mã, "Gửi lại mã" khóa 60 giây, hiện câu lỗi của BE). C-20 có thẻ cảnh báo "Xác minh email để tích điểm và đổi voucher" khi chưa xác minh.
+- Claim đơn (C-30) và nhận voucher (C-20) gặp 403 `EMAIL_NOT_VERIFIED` thì mở sheet xác minh thay vì báo lỗi chung.
+- **C-40 Tài khoản khách:** "Mã thành viên" (có nút sao chép) và công tắc "Cho cửa hàng xem email và SĐT" (`PUT /loyalty/me/consent`).
+- **Tham gia cửa hàng bằng QR:** mở app từ link `https://<mã cửa hàng>.smartomni.ap.vn/...` (thẻ trong gói hàng, trang cửa hàng trên web) hoặc màn "Quét mã cửa hàng" (A-00, C-00; có đèn flash, nhập mã tay, hướng dẫn khi bị từ chối quyền camera). Chưa đăng nhập: A-05 Đăng ký với mã cửa hàng điền sẵn và khóa, tên shop ở đầu, ô "Cho cửa hàng xem email và SĐT". Khách: vào shop rồi tới Claim đơn (chưa xác minh email thì xác minh trước). Tenant Admin / Manager: hỏi trước khi đăng xuất.
+- Icon app mới (chữ S như web), splash nền trắng.
+- **M-82 / M-83 Khách hàng** (Tenant Admin, Manager; Thêm → Chăm sóc khách): 3 chỉ số cả cửa hàng, tìm theo tên / mã thành viên / email / SĐT, cuộn vô hạn; chi tiết có huy hiệu "Email đã xác minh" / "Đồng ý chia sẻ", chi tiêu theo sàn, đơn đã tích điểm, voucher (sao chép mã). Liên hệ hiện đúng như BE che, kèm ghi chú khi khách chưa đồng ý.
+- **M-51 Chất lượng mô hình dự báo:** độ chính xác, WAPE so với mô hình cơ sở, % cải thiện RMSE, ngày huấn luyện / số SKU / số ngày lịch sử, tag "Cũ", lý do rollback lần gần nhất, biểu đồ backtest thực tế và dự báo; nút "Huấn luyện lại" (hỏi trước, chờ 70 giây, 504 thì báo máy chủ vẫn đang huấn luyện). Dự báo SKU ghi nguồn: mô hình ML hoặc tốc độ bán.
+- **A-06:** nút "Tôi đã nhận lời mời trên web" (refresh token; phiên mới có cửa hàng thì vào thẳng trang chủ Manager, như web 15/12).
+
+### Đổi
+- Bỏ nút "Tiếp tục với Google" và đường kẻ "hoặc tiếp tục với" ở màn đăng nhập (như web từ 08/12).
+- Quên mật khẩu: báo "Đã gửi email đặt lại mật khẩu", đặt lại qua link web; bỏ nút "Tôi đã có mã".
+- Sheet mở trên navigator gốc: thanh tab dưới không còn đè lên sheet.
+
+### Phát hành
+- Phiên bản `1.1.0+4`.
+
 ## [1.0.0] - 2026-12-06
 
 Bản phát hành đầu tiên. Flavor prod gọi BE thật ở `https://smartomni.ap.vn` (không còn địa chỉ mẫu `api.smartomni.example`); bản prod và staging không có nút "Giả lập đã thanh toán" và không có gallery dev. Chức năng BE chưa có API vẫn dùng dữ liệu mẫu và hiện dải "Dữ liệu mẫu" (danh sách ở `docs/API_CONTRACT.md` mục 0). Đã test tự động với mock và BE giả trong test; chưa chạy trọn trên máy thật với BE thật.

@@ -6,6 +6,7 @@ import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/utils/formatters.dart';
 import 'package:smartomni_mobile/features/ai_insights/domain/demand_forecast.dart';
 import 'package:smartomni_mobile/features/ai_insights/presentation/ai_screens.dart';
+import 'package:smartomni_mobile/features/ai_insights/presentation/forecast_quality_card.dart';
 import 'package:smartomni_mobile/features/inventory/domain/inventory_item.dart';
 import 'package:smartomni_mobile/features/inventory/presentation/inventory_providers.dart';
 import 'package:smartomni_mobile/l10n/l10n.dart';
@@ -55,6 +56,9 @@ Future<void> _pump(
         appConfigProvider.overrideWithValue(testConfig),
         inventoryListProvider.overrideWith((ref) async => _stock),
         skuForecastProvider.overrideWith((ref, id) async => _forecast(id)),
+        forecastSummaryProvider.overrideWith(
+          (ref) async => const ForecastSummary(),
+        ),
       ],
       child: MaterialApp(
         theme: SoTheme.light(),

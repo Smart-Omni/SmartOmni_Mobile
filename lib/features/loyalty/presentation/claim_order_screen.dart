@@ -18,6 +18,7 @@ import '../../customer_shop/presentation/no_shop_state.dart';
 import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 import 'claim_result_screen.dart';
+import 'email_verify_sheet.dart';
 import 'loyalty_providers.dart';
 import '../../../l10n/l10n.dart';
 
@@ -60,6 +61,7 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
     if (shop == null || !mounted) return;
     setState(() => _busy = true);
     ClaimOutcome? outcome;
+    var needVerify = false;
     try {
       final result = await ref
           .read(loyaltyRepositoryProvider)
@@ -70,6 +72,8 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
           );
       ref.invalidate(loyaltySummaryProvider);
       outcome = ClaimOutcome.success(result, shopName: shop.name);
+    } on EmailNotVerifiedFailure {
+      needVerify = true;
     } on ClaimFailure catch (f) {
       // BE thật không báo còn khóa bao lâu: không khóa nút, chỉ báo lỗi.
       if (f.kind == ClaimEligibility.tooManyAttempts && f.retryAfter != null) {
@@ -90,6 +94,11 @@ class _ClaimOrderScreenState extends ConsumerState<ClaimOrderScreen> {
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+    // Chưa xác minh email: mở sheet; xác minh xong khách bấm Claim lại.
+    if (needVerify && mounted) {
+      await showEmailVerifySheet(context);
+      return;
     }
     if (outcome == null || !mounted) return;
     final next = await context.push<ClaimNext>(

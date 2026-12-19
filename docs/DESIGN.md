@@ -41,7 +41,7 @@ Màu trạng thái (`info`, `success`, `warning`, `held`, `shopee`, `tiktok`) **
 - **Nút (`SoButton`, mọi loại) và ô nhập một dòng (`SoTextField`)**: bo tròn hẳn (capsule, radius 999). Ô nhập nhiều dòng bo 20.
   - Chính: nền `#171717`, chữ trắng; nhấn `#333333`.
   - Phụ (`secondary`): nền `#F0F0F0`, chữ đen; nhấn `#E5E5E5`.
-  - Viền (`outline`, mới): nền trắng, viền 1px `#D4D4D4`, chữ đen. Dùng cho "Tiếp tục với Google", "Dùng thử miễn phí".
+  - Viền (`outline`, mới): nền trắng, viền 1px `#D4D4D4`, chữ đen. Dùng cho "Dùng thử miễn phí".
   - Ghost: chữ đen, không nền. Danger: nền `danger`.
 - **Ô nhập**: nền trắng, viền 1px `border`; focus: viền 1px `focus` `#B5B5B5`, **không** có vòng màu; lỗi: viền `danger`.
 - **Thẻ dữ liệu**: nền trắng đặc, bo **20**, viền 1px `#E5E5E5`, bóng rất nhẹ (`0 1 2 α4%`).

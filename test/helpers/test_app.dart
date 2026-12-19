@@ -11,6 +11,7 @@ import 'package:smartomni_mobile/app/locale/locale_controller.dart';
 import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
+import 'package:smartomni_mobile/features/customer_shop/presentation/shop_scan_screen.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_oauth.dart';
 import 'package:smartomni_mobile/core/utils/mock_delay.dart';
 
@@ -28,6 +29,7 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
   List<Override> overrides = const [],
   LocaleStorage? localeStorage,
   LastShopStorage? lastShopStorage,
+  DeepLinkSource? deepLinks,
 }) async {
   MockDelay.enabled = false;
   final storage = InMemoryTokenStorage(savedToken);
@@ -43,7 +45,10 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
         localeStorageProvider.overrideWithValue(
           localeStorage ?? InMemoryLocaleStorage(),
         ),
-        deepLinkSourceProvider.overrideWithValue(FakeDeepLinkSource()),
+        deepLinkSourceProvider.overrideWithValue(
+          deepLinks ?? FakeDeepLinkSource(),
+        ),
+        cameraScannerEnabledProvider.overrideWithValue(false),
         oauthPendingStoreProvider.overrideWithValue(
           InMemoryOAuthPendingStore(),
         ),
@@ -64,13 +69,18 @@ Future<InMemoryTokenStorage> loginAs(
   String email, {
   List<Override> overrides = const [],
   bool tallView = false,
+  DeepLinkSource? deepLinks,
 }) async {
   if (tallView) {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
-  final storage = await pumpSmartOmniApp(tester, overrides: overrides);
+  final storage = await pumpSmartOmniApp(
+    tester,
+    overrides: overrides,
+    deepLinks: deepLinks,
+  );
   await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), email);
   await tester.enterText(

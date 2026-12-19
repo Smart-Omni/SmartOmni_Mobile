@@ -49,6 +49,7 @@ Quyết định cho mobile:
 | CUS-7 | **Hạng** theo tổng điểm: Standard < 500 ≤ Gold < 1.000 ≤ Platinum < 1.500 ≤ Diamond. Thông thường không hạ hạng |
 | CUS-8 | Xem mốc hạng theo sàn và **bấm nhận voucher** ở mốc đã đạt (mỗi mốc một lần, không trừ điểm); mã dùng trên app sàn |
 | CUS-9 | Điểm tích chung cho các shop trong **cùng tenant**; không gộp danh tính khách giữa Shopee và TikTok |
+| CUS-10 | Khách **phải xác minh email** (mã 6 số gửi về email) trước khi **tích điểm** (claim đơn) hoặc **đổi voucher**; áp dụng cả tài khoản cũ. Khách tự chọn có cho cửa hàng xem đủ email/SĐT hay không; mỗi cửa hàng cấp cho khách một mã thành viên |
 
 ### 3.3 Staff
 | Mã | Yêu cầu |

@@ -56,6 +56,38 @@ class _MyInvitationsScreenState extends ConsumerState<MyInvitationsScreen> {
     }
   }
 
+  /// Như web 15/12: Manager nhận lời mời trên web rồi quay lại app. Xin
+  /// phiên mới; đã có cửa hàng thì router tự vào trang chủ Manager.
+  Future<void> _acceptedOnWeb() async {
+    final current = ref.read(currentSessionProvider);
+    if (_busyId != null || current == null) return;
+    setState(() => _busyId = _webBusy);
+    final l10n = context.l10n;
+    final auth = ref.read(authControllerProvider.notifier);
+    try {
+      final session = await ref
+          .read(myInvitationRepositoryProvider)
+          .refreshSession(current: current);
+      if (session == null) {
+        await auth.logout(reason: l10n.authSessionExpiredRelogin);
+        return;
+      }
+      if (session.tenantId != null) {
+        await auth.signIn(session);
+        if (mounted) showSoToast(context, l10n.myInvWebJoined);
+        return;
+      }
+      if (mounted) showSoToast(context, l10n.myInvWebNotYet);
+      ref.invalidate(myInvitationListProvider);
+    } catch (e) {
+      if (mounted) showSoToast(context, AsyncValueView.errorMessage(e));
+    }
+    if (mounted) setState(() => _busyId = null);
+  }
+
+  /// [_busyId] khi đang xử lý nút "Tôi đã nhận lời mời trên web".
+  static const _webBusy = -1;
+
   Future<void> _decline(ManagerInvitation inv) async {
     if (_busyId != null) return;
     final l10n = context.l10n;
@@ -143,6 +175,15 @@ class _MyInvitationsScreenState extends ConsumerState<MyInvitationsScreen> {
                 _ => const SoSkeletonList(count: 2),
               },
               const SizedBox(height: SoSpace.s24),
+              SoButton.secondary(
+                key: const Key('myinv_accepted_web'),
+                label: l10n.myInvAcceptedOnWeb,
+                icon: LucideIcons.refreshCw,
+                expand: true,
+                loading: _busyId == _webBusy,
+                onPressed: _busyId != null ? null : _acceptedOnWeb,
+              ),
+              const SizedBox(height: SoSpace.s8),
               SoButton.ghost(
                 key: const Key('myinv_logout'),
                 label: l10n.logout,

@@ -20,6 +20,10 @@ class Routes {
   static const register = '/register';
   static const registerVerify = '/register/verify';
 
+  /// Quét mã cửa hàng: mở được khi chưa đăng nhập (A-00) và khi là khách
+  /// (C-00).
+  static const shopScan = '/scan-shop';
+
   // Merchant - các tab (nằm trong bottom navigation)
   static const merchantDashboard = '/m/dashboard';
   static const merchantOrders = '/m/orders';
@@ -63,6 +67,10 @@ class Routes {
   static const merchantSalesCalendar = '/m/sales-calendar';
   static const merchantVouchers = '/m/vouchers';
   static const merchantVoucherRequests = '/m/voucher-requests';
+
+  /// M-82 Khách hàng, M-83 chi tiết một khách (Tenant Admin, Manager).
+  static const merchantCustomers = '/m/customers';
+  static String merchantCustomer(int id) => '/m/customers/$id';
   static const merchantSettlements = '/m/settlements';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';
@@ -175,7 +183,9 @@ String? resolveRedirect(
       return location == Routes.splash ? null : Routes.splash;
 
     case Unauthenticated(:final reason):
-      if (publicRoutes.contains(location)) return null;
+      if (publicRoutes.contains(location) || location == Routes.shopScan) {
+        return null;
+      }
       // Bị đăng xuất giữa chừng có lý do (phiên hết hạn, đổi mật khẩu…):
       // về thẳng A-02 để thấy lý do. Còn lại (mở app chưa đăng nhập, tự đăng
       // xuất): A-00 Giới thiệu.
@@ -190,6 +200,7 @@ String? resolveRedirect(
       final role = session.role;
       final home = Routes.homeFor(role);
       if (location == Routes.managerInvitations) return home;
+      if (location == Routes.shopScan) return role.isCustomer ? null : home;
 
       if (location == Routes.splash ||
           location == '/' ||

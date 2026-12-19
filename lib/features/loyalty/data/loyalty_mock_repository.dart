@@ -1,6 +1,9 @@
 import '../../../core/mock/mock_data.dart';
 import '../../../core/models/platform.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/mock_delay.dart';
+import '../../../l10n/l10n.dart';
+import '../../auth/data/auth_mock_repository.dart';
 import '../domain/loyalty_repository.dart';
 import '../domain/loyalty_rules.dart';
 
@@ -10,8 +13,16 @@ import '../domain/loyalty_rules.dart';
 /// (`MockData.claimableOrdersAt`) thuộc Shop Demo.
 class LoyaltyMockRepository implements LoyaltyRepository {
   /// [demoData] = false cho tài khoản đăng ký mới: chưa có điểm, chưa có mốc.
-  LoyaltyMockRepository({DateTime Function()? clock, bool demoData = true})
-    : _clock = clock ?? DateTime.now {
+  ///
+  /// [emailVerified] = false: khách chưa xác minh email, claim và nhận
+  /// voucher bị chặn như BE (`EMAIL_NOT_VERIFIED`) tới khi nhập đúng
+  /// [MockAccounts.otp].
+  LoyaltyMockRepository({
+    DateTime Function()? clock,
+    bool demoData = true,
+    bool emailVerified = true,
+  }) : _clock = clock ?? DateTime.now,
+       _emailVerified = emailVerified {
     if (!demoData) return;
     final now = _clock();
     _history.addAll({
@@ -77,6 +88,11 @@ class LoyaltyMockRepository implements LoyaltyRepository {
   ) => (id: id, name: name, points: points, pct: pct, left: left);
 
   final DateTime Function() _clock;
+  bool _emailVerified;
+  bool _codeSent = false;
+
+  /// Đồng ý cho cửa hàng xem email/SĐT, theo cửa hàng.
+  final Map<int, bool> _consent = {};
 
   /// Lịch sử cộng điểm theo cửa hàng, cũ trước mới sau.
   final Map<int, List<PointEntry>> _history = {};
@@ -137,6 +153,9 @@ class LoyaltyMockRepository implements LoyaltyRepository {
     return LoyaltySummary(
       totalPoints: points,
       history: List.unmodifiable(history.reversed),
+      emailVerified: _emailVerified,
+      memberCode: 'SO${tenantId.toString().padLeft(4, '0')}0042',
+      contactConsent: _consent[tenantId] ?? false,
       platforms: [
         for (final MapEntry(key: platform, value: list)
             in (_milestones[tenantId] ?? const {}).entries)
@@ -192,6 +211,7 @@ class LoyaltyMockRepository implements LoyaltyRepository {
     required int campaignId,
   }) async {
     await MockDelay.short();
+    if (!_emailVerified) throw const EmailNotVerifiedFailure();
     final m = (_milestones[tenantId] ?? const {}).values
         .expand((l) => l)
         .where((m) => m.id == campaignId)
@@ -223,6 +243,7 @@ class LoyaltyMockRepository implements LoyaltyRepository {
     required String orderCode,
   }) async {
     await MockDelay.short();
+    if (!_emailVerified) throw const EmailNotVerifiedFailure();
     final now = _clock();
     final lockedUntil = _lockedUntil[tenantId];
     if (lockedUntil != null && now.isBefore(lockedUntil)) {
@@ -284,5 +305,33 @@ class LoyaltyMockRepository implements LoyaltyRepository {
       pointsBefore: before,
       claimedAt: now,
     );
+  }
+
+  @override
+  Future<void> sendEmailCode() async {
+    await MockDelay.short();
+    _codeSent = true;
+  }
+
+  @override
+  Future<void> confirmEmail(String code) async {
+    await MockDelay.short();
+    if (!_codeSent || code.trim() != MockAccounts.otp) {
+      throw ApiException(
+        type: ApiErrorType.validation,
+        message: appL10n.emailVerifyWrongCode,
+        statusCode: 400,
+      );
+    }
+    _emailVerified = true;
+  }
+
+  @override
+  Future<void> setContactConsent({
+    required int tenantId,
+    required bool granted,
+  }) async {
+    await MockDelay.short();
+    _consent[tenantId] = granted;
   }
 }

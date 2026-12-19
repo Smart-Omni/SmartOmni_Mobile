@@ -3,7 +3,7 @@ description: "SmartOmni Mobile - app cho Customer, Staff và Tenant Admin của 
 publish_to: 'none'
 
 # version: <tên phiên bản>+<build number>. CI tự tăng build number khi phát hành.
-version: 1.0.0+3
+version: 1.1.0+4
 
 environment:
   sdk: ^3.9.0
@@ -37,12 +37,14 @@ dependencies:
   # M-23: chụp / chọn ảnh bằng chứng khiếu nại trả hàng (nén bằng
   # imageQuality + maxWidth của gói, không cần gói nén riêng)
   image_picker: ^1.2.4
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -55,3 +57,14 @@ flutter:
     - assets/mock/
     # Ảnh sản phẩm mẫu cho M-30/M-31 khi chạy mock
     - assets/mock/products/
+
+# Icon launcher: `dart run flutter_launcher_icons` (chữ S font Brolink như web).
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/app_icon.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/brand/app_icon_foreground.png
+  # Ảnh foreground đã chừa lề vùng an toàn: không thu nhỏ thêm.
+  adaptive_icon_foreground_inset: 0
+  remove_alpha_ios: true

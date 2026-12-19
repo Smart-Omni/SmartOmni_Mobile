@@ -114,6 +114,14 @@ class MerchantMoreScreen extends ConsumerWidget {
         subtitle: l10n.moreSalesCalendarSubtitle,
       ),
       MoreItem.inbox => const _InboxRow(),
+      // M-82: BE cho cả Tenant Admin và Manager (như web).
+      MoreItem.customers => link(
+        'menu_customers',
+        LucideIcons.contactRound,
+        l10n.custTitle,
+        Routes.merchantCustomers,
+        subtitle: l10n.moreCustomersSubtitle,
+      ),
       MoreItem.loyaltyTiers => link(
         'menu_loyalty_tiers',
         LucideIcons.ticket,

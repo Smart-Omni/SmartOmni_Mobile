@@ -42,9 +42,22 @@ class LoyaltySummary {
     this.backendNextTierName,
     this.backendPointsToNext,
     this.platforms = const [],
+    this.emailVerified = false,
+    this.memberCode,
+    this.contactConsent = false,
   });
 
   final int totalPoints;
+
+  /// Khách đã xác minh email chưa (BE V39). Chưa thì BE chặn claim điểm và
+  /// đổi voucher (403 `EMAIL_NOT_VERIFIED`). BE cũ không có trường -> `false`.
+  final bool emailVerified;
+
+  /// Mã thành viên tại cửa hàng đang xem; `null` khi BE chưa trả.
+  final String? memberCode;
+
+  /// Khách cho cửa hàng xem đủ email và SĐT.
+  final bool contactConsent;
   final List<PointEntry> history;
 
   /// Mốc theo sàn (`platforms` của `/loyalty/me`, BE `ae83b09`). Chỉ có sàn
@@ -157,6 +170,17 @@ class ClaimFailure implements Exception {
   String toString() => 'ClaimFailure(${kind.name})';
 }
 
+/// BE từ chối claim điểm / đổi voucher vì khách chưa xác minh email
+/// (403 `EMAIL_NOT_VERIFIED`). UI mở sheet xác minh thay vì báo lỗi chung.
+class EmailNotVerifiedFailure implements Exception {
+  const EmailNotVerifiedFailure();
+
+  static const code = 'EMAIL_NOT_VERIFIED';
+
+  @override
+  String toString() => 'EmailNotVerifiedFailure';
+}
+
 /// Điểm, voucher, claim của khách, tính riêng theo từng cửa hàng.
 ///
 /// `tenantId` là cửa hàng đang xem (= tenant của phiên). BE lấy tenant từ
@@ -181,10 +205,24 @@ abstract class LoyaltyRepository {
   Future<List<ReceivedVoucher>> getVouchers(int tenantId);
 
   /// Claim đơn: khách chọn shop (sàn) + nhập mã đơn.
-  /// Không hợp lệ thì ném [ClaimFailure]; lỗi mạng thì ném `ApiException`.
+  /// Không hợp lệ thì ném [ClaimFailure]; chưa xác minh email thì ném
+  /// [EmailNotVerifiedFailure]; lỗi mạng thì ném `ApiException`.
   Future<ClaimResult> claimOrder({
     required int tenantId,
     required Platform platform,
     required String orderCode,
+  });
+
+  /// `POST /users/me/email-verification`: gửi mã 6 số về email của khách.
+  Future<void> sendEmailCode();
+
+  /// `POST /users/me/email-verification/confirm`. Sai / hết hạn thì ném
+  /// `ApiException` mang câu báo của BE.
+  Future<void> confirmEmail(String code);
+
+  /// `PUT /loyalty/me/consent`: cho cửa hàng đang xem thấy email và SĐT.
+  Future<void> setContactConsent({
+    required int tenantId,
+    required bool granted,
   });
 }

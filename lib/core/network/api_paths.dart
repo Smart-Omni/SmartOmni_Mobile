@@ -45,6 +45,12 @@ abstract final class ApiPaths {
 
   // Tài khoản
   static const usersMe = '/api/v1/users/me';
+
+  /// Gửi mã 6 số xác minh email của khách (body rỗng).
+  static const emailVerification = '/api/v1/users/me/email-verification';
+
+  /// `{ code }` (6 chữ số) -> `UserProfileResponse` có `emailVerified: true`.
+  static const emailVerificationConfirm = '$emailVerification/confirm';
   static const tenantsMe = '/api/v1/tenants/me';
 
   /// Sửa gian hàng (Tenant Admin): `StorefrontConfigRequest` ->
@@ -126,6 +132,8 @@ abstract final class ApiPaths {
 
   // AI
   static String forecast(int skuId) => '/api/v1/ai/forecast/$skuId';
+  static const forecastSummary = '/api/v1/ai/forecast/summary';
+  static const forecastRun = '/api/v1/ai/forecast/run';
 
   /// M-10 doanh thu theo sàn (ai-service, TENANT_ADMIN và MANAGER):
   /// `?periodDays=7|30|60|90|180|365|730|1095` hoặc `?from=&to=` (Instant).
@@ -148,6 +156,9 @@ abstract final class ApiPaths {
   static const loyaltyMe = '/api/v1/loyalty/me';
   static const loyaltyClaims = '/api/v1/loyalty/claims';
   static const loyaltyMyClaims = '/api/v1/loyalty/me/claims';
+
+  /// `{ granted }`: khách cho cửa hàng đang xem thấy đủ email/SĐT.
+  static const loyaltyConsent = '/api/v1/loyalty/me/consent';
 
   /// C-00 cửa hàng khách đã tham gia (gọi được khi token chưa gắn cửa hàng).
   static const loyaltyMyShops = '/api/v1/loyalty/me/shops';
@@ -172,6 +183,10 @@ abstract final class ApiPaths {
   static String tiktokEscrow(String orderId) =>
       '$_tiktokFinance/escrow/${Uri.encodeComponent(orderId)}';
   static const loyaltyRewardRequestsAdmin = '/api/v1/loyalty/reward-requests';
+
+  /// Khách hàng của cửa hàng (Tenant Admin, Manager).
+  static const loyaltyCustomers = '/api/v1/loyalty/customers';
+  static String loyaltyCustomer(int id) => '$loyaltyCustomers/$id';
   static const tiktokVouchersSync = '/api/v1/tiktok/vouchers/sync';
   static const shopeeVouchers =
       '/api/v1/marketplace-connections/shopee/vouchers';

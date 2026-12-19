@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/design/so_glass.dart';
 import '../core/design/so_theme.dart';
+import '../features/customer_shop/presentation/shop_join.dart';
 import '../features/marketplace/presentation/marketplace_oauth.dart';
 import '../l10n/l10n.dart';
 import 'config/app_config.dart';
@@ -30,11 +31,16 @@ class SmartOmniApp extends ConsumerWidget {
         enabled: ref.watch(glassEnabledProvider),
         // Deep link OAuth của T-10 đến ở bất kỳ màn nào.
         child: MarketplaceOAuthListener(
-          // Đổi ngôn ngữ: dựng lại cả cây màn hình để chữ, số, ngày (kể cả
-          // chỗ định dạng không qua context) đổi ngay.
-          child: KeyedSubtree(
-            key: ValueKey(locale),
-            child: child ?? const SizedBox.shrink(),
+          // Link cửa hàng (QR) mở app từ camera của máy.
+          child: ShopLinkListener(
+            child: ShopJoinCoordinator(
+              // Đổi ngôn ngữ: dựng lại cả cây màn hình để chữ, số, ngày (kể
+              // cả chỗ định dạng không qua context) đổi ngay.
+              child: KeyedSubtree(
+                key: ValueKey(locale),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
       ),

@@ -9,6 +9,7 @@ import '../../../core/utils/input_formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../l10n/l10n.dart';
 import '../../customer_shop/presentation/shop_code_lookup.dart';
+import '../../customer_shop/presentation/shop_join.dart';
 import '../domain/registration.dart';
 import 'auth_controller.dart';
 import 'register_otp_screen.dart';
@@ -34,9 +35,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscure = true;
   bool _agreed = false;
   bool _agreeError = false;
+
+  /// "Cho cửa hàng xem email và SĐT", mặc định không tick (như web).
+  bool _consent = false;
   bool _busy = false;
   String? _emailError;
   String? _shopError;
+
+  /// Cửa hàng mở bằng link / QR: ô mã điền sẵn và khóa.
+  String? get _linkedShop => ref.read(pendingShopJoinProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    final linked = _linkedShop;
+    if (linked != null) _shopCtrl.text = linked;
+  }
 
   @override
   void dispose() {
@@ -55,13 +69,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       // Mã cửa hàng không bắt buộc. BE thật: chỉ kiểm định dạng subdomain
       // khi có nhập, BE báo nếu sai mã. Mock: có nhập thì tra danh sách mẫu.
+      final linked = _linkedShop;
       final lookup = _shopKey.currentState;
-      final noShop = remote ? _shopCtrl.text.trim().isEmpty : lookup!.isEmpty;
-      final shop = remote || noShop ? null : await lookup!.resolve();
+      final noShop =
+          linked == null &&
+          (remote ? _shopCtrl.text.trim().isEmpty : lookup!.isEmpty);
+      final shop = remote || noShop || linked != null
+          ? null
+          : await lookup!.resolve();
       if (!mounted) return;
       final valid = _formKey.currentState!.validate();
       setState(() => _agreeError = !_agreed);
-      if (!valid || (!remote && !noShop && shop == null) || !_agreed) return;
+      if (!valid ||
+          (!remote && !noShop && linked == null && shop == null) ||
+          !_agreed) {
+        return;
+      }
 
       final email = _emailCtrl.text.trim();
       final session = await ref
@@ -70,7 +93,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             RegistrationRequest(
               shopCode: noShop
                   ? null
-                  : shop?.code ?? _shopCtrl.text.trim().toLowerCase(),
+                  : linked ?? shop?.code ?? _shopCtrl.text.trim().toLowerCase(),
               fullName: _nameCtrl.text,
               email: email,
               phone: _phoneCtrl.text,
@@ -81,11 +104,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (session != null) {
         // BE trả phiên luôn: vào thẳng app, router đưa tới khu khách.
         await ref.read(authControllerProvider.notifier).signIn(session);
+        if (_consent) await grantSignupConsent(ref, session);
         return;
       }
+      final linkedName = linked == null
+          ? null
+          : ref.read(shopPreviewProvider(linked)).value?.name ?? linked;
       await context.push(
         Routes.registerVerify,
-        extra: RegisterOtpArgs(email: email, shopName: shop?.name),
+        extra: RegisterOtpArgs(
+          email: email,
+          shopName: shop?.name ?? linkedName,
+          contactConsent: _consent,
+        ),
       );
     } on RegisterFailure catch (f) {
       if (!mounted) return;
@@ -117,6 +148,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final l10n = context.l10n;
     final c = context.soColors;
     final remote = ref.watch(registerUseRemoteProvider);
+    final linked = ref.watch(pendingShopJoinProvider);
     void clearShopError() {
       if (_shopError != null) setState(() => _shopError = null);
     }
@@ -152,17 +184,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       SoMockBanner(message: context.l10n.registerMockHint),
                       const SizedBox(height: SoSpace.s16),
                     ],
-                    Text(
-                      context.l10n.registerShopCodeHelp,
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        color: c.ink2,
+                    if (linked != null) ...[
+                      _LinkedShopCard(code: linked),
+                      const SizedBox(height: SoSpace.s16),
+                    ] else ...[
+                      Text(
+                        context.l10n.registerShopCodeHelp,
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: c.ink2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: SoSpace.s16),
+                      const SizedBox(height: SoSpace.s16),
+                    ],
                     Container(
                       padding: SoSpace.card,
                       decoration: SoShape.card(c),
-                      child: remote
+                      child: linked != null
+                          ? SoTextField(
+                              key: const Key('register_shop_code'),
+                              label: context.l10n.valShopCodeField,
+                              controller: _shopCtrl,
+                              mono: true,
+                              enabled: false,
+                              errorText: _shopError,
+                              errorKey: const Key('register_shop_error'),
+                            )
+                          : remote
                           ? SoTextField(
                               key: const Key('register_shop_code'),
                               label: context.l10n.registerShopCodeOptional,
@@ -263,6 +310,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ),
                     const SizedBox(height: SoSpace.s8),
+                    _CheckRow(
+                      rowKey: const Key('register_consent'),
+                      label: context.l10n.registerContactConsent,
+                      value: _consent,
+                      onChanged: (v) => setState(() => _consent = v),
+                    ),
                     _TermsRow(
                       agreed: _agreed,
                       showError: _agreeError && !_agreed,
@@ -274,6 +327,89 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Thẻ "Bạn sẽ tham gia" khi mở bằng link / QR: tên cửa hàng từ API
+/// storefront công khai, lỗi thì hiện mã cửa hàng.
+class _LinkedShopCard extends ConsumerWidget {
+  const _LinkedShopCard({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.soColors;
+    final preview = ref.watch(shopPreviewProvider(code));
+    final name = preview.value?.name ?? code;
+    return Container(
+      key: const Key('register_linked_shop'),
+      padding: SoSpace.card,
+      decoration: SoShape.card(c),
+      child: Row(
+        children: [
+          SoShopLogo(name: name, logoUrl: preview.value?.logoUrl),
+          const SizedBox(width: SoSpace.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.otpYouWillJoin,
+                  style: context.textTheme.bodySmall?.copyWith(color: c.ink2),
+                ),
+                Text(
+                  name,
+                  key: const Key('register_linked_shop_name'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.titleMedium,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Hàng có ô tick, chạm cả hàng để đổi.
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    required this.rowKey,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Key rowKey;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.soColors;
+    return InkWell(
+      key: rowKey,
+      customBorder: SoShape.squircle(SoRadius.mdAll),
+      onTap: () => onChanged(!value),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: SoSize.touch),
+        child: Row(
+          children: [
+            Checkbox(
+              value: value,
+              activeColor: c.brand,
+              side: BorderSide(color: c.muted, width: 1.5),
+              onChanged: (v) => onChanged(v ?? false),
+            ),
+            Expanded(child: Text(label, style: context.textTheme.bodyMedium)),
+          ],
+        ),
       ),
     );
   }
