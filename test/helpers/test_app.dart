@@ -11,6 +11,7 @@ import 'package:smartomni_mobile/app/locale/locale_controller.dart';
 import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
 import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
+import 'package:smartomni_mobile/features/customer_shop/presentation/shop_scan_screen.dart';
 import 'package:smartomni_mobile/features/marketplace/presentation/marketplace_oauth.dart';
 import 'package:smartomni_mobile/core/utils/mock_delay.dart';
 
@@ -47,6 +48,7 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
         deepLinkSourceProvider.overrideWithValue(
           deepLinks ?? FakeDeepLinkSource(),
         ),
+        cameraScannerEnabledProvider.overrideWithValue(false),
         oauthPendingStoreProvider.overrideWithValue(
           InMemoryOAuthPendingStore(),
         ),

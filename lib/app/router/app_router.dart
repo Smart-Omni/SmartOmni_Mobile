@@ -44,6 +44,7 @@ import '../../features/shop_health/presentation/shop_health_screen.dart';
 import '../../features/support/domain/support.dart';
 import '../../features/support/presentation/support_screen.dart';
 import '../../features/customer_shop/presentation/customer_shops_screen.dart';
+import '../../features/customer_shop/presentation/shop_scan_screen.dart';
 import '../../features/marketplace_vouchers/presentation/vouchers_screen.dart';
 import '../../features/voucher_requests/presentation/voucher_requests_screen.dart';
 import '../../features/tiktok_settlements/presentation/settlements_screen.dart';
@@ -92,6 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ResetPasswordScreen(),
       ),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: Routes.shopScan, builder: (_, _) => const ShopScanScreen()),
       GoRoute(
         path: Routes.registerVerify,
         builder: (_, state) =>

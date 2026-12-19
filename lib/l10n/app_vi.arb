@@ -3014,5 +3014,15 @@
       "shop": {}
     }
   },
-  "contactConsentFailed": "Chưa lưu được lựa chọn. Hãy thử lại."
+  "contactConsentFailed": "Chưa lưu được lựa chọn. Hãy thử lại.",
+  "shopScanTitle": "Quét mã cửa hàng",
+  "shopScanButton": "Quét mã",
+  "shopScanHint": "Đưa mã QR trên thẻ trong gói hàng hoặc trên trang cửa hàng vào khung.",
+  "shopScanEnterCode": "Nhập mã cửa hàng",
+  "shopScanContinue": "Tiếp tục",
+  "shopScanTorch": "Đèn flash",
+  "shopScanNotSmartOmni": "Mã QR không phải của cửa hàng SmartOmni",
+  "shopScanPermissionTitle": "Chưa có quyền dùng camera",
+  "shopScanPermissionMessage": "Mở Cài đặt → Ứng dụng → SmartOmni → Quyền → Camera và chọn Cho phép, rồi quay lại. Hoặc nhập mã cửa hàng bằng tay.",
+  "shopScanCameraError": "Không mở được camera. Hãy nhập mã cửa hàng bằng tay."
 }

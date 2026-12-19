@@ -70,6 +70,14 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: SoSpace.s24),
                   _ShopperCard(onRegister: () => context.push(Routes.register)),
+                  const SizedBox(height: SoSpace.s8),
+                  SoButton.ghost(
+                    key: const Key('welcome_scan_shop'),
+                    label: l10n.shopScanTitle,
+                    icon: LucideIcons.scanLine,
+                    expand: true,
+                    onPressed: () => context.push(Routes.shopScan),
+                  ),
                   const SizedBox(height: SoSpace.s40),
                   _SectionHeading(
                     key: const Key('welcome_features'),

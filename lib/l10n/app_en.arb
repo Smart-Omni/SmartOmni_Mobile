@@ -1462,5 +1462,15 @@
       "shop": {}
     }
   },
-  "contactConsentFailed": "Could not save your choice. Please try again."
+  "contactConsentFailed": "Could not save your choice. Please try again.",
+  "shopScanTitle": "Scan shop code",
+  "shopScanButton": "Scan code",
+  "shopScanHint": "Point the camera at the QR code on the card in your parcel or on the shop page.",
+  "shopScanEnterCode": "Enter shop code",
+  "shopScanContinue": "Continue",
+  "shopScanTorch": "Flashlight",
+  "shopScanNotSmartOmni": "This QR code is not from a SmartOmni shop",
+  "shopScanPermissionTitle": "Camera access is off",
+  "shopScanPermissionMessage": "Open Settings → Apps → SmartOmni → Permissions → Camera and choose Allow, then come back. Or enter the shop code by hand.",
+  "shopScanCameraError": "Could not open the camera. Please enter the shop code by hand."
 }

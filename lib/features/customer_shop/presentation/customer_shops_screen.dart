@@ -93,15 +93,23 @@ class _CustomerShopsScreenState extends ConsumerState<CustomerShopsScreen> {
                       SoMockBanner(message: context.l10n.shopsMockNote),
                       const SizedBox(height: SoSpace.s16),
                     ],
-                    if (shops.isEmpty)
+                    if (shops.isEmpty) ...[
                       SoEmptyState(
                         icon: LucideIcons.store,
                         title: context.l10n.noShopTitle,
                         message: context.l10n.noShopMessage,
                         actionLabel: context.l10n.shopAdd,
                         onAction: () => showAddShopSheet(context),
-                      )
-                    else ...[
+                      ),
+                      const SizedBox(height: SoSpace.s16),
+                      SoButton.secondary(
+                        key: const Key('shops_scan'),
+                        label: context.l10n.shopScanTitle,
+                        icon: LucideIcons.scanLine,
+                        expand: true,
+                        onPressed: () => context.push(Routes.shopScan),
+                      ),
+                    ] else ...[
                       for (final (i, shop) in shops.indexed) ...[
                         if (i > 0) const SizedBox(height: SoSpace.cardGap),
                         _ShopCard(
@@ -115,12 +123,28 @@ class _CustomerShopsScreenState extends ConsumerState<CustomerShopsScreen> {
                         ),
                       ],
                       const SizedBox(height: SoSpace.s16),
-                      SoButton.secondary(
-                        key: const Key('shops_add'),
-                        label: context.l10n.shopAdd,
-                        icon: LucideIcons.plus,
-                        expand: true,
-                        onPressed: () => showAddShopSheet(context),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SoButton.secondary(
+                              key: const Key('shops_add'),
+                              label: context.l10n.shopAdd,
+                              icon: LucideIcons.plus,
+                              expand: true,
+                              onPressed: () => showAddShopSheet(context),
+                            ),
+                          ),
+                          const SizedBox(width: SoSpace.s12),
+                          Expanded(
+                            child: SoButton.secondary(
+                              key: const Key('shops_scan'),
+                              label: context.l10n.shopScanButton,
+                              icon: LucideIcons.scanLine,
+                              expand: true,
+                              onPressed: () => context.push(Routes.shopScan),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ],
