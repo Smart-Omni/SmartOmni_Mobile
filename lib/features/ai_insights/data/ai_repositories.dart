@@ -147,12 +147,27 @@ class AiMockRepository implements AiRepository {
         ('day_of_week', 0.17),
       ],
       backtest: [
-        for (var i = 13; i >= 0; i--)
+        for (final (i, (actual, predicted)) in const [
+          (9.0, 10.0),
+          (12.0, 11.0),
+          (14.0, 13.0),
+          (11.0, 12.0),
+          (8.0, 9.0),
+          (10.0, 10.0),
+          (15.0, 14.0),
+          (17.0, 15.0),
+          (13.0, 14.0),
+          (10.0, 11.0),
+          (9.0, 10.0),
+          (12.0, 12.0),
+          (16.0, 15.0),
+          (18.0, 16.0),
+        ].indexed)
           BacktestPoint(
-            date: day.subtract(Duration(days: i + 1)),
-            actual: 10.0 + (i * 7) % 6,
-            predicted: 10.5 + (i * 5) % 5,
-            baseline: 11.0,
+            date: day.subtract(Duration(days: 14 - i)),
+            actual: actual,
+            predicted: predicted,
+            baseline: 12,
           ),
       ],
       latestAttempt: ForecastAttempt(

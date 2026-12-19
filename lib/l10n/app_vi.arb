@@ -3027,7 +3027,7 @@
   "resendResetEmail": "Gửi lại email",
   "custTitle": "Khách hàng",
   "moreCustomersSubtitle": "Thành viên, điểm và chi tiêu",
-  "custMockNote": "Dữ liệu mẫu: chưa kết nối danh sách khách hàng.",
+  "custMockNote": "Danh sách khách hàng đang là dữ liệu mẫu.",
   "custMetricMembers": "Thành viên",
   "custMetricEarned": "Đã tích điểm",
   "custMetricConsented": "Đồng ý chia sẻ",

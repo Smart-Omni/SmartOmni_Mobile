@@ -1475,7 +1475,7 @@
   "resendResetEmail": "Send the email again",
   "custTitle": "Customers",
   "moreCustomersSubtitle": "Members, points and spend",
-  "custMockNote": "Sample data: the customer list is not connected yet.",
+  "custMockNote": "The customer list is sample data.",
   "custMetricMembers": "Members",
   "custMetricEarned": "Earned points",
   "custMetricConsented": "Shared contact",

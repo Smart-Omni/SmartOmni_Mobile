@@ -263,7 +263,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: SoSpace.s4),
           Row(
             children: [
-              _Legend(color: c.ink, label: l10n.fqActual),
+              _Legend(color: c.muted, label: l10n.fqActual),
               const SizedBox(width: SoSpace.s16),
               _Legend(color: c.brand, label: l10n.fqPredicted),
             ],
@@ -309,7 +309,7 @@ class _BacktestChart extends StatelessWidget {
         child: CustomPaint(
           painter: _LinePainter(
             series: [
-              ([for (final p in points) p.actual], c.ink),
+              ([for (final p in points) p.actual], c.muted),
               ([for (final p in points) p.predicted], c.brand),
             ],
             grid: c.fillStrong,

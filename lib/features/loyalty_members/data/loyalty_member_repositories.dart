@@ -171,7 +171,7 @@ class LoyaltyMemberMockRepository implements LoyaltyMemberRepository {
       phone: phone,
       emailVerified: verified,
       contactConsent: consent,
-      joinedAt: ago(60 + id),
+      joinedAt: ago(30 + id % 90),
       totalPoints: points,
       tierName: tier,
       claimedOrders: orders,
