@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/app/router/app_router.dart';
+import 'package:smartomni_mobile/app/router/routes.dart';
 import 'package:smartomni_mobile/core/auth/jwt_decoder.dart';
 import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/storage/last_shop_storage.dart';
@@ -35,13 +39,19 @@ bool _submitEnabled(WidgetTester tester) => tester
     )
     .enabled;
 
-/// Từ A-02 đi tới A-04 qua A-03.
+/// Từ A-02 qua A-03 (gửi email đặt lại), rồi mở A-04 bằng route: A-03 không
+/// còn nút "Tôi đã có mã" vì link trong email mở trang web.
 Future<void> _openResetScreen(WidgetTester tester) async {
   await _tapKey(tester, 'login_forgot');
   await tester.enterText(find.byKey(const Key('forgot_email')), 'a@b.vn');
   await _tapKey(tester, 'forgot_submit');
-  expect(find.text('Kiểm tra hộp thư'), findsOneWidget);
-  await tester.tap(find.text('Tôi đã có mã'));
+  expect(find.text('Đã gửi email đặt lại mật khẩu'), findsOneWidget);
+  expect(find.text('Tôi đã có mã'), findsNothing);
+  unawaited(
+    ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(routerProvider).push(Routes.resetPassword),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -71,39 +81,15 @@ void main() {
     expect(find.byType(LoginScreen), findsOneWidget);
   });
 
-  testWidgets('nút Google: logo SVG, chỉ báo chưa kết nối, không đăng nhập', (
-    tester,
-  ) async {
+  testWidgets('không còn nút Google và đường kẻ "hoặc tiếp tục với" '
+      '(như web từ 08/12)', (tester) async {
     await pumpSmartOmniApp(tester);
     await openLogin(tester);
     // Link gallery bản dev đã bỏ khỏi màn đăng nhập.
     expect(find.byKey(const Key('open_dev_gallery')), findsNothing);
-    final google = find.byKey(const Key('login_google'));
-    expect(find.text('hoặc tiếp tục với'), findsOneWidget);
-    // Hai đường kẻ dài bằng nhau, kéo hết bề ngang thẻ, chữ ở giữa.
-    final left = tester.getRect(find.byKey(const Key('or_line_left')));
-    final right = tester.getRect(find.byKey(const Key('or_line_right')));
-    final card = tester.getRect(google);
-    expect(left.width, moreOrLessEquals(right.width, epsilon: 0.5));
-    expect(left.left, moreOrLessEquals(card.left, epsilon: 0.5));
-    expect(right.right, moreOrLessEquals(card.right, epsilon: 0.5));
-    expect(
-      tester.getCenter(find.text('hoặc tiếp tục với')).dx,
-      moreOrLessEquals(card.center.dx, epsilon: 0.5),
-    );
-    expect(
-      find.descendant(of: google, matching: find.byType(SvgPicture)),
-      findsOneWidget,
-    );
-    await _tapKey(tester, 'login_google');
-    expect(tester.takeException(), isNull);
-    expect(
-      find.text(
-        'Đăng nhập bằng Google chưa được kết nối. Bạn chưa được đăng nhập.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byKey(const Key('login_google')), findsNothing);
+    expect(find.text('hoặc tiếp tục với'), findsNothing);
+    expect(find.byKey(const Key('login_submit')), findsOneWidget);
   });
 
   testWidgets('bỏ trống form -> báo lỗi validate', (tester) async {

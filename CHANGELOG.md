@@ -4,6 +4,15 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Unreleased]
 
+### Thêm
+- **Tham gia cửa hàng bằng QR:** mở app từ link `https://<mã cửa hàng>.smartomni.ap.vn/...` (thẻ trong gói hàng, trang cửa hàng trên web) hoặc màn "Quét mã cửa hàng" (A-00, C-00; có đèn flash, nhập mã tay, hướng dẫn khi bị từ chối quyền camera). Chưa đăng nhập: A-05 Đăng ký với mã cửa hàng điền sẵn và khóa, tên shop ở đầu, ô "Cho cửa hàng xem email và SĐT". Khách: vào shop rồi tới Claim đơn (chưa xác minh email thì xác minh trước). Tenant Admin / Manager: hỏi trước khi đăng xuất.
+- Icon app mới (chữ S như web), splash nền trắng.
+
+### Đổi
+- Bỏ nút "Tiếp tục với Google" và đường kẻ "hoặc tiếp tục với" ở màn đăng nhập (như web từ 08/12).
+- Quên mật khẩu: báo "Đã gửi email đặt lại mật khẩu", đặt lại qua link web; bỏ nút "Tôi đã có mã".
+- Sheet mở trên navigator gốc: thanh tab dưới không còn đè lên sheet.
+
 ## [1.1.0] - 2026-12-20
 
 Theo BE `develop` "customer identity" (migration V39, `specs/customer-list-and-identity.md`).
