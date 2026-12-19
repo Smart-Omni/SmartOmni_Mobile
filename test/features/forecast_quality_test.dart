@@ -231,7 +231,11 @@ void main() {
       ),
     );
     expect(find.text('Chất lượng mô hình dự báo'), findsOneWidget);
-    expect(_text(tester, 'fq_accuracy'), contains('81,4%'));
+    // (25,2 − 18,6) / 25,2 × 100 = 26,19… → 26,2%. Không còn ô "Độ chính xác".
+    expect(_text(tester, 'fq_reduction'), contains('Giảm sai số so với cơ sở'));
+    expect(_text(tester, 'fq_reduction'), contains('26,2%'));
+    expect(find.byKey(const Key('fq_accuracy')), findsNothing);
+    expect(find.byKey(const Key('fq_sparse_note')), findsNothing);
     expect(_text(tester, 'fq_wape'), contains('18,6%'));
     expect(_text(tester, 'fq_wape'), contains('Cơ sở 25,2%'));
     expect(_text(tester, 'fq_rmse'), contains('+22,4%'));
@@ -244,6 +248,72 @@ void main() {
     );
     expect(find.byKey(const Key('fq_chart')), findsOneWidget);
     expect(find.text('Nguồn: mô hình ML v5'), findsOneWidget);
+  });
+
+  group('wapeReductionPct', () {
+    ForecastSummary s({double? wape, double? baseline}) =>
+        ForecastSummary(wape: wape, baselineWape: baseline);
+
+    test('(baselineWape − wape) / baselineWape × 100, làm tròn 1 số lẻ', () {
+      expect(s(wape: 18.6, baseline: 25.2).wapeReductionPct, 26.2);
+      expect(s(wape: 120, baseline: 160).wapeReductionPct, 25.0);
+      expect(s(wape: 1, baseline: 3).wapeReductionPct, 66.7);
+    });
+
+    test('kém hơn cơ sở thì âm', () {
+      expect(s(wape: 30, baseline: 25).wapeReductionPct, -20.0);
+    });
+
+    test('baselineWape = 0 hoặc thiếu số liệu thì null', () {
+      expect(s(wape: 10, baseline: 0).wapeReductionPct, isNull);
+      expect(s(wape: 0, baseline: 0).wapeReductionPct, isNull);
+      expect(s(wape: 10).wapeReductionPct, isNull);
+      expect(s(baseline: 25).wapeReductionPct, isNull);
+    });
+  });
+
+  testWidgets('baselineWape = 0: ô giảm sai số hiện —', (tester) async {
+    await _pump(
+      tester,
+      _FakeAi(
+        summary: ForecastSummary.fromJson({
+          ..._summaryJson(),
+          'baselineWape': 0,
+        }),
+      ),
+    );
+    expect(_text(tester, 'fq_reduction'), contains('—'));
+  });
+
+  testWidgets('WAPE > 100: hiện chú thích dữ liệu thưa', (tester) async {
+    await _pump(
+      tester,
+      _FakeAi(
+        summary: ForecastSummary.fromJson({
+          ..._summaryJson(),
+          'wape': 135.4,
+          'baselineWape': 180.2,
+        }),
+      ),
+    );
+    expect(
+      find.text(
+        'Dữ liệu bán còn thưa nên sai số tính theo % cao; mô hình vẫn được '
+        'so với mô hình cơ sở trước khi bật.',
+      ),
+      findsOneWidget,
+    );
+    expect(_text(tester, 'fq_reduction'), contains('24,9%'));
+  });
+
+  testWidgets('WAPE đúng 100: không có chú thích', (tester) async {
+    await _pump(
+      tester,
+      _FakeAi(
+        summary: ForecastSummary.fromJson({..._summaryJson(), 'wape': 100}),
+      ),
+    );
+    expect(find.byKey(const Key('fq_sparse_note')), findsNothing);
   });
 
   testWidgets('chưa có mô hình', (tester) async {

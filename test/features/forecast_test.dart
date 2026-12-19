@@ -157,6 +157,13 @@ void main() {
       expect(find.text('Sắp hết'), findsOneWidget);
       expect(find.byKey(const Key('forecast_empty')), findsOneWidget);
       expect(find.text('Chưa có dự báo cho SKU này'), findsOneWidget);
+      expect(
+        find.text(
+          'SKU này chưa đủ 14 ngày có bán nên mô hình chưa dự báo. '
+          'Chọn SKU bán thường xuyên hơn.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('forecast_summary')), findsNothing);
     },
   );
