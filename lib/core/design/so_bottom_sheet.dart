@@ -4,7 +4,8 @@ import 'so_glass.dart';
 import 'so_text.dart';
 import 'so_tokens.dart';
 
-/// Mở [SoBottomSheet] dạng modal (lớp phủ scrim, không blur).
+/// Mở [SoBottomSheet] dạng modal (lớp phủ scrim, không blur), trên
+/// navigator gốc để thanh tab dưới không đè lên sheet.
 Future<T?> showSoBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -13,6 +14,7 @@ Future<T?> showSoBottomSheet<T>({
     context: context,
     builder: builder,
     isScrollControlled: true,
+    useRootNavigator: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: context.soColors.scrim,
