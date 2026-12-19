@@ -44,6 +44,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -56,3 +57,14 @@ flutter:
     - assets/mock/
     # Ảnh sản phẩm mẫu cho M-30/M-31 khi chạy mock
     - assets/mock/products/
+
+# Icon launcher: `dart run flutter_launcher_icons` (chữ S font Brolink như web).
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/app_icon.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/brand/app_icon_foreground.png
+  # Ảnh foreground đã chừa lề vùng an toàn: không thu nhỏ thêm.
+  adaptive_icon_foreground_inset: 0
+  remove_alpha_ios: true
