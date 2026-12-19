@@ -42,6 +42,17 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="smartomni" android:host="oauth" />
             </intent-filter>
+            <!-- Link cửa hàng trong QR (thẻ gói hàng, trang cửa hàng trên web):
+                 https://<sub>.smartomni.ap.vn/... Chưa có assetlinks.json nên
+                 không tự xác minh; Android 12+ phải bật tay "Mở link được hỗ
+                 trợ" theo từng host, vì vậy có thêm host của shop demo. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="*.smartomni.ap.vn" />
+                <data android:scheme="https" android:host="taobao123.smartomni.ap.vn" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

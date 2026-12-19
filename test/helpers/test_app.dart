@@ -28,6 +28,7 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
   List<Override> overrides = const [],
   LocaleStorage? localeStorage,
   LastShopStorage? lastShopStorage,
+  DeepLinkSource? deepLinks,
 }) async {
   MockDelay.enabled = false;
   final storage = InMemoryTokenStorage(savedToken);
@@ -43,7 +44,9 @@ Future<InMemoryTokenStorage> pumpSmartOmniApp(
         localeStorageProvider.overrideWithValue(
           localeStorage ?? InMemoryLocaleStorage(),
         ),
-        deepLinkSourceProvider.overrideWithValue(FakeDeepLinkSource()),
+        deepLinkSourceProvider.overrideWithValue(
+          deepLinks ?? FakeDeepLinkSource(),
+        ),
         oauthPendingStoreProvider.overrideWithValue(
           InMemoryOAuthPendingStore(),
         ),
@@ -64,13 +67,18 @@ Future<InMemoryTokenStorage> loginAs(
   String email, {
   List<Override> overrides = const [],
   bool tallView = false,
+  DeepLinkSource? deepLinks,
 }) async {
   if (tallView) {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
-  final storage = await pumpSmartOmniApp(tester, overrides: overrides);
+  final storage = await pumpSmartOmniApp(
+    tester,
+    overrides: overrides,
+    deepLinks: deepLinks,
+  );
   await openLogin(tester);
   await tester.enterText(find.byKey(const Key('login_email')), email);
   await tester.enterText(
