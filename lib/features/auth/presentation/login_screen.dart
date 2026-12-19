@@ -11,6 +11,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/l10n.dart';
 import '../data/auth_mock_repository.dart';
+import '../../customer_shop/presentation/shop_join.dart';
 import '../domain/auth_failure.dart';
 import 'auth_controller.dart';
 import 'manager_signup_link.dart';
@@ -51,7 +52,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .login(email: _emailCtrl.text, password: _passwordCtrl.text);
+          .login(
+            email: _emailCtrl.text,
+            password: _passwordCtrl.text,
+            // Mở bằng link / QR cửa hàng: BE cho khách vào cửa hàng đó.
+            shop: ref.read(pendingShopJoinProvider),
+          );
       // Không cần điều hướng thủ công: router lắng nghe AuthState và tự chuyển trang.
     } on LoginFailure catch (e) {
       if (mounted) setState(() => _failure = e);

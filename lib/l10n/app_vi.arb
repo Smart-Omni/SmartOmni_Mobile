@@ -3024,5 +3024,8 @@
   "shopScanNotSmartOmni": "Mã QR không phải của cửa hàng SmartOmni",
   "shopScanPermissionTitle": "Chưa có quyền dùng camera",
   "shopScanPermissionMessage": "Mở Cài đặt → Ứng dụng → SmartOmni → Quyền → Camera và chọn Cho phép, rồi quay lại. Hoặc nhập mã cửa hàng bằng tay.",
-  "shopScanCameraError": "Không mở được camera. Hãy nhập mã cửa hàng bằng tay."
+  "shopScanCameraError": "Không mở được camera. Hãy nhập mã cửa hàng bằng tay.",
+  "shopJoinLogoutTitle": "Đăng xuất để dùng tài khoản khách?",
+  "shopJoinLogoutMessage": "Bạn đang đăng nhập bằng tài khoản cửa hàng. Mã QR này dành cho khách: đăng xuất rồi đăng ký hoặc đăng nhập tài khoản khách để tích điểm.",
+  "registerContactConsent": "Cho cửa hàng xem email và SĐT"
 }

@@ -1472,5 +1472,8 @@
   "shopScanNotSmartOmni": "This QR code is not from a SmartOmni shop",
   "shopScanPermissionTitle": "Camera access is off",
   "shopScanPermissionMessage": "Open Settings → Apps → SmartOmni → Permissions → Camera and choose Allow, then come back. Or enter the shop code by hand.",
-  "shopScanCameraError": "Could not open the camera. Please enter the shop code by hand."
+  "shopScanCameraError": "Could not open the camera. Please enter the shop code by hand.",
+  "shopJoinLogoutTitle": "Sign out to use a customer account?",
+  "shopJoinLogoutMessage": "You are signed in with a shop account. This QR code is for customers: sign out, then sign up or sign in with a customer account to earn points.",
+  "registerContactConsent": "Let the shop see my email and phone"
 }

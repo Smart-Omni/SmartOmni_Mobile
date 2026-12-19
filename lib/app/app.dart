@@ -33,11 +33,13 @@ class SmartOmniApp extends ConsumerWidget {
         child: MarketplaceOAuthListener(
           // Link cửa hàng (QR) mở app từ camera của máy.
           child: ShopLinkListener(
-            // Đổi ngôn ngữ: dựng lại cả cây màn hình để chữ, số, ngày (kể
-            // cả chỗ định dạng không qua context) đổi ngay.
-            child: KeyedSubtree(
-              key: ValueKey(locale),
-              child: child ?? const SizedBox.shrink(),
+            child: ShopJoinCoordinator(
+              // Đổi ngôn ngữ: dựng lại cả cây màn hình để chữ, số, ngày (kể
+              // cả chỗ định dạng không qua context) đổi ngay.
+              child: KeyedSubtree(
+                key: ValueKey(locale),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

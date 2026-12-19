@@ -53,7 +53,9 @@ import '../config/app_config.dart';
 import 'routes.dart';
 import 'shells.dart';
 
-final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+/// Navigator gốc: mở sheet / hộp thoại từ ngoài cây màn hình (vd. luồng
+/// tham gia cửa hàng bằng QR).
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Router của app. Tự chuyển trang khi trạng thái đăng nhập thay đổi.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -71,7 +73,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final isDev = ref.read(appConfigProvider).flavor == Flavor.dev;
 
   final router = GoRouter(
-    navigatorKey: _rootKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: Routes.splash,
     refreshListenable: authListenable,
     redirect: (context, state) =>
