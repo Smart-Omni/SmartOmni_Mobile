@@ -1444,5 +1444,23 @@
   "dashHealthLoadFailed": "Couldn't load shop health",
   "dashTopByUnits": "Best sellers by units",
   "dashTopLoadFailed": "Couldn't load best sellers",
-  "emailVerifyWrongCode": "The verification code is wrong or has expired."
+  "emailVerifyWrongCode": "The verification code is wrong or has expired.",
+  "emailVerifyIntro": "A 6-digit code will be sent to ",
+  "emailVerifyWhy": "Shops need a verified email before they can add points or give you vouchers.",
+  "emailVerifySend": "Send code",
+  "emailVerifyConfirm": "Confirm",
+  "emailVerifyDone": "Email verified",
+  "emailVerifyFailed": "Could not verify email",
+  "emailVerifyCardTitle": "Verify your email to earn points and redeem vouchers",
+  "emailVerifyCardMessage": "You only need to do this once. It takes about a minute.",
+  "emailVerifyCardAction": "Verify now",
+  "memberCodeLabel": "Member code",
+  "contactConsentTitle": "Let the shop see my email and phone",
+  "contactConsentShop": "Applies to {shop}",
+  "@contactConsentShop": {
+    "placeholders": {
+      "shop": {}
+    }
+  },
+  "contactConsentFailed": "Could not save your choice. Please try again."
 }

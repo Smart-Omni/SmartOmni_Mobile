@@ -13,6 +13,7 @@ import '../../../l10n/l10n.dart';
 import '../../customer_shop/presentation/customer_shop_providers.dart';
 import '../../customer_shop/presentation/no_shop_state.dart';
 import '../domain/loyalty_repository.dart';
+import 'email_verify_sheet.dart';
 import 'loyalty_providers.dart';
 
 /// C-20 Điểm & hạng (DESIGN.md mục 8b): thẻ kính điểm + chọn sàn + thanh
@@ -77,6 +78,17 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen> {
                   children: [
                     if (!remote) ...[
                       SoMockBanner(message: context.l10n.loyaltyMockNote),
+                      const SizedBox(height: SoSpace.s16),
+                    ],
+                    if (!summary.emailVerified) ...[
+                      SoBanner(
+                        key: const Key('email_verify_card'),
+                        tone: SoBannerTone.warning,
+                        title: context.l10n.emailVerifyCardTitle,
+                        message: context.l10n.emailVerifyCardMessage,
+                        actionLabel: context.l10n.emailVerifyCardAction,
+                        onAction: () => showEmailVerifySheet(context),
+                      ),
                       const SizedBox(height: SoSpace.s16),
                     ],
                     _TierCard(
@@ -446,6 +458,12 @@ class _MilestoneCardState extends ConsumerState<_MilestoneCard> {
       await ref
           .read(loyaltyRepositoryProvider)
           .requestReward(tenantId: shop.tenantId, campaignId: id);
+    } on EmailNotVerifiedFailure {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      // Xác minh xong thì khách bấm "Nhận voucher" lại.
+      await showEmailVerifySheet(context);
+      return;
     } on RewardFailure catch (e) {
       if (!mounted) return;
       showSoToast(context, _failureText(e.kind));

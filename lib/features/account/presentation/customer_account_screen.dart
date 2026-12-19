@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,6 +11,7 @@ import '../../customer_shop/presentation/shop_tier_badge.dart';
 import '../../customer_shop/domain/customer_shop.dart';
 import '../../customer_shop/presentation/customer_shop_providers.dart';
 import '../../customer_shop/presentation/customer_shops_screen.dart';
+import '../../loyalty/presentation/loyalty_providers.dart';
 import 'account_providers.dart';
 import 'account_widgets.dart';
 import 'change_password_sheet.dart';
@@ -30,6 +32,7 @@ class CustomerAccountScreen extends StatelessWidget {
           sliver: SliverList.list(
             children: [
               const _CustomerProfileCard(),
+              const _ShopIdentity(),
               const _JoinedShops(),
               GroupTitle(context.l10n.settingsGroup),
               SoListGroup(
@@ -55,6 +58,84 @@ class CustomerAccountScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Mã thành viên (nút sao chép) và công tắc "Cho cửa hàng xem email và
+/// SĐT" tại cửa hàng đang xem (`/loyalty/me`, BE V39). Chưa có cửa hàng hoặc
+/// chưa tải được hồ sơ điểm thì ẩn.
+class _ShopIdentity extends ConsumerStatefulWidget {
+  const _ShopIdentity();
+
+  @override
+  ConsumerState<_ShopIdentity> createState() => _ShopIdentityState();
+}
+
+class _ShopIdentityState extends ConsumerState<_ShopIdentity> {
+  /// Giá trị đang gửi lên BE; `null` = theo hồ sơ.
+  bool? _pending;
+
+  Future<void> _setConsent(int tenantId, bool granted) async {
+    setState(() => _pending = granted);
+    try {
+      await ref
+          .read(loyaltyRepositoryProvider)
+          .setContactConsent(tenantId: tenantId, granted: granted);
+      ref.invalidate(loyaltySummaryProvider);
+      await ref.read(loyaltySummaryProvider.future);
+    } catch (_) {
+      if (mounted) showSoToast(context, context.l10n.contactConsentFailed);
+    } finally {
+      // Lỗi: công tắc trả về giá trị cũ của hồ sơ.
+      if (mounted) setState(() => _pending = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shop = ref.watch(currentShopProvider).value;
+    final summary = ref.watch(loyaltySummaryProvider).value;
+    if (shop == null || summary == null) return const SizedBox.shrink();
+    final code = summary.memberCode;
+    final consent = _pending ?? summary.contactConsent;
+    return Padding(
+      padding: const EdgeInsets.only(top: SoSpace.group),
+      child: SoListGroup(
+        children: [
+          if (code != null)
+            SoListRow(
+              key: const Key('member_code'),
+              icon: LucideIcons.idCard,
+              title: context.l10n.memberCodeLabel,
+              subtitle: code,
+              trailing: IconButton(
+                key: const Key('member_code_copy'),
+                tooltip: context.l10n.copy,
+                icon: const Icon(LucideIcons.copy, size: SoSize.iconSmall),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: code));
+                  if (context.mounted) {
+                    showSoToast(context, context.l10n.copied(code));
+                  }
+                },
+              ),
+            ),
+          SoListRow(
+            key: const Key('contact_consent'),
+            icon: LucideIcons.contact,
+            title: context.l10n.contactConsentTitle,
+            subtitle: context.l10n.contactConsentShop(shop.name),
+            trailing: Switch(
+              key: const Key('contact_consent_switch'),
+              value: consent,
+              onChanged: _pending != null
+                  ? null
+                  : (v) => _setConsent(shop.tenantId, v),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

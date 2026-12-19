@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartomni_mobile/core/design/design.dart';
 import 'package:smartomni_mobile/core/models/platform.dart';
 import 'package:smartomni_mobile/core/network/api_exception.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
@@ -7,8 +10,40 @@ import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/loyalty/data/loyalty_mock_repository.dart';
 import 'package:smartomni_mobile/features/loyalty/data/loyalty_remote_repository.dart';
 import 'package:smartomni_mobile/features/loyalty/domain/loyalty_repository.dart';
+import 'package:smartomni_mobile/features/loyalty/presentation/claim_order_screen.dart';
+import 'package:smartomni_mobile/features/loyalty/presentation/claim_result_screen.dart';
+import 'package:smartomni_mobile/features/loyalty/presentation/email_verify_sheet.dart';
+import 'package:smartomni_mobile/features/loyalty/presentation/loyalty_providers.dart';
 
 import '../helpers/fake_backend.dart';
+import '../helpers/test_app.dart';
+
+Future<void> _login(WidgetTester tester, {required bool verified}) => loginAs(
+  tester,
+  'customer@demo.vn',
+  tallView: true,
+  overrides: [
+    loyaltyRepositoryProvider.overrideWithValue(
+      LoyaltyMockRepository(emailVerified: verified),
+    ),
+  ],
+);
+
+Future<void> _openLoyalty(WidgetTester tester) async {
+  await tester.tap(find.text('Điểm & hạng'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _typeCode(WidgetTester tester, String code) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const Key('email_verify_code')),
+      matching: find.byType(EditableText),
+    ),
+    code,
+  );
+  await tester.pump();
+}
 
 Map<String, Object?> _notVerified() => {
   'success': false,
@@ -148,6 +183,114 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('UI khách', () {
+    testWidgets('C-20 đã xác minh: không có thẻ cảnh báo', (tester) async {
+      await _login(tester, verified: true);
+      await _openLoyalty(tester);
+      expect(find.byKey(const Key('email_verify_card')), findsNothing);
+    });
+
+    testWidgets('C-20 chưa xác minh: thẻ cảnh báo -> gửi mã -> sai mã báo '
+        'lỗi -> đúng mã thì đóng sheet, thẻ biến mất', (tester) async {
+      await _login(tester, verified: false);
+      await _openLoyalty(tester);
+      expect(find.byKey(const Key('email_verify_card')), findsOneWidget);
+      expect(
+        find.text('Xác minh email để tích điểm và đổi voucher'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Xác minh ngay'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EmailVerifySheet), findsOneWidget);
+      expect(
+        find.textContaining('customer@demo.vn', findRichText: true),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('email_verify_send')));
+      await tester.pumpAndSettle();
+      // Gửi lại mã bị khóa 60 giây.
+      final resend = tester.widget<SoButton>(
+        find.byKey(const Key('email_verify_resend')),
+      );
+      expect(resend.onPressed, isNull);
+      expect(resend.label, 'Gửi lại sau 01:00');
+
+      await _typeCode(tester, '000000');
+      await tester.tap(find.byKey(const Key('email_verify_confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('email_verify_error')), findsOneWidget);
+      expect(
+        find.text('Mã xác minh không đúng hoặc đã hết hạn.'),
+        findsOneWidget,
+      );
+
+      await _typeCode(tester, MockAccounts.otp);
+      await tester.tap(find.byKey(const Key('email_verify_confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(EmailVerifySheet), findsNothing);
+      expect(find.text('Đã xác minh email'), findsOneWidget);
+      expect(find.byKey(const Key('email_verify_card')), findsNothing);
+    });
+
+    testWidgets('C-30 claim gặp EMAIL_NOT_VERIFIED: mở sheet xác minh, '
+        'không sang màn kết quả', (tester) async {
+      await _login(tester, verified: false);
+      await tester.tap(find.text('Claim đơn'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ClaimOrderScreen), findsOneWidget);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('claim_code')),
+          matching: find.byType(EditableText),
+        ),
+        '240905SHOP11',
+      );
+      await tapVisible(tester, find.byKey(const Key('claim_submit')));
+      expect(find.byType(EmailVerifySheet), findsOneWidget);
+      expect(find.byType(ClaimResultScreen), findsNothing);
+    });
+
+    testWidgets('C-40: mã thành viên sao chép được, công tắc đồng ý lưu '
+        'theo cửa hàng', (tester) async {
+      final clipboard = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await _login(tester, verified: true);
+      await tester.tap(find.text('Tài khoản'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mã thành viên'), findsOneWidget);
+      expect(find.text('SO00010042'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('member_code_copy')));
+      await tester.pumpAndSettle();
+      expect(clipboard, ['SO00010042']);
+
+      Switch consent() => tester.widget<Switch>(
+        find.byKey(const Key('contact_consent_switch')),
+      );
+      expect(consent().value, isFalse);
+      await tester.tap(find.byKey(const Key('contact_consent_switch')));
+      await tester.pumpAndSettle();
+      expect(consent().value, isTrue);
     });
   });
 }

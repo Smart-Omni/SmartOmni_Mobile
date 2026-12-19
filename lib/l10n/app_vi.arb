@@ -2996,5 +2996,23 @@
   "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
   "dashTopByUnits": "Bán chạy theo số lượng",
   "dashTopLoadFailed": "Không tải được danh sách bán chạy",
-  "emailVerifyWrongCode": "Mã xác minh không đúng hoặc đã hết hạn."
+  "emailVerifyWrongCode": "Mã xác minh không đúng hoặc đã hết hạn.",
+  "emailVerifyIntro": "Mã 6 số sẽ được gửi tới ",
+  "emailVerifyWhy": "Cửa hàng cần email đã xác minh trước khi cộng điểm hoặc đổi voucher cho bạn.",
+  "emailVerifySend": "Gửi mã",
+  "emailVerifyConfirm": "Xác nhận",
+  "emailVerifyDone": "Đã xác minh email",
+  "emailVerifyFailed": "Chưa xác minh được email",
+  "emailVerifyCardTitle": "Xác minh email để tích điểm và đổi voucher",
+  "emailVerifyCardMessage": "Chỉ cần làm một lần, mất khoảng một phút.",
+  "emailVerifyCardAction": "Xác minh ngay",
+  "memberCodeLabel": "Mã thành viên",
+  "contactConsentTitle": "Cho cửa hàng xem email và SĐT",
+  "contactConsentShop": "Áp dụng cho {shop}",
+  "@contactConsentShop": {
+    "placeholders": {
+      "shop": {}
+    }
+  },
+  "contactConsentFailed": "Chưa lưu được lựa chọn. Hãy thử lại."
 }
