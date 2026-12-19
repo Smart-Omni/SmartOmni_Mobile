@@ -11,6 +11,7 @@ enum MoreItem {
   aiForecast,
   salesCalendar,
   inbox,
+  customers,
   loyaltyTiers,
   platformVouchers,
   voucherRequests,
@@ -71,6 +72,7 @@ const _layout = <MoreGroup, List<MoreItem>>{
   ],
   MoreGroup.customerCare: [
     MoreItem.inbox,
+    MoreItem.customers,
     MoreItem.loyaltyTiers,
     MoreItem.platformVouchers,
     MoreItem.voucherRequests,

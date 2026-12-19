@@ -36,7 +36,7 @@ flowchart TD
 | A-03 | Quên mật khẩu (gửi email) | Tất cả | ✅ |
 | A-04 | Đặt lại mật khẩu (mã + mật khẩu mới) | Tất cả | ✅ |
 | A-05 | Đăng ký tài khoản khách (+ OTP email) | Customer | ✅ (mock) |
-| A-06 | Lời mời của bạn: Manager chưa thuộc cửa hàng chấp nhận / từ chối lời mời | Staff (chưa có cửa hàng) | ✅ |
+| A-06 | Lời mời của bạn: Manager chưa thuộc cửa hàng chấp nhận / từ chối lời mời; kéo để tải lại; "Tôi đã nhận lời mời trên web" | Staff (chưa có cửa hàng) | ✅ |
 | A-40 | Hồ sơ cá nhân (họ tên, SĐT, link ảnh đại diện, đổi mật khẩu) | Tất cả | ✅ |
 | C-00 | Chọn cửa hàng / thêm cửa hàng (1 khách nhiều cửa hàng) | Customer | ✅ (mock) |
 | C-10 | Storefront - danh sách sản phẩm | Customer | ✅ |
@@ -55,12 +55,14 @@ flowchart TD
 | ~~M-32~~ | ~~Tạo sản phẩm tay~~: bỏ 12/2026, sản phẩm vào từ sàn qua "Đồng bộ từ sàn" (như web) | | ⛔ |
 | M-40 | Tồn kho + đặt lại số lượng | Staff, Admin | ✅ (mock list) |
 | M-50 | Thêm (menu chia nhóm như web portal) | Staff, Admin | ✅ |
-| M-51 | AI: chọn SKU → dự báo nhu cầu | Staff, Admin | ✅ |
+| M-51 | AI: thẻ "Chất lượng mô hình dự báo" (Huấn luyện lại), chọn SKU → dự báo nhu cầu, nguồn dự báo | Staff, Admin | ✅ |
 | M-60 | Hộp thư CSKH | Staff, Admin | ✅ (mock) |
 | M-70 | Sức khỏe gian hàng: điểm Sao Quả Tạ, LSR, NFR (Shopee), LDR, SFCR, trễ mốc nhận hàng (TikTok, ước tính), đơn sắp hạn | Staff, Admin | ✅ |
 | M-71 | Lịch bán hàng & sự kiện: lưới tháng, mốc sàn (Tham gia / Không tham gia), sự kiện shop (thêm / sửa / xóa), dự báo, hiệu quả thực tế | Staff, Admin | ✅ |
 | M-80 | Voucher sàn: Shopee (danh sách, tạo, kết thúc) và TikTok Shop (danh sách, đồng bộ) | Staff, Admin | ✅ |
 | M-81 | Yêu cầu voucher: khách đã nhận voucher theo mốc hạng | Staff, Admin | ✅ |
+| M-82 | Khách hàng: 3 chỉ số (Thành viên, Đã tích điểm, Đồng ý chia sẻ), tìm theo tên / mã thành viên / email / SĐT, cuộn vô hạn | Staff, Admin | ✅ |
+| M-83 | Chi tiết khách: hồ sơ (Email đã xác minh, Đồng ý chia sẻ), chi tiêu theo sàn, đơn đã tích điểm, voucher | Staff, Admin | ✅ |
 | M-61 | Chi tiết hội thoại | Staff, Admin | ✅ (mock) |
 | T-10 | Kết nối sàn | Admin | ✅ |
 | T-20 | Quản lý nhân viên: Nhân viên (khóa / mở khóa) và Lời mời (gửi, trạng thái, thu hồi) | Admin | ✅ |
@@ -317,7 +319,7 @@ Thẻ hồ sơ ở đầu (ảnh, họ tên, email, "vai trò · cửa hàng", m
 | Nhóm | Mục | Manager | Tenant Admin |
 |---|---|---|---|
 | Phân tích | Doanh thu (→ M-10 bản Admin), Sức khỏe gian hàng (M-70), Dự báo AI (M-51), Lịch bán hàng & sự kiện (M-71) | Tất cả trừ Doanh thu (không thấy số tiền) | Đủ |
-| Chăm sóc khách | Hộp thư CSKH (M-60), Mốc hạng theo sàn (T-30), Voucher sàn (M-80), Yêu cầu voucher (M-81) | Tất cả trừ Mốc hạng | Đủ |
+| Chăm sóc khách | Hộp thư CSKH (M-60), Khách hàng (M-82), Mốc hạng theo sàn (T-30), Voucher sàn (M-80), Yêu cầu voucher (M-81) | Tất cả trừ Mốc hạng | Đủ |
 | Cửa hàng | Hồ sơ cửa hàng (T-60), Kết nối sàn (T-10), Nhân viên (T-20), Gói dịch vụ (T-40), Đối soát TikTok (T-70) | Không thấy nhóm | Đủ |
 | Khác | Hỗ trợ (T-50), Ngôn ngữ, Đăng xuất | Đủ | Đủ |
 

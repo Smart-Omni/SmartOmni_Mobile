@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartomni_mobile/core/auth/jwt_decoder.dart';
 import 'package:smartomni_mobile/core/auth/session.dart';
 import 'package:smartomni_mobile/core/auth/user_role.dart';
+import 'package:smartomni_mobile/core/network/api_client.dart';
 import 'package:smartomni_mobile/core/network/api_paths.dart';
+import 'package:smartomni_mobile/core/storage/token_storage.dart';
 import 'package:smartomni_mobile/core/utils/mock_delay.dart';
 import 'package:smartomni_mobile/features/auth/data/auth_mock_repository.dart';
 import 'package:smartomni_mobile/features/auth/presentation/manager_signup_link.dart';
@@ -187,6 +189,68 @@ void main() {
     expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 
+  testWidgets('A-06 "Tôi đã nhận lời mời trên web": chưa có cửa hàng thì '
+      'báo và ở lại', (tester) async {
+    await loginAs(tester, MockAccounts.newManager, tallView: true);
+    await tapVisible(tester, find.byKey(const Key('myinv_accepted_web')));
+    expect(find.byType(MyInvitationsScreen), findsOneWidget);
+    expect(
+      find.text(
+        'Tài khoản chưa thuộc cửa hàng nào. Nhận lời mời trên web rồi thử lại.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('A-06 "Tôi đã nhận lời mời trên web": phiên mới có cửa hàng → '
+      'vào thẳng trang chủ Manager', (tester) async {
+    final storage = await loginAs(
+      tester,
+      MockAccounts.newManager,
+      tallView: true,
+      overrides: [
+        myInvitationRepositoryProvider.overrideWithValue(_JoinedOnWeb()),
+      ],
+    );
+    await tapVisible(tester, find.byKey(const Key('myinv_accepted_web')));
+    expect(find.byType(MyInvitationsScreen), findsNothing);
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.text('Đã vào cửa hàng.'), findsOneWidget);
+    expect(Session.fromToken((await storage.readToken())!)!.tenantId, 1);
+  });
+
+  test('Remote refreshSession: gọi /auth/refresh, đọc tenant từ token mới; '
+      'BE từ chối thì null', () async {
+    final storage = InMemoryTokenStorage();
+    await storage.writeTokens(access: 'old', refresh: 'r1');
+    final fresh = mockSession(
+      userId: 6,
+      role: 'MANAGER',
+      tenantId: 1,
+      subdomain: 'shopdemo',
+      email: MockAccounts.newManager,
+      now: DateTime.now(),
+    );
+    var reject = false;
+    final backend = FakeBackend((o) async {
+      if (reject) return (401, apiError('Refresh token không hợp lệ'));
+      return (
+        200,
+        ok({'access_token': fresh.accessToken, 'refresh_token': 'r2'}),
+      );
+    });
+    final repo = MyInvitationRemoteRepository(
+      fakeDio(backend),
+      refresher: TokenRefresher(dio: fakeDio(backend), storage: storage),
+    );
+    final s = await repo.refreshSession(current: _me);
+    expect(backend.calls(ApiPaths.refresh), 1);
+    expect(s!.tenantId, 1);
+    expect(s.refreshToken, 'r2');
+    reject = true;
+    expect(await repo.refreshSession(current: _me), isNull);
+  });
+
   testWidgets('A-06 BE thật lỗi → Thử lại', (tester) async {
     final backend = FakeBackend((o) async => (500, apiError('Lỗi máy chủ')));
     await loginAs(
@@ -235,4 +299,20 @@ void main() {
       'https://smartomni.ap.vn/auth/register/manager',
     );
   });
+}
+
+/// Đã nhận lời mời trên web: refresh trả phiên mang cửa hàng 1.
+class _JoinedOnWeb extends MyInvitationMockRepository {
+  _JoinedOnWeb() : super(items: []);
+
+  @override
+  Future<Session?> refreshSession({required Session current}) async =>
+      mockSession(
+        userId: current.userId,
+        role: 'MANAGER',
+        tenantId: 1,
+        subdomain: 'shopdemo',
+        email: current.email!,
+        now: DateTime.now(),
+      );
 }

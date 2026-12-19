@@ -43,6 +43,54 @@ class AiRemoteRepository implements AiRepository {
       throw ApiException.fromDio(e);
     }
   }
+
+  /// Huấn luyện chạy xong mới trả. Nginx cắt ở 60s: chờ dư để nhận 504.
+  static const runTimeout = Duration(seconds: 70);
+
+  @override
+  Future<ForecastSummary> forecastSummary() async {
+    try {
+      final res = await _dio.get<Object?>(ApiPaths.forecastSummary);
+      return unwrapResponse(
+        res.data,
+        (d) => d is JsonMap
+            ? ForecastSummary.fromJson(d)
+            : const ForecastSummary(),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<ForecastRunResult> runForecast() async {
+    try {
+      final res = await _dio.post<Object?>(
+        ApiPaths.forecastRun,
+        options: Options(receiveTimeout: runTimeout),
+      );
+      return unwrapResponse(res.data, (d) {
+        final j = d is JsonMap ? d : const <String, Object?>{};
+        return ForecastRunResult(
+          // BE: `null` cũng coi là đã bật (như message của controller).
+          activated: j['activated'] != false,
+          versionNumber: j['versionNumber']?.toString(),
+          rollbackReason: switch (j['rollbackReason']?.toString().trim()) {
+            final r? when r.isNotEmpty => r,
+            _ => null,
+          },
+        );
+      });
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (e.type == DioExceptionType.receiveTimeout ||
+          status == 502 ||
+          status == 504) {
+        throw const ForecastStillTraining();
+      }
+      throw ApiException.fromDio(e);
+    }
+  }
 }
 
 class AiMockRepository implements AiRepository {
@@ -61,7 +109,79 @@ class AiMockRepository implements AiRepository {
           forecastDate: _clock().add(Duration(days: d)),
           predictedQuantity: 2 + (skuId + d) % 5,
           recommendedReorderQty: stock < 10 && d == 1 ? 30 : null,
+          modelVersionId: 3,
+          sourceKnown: true,
         ),
     ];
+  }
+
+  int _runs = 0;
+
+  @override
+  Future<ForecastSummary> forecastSummary() async {
+    await MockDelay.short();
+    final today = _clock();
+    final day = DateTime(today.year, today.month, today.day);
+    return ForecastSummary(
+      hasActiveModel: true,
+      staleThresholdDays: 14,
+      modelVersionId: 3,
+      versionNumber: 'v${3 + _runs}',
+      algorithm: 'LightGBM',
+      status: 'ACTIVE',
+      trainedAt: today.subtract(const Duration(days: 2)),
+      rmse: 1.84,
+      mae: 1.21,
+      wape: 18.6,
+      accuracyPct: 81.4,
+      baselineRmse: 2.37,
+      baselineMae: 1.65,
+      baselineWape: 25.2,
+      rmseImprovementPct: 22.4,
+      trainingRows: 5320,
+      skuCount: 38,
+      historyDays: 140,
+      featureImportance: const [
+        ('lag_7', 0.31),
+        ('rolling_mean_14', 0.24),
+        ('day_of_week', 0.17),
+      ],
+      backtest: [
+        for (final (i, (actual, predicted)) in const [
+          (9.0, 10.0),
+          (12.0, 11.0),
+          (14.0, 13.0),
+          (11.0, 12.0),
+          (8.0, 9.0),
+          (10.0, 10.0),
+          (15.0, 14.0),
+          (17.0, 15.0),
+          (13.0, 14.0),
+          (10.0, 11.0),
+          (9.0, 10.0),
+          (12.0, 12.0),
+          (16.0, 15.0),
+          (18.0, 16.0),
+        ].indexed)
+          BacktestPoint(
+            date: day.subtract(Duration(days: 14 - i)),
+            actual: actual,
+            predicted: predicted,
+            baseline: 12,
+          ),
+      ],
+      latestAttempt: ForecastAttempt(
+        versionNumber: 'v${3 + _runs}',
+        status: 'ACTIVE',
+        trainedAt: today.subtract(const Duration(days: 2)),
+      ),
+    );
+  }
+
+  @override
+  Future<ForecastRunResult> runForecast() async {
+    await MockDelay.short();
+    _runs++;
+    return ForecastRunResult(activated: true, versionNumber: 'v${3 + _runs}');
   }
 }

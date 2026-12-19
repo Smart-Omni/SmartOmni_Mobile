@@ -68,6 +68,9 @@ enum ApiFeature {
 
   /// T-70 Đối soát TikTok (`/tiktok/finance/settlements`).
   tiktokSettlements,
+
+  /// M-82 / M-83 Khách hàng của cửa hàng (`/loyalty/customers`).
+  loyaltyMembers,
 }
 
 /// Chức năng đã nối được với BE `develop` @ `f9495df` (docs/API_CONTRACT.md
@@ -98,6 +101,7 @@ const connectedFeatures = {
   ApiFeature.marketplaceVouchers,
   ApiFeature.voucherRequests,
   ApiFeature.tiktokSettlements,
+  ApiFeature.loyaltyMembers,
 };
 
 extension ApiAvailability on AppConfig {

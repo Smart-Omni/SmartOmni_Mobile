@@ -50,6 +50,7 @@ void main() {
       ]);
       expect(m[MoreGroup.customerCare], [
         MoreItem.inbox,
+        MoreItem.customers,
         MoreItem.loyaltyTiers,
         MoreItem.platformVouchers,
         MoreItem.voucherRequests,
@@ -83,6 +84,7 @@ void main() {
       ]);
       expect(m[MoreGroup.customerCare], [
         MoreItem.inbox,
+        MoreItem.customers,
         MoreItem.platformVouchers,
         MoreItem.voucherRequests,
       ]);
@@ -97,6 +99,7 @@ void main() {
       final admin = menu(UserRole.tenantAdmin, off);
       expect(admin[MoreGroup.customerCare], [
         MoreItem.inbox,
+        MoreItem.customers,
         MoreItem.loyaltyTiers,
       ]);
       expect(
@@ -125,6 +128,7 @@ void main() {
       expect(staff.containsKey(MoreGroup.store), isFalse);
       expect(staff[MoreGroup.customerCare], [
         MoreItem.inbox,
+        MoreItem.customers,
         MoreItem.platformVouchers,
         MoreItem.voucherRequests,
       ]);

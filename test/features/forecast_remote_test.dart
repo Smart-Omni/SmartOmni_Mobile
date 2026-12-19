@@ -185,6 +185,9 @@ void main() {
         if (o.path == ApiPaths.usersMe) {
           return (200, ok({'id': 7, 'email': 'a@b.vn', 'tenant_id': 3}));
         }
+        if (o.path == ApiPaths.forecastSummary) {
+          return (200, ok({'hasActiveModel': false}));
+        }
         if (o.path == ApiPaths.tenantsMe) {
           await Future<void>.delayed(tenantDelay);
           return tenant == null
