@@ -25,8 +25,8 @@ String rollbackReasonLabel(AppLocalizations l10n, String? code) =>
       _ => code!,
     };
 
-/// Thẻ "Chất lượng mô hình dự báo" đầu M-51: độ chính xác, WAPE so với mô
-/// hình cơ sở, % cải thiện RMSE, ngày huấn luyện / số SKU / số ngày lịch
+/// Thẻ "Chất lượng mô hình dự báo" đầu M-51: % giảm sai số so với mô hình
+/// cơ sở, WAPE (kèm chú thích khi WAPE > 100%), % cải thiện RMSE, ngày huấn luyện / số SKU / số ngày lịch
 /// sử, tag "Cũ", dòng rollback, biểu đồ backtest; nút "Huấn luyện lại".
 class ForecastQualityCard extends ConsumerStatefulWidget {
   const ForecastQualityCard({super.key, this.onRetrained});
@@ -229,9 +229,9 @@ class _Body extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             metric(
-              'accuracy',
-              l10n.fqAccuracy,
-              Formatters.percentValue(s.accuracyPct),
+              'reduction',
+              l10n.fqWapeReduction,
+              Formatters.percentValue(s.wapeReductionPct),
               null,
             ),
             const SizedBox(width: SoSpace.s12),
@@ -252,6 +252,14 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
+        if (s.sparseSales) ...[
+          const SizedBox(height: SoSpace.s8),
+          Text(
+            l10n.fqSparseNote,
+            key: const Key('fq_sparse_note'),
+            style: context.textTheme.bodySmall?.copyWith(color: c.muted),
+          ),
+        ],
         if (info.isNotEmpty || model.isNotEmpty) ...[
           const SizedBox(height: SoSpace.s8),
           Text(

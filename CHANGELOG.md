@@ -4,6 +4,16 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-19
+
+### Sửa
+- **M-51 Chất lượng mô hình dự báo:** ô đầu đổi thành "Giảm sai số so với cơ sở" = (WAPE cơ sở − WAPE) / WAPE cơ sở × 100, làm tròn 1 số lẻ; WAPE cơ sở bằng 0 hoặc thiếu số liệu thì hiện "—". Bỏ ô "Độ chính xác" (BE tính 100 − WAPE nên dữ liệu thưa dễ ra 0%).
+- WAPE trên 100% thì thẻ có thêm chú thích: dữ liệu bán còn thưa nên sai số tính theo % cao, mô hình vẫn được so với mô hình cơ sở trước khi bật.
+- Dự báo SKU rỗng: báo SKU chưa đủ 14 ngày có bán và gợi ý chọn SKU bán thường xuyên hơn.
+
+### Phát hành
+- Phiên bản `1.1.1+5`.
+
 ## [1.1.0] - 2026-12-20
 
 Theo BE `develop` "customer identity" (migration V39, `specs/customer-list-and-identity.md`) và web tới 19/12.

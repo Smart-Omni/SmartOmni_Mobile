@@ -95,6 +95,17 @@ class ForecastSummary {
   final List<BacktestPoint> backtest;
   final ForecastAttempt? latestAttempt;
 
+  /// Mô hình giảm sai số (WAPE) bao nhiêu % so với mô hình cơ sở:
+  /// `(baselineWape − wape) / baselineWape × 100`, làm tròn 1 số lẻ (âm là
+  /// kém hơn). `null` khi thiếu số liệu hoặc `baselineWape <= 0`.
+  double? get wapeReductionPct => switch ((wape, baselineWape)) {
+    (final w?, final b?) when b > 0 => ((b - w) / b * 1000).round() / 10,
+    _ => null,
+  };
+
+  /// WAPE trên 100%: dữ liệu bán còn thưa, % sai số dễ cao.
+  bool get sparseSales => (wape ?? 0) > 100;
+
   /// Lần huấn luyện gần nhất bị rollback (giữ mô hình cũ).
   bool get lastAttemptRolledBack => latestAttempt?.rolledBack ?? false;
 
