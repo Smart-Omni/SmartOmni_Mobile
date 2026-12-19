@@ -47,6 +47,7 @@ import '../../features/customer_shop/presentation/customer_shops_screen.dart';
 import '../../features/customer_shop/presentation/shop_scan_screen.dart';
 import '../../features/marketplace_vouchers/presentation/vouchers_screen.dart';
 import '../../features/voucher_requests/presentation/voucher_requests_screen.dart';
+import '../../features/loyalty_members/presentation/customers_screen.dart';
 import '../../features/tiktok_settlements/presentation/settlements_screen.dart';
 import '../../features/staff/presentation/my_invitations_screen.dart';
 import '../config/app_config.dart';
@@ -191,6 +192,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.merchantVouchers,
         builder: (_, _) => const VouchersScreen(),
+      ),
+      GoRoute(
+        path: Routes.merchantCustomers,
+        builder: (_, _) => const CustomersScreen(),
+      ),
+      GoRoute(
+        path: '/m/customers/:id',
+        builder: (_, state) => CustomerDetailScreen(
+          id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
       ),
       GoRoute(
         path: Routes.merchantVoucherRequests,

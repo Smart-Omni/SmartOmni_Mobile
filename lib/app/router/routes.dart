@@ -67,6 +67,10 @@ class Routes {
   static const merchantSalesCalendar = '/m/sales-calendar';
   static const merchantVouchers = '/m/vouchers';
   static const merchantVoucherRequests = '/m/voucher-requests';
+
+  /// M-82 Khách hàng, M-83 chi tiết một khách (Tenant Admin, Manager).
+  static const merchantCustomers = '/m/customers';
+  static String merchantCustomer(int id) => '/m/customers/$id';
   static const merchantSettlements = '/m/settlements';
   static String merchantSupportTicket(int id) => '/m/support/$id';
   static const merchantInbox = '/m/inbox';

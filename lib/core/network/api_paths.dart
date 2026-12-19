@@ -181,6 +181,10 @@ abstract final class ApiPaths {
   static String tiktokEscrow(String orderId) =>
       '$_tiktokFinance/escrow/${Uri.encodeComponent(orderId)}';
   static const loyaltyRewardRequestsAdmin = '/api/v1/loyalty/reward-requests';
+
+  /// Khách hàng của cửa hàng (Tenant Admin, Manager).
+  static const loyaltyCustomers = '/api/v1/loyalty/customers';
+  static String loyaltyCustomer(int id) => '$loyaltyCustomers/$id';
   static const tiktokVouchersSync = '/api/v1/tiktok/vouchers/sync';
   static const shopeeVouchers =
       '/api/v1/marketplace-connections/shopee/vouchers';
