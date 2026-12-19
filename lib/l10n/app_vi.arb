@@ -481,7 +481,7 @@
   "aiPickSku": "Chọn SKU",
   "aiChangeSku": "Đổi SKU",
   "aiNoForecastTitle": "Chưa có dự báo cho SKU này",
-  "aiNoForecastMessage": "Dự báo cần thêm dữ liệu bán hàng. Hãy quay lại sau.",
+  "aiNoForecastMessage": "SKU này chưa đủ 14 ngày có bán nên mô hình chưa dự báo. Chọn SKU bán thường xuyên hơn.",
   "aiByDay": "Theo ngày",
   "aiForecastDisclaimer": "Dự báo chỉ để tham khảo.",
   "aiForecastLoadFailed": "Không tải được dự báo",
@@ -3088,7 +3088,8 @@
     }
   },
   "fqNoModel": "Chưa có mô hình, đang dùng dự báo theo tốc độ bán",
-  "fqAccuracy": "Độ chính xác",
+  "fqWapeReduction": "Giảm sai số so với cơ sở",
+  "fqSparseNote": "Dữ liệu bán còn thưa nên sai số tính theo % cao; mô hình vẫn được so với mô hình cơ sở trước khi bật.",
   "fqWape": "WAPE",
   "fqBaseline": "Cơ sở {value}",
   "@fqBaseline": {
