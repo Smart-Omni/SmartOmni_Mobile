@@ -140,9 +140,16 @@ class AuthController extends Notifier<AuthState> {
   /// Khách: gửi kèm cửa hàng dùng gần nhất trên máy, chỉ khi [email] trùng
   /// email đã lưu. Cửa hàng đó không còn (`STORE_NOT_FOUND`) hoặc bị khóa
   /// (`TENANT_LOCKED`) thì xóa và đăng nhập lại không kèm cửa hàng.
-  Future<void> login({required String email, required String password}) async {
+  ///
+  /// [shop]: cửa hàng khách vừa mở bằng link / QR; có thì gửi thay cửa hàng
+  /// dùng gần nhất, BE tự cho khách vào cửa hàng đó.
+  Future<void> login({
+    required String email,
+    required String password,
+    String? shop,
+  }) async {
     final trimmed = email.trim();
-    final last = (await _readLastShop())?.subdomainFor(trimmed);
+    final last = shop ?? (await _readLastShop())?.subdomainFor(trimmed);
     Session session;
     try {
       session = await _repo.login(

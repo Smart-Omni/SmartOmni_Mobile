@@ -9,15 +9,23 @@ import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../loyalty/domain/loyalty_rules.dart';
 import '../data/auth_mock_repository.dart';
+import '../../customer_shop/presentation/shop_join.dart';
 import '../domain/registration.dart';
 import 'auth_controller.dart';
 import '../../../l10n/l10n.dart';
 
 /// Dữ liệu A-05 chuyển sang màn OTP (GoRouter `extra`).
 class RegisterOtpArgs {
-  const RegisterOtpArgs({required this.email, this.shopName});
+  const RegisterOtpArgs({
+    required this.email,
+    this.shopName,
+    this.contactConsent = false,
+  });
 
   final String email;
+
+  /// Khách tick "Cho cửa hàng xem email và SĐT" ở A-05: bật sau khi vào app.
+  final bool contactConsent;
 
   /// Cửa hàng khách sẽ tham gia, hiện trên thẻ kính.
   /// `null` khi đăng ký không nhập mã cửa hàng (ẩn thẻ "Bạn sẽ tham gia").
@@ -83,6 +91,9 @@ class _RegisterOtpScreenState extends ConsumerState<RegisterOtpScreen> {
           .verifyEmail(email: email, otp: _codeCtrl.text);
       // Không cần điều hướng: router thấy đã đăng nhập thì vào C-10.
       await ref.read(authControllerProvider.notifier).signIn(session);
+      if (widget.args?.contactConsent ?? false) {
+        await grantSignupConsent(ref, session);
+      }
     } on OtpFailure catch (f) {
       if (mounted) {
         setState(() {

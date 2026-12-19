@@ -48,7 +48,7 @@
 		</dict>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>SmartOmni dùng camera để chụp ảnh bằng chứng khi khiếu nại yêu cầu trả hàng.</string>
+	<string>SmartOmni dùng camera để quét mã QR của cửa hàng và chụp ảnh bằng chứng khi khiếu nại yêu cầu trả hàng.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SmartOmni cần chọn ảnh trong thư viện để làm bằng chứng khi khiếu nại yêu cầu trả hàng.</string>
 	<key>NSAppTransportSecurity</key>

@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../app/router/routes.dart';
 import '../../../core/design/design.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/l10n.dart';
 import 'auth_controller.dart';
 
-/// A-03 Quên mật khẩu (UC-03): nhập email để nhận mã đặt lại.
+/// A-03 Quên mật khẩu (UC-03): `POST /api/v1/auth/forgot-password` gửi
+/// email đặt lại. Link trong email mở trang web `/reset-password` (như web),
+/// app không có bước nhập mã.
 ///
 /// Luôn báo "Nếu email đã đăng ký…" để không tiết lộ email có tồn tại hay không.
-/// Lưu ý: backend hiện chưa gửi email thật (TODO trong AuthService), nên khi
-/// test local phải lấy mã trong bảng `password_reset_tokens`.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -59,7 +57,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         bottomBar: SoActionBar(
           primary: SoButton(
             key: const Key('forgot_submit'),
-            label: _sent ? l10n.resetResendCode : l10n.sendResetLink,
+            label: _sent ? l10n.resendResetEmail : l10n.sendResetLink,
             loading: _busy,
             onPressed: _send,
           ),
@@ -99,8 +97,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         tone: SoBannerTone.info,
                         title: l10n.resetSentTitle,
                         message: l10n.resetLinkSent,
-                        actionLabel: l10n.resetHaveCode,
-                        onAction: () => context.push(Routes.resetPassword),
                       ),
                     ],
                   ],

@@ -65,7 +65,8 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 |---|---|---|
 | A-02 Đăng nhập | `POST /api/v1/auth/login` | Đọc dạng mới: vai trò nằm trong `userInfo` |
 | Đăng xuất | `POST /api/v1/auth/logout` | |
-| A-03 Quên mật khẩu | `POST /api/v1/auth/forgot-password` | |
+| A-03 Quên mật khẩu | `POST /api/v1/auth/forgot-password` | Báo "Đã gửi email đặt lại mật khẩu". Link trong email mở trang web `/reset-password`; app không có bước nhập mã (A-04 chỉ còn route, không có nút mở) |
+| Tham gia cửa hàng bằng QR | `GET /api/v1/tenants/public/by-subdomain/{subdomain}` (tên shop ở A-05), `POST /api/v1/auth/login` kèm `subdomain`, `POST /api/v1/auth/switch-shop`, `PUT /api/v1/loyalty/me/consent` | Link `https://<sub>.smartomni.ap.vn/...` (deep link hoặc quét trong app). Xem `docs/SETUP.md` mục 7 |
 | A-04 Đặt lại mật khẩu | `POST /api/v1/auth/reset-password` | Gửi thêm ô nhập lại mật khẩu |
 | Tự gia hạn phiên | `POST /api/v1/auth/refresh` | Không bị đá ra khi token hết hạn |
 | A-05 Đăng ký khách | `POST /api/v1/auth/register` | Bỏ OTP khi dùng BE thật; mã cửa hàng **không bắt buộc**, có nhập thì gửi làm `subdomain` và BE gắn khách vào cửa hàng đó. Sai mã: 404 `STORE_NOT_FOUND` → "Không tìm thấy cửa hàng" dưới ô mã. Email đã có: "Email đã có tài khoản SmartOmni, hãy đăng nhập. Một tài khoản dùng được cho mọi cửa hàng." |
