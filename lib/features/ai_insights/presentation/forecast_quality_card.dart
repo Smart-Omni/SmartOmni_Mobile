@@ -65,9 +65,15 @@ class _ForecastQualityCardState extends ConsumerState<ForecastQualityCard> {
     String message;
     try {
       final r = await ref.read(aiRepositoryProvider).runForecast();
-      message =
-          r.message ??
-          (r.activated ? l10n.fqRetrainActivated : l10n.fqRetrainRolledBack);
+      // Chữ của app theo `activated`, không dùng `message` của BE.
+      message = switch (r) {
+        ForecastRunResult(activated: true) => l10n.fqRetrainActivated,
+        ForecastRunResult(:final rollbackReason?) =>
+          l10n.fqRetrainRolledBackReason(
+            rollbackReasonLabel(l10n, rollbackReason),
+          ),
+        _ => l10n.fqRetrainRolledBack,
+      };
       ref.invalidate(forecastSummaryProvider);
       widget.onRetrained?.call();
     } on ForecastStillTraining {

@@ -69,16 +69,16 @@ class AiRemoteRepository implements AiRepository {
         ApiPaths.forecastRun,
         options: Options(receiveTimeout: runTimeout),
       );
-      final body = res.data;
-      final message = body is JsonMap ? body['message']?.toString() : null;
       return unwrapResponse(res.data, (d) {
         final j = d is JsonMap ? d : const <String, Object?>{};
         return ForecastRunResult(
           // BE: `null` cũng coi là đã bật (như message của controller).
           activated: j['activated'] != false,
-          message: (message?.trim().isEmpty ?? true) ? null : message!.trim(),
           versionNumber: j['versionNumber']?.toString(),
-          rollbackReason: j['rollbackReason']?.toString(),
+          rollbackReason: switch (j['rollbackReason']?.toString().trim()) {
+            final r? when r.isNotEmpty => r,
+            _ => null,
+          },
         );
       });
     } on DioException catch (e) {
@@ -182,10 +182,6 @@ class AiMockRepository implements AiRepository {
   Future<ForecastRunResult> runForecast() async {
     await MockDelay.short();
     _runs++;
-    return ForecastRunResult(
-      activated: true,
-      message: 'Đã huấn luyện và kích hoạt mô hình dự báo nhu cầu.',
-      versionNumber: 'v${3 + _runs}',
-    );
+    return ForecastRunResult(activated: true, versionNumber: 'v${3 + _runs}');
   }
 }

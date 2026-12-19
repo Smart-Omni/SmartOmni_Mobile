@@ -183,7 +183,7 @@ void main() {
   });
 
   group('Remote run', () {
-    test('trả message BE nguyên văn; activated=false là rollback', () async {
+    test('activated=false là rollback, đọc rollbackReason', () async {
       final backend = FakeBackend(
         (o) async => (
           200,
@@ -197,7 +197,7 @@ void main() {
       );
       final r = await AiRemoteRepository(fakeDio(backend)).runForecast();
       expect(r.activated, isFalse);
-      expect(r.message, startsWith('Mo hinh moi da bi rollback'));
+      expect(r.rollbackReason, 'WORSE_THAN_ACTIVE');
       expect(backend.calls(ApiPaths.forecastRun), 1);
     });
 
@@ -256,12 +256,11 @@ void main() {
     expect(find.byKey(const Key('fq_chart')), findsNothing);
   });
 
-  testWidgets('Huấn luyện lại: xác nhận rồi hiện message BE', (tester) async {
+  testWidgets('Huấn luyện lại: xác nhận rồi hiện chữ của app (đã bật)', (
+    tester,
+  ) async {
     final ai = _FakeAi(
-      run: () async => const ForecastRunResult(
-        activated: true,
-        message: 'Da huan luyen va kich hoat mo hinh du bao nhu cau.',
-      ),
+      run: () async => const ForecastRunResult(activated: true),
     );
     await _pump(tester, ai);
     await tapVisible(tester, find.byKey(const Key('fq_retrain')));
@@ -269,10 +268,30 @@ void main() {
     await tapVisible(tester, find.byKey(const Key('fq_retrain_confirm')));
     expect(ai.runs, 1);
     expect(
-      find.text('Da huan luyen va kich hoat mo hinh du bao nhu cau.'),
+      find.text('Đã huấn luyện và bật mô hình dự báo mới.'),
       findsOneWidget,
     );
   });
+
+  for (final (reason, text) in [
+    (
+      'WORSE_THAN_BASELINE',
+      'Mô hình mới chưa tốt hơn nên vẫn giữ mô hình cũ. '
+          'Lý do: kém hơn mô hình cơ sở.',
+    ),
+    (null, 'Mô hình mới chưa tốt hơn nên vẫn giữ mô hình cũ.'),
+  ]) {
+    testWidgets('Huấn luyện lại bị rollback, lý do $reason', (tester) async {
+      final ai = _FakeAi(
+        run: () async =>
+            ForecastRunResult(activated: false, rollbackReason: reason),
+      );
+      await _pump(tester, ai);
+      await tapVisible(tester, find.byKey(const Key('fq_retrain')));
+      await tapVisible(tester, find.byKey(const Key('fq_retrain_confirm')));
+      expect(find.text(text), findsOneWidget);
+    });
+  }
 
   testWidgets('Huấn luyện lại: hủy thì không gọi; 504 báo đang huấn luyện', (
     tester,

@@ -1526,13 +1526,14 @@
   "fqRetrain": "Retrain",
   "fqRetrainTitle": "Retrain the model?",
   "fqRetrainMessage": "The server will train a new model from your sales data, which can take about a minute. The new model is only switched on if it beats the current one.",
-  "fqRetrainActivated": "The new model is on.",
-  "fqRetrainRolledBack": "The new model was not better; keeping the current one.",
+  "fqRetrainActivated": "Trained and switched on the new forecast model.",
+  "fqRetrainRolledBack": "The new model is not better, so the current one stays.",
   "fqStillTraining": "The server is still training. Check again in a few minutes",
   "fqLoadFailed": "Couldn't load model quality.",
   "fqSourceMl": "Source: ML model {version}",
   "fqSourceVelocity": "Source: sales velocity",
   "myInvAcceptedOnWeb": "I accepted the invitation on the web",
   "myInvWebJoined": "You're in the store.",
-  "myInvWebNotYet": "Your account isn't in a store yet. Accept the invitation on the web, then try again."
+  "myInvWebNotYet": "Your account isn't in a store yet. Accept the invitation on the web, then try again.",
+  "fqRetrainRolledBackReason": "The new model is not better, so the current one stays. Reason: {reason}."
 }

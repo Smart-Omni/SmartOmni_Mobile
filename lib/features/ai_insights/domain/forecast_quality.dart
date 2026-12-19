@@ -154,7 +154,6 @@ class ForecastSummary {
 class ForecastRunResult {
   const ForecastRunResult({
     required this.activated,
-    this.message,
     this.versionNumber,
     this.rollbackReason,
   });
@@ -162,8 +161,6 @@ class ForecastRunResult {
   /// `true`: mô hình mới đã bật; `false`: đã rollback, giữ mô hình cũ.
   final bool activated;
 
-  /// `message` của BE, hiện nguyên văn.
-  final String? message;
   final String? versionNumber;
   final String? rollbackReason;
 }

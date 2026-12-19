@@ -3148,8 +3148,8 @@
   "fqRetrain": "Huấn luyện lại",
   "fqRetrainTitle": "Huấn luyện lại mô hình?",
   "fqRetrainMessage": "Máy chủ sẽ huấn luyện mô hình mới từ dữ liệu bán hàng, có thể mất khoảng một phút. Mô hình mới chỉ được bật nếu tốt hơn mô hình đang dùng.",
-  "fqRetrainActivated": "Đã bật mô hình mới.",
-  "fqRetrainRolledBack": "Mô hình mới chưa tốt hơn, giữ mô hình đang dùng.",
+  "fqRetrainActivated": "Đã huấn luyện và bật mô hình dự báo mới.",
+  "fqRetrainRolledBack": "Mô hình mới chưa tốt hơn nên vẫn giữ mô hình cũ.",
   "fqStillTraining": "Máy chủ vẫn đang huấn luyện, xem lại sau ít phút",
   "fqLoadFailed": "Không tải được chất lượng mô hình.",
   "fqSourceMl": "Nguồn: mô hình ML {version}",
@@ -3163,5 +3163,13 @@
   "fqSourceVelocity": "Nguồn: tốc độ bán",
   "myInvAcceptedOnWeb": "Tôi đã nhận lời mời trên web",
   "myInvWebJoined": "Đã vào cửa hàng.",
-  "myInvWebNotYet": "Tài khoản chưa thuộc cửa hàng nào. Nhận lời mời trên web rồi thử lại."
+  "myInvWebNotYet": "Tài khoản chưa thuộc cửa hàng nào. Nhận lời mời trên web rồi thử lại.",
+  "fqRetrainRolledBackReason": "Mô hình mới chưa tốt hơn nên vẫn giữ mô hình cũ. Lý do: {reason}.",
+  "@fqRetrainRolledBackReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }
