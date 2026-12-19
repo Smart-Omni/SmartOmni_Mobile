@@ -45,6 +45,12 @@ abstract final class ApiPaths {
 
   // Tài khoản
   static const usersMe = '/api/v1/users/me';
+
+  /// Gửi mã 6 số xác minh email của khách (body rỗng).
+  static const emailVerification = '/api/v1/users/me/email-verification';
+
+  /// `{ code }` (6 chữ số) -> `UserProfileResponse` có `emailVerified: true`.
+  static const emailVerificationConfirm = '$emailVerification/confirm';
   static const tenantsMe = '/api/v1/tenants/me';
 
   /// Sửa gian hàng (Tenant Admin): `StorefrontConfigRequest` ->
@@ -148,6 +154,9 @@ abstract final class ApiPaths {
   static const loyaltyMe = '/api/v1/loyalty/me';
   static const loyaltyClaims = '/api/v1/loyalty/claims';
   static const loyaltyMyClaims = '/api/v1/loyalty/me/claims';
+
+  /// `{ granted }`: khách cho cửa hàng đang xem thấy đủ email/SĐT.
+  static const loyaltyConsent = '/api/v1/loyalty/me/consent';
 
   /// C-00 cửa hàng khách đã tham gia (gọi được khi token chưa gắn cửa hàng).
   static const loyaltyMyShops = '/api/v1/loyalty/me/shops';
