@@ -132,6 +132,8 @@ abstract final class ApiPaths {
 
   // AI
   static String forecast(int skuId) => '/api/v1/ai/forecast/$skuId';
+  static const forecastSummary = '/api/v1/ai/forecast/summary';
+  static const forecastRun = '/api/v1/ai/forecast/run';
 
   /// M-10 doanh thu theo sàn (ai-service, TENANT_ADMIN và MANAGER):
   /// `?periodDays=7|30|60|90|180|365|730|1095` hoặc `?from=&to=` (Instant).

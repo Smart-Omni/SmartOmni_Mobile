@@ -3076,5 +3076,89 @@
   "custVouchers": "Voucher",
   "custNoSpend": "Chưa có chi tiêu.",
   "custNoOrders": "Chưa có đơn tích điểm.",
-  "custNoVouchers": "Chưa nhận voucher."
+  "custNoVouchers": "Chưa nhận voucher.",
+  "fqTitle": "Chất lượng mô hình dự báo",
+  "fqStale": "Cũ",
+  "fqStaleNote": "Đã hơn {days} ngày chưa huấn luyện lại.",
+  "@fqStaleNote": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fqNoModel": "Chưa có mô hình, đang dùng dự báo theo tốc độ bán",
+  "fqAccuracy": "Độ chính xác",
+  "fqWape": "WAPE",
+  "fqBaseline": "Cơ sở {value}",
+  "@fqBaseline": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "fqRmseImprovement": "Cải thiện RMSE",
+  "fqTrainedAt": "Huấn luyện {date}",
+  "@fqTrainedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fqSkus": "{count} SKU",
+  "@fqSkus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fqHistoryDays": "{days} ngày lịch sử",
+  "@fqHistoryDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fqRolledBack": "Lần huấn luyện gần nhất bị rollback: {reason}",
+  "@fqRolledBack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "fqReasonWorseThanBaseline": "kém hơn mô hình cơ sở",
+  "fqReasonWorseThanActive": "kém hơn mô hình đang dùng",
+  "fqReasonMissingRmse": "thiếu số liệu đánh giá",
+  "fqReasonSuperseded": "đã có mô hình mới hơn",
+  "fqActual": "Thực tế",
+  "fqPredicted": "Dự báo",
+  "fqChartLabel": "Biểu đồ backtest {count} ngày: thực tế và dự báo",
+  "@fqChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fqRetrain": "Huấn luyện lại",
+  "fqRetrainTitle": "Huấn luyện lại mô hình?",
+  "fqRetrainMessage": "Máy chủ sẽ huấn luyện mô hình mới từ dữ liệu bán hàng, có thể mất khoảng một phút. Mô hình mới chỉ được bật nếu tốt hơn mô hình đang dùng.",
+  "fqRetrainActivated": "Đã bật mô hình mới.",
+  "fqRetrainRolledBack": "Mô hình mới chưa tốt hơn, giữ mô hình đang dùng.",
+  "fqStillTraining": "Máy chủ vẫn đang huấn luyện, xem lại sau ít phút",
+  "fqLoadFailed": "Không tải được chất lượng mô hình.",
+  "fqSourceMl": "Nguồn: mô hình ML {version}",
+  "@fqSourceMl": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "fqSourceVelocity": "Nguồn: tốc độ bán"
 }
