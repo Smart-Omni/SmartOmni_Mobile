@@ -43,7 +43,10 @@ final invitationListProvider =
 /// Lời mời gửi tới tài khoản đang đăng nhập (A-06), cùng cờ `staff`.
 final myInvitationRepositoryProvider = Provider<MyInvitationRepository>(
   (ref) => ref.watch(staffUseRemoteProvider)
-      ? MyInvitationRemoteRepository(ref.watch(dioProvider))
+      ? MyInvitationRemoteRepository(
+          ref.watch(dioProvider),
+          refresher: ref.watch(tokenRefresherProvider),
+        )
       : MyInvitationMockRepository(clock: ref.watch(clockProvider)),
 );
 

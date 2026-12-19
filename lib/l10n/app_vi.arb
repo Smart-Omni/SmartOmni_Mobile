@@ -3160,5 +3160,8 @@
       }
     }
   },
-  "fqSourceVelocity": "Nguồn: tốc độ bán"
+  "fqSourceVelocity": "Nguồn: tốc độ bán",
+  "myInvAcceptedOnWeb": "Tôi đã nhận lời mời trên web",
+  "myInvWebJoined": "Đã vào cửa hàng.",
+  "myInvWebNotYet": "Tài khoản chưa thuộc cửa hàng nào. Nhận lời mời trên web rồi thử lại."
 }

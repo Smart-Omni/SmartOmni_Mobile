@@ -1531,5 +1531,8 @@
   "fqStillTraining": "The server is still training. Check again in a few minutes",
   "fqLoadFailed": "Couldn't load model quality.",
   "fqSourceMl": "Source: ML model {version}",
-  "fqSourceVelocity": "Source: sales velocity"
+  "fqSourceVelocity": "Source: sales velocity",
+  "myInvAcceptedOnWeb": "I accepted the invitation on the web",
+  "myInvWebJoined": "You're in the store.",
+  "myInvWebNotYet": "Your account isn't in a store yet. Accept the invitation on the web, then try again."
 }

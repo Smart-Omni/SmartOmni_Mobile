@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/auth/session.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_response.dart';
@@ -18,9 +19,11 @@ ApiException _sessionChanged() => ApiException(
 /// `/api/v1/users/me/invitations` của `ManagerInvitationController` (mọi
 /// tài khoản đã đăng nhập; Manager chưa thuộc cửa hàng dùng được).
 class MyInvitationRemoteRepository implements MyInvitationRepository {
-  MyInvitationRemoteRepository(this._dio);
+  MyInvitationRemoteRepository(this._dio, {TokenRefresher? refresher})
+    : _refresher = refresher;
 
   final Dio _dio;
+  final TokenRefresher? _refresher;
 
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
@@ -61,6 +64,35 @@ class MyInvitationRemoteRepository implements MyInvitationRepository {
     final res = await _dio.post<Object?>(ApiPaths.myInvitationDecline(id));
     unwrapResponse(res.data, (_) {});
   });
+
+  /// `POST /auth/refresh` (như web 15/12): token mới đọc lại tenant từ DB.
+  /// Lỗi tạm (mạng, 5xx) ném [ApiException] để màn báo, không đăng xuất.
+  @override
+  Future<Session?> refreshSession({required Session current}) async {
+    final refresher = _refresher;
+    if (refresher == null) return current;
+    final String? access;
+    try {
+      access = await refresher.refresh();
+    } on TemporaryRefreshFailure catch (e) {
+      throw switch (e.cause) {
+        final DioException d => ApiException.fromDio(d),
+        final ApiException a => a,
+        _ => ApiException(
+          type: ApiErrorType.unknown,
+          message: appL10n.errRequestFailed,
+        ),
+      };
+    }
+    if (access == null) return null;
+    final session = Session.fromToken(
+      access,
+      refreshToken: await refresher.storage.readRefreshToken(),
+    );
+    if (session == null) return null;
+    if (session.userId != current.userId) throw _sessionChanged();
+    return session;
+  }
 }
 
 /// Dữ liệu mẫu cho tài khoản [MockAccounts.newManager]: một lời mời còn hạn
@@ -144,5 +176,13 @@ class MyInvitationMockRepository implements MyInvitationRepository {
     await MockDelay.short();
     final i = _pendingIndex(id);
     _items[i] = _items[i].withStatus(InvitationStatus.declined);
+  }
+
+  /// Mẫu: chưa nhận lời mời nào trên web, phiên giữ nguyên (chưa có cửa
+  /// hàng).
+  @override
+  Future<Session?> refreshSession({required Session current}) async {
+    await MockDelay.short();
+    return current;
   }
 }
