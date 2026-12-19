@@ -107,6 +107,7 @@ Khi `USE_MOCK=false`, chức năng nào gọi API thật được chọn ở `li
 | M-81 Yêu cầu voucher | `GET /api/v1/loyalty/reward-requests` → `LoyaltyRewardRequestDto[] { id, campaignName, platform (chữ thường: shopee\|tiktok_shop), shopName, discountPercent, customerId, status, code, failureReason, requestedAt, issuedAt }` | Tenant Admin, Manager. BE không trả tên khách, app hiện "Khách #id" như web |
 | T-70 Đối soát TikTok | `GET /api/v1/tiktok/finance/settlements?fromDate&toDate (giây epoch)&pageSize=20&pageToken` → `{ settlements[{ statementId, statementTime (giây), settlementAmount, currency, status, paidTime }], nextPageToken, total, estimated, source, totals { orderCount, totalAmount, … } }`; `GET …/finance/escrow/{orderId}` → `TiktokEscrowDetail`; `POST …/finance/sync?fromDate&toDate` → `{ settledSynced, unsettledSynced, failed }` | BE cho `TENANT_ADMIN`, `MANAGER`; app chỉ mở cho Tenant Admin như web. DTO finance là camelCase. `409 TIKTOK_NOT_CONNECTED` → nút kết nối |
 | C-20 Điểm & hạng (khách) | `GET /api/v1/loyalty/me` (có `platforms[]`), `GET /api/v1/loyalty/me/claims`, `GET /api/v1/loyalty/me/vouchers`, `POST /api/v1/loyalty/me/reward-requests` | Chỉ role `CUSTOMER`. Xem "Mốc hạng theo sàn (BE `ae83b09`)" bên dưới |
+| C-20 / C-30 Xác minh email khách (thật) | `POST /api/v1/users/me/email-verification`, `POST /api/v1/users/me/email-verification/confirm`, `PUT /api/v1/loyalty/me/consent` | Xem "Xác minh email và mã thành viên (BE V39)" bên dưới |
 | T-30 Mốc hạng theo sàn (chỉ Tenant Admin) | `GET`/`PUT /api/v1/loyalty/tiers`, `GET /api/v1/tiktok/vouchers/batches` | Xem "Mốc hạng theo sàn (BE `ae83b09`)" bên dưới |
 | T-40 Gói dịch vụ (chỉ Tenant Admin) | `GET /api/v1/tenants/subscription/status`, `GET …/invoices`, `POST …/checkout`, `GET …/orders/{orderCode}/status` | Thẻ gói theo `/status` (tên, trạng thái, hạn, số ngày còn lại); hóa đơn theo `/invoices`. Nút Thanh toán / Nâng cấp PRO chỉ khi `FREE`, `EXPIRED` hoặc `canRenewEarly`: sheet VietQR (ảnh `qrUrl`, STK, ngân hàng, chủ TK, nội dung, số tiền, đếm ngược `expiresAt`), hỏi trạng thái đơn mỗi 5 giây khi sheet mở; `PAID` → đóng sheet, tải lại `/status`, `/invoices`, `tenants/me`. Hạn mức và mức đã dùng vẫn mẫu (P3). `simulate-pay` chỉ bản dev (P1). Xem "Gói dịch vụ: P1–P7" |
 
@@ -226,6 +227,17 @@ Trước `fda1ab2`, các đường dưới đây trả 404 (controller còn ở 
 - Quy tắc BE (`validate`), app kiểm tra trước khi gửi: 1–10 mốc; tên 1–60 ký tự, không trùng (không phân biệt hoa thường); điểm > 0, không trùng; % trong (0, 100]; **% phải là số nguyên ở cả hai sàn** (spec ghi "Shopee chỉ % nguyên", nhưng `2fdc516` bắt cả TikTok).
 - TikTok (`2fdc516`): mỗi mốc phải gửi `tiktokBatchTitle` = **tiêu đề đúng** của một lô mã đang chạy trên Seller Center (không còn so tên mốc với tiêu đề lô như spec cũ); không hai mốc dùng chung lô; lô phải `PERCENT_OFF` đúng bằng % của mốc; mốc mới cần lô còn mã (`freeCodes ≥ 1`). Số lượng và hạn của mốc lấy theo lô. Danh sách lô: `GET /api/v1/tiktok/vouchers/batches` (integration-service, `TENANT_ADMIN` / `MANAGER`) → `[{ title, discountType, discountValue, maxDiscountAmount, minOrderAmount, startTime, endTime, ongoingCodes, freeCodes }]`.
 - Lỗi lưu: 400 `INVALID_TIERS` (message tiếng Anh; câu có "TikTok" → arb `tierSaveErrBatch`, khác → `tierSaveErrGeneric`), 400 `CONNECTION_NOT_CONNECTED` → `tierSaveErrNotConnected`.
+
+### Xác minh email và mã thành viên (BE V39)
+
+Spec BE: `specs/customer-list-and-identity.md` (nhánh `develop`). Cả 3 endpoint đều **thật**.
+
+- `POST /api/v1/users/me/email-verification` (auth-service, body rỗng): gửi mã 6 số về email của khách.
+- `POST /api/v1/users/me/email-verification/confirm` `{ "code": "123456" }` (đúng 6 chữ số) → `UserProfileResponse` có `emailVerified: true`. Sai / hết hạn: app hiện nguyên `message` của BE trong sheet.
+- `PUT /api/v1/loyalty/me/consent` `{ "granted": true|false }` (role `CUSTOMER`, tenant từ JWT): cho cửa hàng đang xem thấy đủ email/SĐT.
+- `GET /api/v1/users/me` thêm `emailVerified`; `GET /api/v1/loyalty/me` thêm `emailVerified`, `memberCode`, `contactConsent`. Thiếu trường (BE cũ) thì app coi là `false` / `null`.
+- Khách chưa xác minh: `POST /api/v1/loyalty/claims` và `POST /api/v1/loyalty/me/reward-requests` trả **403 `EMAIL_NOT_VERIFIED`** (kể cả tài khoản tạo trước V39). App đổi thành `EmailNotVerifiedFailure` và mở sheet "Xác minh email" thay vì báo lỗi chung; xác minh xong khách bấm lại.
+- App: C-20 hiện thẻ cảnh báo khi `emailVerified == false`; C-40 hiện "Mã thành viên" (sao chép) và công tắc "Cho cửa hàng xem email và SĐT" (lỗi thì trả công tắc về cũ). Nút "Gửi lại mã" khóa 60 giây.
 
 ### Khách dùng chung mọi cửa hàng (V37, nhánh `feature/customer-global-account`)
 

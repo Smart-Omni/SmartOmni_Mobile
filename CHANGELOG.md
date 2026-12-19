@@ -4,6 +4,18 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+Theo BE `develop` "customer identity" (migration V39, `specs/customer-list-and-identity.md`).
+
+### Thêm
+- **Xác minh email khách:** sheet "Xác minh email" (gửi mã 6 số, nhập mã, "Gửi lại mã" khóa 60 giây, hiện câu lỗi của BE). C-20 có thẻ cảnh báo "Xác minh email để tích điểm và đổi voucher" khi chưa xác minh.
+- Claim đơn (C-30) và nhận voucher (C-20) gặp 403 `EMAIL_NOT_VERIFIED` thì mở sheet xác minh thay vì báo lỗi chung.
+- **C-40 Tài khoản khách:** "Mã thành viên" (có nút sao chép) và công tắc "Cho cửa hàng xem email và SĐT" (`PUT /loyalty/me/consent`).
+
+### Phát hành
+- Phiên bản `1.1.0+4`.
+
 ## [1.0.0] - 2026-12-06
 
 Bản phát hành đầu tiên. Flavor prod gọi BE thật ở `https://smartomni.ap.vn` (không còn địa chỉ mẫu `api.smartomni.example`); bản prod và staging không có nút "Giả lập đã thanh toán" và không có gallery dev. Chức năng BE chưa có API vẫn dùng dữ liệu mẫu và hiện dải "Dữ liệu mẫu" (danh sách ở `docs/API_CONTRACT.md` mục 0). Đã test tự động với mock và BE giả trong test; chưa chạy trọn trên máy thật với BE thật.
