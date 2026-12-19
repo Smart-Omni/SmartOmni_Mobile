@@ -1443,5 +1443,6 @@
   "dashDetails": "Details",
   "dashHealthLoadFailed": "Couldn't load shop health",
   "dashTopByUnits": "Best sellers by units",
-  "dashTopLoadFailed": "Couldn't load best sellers"
+  "dashTopLoadFailed": "Couldn't load best sellers",
+  "emailVerifyWrongCode": "The verification code is wrong or has expired."
 }

@@ -15,7 +15,9 @@ import '../domain/loyalty_rules.dart';
 /// cấu hình snake_case); `Instant` là chuỗi ISO-8601, `BigDecimal` là số.
 abstract final class LoyaltyJson {
   /// `LoyaltyProfileDto`: `{ customerId, tenantId, totalPoints, tier,
-  /// nextTier, nextTierThreshold, pointsToNextTier, platforms[] }`.
+  /// nextTier, nextTierThreshold, pointsToNextTier, platforms[],
+  /// emailVerified, memberCode, contactConsent }` (3 trường cuối từ BE V39;
+  /// thiếu thì `false` / `null`).
   ///
   /// Có `tier` thì hiện đúng tên BE trả (kể cả tên mốc shop tự đặt); thiếu
   /// `tier` thì tính hạng theo `totalPoints`. `nextTier`/`pointsToNextTier`
@@ -38,6 +40,9 @@ abstract final class LoyaltyJson {
           ? null
           : toNext,
       platforms: platforms(map['platforms']),
+      emailVerified: map['emailVerified'] == true,
+      memberCode: _name(map['memberCode']),
+      contactConsent: map['contactConsent'] == true,
     );
   }
 
@@ -266,6 +271,9 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
       );
     } on DioException catch (e) {
       final api = ApiException.fromDio(e);
+      if (api.code == EmailNotVerifiedFailure.code) {
+        throw const EmailNotVerifiedFailure();
+      }
       final kind = LoyaltyJson.rewardErrorKinds[api.code];
       if (kind != null) throw RewardFailure(kind);
       throw api;
@@ -292,6 +300,9 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
       );
     } on DioException catch (e) {
       final api = ApiException.fromDio(e);
+      if (api.code == EmailNotVerifiedFailure.code) {
+        throw const EmailNotVerifiedFailure();
+      }
       final failure = LoyaltyJson.claimFailure(api, body: e.response?.data);
       if (failure != null) throw failure;
       // Mã lỗi khác (vd. đơn có hoàn trả): câu tiếng Việt chung, giữ mã lỗi.
@@ -327,6 +338,36 @@ class LoyaltyRemoteRepository implements LoyaltyRepository {
       pointsBefore: before,
       claimedAt: Json.asDate(dto['claimedAt']) ?? DateTime.now(),
     );
+  }
+
+  @override
+  Future<void> sendEmailCode() => _post(ApiPaths.emailVerification);
+
+  @override
+  Future<void> confirmEmail(String code) =>
+      _post(ApiPaths.emailVerificationConfirm, data: {'code': code.trim()});
+
+  @override
+  Future<void> setContactConsent({
+    required int tenantId,
+    required bool granted,
+  }) async {
+    try {
+      await _dio.put<Object?>(
+        ApiPaths.loyaltyConsent,
+        data: {'granted': granted},
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<void> _post(String path, {Object? data}) async {
+    try {
+      await _dio.post<Object?>(path, data: data);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
   }
 
   Future<T> _get<T>(String path, T Function(Object? data) parse) async {

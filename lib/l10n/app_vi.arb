@@ -2995,5 +2995,6 @@
   "dashDetails": "Chi tiết",
   "dashHealthLoadFailed": "Không tải được sức khỏe gian hàng",
   "dashTopByUnits": "Bán chạy theo số lượng",
-  "dashTopLoadFailed": "Không tải được danh sách bán chạy"
+  "dashTopLoadFailed": "Không tải được danh sách bán chạy",
+  "emailVerifyWrongCode": "Mã xác minh không đúng hoặc đã hết hạn."
 }
